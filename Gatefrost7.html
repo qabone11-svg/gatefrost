@@ -1908,6 +1908,39 @@ function shadowArt9(z){const k=sprKind((z&&(z.orig||z.n))||''),A=ART[FOEART[k]]|
 {const o_fi=fight;fight=function(title,lines,rec,done,o){const r=o_fi(title,lines,rec,done,o);if(artOn8()){const top=[...S.sh].sort((a,b)=>shP(b)-shP(a));for(let i=0;i<3;i++){const e=$('sh'+i);if(e&&top[i])e.innerHTML=shadowArt9(top[i])}}return r}}
 {const o_ar=arise7;arise7=function(z){o_ar();if(!z||!artOn8())return;const f=document.querySelector('.arise2 .fig');if(f){f.innerHTML=shadowArt9(z);f.classList.add('figart')}}}
 {const o_ex=extract;extract=function(){const ids=new Set(S.sh.map(z=>z.id));const r=o_ex();const nz=S.sh.find(z=>!ids.has(z.id));if(nz){const f=document.querySelector('.arise2 .fig');if(f&&artOn8()){f.innerHTML=shadowArt9(nz);f.classList.add('figart')}}return r}}
+/* ===== Update 10: alle Skills in der Arena ===== */
+const PVP10={frost:{m:1.1,c:10,cd:0,e:'dodge'},klinge:{m:1.5,c:15,cd:0},riss:{m:1.7,c:25,cd:0,e:'crit'},griff:{m:1.6,c:30,cd:3,e:'stun'},tausch:{m:1.4,c:30,cd:2,e:'heal'},gnade:{m:2.6,c:45,cd:3},welt:{m:3.2,c:60,cd:5,e:'stun'},absol:{m:0,c:70,cd:6,e:'absol'},
+ og_sturm:{m:2.2,c:25,cd:3,e:'crit'},og_phoenix:{m:2,c:25,cd:3,e:'heal'},og_mond:{m:2.2,c:25,cd:3,e:'stun'},og_donner:{m:2.3,c:25,cd:3,e:'stun'},og_stern:{m:2.5,c:25,cd:4},og_blut:{m:2.2,c:25,cd:3,e:'heal'},og_geist:{m:1.8,c:25,cd:3,e:'dodge'},og_drache:{m:2.2,c:25,cd:3,e:'mp'},sysx:{m:2.6,c:50,cd:5},domaene:{m:1.8,c:45,cd:4,e:'stun'}};
+const PVPE10={dodge:'weicht dem nächsten Angriff aus',stun:'betäubt',heal:'heilt',crit:'immer kritisch',mp:'+40 MP',absol:'30% der Gegner-HP'};
+const skName10=id=>{const k=SKM[id];return k?skN(k):id};
+{const o_db=dzBars;dzBars=function(){o_db();if(!DZ)return;const r=DZ.r,m=dzSide(r),a=$('acts');if(!a||r.status!=='active')return;
+ const my=dzLow(r.turn)===dzLow(S.name),w=DZ.anim||DZ.req||!my||dzFrozen4(r,m),mp=+(r[m+'_mp']??100),cd=r[m+'_cd']||{};
+ let mpEl=$('dzmp');if(!mpEl){a.insertAdjacentHTML('beforebegin','<div id="dzmp" class="row" style="margin:2px 0"><span class="mut">Duell-MP <b id="dzmpt"></b></span><span class="mut" id="dzfx"></span></div><div class="bar mp" style="margin:0 0 4px"><i id="dzmpb"></i></div>');mpEl=$('dzmp')}
+ $('dzmpt').textContent=mp+'/100';$('dzmpb').style.width=mp+'%';$('dzfx').textContent=(r[m+'_dodge']?'Ausweichen bereit · ':'')+(r[dzO(r)+'_dodge']?'Gegner weicht aus':'');
+ const own=SK.filter(k=>!k.pas&&S.sk[k.id]&&PVP10[k.id]);if(!own.length)return;
+ a.insertAdjacentHTML('beforeend',`<div class="skr" style="grid-column:1/-1">${own.map(k=>{const p=PVP10[k.id],c=+(cd[k.id]||0);
+  return `<button class="skb" data-a="dzact:sk:${k.id}" ${w||mp<p.c||c>0?'disabled':''}>${skName10(k.id)}<small>${p.c} MP${c>0?' · in '+c:''}${p.e?' · '+PVPE10[p.e]:''}</small></button>`}).join('')}</div>`)}}
+{const o_dd=dzDo;dzDo=async function(a,x,y){if(a==='dzact'&&x==='sk'&&y){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();
+  try{const r=dzRow(await dzRpc('gf_duel_act',{p_name:S.name,p_pin:S.pin,p_id:DZ.id,p_act:'sk:'+y}));if(DZ)DZ.req=false;if(r&&r.id)dzSync(r)}
+  catch(e){if(DZ){DZ.req=false;dzBars()}const m=String(e);toast(/noskill/.test(m)?'Diesen Skill hast du online noch nicht gespeichert. Warte kurz und versuch es nochmal.':/cooldown/.test(m)?'Der Skill lädt noch auf.':/mana/.test(m)?'Zu wenig Duell-MP.':/act|PGRST|404/.test(m)?'Arena-Update (arena3.sql) fehlt noch in Supabase':dzErr(e))}return}
+ return o_dd(a,x,y)}}
+{const o_act=act;act=function(a,x,y){if(a==='dzact'&&x==='sk')return dzDo(a,x,y);return o_act(a,x,y)}}
+{const o_an=dzAnim;dzAnim=async function(e,r){const me=dzLow(e.by)===dzLow(S.name),name=me?S.name:dzOppName(r),who=me?'ayoW':'foeW',tgt=me?'foeW':'ayoW';
+ if(e.act==='stunned'){blog(`${dzN(name)} ist <b style="color:var(--gold)">betäubt</b> und setzt eine Runde aus!`);if($(who)){const p=rel(who);ringFx(p.x,p.y-p.w*.6,'#ffd166',p.w*.6,26);sparks(who,'#ffd166',10)}await wait(450);return}
+ if(e.act==='sk'||e.act==='atk'||e.act==='skill'){
+  const P=e.sk?PVP10[e.sk]:null,col=(e.sk&&typeof ULT!=='undefined'&&ULT[e.sk])||(me?'#7fe6ff':'#ff6b78');
+  if(e.sk){if(P&&(P.m>=2.2||P.e==='absol'))await cutIn(skName10(e.sk),col);else{sfx('skill');mcirc2(col)}if(!$('arena'))return;blog(`${dzN(name)} setzt <b style="color:${col}">${skName10(e.sk)}</b> ein!`)}
+  if(e.dodged){const w=$(who),T=rel(tgt);if(w){cls(who,'run',true);w.style.transform=`translateX(${me?Math.max(0,T.l-rel(who).r):-Math.max(0,rel(who).l-T.r)}px)`;await wait(260);cls(who,'run',false);cls(who,'slash');sfx('swish')}
+   pop('AUSGEWICHEN',me?'foe':'ayo','miss');emit(T.x,T.y,{n:14,k:'smoke',c:'#dff6ff',spd:1,r:7,g:-.02});const tw=$(tgt);if(tw){tw.style.transform='translateY(-40px)';await wait(250);tw.style.transform=''}
+   blog(`${dzN(me?dzOppName(r):S.name)} weicht aus!`);await wait(200);if(w){cls(who,'back',true);w.style.transform='';await wait(260);cls(who,'back',false)}}
+  else if(e.dmg>0)await o_an(e.act==='sk'?{...e,act:'atk'}:e,r);
+  if(!$('arena'))return;
+  if(e.heal>0&&e.act==='sk'){const p=rel(who);pop('+'+e.heal,me?'ayo':'foe','heal');ringFx(p.x,p.y,'#6ef0b0',p.w,26);blog(`${dzN(name)} heilt sich: +${e.heal} HP`);await wait(300)}
+  if(e.stun){blog(`${dzN(me?dzOppName(r):S.name)} wird <b style="color:var(--gold)">betäubt</b>!`)}
+  if(P&&P.e==='dodge'){const p=rel(who);ringFx(p.x,p.y,'#dff6ff',p.w,24);blog(`${dzN(name)} ist bereit auszuweichen.`)}
+  if(P&&P.e==='mp'&&me)blog('Du tankst Mana: +40 MP');
+  return}
+ return o_an(e,r)}}
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
