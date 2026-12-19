@@ -321,6 +321,7 @@ nav button.on{color:var(--acc)}
 @keyframes lh2{50%{opacity:.35}}
 #foeW.charging svg.fo{animation:chg2 .5s ease-in-out infinite alternate}
 @keyframes chg2{to{filter:drop-shadow(0 0 10px #ffd166) drop-shadow(0 0 22px #ff8a00) brightness(1.25)}}
+#foeW.pvp{width:30%;max-width:160px;right:10%}#foeW.pvp svg.sp{transform:scaleX(-1)}#foeW.pvp.back svg.sp{transform:none}#foeW.pvp svg.sp{filter:drop-shadow(0 0 1.2px #02050c) drop-shadow(2px -1px 4px #ff5a6e) drop-shadow(0 0 10px rgba(255,59,78,.45))}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -1482,6 +1483,100 @@ function mcirc2(col){const fx=$('fx');if(!fx||!$('ayoW'))return;const a=rel('ayo
  clearInterval(SHI2);SHI2=setInterval(()=>{if(!F||!PX){clearInterval(SHI2);return}if(document.hidden)return;for(let i=0;i<3;i++){const s=$('sh'+i);if(!s)continue;const p=rel('sh'+i);emit(p.x,p.y+p.w*.55,{n:2,k:'smoke',c:'#5b3bb8',spd:.6,r:5,g:-.02,ang:-1.57,spread:1.5,jx:p.w*.6,life:40})}
   const a=$('ayoW');if(a&&!a.classList.contains('hidden')){const p=rel('ayoW');emit(p.x,p.y+p.w*.5,{n:2,k:'spark',c:'#9ff0ff',spd:1.2,r:1.2,g:-.06,ang:-1.57,spread:.8,jx:p.w*.8,life:40})}},260);
  return r}}
+
+/* ===== ARENA: Live-Duell 1 gegen 1 ===== */
+async function dzRpc(fn,args){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});const t=await r.text();if(!r.ok)throw new Error('HTTP '+r.status+' '+t);return t?JSON.parse(t):null}finally{clearTimeout(tm)}}
+let DZ=null,DZROWS=[],DZseen=new Set(),DZbusy=false,DZtick=0,DZhot=0;
+const dzOk=()=>!!(S&&S.sbOk&&validPin(S.pin));
+const dzLow=s=>String(s||'').toLowerCase();
+const dzSide=r=>dzLow(r.a)===dzLow(S.name)?'a':'b',dzO=r=>dzSide(r)==='a'?'b':'a';
+const dzOppName=r=>r[dzO(r)];
+const dzN=v=>escH(v).replace(/Ayo/g,'A\u200Byo');
+const dzRow=x=>Array.isArray(x)?x[0]:x;
+const dzErr=e=>{const m=String(e&&e.message||e);return /busy/.test(m)?'Einer von euch ist schon in einem Duell oder hat eine offene Einladung.':/gone/.test(m)?'Diese Einladung gibt es nicht mehr.':/turn/.test(m)?'Du bist gerade nicht am Zug.':/auth/.test(m)?'Name oder PIN passen nicht.':/404|PGRST/.test(m)?'Die Arena ist online noch nicht eingerichtet.':'Keine Verbindung zur Arena.'};
+const OPPPAL={c1:'#5a1424',c2:'#1a0408',sc1:'#ff3b4e',sc2:'#7a0a18',eye:'#ff6b78',bl:'#ffd0d6',dk:'#10040a',arm:'#3a0a14',face:1,hair:'#2a2a33',skin:'#e8c4a0',wk:'blade',w:'kurz'};
+function dzSvg(look){try{if(look&&typeof look==='object')return ayoSvg(null,look)}catch(e){}return ayoSvg(OPPPAL)}
+async function dzPoll(){if(!dzOk()||DZbusy)return;DZbusy=true;
+ try{const rows=(await dzRpc('gf_duel_poll',{p_name:S.name,p_pin:S.pin}))||[];DZROWS=rows;
+  for(const r of rows)if(r.status==='invited'&&dzSide(r)==='b'&&!DZseen.has(r.id)&&!F&&!DZ){DZseen.add(r.id);sfx('alarm');
+   sys('⚔ DUELL-ANFRAGE',`<p style="text-align:center"><b style="color:var(--gold)">${dzN(r.a)}</b> fordert dich zu einem <b>Live-Duell</b> heraus!</p><p class="mut" style="text-align:center">KK ${fmt(+r.a_kk||0)} · Die Anfrage läuft in 2 Minuten ab.</p>`,[['Annehmen','dzacc:'+r.id],['Ablehnen','dzdec:'+r.id]],'alarm')}
+  if(DZ){const r=rows.find(x=>x.id===DZ.id);if(r)dzSync(r)}
+  else if(!F){const r=rows.find(x=>x.status==='active');if(r)dzStart(r)}
+ }catch(e){}DZbusy=false;const el=$('dzc');if(el)el.innerHTML=vArenaIn()}
+function vArenaIn(){if(!dzOk())return `<p class="mut">Erstelle zuerst im Tab „${PN()}“ ein Online-Konto (Name + PIN), dann kannst du Duelle spielen.</p>`;
+ const out=DZROWS.find(r=>r.status==='invited'&&dzSide(r)==='a');
+ if(out)return `<p>Warte auf <b>${dzN(out.b)}</b> … <span class="mut">(läuft nach 2 Min. ab)</span></p><div class="btns"><button data-a="dzdec:${out.id}">Einladung zurückziehen</button></div>`;
+ const now=Date.now(),L=(PLIST||[]).filter(p=>dzLow(p.n)!==dzLow(S.name)),on=L.filter(p=>now-(p.t||0)<5*60e3);
+ if(!PLIST)return '<p class="mut">Spielerliste wird geladen …</p>';
+ const row=(p,o)=>`<div class="it"><div><b>${dzN(p.n)}</b><p class="mut">${o?'<span style="color:var(--ok)">● online</span> · ':''}Lv ${+p.l||1} · Rang ${escH(typeof p.r==='number'&&RANKS[p.r]?RANKS[p.r].n:(p.r||'E'))}</p></div><button class="${o?'pri':''}" data-a="dzinv:${encodeURIComponent(p.n)}" ${o?'':'disabled'}>${o?'Herausfordern':'offline'}</button></div>`;
+ return (on.length?on.map(p=>row(p,1)).join(''):'<p class="mut">Gerade ist niemand online. Schick deinem Gegner den Link und sag ihm, er soll das Spiel öffnen.</p>')
+  +(L.length>on.length?`<details style="margin-top:8px"><summary class="mut">Offline-Spieler (${L.length-on.length})</summary>${L.filter(p=>!on.includes(p)).slice(0,20).map(p=>row(p,0)).join('')}</details>`:'')}
+function vArena(){const P=S.pvp||{w:0,l:0};return `<div class="card" style="border-color:#ff3b4e;box-shadow:0 0 18px rgba(255,59,78,.25)"><div class="row"><h3>⚔ Arena · Live-Duell</h3><button data-a="dzref">↻</button></div>
+ <p class="mut">Fordere einen Spieler heraus, der gerade online ist. Ihr kämpft live und abwechselnd. Wer länger als 60 Sekunden nicht zieht, verliert.</p><p>Siege <b class="done">${P.w}</b> · Niederlagen <b style="color:var(--red)">${P.l}</b></p><div id="dzc">${vArenaIn()}</div></div>`}
+function dzBars(){if(!DZ)return;const r=DZ.r,m=dzSide(r),o=dzO(r),mh=Math.max(0,r[m+'_hp']),oh=Math.max(0,r[o+'_hp']);
+ $('eht')&&($('eht').textContent=`${oh} / 1000`);$('ehb')&&($('ehb').style.width=oh/10+'%');$('ehT')&&($('ehT').style.width=oh/10+'%');
+ $('pht')&&($('pht').textContent=`${mh}/1000`);$('phb')&&($('phb').style.width=mh/10+'%');$('phT')&&($('phT').style.width=mh/10+'%');
+ const my=dzLow(r.turn)===dzLow(S.name)&&r.status==='active',w=DZ.anim||DZ.req||!my,sk=r[m+'_sk'],he=r[m+'_he'];
+ const late=!my&&r.status==='active'&&Date.now()-DZ.turnAt>63000;
+ const st=$('dzst');if(st)st.innerHTML=r.status!=='active'?'':my?'<b style="color:var(--ok)">Du bist am Zug!</b>':`<span class="mut">${dzN(dzOppName(r))} ist am Zug … ${Math.max(0,60-Math.floor((Date.now()-DZ.turnAt)/1000))}s</span>`;
+ const a=$('acts');if(a)a.innerHTML=`<button class="pri" data-a="dzact:atk" ${w?'disabled':''}>Angriff</button><button data-a="dzact:skill" ${w||sk<=0?'disabled':''}>Monarchen-Schlag (${sk})</button><button data-a="dzact:def" ${w?'disabled':''}>Abwehr</button><button data-a="dzact:heal" ${w||he<=0||r[m+'_hp']>=1000?'disabled':''}>Heilen (${he})</button>`
+  +(late?`<button class="pri" data-a="dzact:timeout" style="grid-column:1/-1">Gegner reagiert nicht · Sieg einfordern</button>`:'')+`<button data-a="dzquit" style="grid-column:1/-1;min-height:34px;opacity:.75">Aufgeben</button>`}
+function dzStart(r){if(DZ||F)return;if(open&&!$('ov').hidden){MQ=MQ.filter(m=>!/DUELL/.test(m.t));$('ov').hidden=true;open=false}
+ const m=dzSide(r),o=dzO(r);DZ={id:r.id,r,shown:(r.log||[]).length,q:Promise.resolve(),anim:false,req:false,turn:r.turn,turnAt:Date.now(),end:false};
+ const bt=$('bt');bt.hidden=false;
+ bt.innerHTML=`<div class="bt-top"><div class="row"><b class="ox" style="font-size:18px">⚔ Arena-Duell</b><span id="dzst"></span></div>
+ <div class="row" style="margin-top:6px"><span><b style="color:var(--red)">PvP</b> ${dzN(r[o])} <span class="mut">· KK ${fmt(+r[o+'_kk']||0)}</span></span><span class="mut" id="eht"></span></div><div class="bar hp trl" style="height:12px"><b id="ehT" style="width:100%"></b><i id="ehb" style="width:100%"></i></div></div>
+ <div class="arena" id="arena" style="background:${THEME.story[0]};--rim:#ff5a6e">${backdrop('story')}<div class="cam" id="cam">
+ <div class="unit" id="ayoW" style="left:12%">${auraSvg()}${ayoSvg()}</div><div class="unit pvp" id="foeW">${dzSvg(r[o+'_look'])}</div></div><div id="fx"></div></div>
+ <div class="bt-bot"><div class="row"><span class="mut">${dzN(S.name)} · HP <b id="pht"></b></span><span class="mut">KK ${fmt(+r[m+'_kk']||0)}</span></div><div class="bar hp trl"><b id="phT"></b><i id="phb"></i></div>
+ <div id="blog"></div><div class="acts" id="acts"></div></div>`;
+ pxInit('story');setMusic('boss');cls('aura','on',true);
+ const aw=$('ayoW'),fw=$('foeW');aw.style.transition=fw.style.transition='none';aw.style.transform='translateX(-130%)';fw.style.transform='translateX(130%)';cls('ayoW','run',true);cls('foeW','run',true);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{aw.style.transition=fw.style.transition='transform .75s ease-out';aw.style.transform=fw.style.transform=''}));
+ setTimeout(()=>{aw.style.transition=fw.style.transition='';cls('ayoW','run',false);cls('foeW','run',false);sfx('hit')},780);
+ setTimeout(()=>{if(DZ)banner2('ARENA · LIVE-DUELL',`${dzN(S.name)} vs ${dzN(r[o])}`,'#ff3b4e',1700)},300);
+ blog(`Das Duell gegen <b>${dzN(r[o])}</b> beginnt!`);blog(dzLow(r.turn)===dzLow(S.name)?'<b style="color:var(--ok)">Du beginnst.</b>':`${dzN(r.turn)} beginnt.`);dzBars();
+ if(r.status!=='active')dzSync(r)}
+async function dzAnim(e,r){const me=dzLow(e.by)===dzLow(S.name),who=me?'ayoW':'foeW',tgt=me?'foeW':'ayoW',name=me?S.name:dzOppName(r);if(!$('arena'))return;
+ if(e.act==='atk'||e.act==='skill'){const dmg=+e.dmg||0;
+  if(e.act==='skill')await cutIn('Monarchen-Schlag',me?'#7fe6ff':'#ff3b4e');if(!$('arena'))return;
+  const w=$(who),a=rel(who),t=rel(tgt);if(e.act==='skill')mcirc2(me?'#7fe6ff':'#ff5a6e');
+  const dx=me?Math.max(0,t.l-a.r+a.w*.35):-Math.max(0,a.l-t.r+a.w*.35);cls(who,'run',true);w.style.transform=`translateX(${dx}px)`;$('cam')&&($('cam').style.transform=`translateX(${me?-4:4}%) scale(1.06)`);await wait(270);if(!$('arena'))return;
+  cls(who,'run',false);cls(who,'slash');sfx('hit');const col=me?(e.act==='skill'?'#ffd166':'#bff4ff'):'#ff6b78';slashFx(col,0,tgt);if(e.act==='skill'){await wait(90);cls(who,'slash');slashFx('#ffffff',1,tgt)}
+  hitLight(tgt,e.crit?'#ffd166':col);if(e.crit||e.act==='skill')impact();pop((e.crit?'KRIT ':'')+(me?'':'-')+dmg,me?'foe':'ayo',me?(e.crit?'crit':''):'hurt');cls(tgt,me?'ehit':'hurt');cls(tgt,'hurt');sparks(tgt,col,e.crit?16:9);if(e.crit)shake();
+  if(e.blocked){const T=rel(tgt);ovl(`left:${T.l-10}px;top:${T.y-T.w*.7}px;width:${T.w+20}px;height:${T.w*1.4}px;border:3px solid rgba(166,139,255,.9);border-radius:50%;box-shadow:0 0 20px #a68bff;animation:shld .5s ease-out forwards`,500)}
+  blog(`${dzN(name)} ${e.act==='skill'?'<b style="color:var(--gold)">Monarchen-Schlag!</b>':'greift an:'} <b style="color:${me?'var(--acc)':'var(--red)'}">${dmg}</b> Schaden${e.crit?' (kritisch!)':''}${e.blocked?' (abgewehrt)':''}`);
+  await wait(260);if(!$('arena'))return;cls(who,'back',true);w.style.transform='';$('cam')&&($('cam').style.transform='');await wait(270);cls(who,'back',false);cls(who,'land')}
+ else if(e.act==='heal'){const p=rel(who);pop('+'+(+e.heal||0),me?'ayo':'foe','heal');ringFx(p.x,p.y,'#6ef0b0',p.w,26);emit(p.x,p.y+p.w*.4,{n:26,k:'sq',c:'#6ef0b0',spd:1.5,r:3,g:-.12,ang:-1.57,spread:1.2,jx:p.w*.6});sfx('drink');blog(`${dzN(name)} heilt sich: +${+e.heal||0} HP`);await wait(450)}
+ else if(e.act==='def'){const a=rel(who);ringFx(a.x,a.y,'#a68bff',a.w*.9,30);ovl(`left:${a.l-10}px;top:${a.y-a.w*.7}px;width:${a.w+20}px;height:${a.w*1.4}px;border:3px solid rgba(166,139,255,.8);border-radius:50%;box-shadow:0 0 20px #a68bff inset,0 0 14px #a68bff;animation:shld .9s ease-out forwards`,900);blog(`${dzN(name)} geht in Abwehr.`);await wait(450)}
+ else if(e.act==='quit')blog(`${dzN(name)} gibt auf.`);
+ else if(e.act==='timeout')blog(`${dzN(dzOppName(r))} hat zu lange nicht reagiert.`)}
+function dzSync(r){if(!DZ||r.id!==DZ.id)return;const L=r.log||[],from=DZ.shown;DZ.shown=Math.max(DZ.shown,L.length);
+ const nw=L.slice(from);DZ.q=DZ.q.then(async()=>{if(!DZ)return;DZ.anim=true;dzBars();
+  for(const e of nw){if(!DZ)return;const last={...DZ.r};await dzAnim(e,r);if(!DZ)return;
+   const o=dzO(r),m=dzSide(r);DZ.r={...DZ.r,[m+'_hp']:r[m+'_hp'],[o+'_hp']:r[o+'_hp']};dzBars()}
+  if(!DZ)return;if(dzLow(r.turn)!==dzLow(DZ.turn)){DZ.turn=r.turn;DZ.turnAt=Date.now()}DZ.r=r;DZ.anim=false;dzBars();
+  if(r.status!=='active'&&!DZ.end){DZ.end=true;await wait(500);dzEnd(r)}})}
+function dzEnd(r){const win=r.winner&&dzLow(r.winner)===dzLow(S.name),loser=win?'foeW':'ayoW';
+ if(r.status==='done'){S.pvp=S.pvp||{w:0,l:0};win?S.pvp.w++:S.pvp.l++;save();const s=$(loser)&&$(loser).querySelector('svg.sp');if(s)s.style.cssText+='transition:transform .6s,opacity .6s;transform:rotate(-80deg) translateY(30px);opacity:.4';
+  if(win){const f=rel('foeW');burst2(f.x,f.y,f.w*1.6,'#ffd166');ringFx(f.x,f.y,'#ffffff',f.w*2.4,30);emit(f.x,f.y,{n:40,k:'flame',c:'#ffd166',spd:4,r:9,g:-.04,life:34});sfx('win')}else sfx('lose');
+  banner2(win?'ARENA':'ARENA',win?'SIEG!':'NIEDERLAGE',win?'#ffd166':'#ff3b4e',1500)}
+ setTimeout(()=>{if(PX){PX.run=false;PX=null}DZ=null;homeMusic();$('bt').hidden=true;$('bt').innerHTML='';render();
+  sys(r.status==='done'?(win?'DUELL GEWONNEN':'DUELL VERLOREN'):'DUELL BEENDET',r.status==='done'?`<p style="text-align:center">${win?`Du hast <b style="color:var(--gold)">${dzN(dzOppName(r))}</b> besiegt!`:`<b>${dzN(dzOppName(r))}</b> hat dich besiegt. Werde stärker und fordere eine Revanche!`}</p><p class="mut" style="text-align:center">Arena: ${S.pvp.w} Siege · ${S.pvp.l} Niederlagen</p>`:'<p style="text-align:center">Das Duell wurde abgebrochen.</p>',null,win?'lvl':'sys')},r.status==='done'?1700:200)}
+async function dzDo(a,x){
+ if(a==='dzref'){PLIST=null;loadPlayers();dzPoll();const el=$('dzc');if(el)el.innerHTML=vArenaIn();return}
+ if(a==='dzinv'){if(F||DZ)return;const to=decodeURIComponent(x);try{await dzRpc('gf_duel_invite',{p_name:S.name,p_pin:S.pin,p_to:to,p_kk:Math.min(power(),9e15),p_look:ayoLook()});toast('Herausforderung an '+to.replace(/Ayo/g,'A\u200Byo')+' gesendet');DZhot=Date.now()}catch(e){toast(dzErr(e))}return dzPoll()}
+ if(a==='dzacc'){nextM();if(F||DZ)return;try{const r=dzRow(await dzRpc('gf_duel_accept',{p_name:S.name,p_pin:S.pin,p_id:+x,p_kk:Math.min(power(),9e15),p_look:ayoLook()}));if(r&&r.id)dzStart(r)}catch(e){toast(dzErr(e))}return}
+ if(a==='dzdec'){if($('ov')&&!$('ov').hidden&&CURM&&/DUELL/.test(CURM.t))nextM();try{await dzRpc('gf_duel_leave',{p_name:S.name,p_pin:S.pin,p_id:+x})}catch(e){}return dzPoll()}
+ if(a==='dzquit'){if(!DZ||DZ.end)return;if(!confirm('Wirklich aufgeben? Das zählt als Niederlage.'))return;try{const r=dzRow(await dzRpc('gf_duel_leave',{p_name:S.name,p_pin:S.pin,p_id:DZ.id}));if(r&&r.id)dzSync(r);else{DZ.end=true;dzEnd({...DZ.r,status:'declined'})}}catch(e){toast(dzErr(e))}return}
+ if(a==='dzact'){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();try{const r=dzRow(await dzRpc('gf_duel_act',{p_name:S.name,p_pin:S.pin,p_id:DZ.id,p_act:x}));if(DZ)DZ.req=false;if(r&&r.id)dzSync(r)}catch(e){if(DZ){DZ.req=false;dzBars()}toast(dzErr(e))}}}
+{const o_act=act;act=function(a,x,y){if(/^dz/.test(a))return dzDo(a,x);return o_act(a,x,y)}}
+{const o_vg=vGates;vGates=function(){return o_vg().replace('<h2>Gates</h2>','<h2>Gates</h2>'+vArena())}}
+{const o_bat=battle;battle=function(o){if(DZ){toast('Du bist gerade in einem Arena-Duell');return false}return o_bat(o)}}
+{const a1=checkSQ,a2=checkBreak,a3=loginBonus;checkSQ=(...a)=>DZ?undefined:a1(...a);checkBreak=(...a)=>DZ?undefined:a2(...a);loginBonus=(...a)=>DZ?undefined:a3(...a)}
+setInterval(()=>{if(document.hidden||!S||!S.intro||!dzOk())return;DZtick++;
+ const fast=DZ||Date.now()-DZhot<130000||DZROWS.some(r=>r.status==='invited'),arena=S.tab==='gates';
+ if(fast||(arena&&DZtick%2===0)||DZtick%8===0)dzPoll();if(DZ&&!DZ.anim)dzBars()},1600);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
