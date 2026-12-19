@@ -457,6 +457,12 @@ svg.art image{image-rendering:auto}
 @keyframes artat{0%{transform:none}35%{transform:rotate(4deg) translateX(20px)}65%{transform:rotate(-7deg) translateX(-50px) scale(1.04)}100%{transform:none}}
 .ehit svg.art .e-all{animation:arteh .35s!important}
 @keyframes arteh{20%{transform:translateX(40px) rotate(4deg) scale(1.06,.94);filter:brightness(2.6) saturate(0)}50%{transform:translateX(14px)}}
+#foeW:has(svg.art.wide){width:52%;max-width:290px;right:1%}
+#foeW.boss:has(svg.art.wide){width:58%;max-width:320px}
+#foeW:has(svg.art.small){width:34%;max-width:190px}
+#foeW.boss:has(svg.art.small){width:40%;max-width:220px}
+.fo.art.float .e-all{animation:artflt 3s ease-in-out infinite}
+@keyframes artflt{50%{transform:translateY(-18px)}}
 .portrait svg.art{max-height:190px;width:auto;margin-left:auto}
 .edie.art .e-all{transform-origin:320px 800px!important}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
@@ -1852,7 +1858,11 @@ function arise7(name){if(RM2)return;const e=document.createElement('div');e.clas
 {const o_ex=extract;extract=function(){const before=S.sh.map(z=>z.id).join(',');const r=o_ex();if(S.sh.map(z=>z.id).join(',')!==before)arise7();return r}}
 
 /* ===== Update 8: Artworks ===== */
-const ART={m:{src:'img/ayo_m.webp',w:448,h:760,head:[.6,.015]},f:{src:'img/ayo_f.webp',w:464,h:760,head:[.62,.03]},ogre:{src:'img/ogre.webp',w:538,h:800,hue:258}};
+const ART={m:{src:'img/ayo_m.webp',w:448,h:760,head:[.6,.015]},f:{src:'img/ayo_f.webp',w:464,h:760,head:[.62,.03]},ogre:{src:'img/ogre.webp',w:538,h:800,hue:258,head:[.27,.05]},
+ beast:{src:'img/wolf.webp',w:820,h:536,hue:228,head:[.12,.2],wide:1},dragon:{src:'img/dragon.webp',w:820,h:531,hue:225,head:[.1,.1],wide:1},
+ spider:{src:'img/spider.webp',w:820,h:423,hue:262,head:[.29,.4],wide:1},caster:{src:'img/witch.webp',w:537,h:800,hue:228,head:[.62,.02],float:1},
+ small:{src:'img/goblin.webp',w:627,h:720,hue:255,head:[.33,.08]},knight:{src:'img/knight.webp',w:521,h:800,hue:228,head:[.45,.04]}};
+const FOEART={brute:'ogre',beast:'beast',dragon:'dragon',spider:'spider',caster:'caster',small:'small',knight:'knight'};
 for(const k in ART){const i=new Image();i.src=ART[k].src}
 const lookOf8=lk=>lk?(lk.look!==undefined?lk.look:lk):(S&&S.look)||null;
 const artOn8=lk=>{const L=lookOf8(lk);return !L||L.art!=='vec'};
@@ -1861,14 +1871,15 @@ function heroArt8(lk){const L=lookOf8(lk),A=ART[L&&L.sex==='f'?'f':'m'],VW=503,V
  return `<svg class="sp ay art" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><ellipse cx="${VW/2}" cy="${VH-8}" rx="${A.w*.36}" ry="14" fill="#000" opacity=".4" stroke="none"/><g class="a-body" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}"/>${crown?`<path class="a-crown" d="M${hx-34} ${hy+8} ${hx-24} ${hy-22} ${hx-10} ${hy-2} ${hx} ${hy-30} ${hx+10} ${hy-2} ${hx+24} ${hy-22} ${hx+34} ${hy+8}Z" fill="#ffd166" stroke="#7a5a10" stroke-width="3" style="filter:drop-shadow(0 0 10px #ffd166)"/>`:''}</g></svg>`}
 function hueOf8(c){const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c||'');if(!m)return null;const [r,g,b]=[1,2,3].map(i=>parseInt(m[i],16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;
  let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (h*60+360)%360}
-function ogreArt8(c){const A=ART.ogre,VW=640,VH=A.h,x0=(VW-A.w)/2,u=++UID,h=hueOf8(c),rot=h===null?0:Math.round(h-A.hue);
- return `<svg class="sp fo art" viewBox="0 0 ${VW} ${VH}" aria-hidden="true">${rot?`<defs><filter id="hr${u}"><feColorMatrix type="hueRotate" values="${rot}"/></filter></defs>`:''}<ellipse cx="${VW/2}" cy="${VH-10}" rx="${A.w*.42}" ry="18" fill="#000" opacity=".45" stroke="none"/><g class="e-all" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}" ${rot?`filter="url(#hr${u})"`:''}/></g></svg>`}
+function foeArt8(k,c){const A=ART[FOEART[k]],VW=A.wide?A.w:Math.round(A.h*.8),VH=A.h,x0=(VW-A.w)/2,u=++UID,h=hueOf8(c),rot=h===null?0:Math.round(h-A.hue);
+ return `<svg class="sp fo art${A.wide?' wide':''}${A.float?' float':''}${k==='small'?' small':''}" data-k="${k}" viewBox="0 0 ${VW} ${VH}" aria-hidden="true">${rot?`<defs><filter id="hr${u}"><feColorMatrix type="hueRotate" values="${rot}"/></filter></defs>`:''}<ellipse cx="${VW/2}" cy="${VH-10}" rx="${A.w*.42}" ry="${VH*.022}" fill="#000" opacity=".45" stroke="none"/><g class="e-all" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}" ${rot?`filter="url(#hr${u})"`:''}/></g></svg>`}
 {const o_as=ayoSvg;ayoSvg=function(pal,lk){if(!pal&&artOn8(lk))return heroArt8(lk);return o_as(pal,lk)}}
-{const o_fs=foeSvg;foeSvg=function(k,c){if(k==='brute')return ogreArt8(c);return o_fs(k,c)}}
+{const o_fs=foeSvg;foeSvg=function(k,c){if(FOEART[k])return foeArt8(k,c);return o_fs(k,c)}}
 /* Boss-Extras an Artwork-Grösse anpassen */
 {const o_bx=bossX7;bossX7=function(){const sv=$('foeW')&&$('foeW').querySelector('svg.fo.art');if(!sv)return o_bx();const s=sv.querySelector('.e-all');if(!s||s.querySelector('.bx2'))return;
- const sc=640/140,c='#ff3b4e';s.insertAdjacentHTML('beforeend',`<g class="bx2" transform="scale(${sc})"><g transform="translate(-33 4)"><g class="crown2"><path d="M50 2 56 -12 62 -2 70 -16 78 -2 84 -12 90 2Q70 8 50 2Z" fill="#1a0610" stroke="${c}" stroke-width="1.5" style="filter:drop-shadow(0 0 6px ${c})"/><circle cx="70" cy="-4" r="2.4" fill="${c}" stroke="none" style="filter:drop-shadow(0 0 5px ${c})"/></g></g>
- <g class="orb2">${[0,1,2].map(i=>{const a=i*2.094;return `<path d="M${72+Math.cos(a)*62} ${92+Math.sin(a)*24}l3 -6 3 6 -3 6Z" fill="${c}" stroke="#fff" stroke-width=".6" style="filter:drop-shadow(0 0 5px ${c})"/>`}).join('')}</g></g>`)}}
+ const A=ART[FOEART[sv.dataset.k]]||ART.ogre,vb=sv.viewBox.baseVal,x0=(vb.width-A.w)/2,hx=x0+A.w*A.head[0],hy=Math.max(28,A.h*A.head[1]),S=Math.max(vb.width,vb.height)/170,c='#ff3b4e',cx=vb.width/2,cy=vb.height*.58;
+ s.insertAdjacentHTML('beforeend',`<g class="bx2"><g transform="translate(${hx} ${hy-6*S}) scale(${S})"><g class="crown2"><path d="M-20 6-14-8-8 2 0-12 8 2 14-8 20 6Q0 12-20 6Z" fill="#1a0610" stroke="${c}" stroke-width="1.5" style="filter:drop-shadow(0 0 6px ${c})"/><circle cx="0" cy="0" r="2.4" fill="${c}" stroke="none"/></g></g>
+ <g class="orb2" style="transform-origin:${cx}px ${cy}px">${[0,1,2].map(i=>{const a=i*2.094;return `<path transform="translate(${cx+Math.cos(a)*vb.width*.46} ${cy+Math.sin(a)*vb.height*.14}) scale(${S})" d="M0 -6 3 0 0 6 -3 0Z" fill="${c}" stroke="#fff" stroke-width=".6" style="filter:drop-shadow(0 0 5px ${c})"/>`}).join('')}</g></g>`)}}
 /* Stil-Wahl in der Charakter-Erstellung */
 {const o_ob=onboard;onboard=function(st){o_ob(st);if(st!==3||!OB)return;const ccp=document.querySelector('#ob .ccp');const sx=document.querySelector('#ob .sexb');if(!sx)return;
  const vec=OB.art==='vec';sx.insertAdjacentHTML('afterend',`<p>Stil</p><div class="btns sexb"><button data-a="obset:art:art" class="${vec?'':'pri'}">🎨 Artwork</button><button data-a="obset:art:vec" class="${vec?'pri':''}">✏️ Gezeichnet</button></div>${vec?'':'<p class="mut" style="font-size:12px">Beim Artwork-Stil gelten Haare, Mantel usw. nicht. Die Farben gibt es nur im gezeichneten Stil.</p>'}`)}}
