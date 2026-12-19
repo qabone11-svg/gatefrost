@@ -495,6 +495,22 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @keyframes leap8{0%{transform:none}50%{transform:translateY(-70px) rotate(-10deg)}100%{transform:none}}
 .back svg.art{animation:hop8 .27s ease-out}
 @keyframes hop8{50%{transform:scaleX(-1) translateY(-34px)}100%{transform:scaleX(-1)}}
+.mv8{transform-origin:50% 100%;will-change:transform;animation:mvbr 2.2s ease-in-out infinite}
+.mv8.hv{animation-duration:2.7s}
+.unit .mv8 svg.art g.a-body,.portrait .mv8 svg.art g.a-body,.mv8 svg.art g.a-body{animation:none!important}
+@keyframes mvbr{0%,100%{transform:none}25%{transform:scaleY(1.03) scaleX(.99) rotate(1.2deg) translateX(2px)}50%{transform:scaleY(1.01) rotate(-.6deg)}75%{transform:scaleY(1.026) rotate(.5deg) translateX(-2px)}}
+.run .mv8{animation:mvrun .26s linear infinite!important}
+@keyframes mvrun{0%,100%{transform:rotate(9deg) skewX(-6deg)}50%{transform:translateY(-9px) rotate(13deg) skewX(-9deg)}}
+.slash .mv8{animation:mvsl .3s ease-out!important}
+@keyframes mvsl{0%{transform:rotate(-9deg) translateX(-10px) skewX(7deg)}40%{transform:rotate(13deg) translateX(24px) skewX(-11deg) scale(1.06)}100%{transform:rotate(3deg) translateX(5px)}}
+.cast .mv8{animation:mvcs .55s ease-out!important}
+@keyframes mvcs{0%,100%{transform:none}40%,75%{transform:translateY(-12px) scale(1.05)}}
+.hurt .mv8{animation:mvhu .35s!important}
+@keyframes mvhu{35%{transform:translateX(-18px) rotate(-8deg)}}
+.land .mv8{animation:mvld .22s ease-out!important}
+@keyframes mvld{40%{transform:scale(1.07,.9)}}
+.leap8 .mv8{animation:mvlp .42s cubic-bezier(.3,.6,.4,1)!important}
+@keyframes mvlp{50%{transform:translateY(-30px) rotate(-11deg)}}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -1997,6 +2013,19 @@ setInterval(()=>{if(!document.hidden&&S&&S.gld&&!F&&!DZ)gLoad()},60000);
 {const o_dt=dashTo;dashTo=async function(){const w=$('ayoW');const art=w&&w.querySelector('svg.art');if(art&&Math.random()<.45)w.classList.add('leap8');
  let n=0;const iv=setInterval(()=>{if(!$('ayoW')||n++>6)return clearInterval(iv);const a=rel('ayoW');emit(a.x-a.w*.2,a.y+a.w*.62,{n:4,k:'smoke',c:'#cfd8e3',spd:1.2,r:5,g:-.01,ang:-2.6,spread:1});sfx('step')},55);
  await o_dt();clearInterval(iv);setTimeout(()=>{const x=$('ayoW');x&&x.classList.remove('leap8')},450)}}
+/* ===== Update 13: flüssige Bewegungen über HTML-Ebene + Skill-Choreografie ===== */
+{const o_h=heroArt8;heroArt8=function(lk){return `<div class="mv8">${o_h(lk)}</div>`}}
+{const o_h9=heroVar9;heroVar9=function(sex,flt,cls){return `<div class="mv8 hv">${o_h9(sex,flt,cls)}</div>`}}
+let CHO13=0;
+function choreo13(kind){const w=$('ayoW'),mv=w&&w.querySelector('.mv8');if(!mv||!$('foeW')||RM2||!mv.animate)return;const now=Date.now();if(now-CHO13<500)return;CHO13=now;
+ const a=rel('ayoW'),f=rel('foeW'),dx=Math.max(0,f.l-a.r+a.w*.45),col=kind||'#7fe6ff';
+ mv.animate([{transform:'none'},{transform:'translate(-14px,6px) scale(1.04,.94)',offset:.12},{transform:'translate(0,-78px) rotate(-14deg)',offset:.3},
+  {transform:`translate(${dx*.6}px,-46px) rotate(8deg)`,offset:.45},{transform:`translate(${dx}px,-6px) rotate(14deg) skewX(-8deg)`,offset:.55},
+  {transform:`translate(${dx}px,0) rotate(-6deg)`,offset:.7},{transform:`translate(${dx*.4}px,-40px) rotate(-10deg) scaleX(-1)`,offset:.85},{transform:'none'}],{duration:1050,easing:'cubic-bezier(.35,.1,.3,1)'});
+ ghosts(dx*.5);
+ [470,600,720].forEach((t,i)=>setTimeout(()=>{if(!$('foeW'))return;cls('ayoW','slash');slashFx(i===1?'#ffffff':col,i===1,'foeW');sparks('foeW',col,8)},t));
+ setTimeout(()=>{if(!$('ayoW'))return;const p=rel('ayoW');emit(p.x,p.y+p.w*.6,{n:10,k:'smoke',c:'#cfd8e3',spd:1.4,r:6,g:-.01,ang:-1.57,spread:2.4})},1050)}
+{const o_cls=cls;cls=function(id,c,on){o_cls(id,c,on);if(id==='ayoW'&&c==='cast'&&on===undefined&&F&&$('ayoW')&&$('ayoW').querySelector('.mv8'))choreo13()}}
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
