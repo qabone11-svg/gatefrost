@@ -430,6 +430,35 @@ nav button.on::before{content:'';position:absolute;top:-6px;left:22%;right:22%;h
 @keyframes vein2{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#pxg{display:none}}
 #toast{background:linear-gradient(180deg,rgba(18,48,80,.95),rgba(8,22,40,.95))!important;color:#e8f8ff!important;border:1px solid rgba(92,214,255,.6);box-shadow:0 0 18px rgba(92,214,255,.4),0 8px 20px rgba(0,0,0,.5);backdrop-filter:blur(8px);border-radius:10px!important}
+/* ===== Artworks ===== */
+#ayoW:has(svg.art){width:30%;max-width:165px}
+#foeW:has(svg.art){width:48%;max-width:270px}
+#foeW.boss:has(svg.art){width:56%;max-width:320px}
+#foeW.pvp:has(svg.art){width:27%;max-width:150px}
+svg.art image{image-rendering:auto}
+.ay.art .a-body{animation:artbr 2.6s ease-in-out infinite}
+@keyframes artbr{50%{transform:scaleY(1.012) scaleX(.996)}}
+.ay.art .a-crown{animation:flt 2.6s ease-in-out infinite}
+.run svg.art .a-body{animation:artrun .26s linear infinite!important}
+@keyframes artrun{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-16px) rotate(6deg)}}
+.slash svg.art .a-body{animation:artsl .3s ease-out!important}
+@keyframes artsl{0%{transform:rotate(-5deg) translateX(-24px)}45%{transform:rotate(9deg) translateX(46px) skewX(-6deg)}100%{transform:rotate(3deg) translateX(10px)}}
+.cast svg.art .a-body{animation:artcs .55s ease-out!important}
+@keyframes artcs{0%{transform:none}40%,75%{transform:translateY(-22px) scale(1.03)}100%{transform:none}}
+.hurt svg.art .a-body{animation:arthu .35s!important}
+@keyframes arthu{35%{transform:translateX(-46px) rotate(-7deg)}}
+.land svg.art .a-body{animation:artld .22s ease-out!important}
+@keyframes artld{40%{transform:scale(1.05,.93)}}
+.fo.art .e-all{animation:artfo 2.8s ease-in-out infinite}
+@keyframes artfo{50%{transform:scaleY(1.015) translateY(2px)}}
+.ewalk.art .e-all{animation:artwk .3s linear infinite!important}
+@keyframes artwk{50%{transform:translateY(-12px) rotate(-2deg)}}
+.eatk.art .e-all{animation:artat .38s ease-in!important}
+@keyframes artat{0%{transform:none}35%{transform:rotate(4deg) translateX(20px)}65%{transform:rotate(-7deg) translateX(-50px) scale(1.04)}100%{transform:none}}
+.ehit svg.art .e-all{animation:arteh .35s!important}
+@keyframes arteh{20%{transform:translateX(40px) rotate(4deg) scale(1.06,.94);filter:brightness(2.6) saturate(0)}50%{transform:translateX(14px)}}
+.portrait svg.art{max-height:190px;width:auto;margin-left:auto}
+.edie.art .e-all{transform-origin:320px 800px!important}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -1412,7 +1441,7 @@ async function obFinish(){const n=($('obn').value||'').trim().replace(/[<>"&']/g
   try{const ok=await rpc('gf_register',{p_name:n,p_pin:pin,p_vil:OB.vil});if(ok!==true){btn&&(btn.disabled=false,btn.textContent='Los geht’s!');toast('Dieser Name ist schon vergeben');$('obn').focus();return}reg=true}catch(e){reg=false}
   btn&&(btn.disabled=false);S.pin=pin;S.sbOk=reg}
  if(OB.edit&&S.sbOk&&n.toLowerCase()!==String(S.name).toLowerCase()){toast('Online-Namen kann man nicht ändern');return}
- const edit=OB.edit;S.name=n;S.vil=OB.vil||VN();S.look={hair:OB.hair,tip:OB.tip,coat:OB.coat,scarf:OB.scarf,eye:OB.eye,skin:OB.skin,hood:!!OB.hood,sex:OB.sex==="f"?"f":"m"};OB=null;$('ob').hidden=true;$('ob').innerHTML='';
+ const edit=OB.edit;S.name=n;S.vil=OB.vil||VN();S.look={hair:OB.hair,tip:OB.tip,coat:OB.coat,scarf:OB.scarf,eye:OB.eye,skin:OB.skin,hood:!!OB.hood,sex:OB.sex==="f"?"f":"m",art:OB.art==="vec"?"vec":"art"};OB=null;$('ob').hidden=true;$('ob').innerHTML='';
  if(!edit){S.intro=true;S.joined=Date.now();startMusic();setTimeout(ogGrant,50);sys('Willkommen, '+n,`<p style="text-align:center">[Spieler <b>${n}</b> registriert.]</p><p style="text-align:center">Willkommen in deinem Dorf <b style="color:var(--acc)">${S.vil}</b>.</p><p style="text-align:center">Dein Backup-Code: Name <b class="done">${n}</b> + deine PIN.<br><span class="mut">Merk dir beides gut! Damit lädst du deinen Spielstand auf jedem Handy.</span>${reg?'':'<br><span class="mut">(Gerade keine Verbindung, ich registriere dich automatisch, sobald du online bist.)</span>'}</p><p class="mut" style="text-align:center">Tipp: Sammle zuerst in der Basis Ressourcen ein und betritt dann im Tab „Gates“ das blaue Gate.</p>`,null,'lvl')}else toast('Aussehen gespeichert');save();render()}
 function vAura(){if(S.lvl<10)return `<div class="card"><h3>Aura-Kontrolle</h3><p class="mut">Wird ab Level 10 freigeschaltet.</p></div>`;const sh=S.aura==='show';
  return `<div class="card" style="border-color:var(--acc)"><div class="row"><h3>Aura-Kontrolle</h3><b style="color:${sh?'var(--acc)':'var(--mut)'}">${sh?'Aura gezeigt':'Aura verborgen'}</b></div>
@@ -1821,6 +1850,28 @@ function arise7(name){if(RM2)return;const e=document.createElement('div');e.clas
  e.innerHTML=`<div class="crk"></div>${[0,1,2,3,4,5,6].map(i=>`<i style="left:${18+i*11}%;animation-delay:${(i*.17).toFixed(2)}s"></i>`).join('')}<div class="fig">${ayoSvg(shPal)}</div><b>ARISE</b>`;
  document.body.appendChild(e);setTimeout(()=>e.remove(),2250)}
 {const o_ex=extract;extract=function(){const before=S.sh.map(z=>z.id).join(',');const r=o_ex();if(S.sh.map(z=>z.id).join(',')!==before)arise7();return r}}
+
+/* ===== Update 8: Artworks ===== */
+const ART={m:{src:'img/ayo_m.webp',w:448,h:760,head:[.6,.015]},f:{src:'img/ayo_f.webp',w:464,h:760,head:[.62,.03]},ogre:{src:'img/ogre.webp',w:538,h:800,hue:258}};
+for(const k in ART){const i=new Image();i.src=ART[k].src}
+const lookOf8=lk=>lk?(lk.look!==undefined?lk.look:lk):(S&&S.look)||null;
+const artOn8=lk=>{const L=lookOf8(lk);return !L||L.art!=='vec'};
+function heroArt8(lk){const L=lookOf8(lk),A=ART[L&&L.sex==='f'?'f':'m'],VW=503,VH=A.h,x0=(VW-A.w)/2,crown=lk?lk.crown:(S&&S.rank>=10);
+ const hx=x0+A.w*A.head[0],hy=A.h*A.head[1];
+ return `<svg class="sp ay art" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><ellipse cx="${VW/2}" cy="${VH-8}" rx="${A.w*.36}" ry="14" fill="#000" opacity=".4" stroke="none"/><g class="a-body" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}"/>${crown?`<path class="a-crown" d="M${hx-34} ${hy+8} ${hx-24} ${hy-22} ${hx-10} ${hy-2} ${hx} ${hy-30} ${hx+10} ${hy-2} ${hx+24} ${hy-22} ${hx+34} ${hy+8}Z" fill="#ffd166" stroke="#7a5a10" stroke-width="3" style="filter:drop-shadow(0 0 10px #ffd166)"/>`:''}</g></svg>`}
+function hueOf8(c){const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c||'');if(!m)return null;const [r,g,b]=[1,2,3].map(i=>parseInt(m[i],16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;
+ let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (h*60+360)%360}
+function ogreArt8(c){const A=ART.ogre,VW=640,VH=A.h,x0=(VW-A.w)/2,u=++UID,h=hueOf8(c),rot=h===null?0:Math.round(h-A.hue);
+ return `<svg class="sp fo art" viewBox="0 0 ${VW} ${VH}" aria-hidden="true">${rot?`<defs><filter id="hr${u}"><feColorMatrix type="hueRotate" values="${rot}"/></filter></defs>`:''}<ellipse cx="${VW/2}" cy="${VH-10}" rx="${A.w*.42}" ry="18" fill="#000" opacity=".45" stroke="none"/><g class="e-all" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}" ${rot?`filter="url(#hr${u})"`:''}/></g></svg>`}
+{const o_as=ayoSvg;ayoSvg=function(pal,lk){if(!pal&&artOn8(lk))return heroArt8(lk);return o_as(pal,lk)}}
+{const o_fs=foeSvg;foeSvg=function(k,c){if(k==='brute')return ogreArt8(c);return o_fs(k,c)}}
+/* Boss-Extras an Artwork-Grösse anpassen */
+{const o_bx=bossX7;bossX7=function(){const sv=$('foeW')&&$('foeW').querySelector('svg.fo.art');if(!sv)return o_bx();const s=sv.querySelector('.e-all');if(!s||s.querySelector('.bx2'))return;
+ const sc=640/140,c='#ff3b4e';s.insertAdjacentHTML('beforeend',`<g class="bx2" transform="scale(${sc})"><g transform="translate(-33 4)"><g class="crown2"><path d="M50 2 56 -12 62 -2 70 -16 78 -2 84 -12 90 2Q70 8 50 2Z" fill="#1a0610" stroke="${c}" stroke-width="1.5" style="filter:drop-shadow(0 0 6px ${c})"/><circle cx="70" cy="-4" r="2.4" fill="${c}" stroke="none" style="filter:drop-shadow(0 0 5px ${c})"/></g></g>
+ <g class="orb2">${[0,1,2].map(i=>{const a=i*2.094;return `<path d="M${72+Math.cos(a)*62} ${92+Math.sin(a)*24}l3 -6 3 6 -3 6Z" fill="${c}" stroke="#fff" stroke-width=".6" style="filter:drop-shadow(0 0 5px ${c})"/>`}).join('')}</g></g>`)}}
+/* Stil-Wahl in der Charakter-Erstellung */
+{const o_ob=onboard;onboard=function(st){o_ob(st);if(st!==3||!OB)return;const ccp=document.querySelector('#ob .ccp');const sx=document.querySelector('#ob .sexb');if(!sx)return;
+ const vec=OB.art==='vec';sx.insertAdjacentHTML('afterend',`<p>Stil</p><div class="btns sexb"><button data-a="obset:art:art" class="${vec?'':'pri'}">🎨 Artwork</button><button data-a="obset:art:vec" class="${vec?'pri':''}">✏️ Gezeichnet</button></div>${vec?'':'<p class="mut" style="font-size:12px">Beim Artwork-Stil gelten Haare, Mantel usw. nicht. Die Farben gibt es nur im gezeichneten Stil.</p>'}`)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
