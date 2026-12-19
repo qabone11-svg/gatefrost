@@ -412,7 +412,7 @@ nav button.on::before{content:'';position:absolute;top:-6px;left:22%;right:22%;h
 @keyframes ar2o{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
 .arise2 .fig{position:absolute;bottom:14%;width:min(46vw,240px);animation:ar2f 1.6s cubic-bezier(.2,.8,.3,1) both;filter:drop-shadow(0 0 16px #8a5cff) drop-shadow(0 0 4px #e2d4ff) brightness(.9)}
 .arise2 .fig svg{width:100%;display:block}
-@keyframes ar2f{0%{transform:translateY(70%) scaleY(.6);opacity:0;clip-path:inset(0 0 100% 0)}60%{opacity:1;clip-path:inset(0 0 0 0)}100%{transform:none}}
+@keyframes ar2f{0%{transform:translateY(70%) scaleY(.6);opacity:0;clip-path:inset(-40% -40% 100% -40%)}60%{opacity:1;clip-path:inset(-40% -40% -40% -40%)}100%{transform:none;clip-path:inset(-40% -40% -40% -40%)}}
 .arise2 .crk{position:absolute;bottom:13%;left:10%;right:10%;height:16px;border-radius:50%;background:radial-gradient(ellipse,#e2d4ff,#6d4bd1 40%,transparent 70%);box-shadow:0 0 40px #8a5cff;animation:ar2c 1.8s ease-out both}
 @keyframes ar2c{0%{transform:scaleX(0)}30%{transform:scaleX(1)}}
 .arise2 b{position:absolute;top:18%;font:900 clamp(44px,15vw,90px) Oxanium,system-ui,sans-serif;color:#f3ecff;letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 20px #8a5cff,0 0 50px #6d4bd1,0 4px 0 #1a0a40;animation:ar2t 1.8s cubic-bezier(.2,.9,.3,1) .35s both}
@@ -465,6 +465,12 @@ svg.art image{image-rendering:auto}
 @keyframes artflt{50%{transform:translateY(-18px)}}
 .portrait svg.art{max-height:190px;width:auto;margin-left:auto}
 .edie.art .e-all{transform-origin:320px 800px!important}
+svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop-shadow(0 0 18px #5b3bb8)!important}
+.arena .shW:has(svg.shad9){opacity:.95}
+.arena .shW:has(svg.shad9.wide){width:30%;max-width:170px}
+.arise2 .fig.figart{width:min(60vw,300px)}
+.arise2 .fig.figart svg{filter:none}
+.arena .hW svg.hunt9{filter:brightness(.85) drop-shadow(2px -1px 5px var(--rim,#7fe6ff))!important}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -1884,6 +1890,19 @@ function foeArt8(k,c){const A=ART[FOEART[k]],VW=A.wide?A.w:Math.round(A.h*.8),VH
 {const o_ob=onboard;onboard=function(st){o_ob(st);if(st!==3||!OB)return;const ccp=document.querySelector('#ob .ccp');const sx=document.querySelector('#ob .sexb');if(!sx)return;
  const vec=OB.art==='vec';sx.insertAdjacentHTML('afterend',`<p>Stil</p><div class="btns sexb"><button data-a="obset:art:art" class="${vec?'':'pri'}">🎨 Artwork</button><button data-a="obset:art:vec" class="${vec?'pri':''}">✏️ Gezeichnet</button></div>${vec?'':'<p class="mut" style="font-size:12px">Beim Artwork-Stil gelten Haare, Mantel usw. nicht. Die Farben gibt es nur im gezeichneten Stil.</p>'}`)}}
 
+/* ===== Update 9: Schatten- und Hunter-Artworks ===== */
+const HFEM9=['lea','mira','selin','yuna','kira','elara'];
+function heroVar9(sex,flt,cls){const A=ART[sex],VW=503,VH=A.h,x0=(VW-A.w)/2,u=++UID;
+ return `<svg class="sp ay art ${cls||''}" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><defs><filter id="hv${u}" color-interpolation-filters="sRGB">${flt}</filter></defs><ellipse cx="${VW/2}" cy="${VH-8}" rx="${A.w*.36}" ry="14" fill="#000" opacity=".4" stroke="none"/><g class="a-body" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}" filter="url(#hv${u})"/></g></svg>`}
+{const o_hs=hunterSvg;hunterSvg=function(h){if(!artOn8())return o_hs(h);const d=H[h.id],c=RAR[d.r].c,hu=hueOf8(c);
+ const flt=hu===null?'<feColorMatrix type="saturate" values=".12"/>':`<feColorMatrix type="hueRotate" values="${Math.round(hu-200)}"/><feColorMatrix type="saturate" values="1.25"/>`;
+ return heroVar9(HFEM9.includes(h.id)?'f':'m',flt,'hunt9')}}
+const SHMX9='<feColorMatrix type="matrix" values=".10 .10 .05 0 .02  .04 .05 .03 0 0  .24 .26 .16 0 .06  0 0 0 1 0"/>';
+function shadowArt9(z){const k=sprKind((z&&(z.orig||z.n))||''),A=ART[FOEART[k]]||ART.ogre,VW=A.wide?A.w:Math.round(A.h*.8),VH=A.h,x0=(VW-A.w)/2,u=++UID;
+ return `<svg class="sp fo art shad9${A.wide?' wide':''}" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><defs><filter id="sd${u}" color-interpolation-filters="sRGB">${SHMX9}</filter></defs><g class="e-all" style="transform-origin:${VW/2}px ${VH}px"><g transform="translate(${VW} 0) scale(-1 1)"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}" filter="url(#sd${u})"/></g></g></svg>`}
+{const o_fi=fight;fight=function(title,lines,rec,done,o){const r=o_fi(title,lines,rec,done,o);if(artOn8()){const top=[...S.sh].sort((a,b)=>shP(b)-shP(a));for(let i=0;i<3;i++){const e=$('sh'+i);if(e&&top[i])e.innerHTML=shadowArt9(top[i])}}return r}}
+{const o_ar=arise7;arise7=function(z){o_ar();if(!z||!artOn8())return;const f=document.querySelector('.arise2 .fig');if(f){f.innerHTML=shadowArt9(z);f.classList.add('figart')}}}
+{const o_ex=extract;extract=function(){const ids=new Set(S.sh.map(z=>z.id));const r=o_ex();const nz=S.sh.find(z=>!ids.has(z.id));if(nz){const f=document.querySelector('.arise2 .fig');if(f&&artOn8()){f.innerHTML=shadowArt9(nz);f.classList.add('figart')}}return r}}
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
