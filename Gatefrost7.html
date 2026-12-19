@@ -473,6 +473,9 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 .arise2 .fig.figart{width:min(60vw,300px)}
 .arise2 .fig.figart svg{filter:none}
 .arena .hW svg.hunt9{filter:brightness(.85) drop-shadow(2px -1px 5px var(--rim,#7fe6ff))!important}
+.stat{grid-template-columns:minmax(0,1fr) auto!important;row-gap:6px!important}
+.stat .stb{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat .stb button{font-size:17px!important;min-height:40px;padding:4px 0!important}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -1334,7 +1337,7 @@ function vAyo(){const r=RANKS[S.rank],nx=RANKS[S.rank+1];
  ${vitals()}<p class="mut">Schadensreduktion durch Rang: <b style="color:var(--ink)">${Math.round(rankDef()*100)}%</b></p></div>
  ${S.job?vJobUp():''}${S.job?'':`<div class="card" style="border-color:var(--gold)"><h3 style="color:var(--gold)">Versteckte Quest: Job-Wechsel</h3>${S.lvl>=15?`<p class="mut">Überlebe den Tempel aus schwarzem Eis (empfohlen ${520} KK, Siegchance ${Math.round(chance(520)*100)}%). Danach wählst du deine Klasse und kannst Schatten erwecken.</p><div class="btns"><button class="pri" data-a="jobq" data-fight="1">Quest annehmen</button></div>`:'<p class="mut">Wird ab Level 15 freigeschaltet.</p>'}</div>`}
  <div class="card"><div class="row"><h3>Werte</h3><span class="${S.sp?'done':'mut'}">${S.sp} Punkte frei</span></div>
- ${STATS.map(([k,n])=>`<div class="stat"><span>${n}</span><b>${S.st[k]}</b><span class="stb"><button data-a="st:${k}:10" aria-label="${n} +10" ${S.sp>=10?'':'disabled'}>+10</button><button data-a="st:${k}:100" aria-label="${n} +100" ${S.sp>=100?'':'disabled'}>+100</button><button data-a="st:${k}:all" aria-label="Alle Punkte in ${n}" ${S.sp?'':'disabled'}>Alle</button></span></div>`).join('')}
+ ${STATS.map(([k,n])=>`<div class="stat"><span>${n}</span><b>${S.st[k]}</b><span class="stb"><button data-a="st:${k}:10" aria-label="${n} +10" ${S.sp>=10?'':'disabled'}>+10</button><button data-a="st:${k}:100" aria-label="${n} +100" ${S.sp>=100?'':'disabled'}>+100</button><button data-a="st:${k}:1000" aria-label="${n} +1000" ${S.sp>=1000?'':'disabled'}>+1000</button><button data-a="st:${k}:all" aria-label="Alle Punkte in ${n}" ${S.sp?'':'disabled'}>Alle</button></span></div>`).join('')}
  <p class="mut">Intelligenz erhöht MP und MP-Regeneration. Pro Level bekommst du jetzt ${spPer(S.lvl+1)} Punkte (alle 20 Level +1).</p></div>
  <div class="card"><h3>Rangprüfung</h3>${nx?`<p>Nächster Rang: <b style="color:var(--gold)">${nx.n}</b> · ab Level ${nx.lv}</p><p class="mut">Boss: ${nx.boss[0]} · empfohlene KK ${fmt(nx.boss[1])}${S.lvl>=nx.lv?` · Siegchance ${Math.round(chance(nx.boss[1])*100)}%`:''}</p>
  <div class="btns"><button class="pri" data-a="exam" data-fight="1" data-lock="${S.lvl>=nx.lv?0:1}">${S.lvl>=nx.lv?'Prüfung starten':'Noch Level '+nx.lv+' nötig'}</button></div>`:'<p class="done">Du hast den höchsten Rang erreicht.</p>'}</div>
