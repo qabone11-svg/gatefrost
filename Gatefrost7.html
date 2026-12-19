@@ -476,6 +476,25 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 .stat{grid-template-columns:minmax(0,1fr) auto!important;row-gap:6px!important}
 .stat .stb{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px}
 .stat .stb button{font-size:17px!important;min-height:40px;padding:4px 0!important}
+.ay.art .a-trail{opacity:0}
+.ay.art .a-blade{animation:bidle8 2.2s ease-in-out infinite}
+@keyframes bidle8{0%,100%{transform:none}50%{transform:rotate(-7deg)}}
+.slash svg.art .a-blade{animation:bslash8 .3s cubic-bezier(.2,.9,.3,1)!important}
+@keyframes bslash8{0%{transform:rotate(-175deg) scale(1.35)}45%{transform:rotate(32deg) scale(1.45)}100%{transform:rotate(6deg)}}
+.slash svg.art .a-trail{animation:trail8 .32s ease-out!important}
+@keyframes trail8{0%{opacity:0;stroke-dashoffset:400}15%{opacity:1}55%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:0}}
+.run svg.art .a-blade{animation:none!important;transform:rotate(-60deg)}
+.cast svg.art .a-blade{animation:bcast8 .55s ease-out!important}
+@keyframes bcast8{0%{transform:none}35%,75%{transform:rotate(-150deg) scale(1.15)}100%{transform:none}}
+.hurt svg.art .a-blade{animation:bhurt8 .35s!important}
+@keyframes bhurt8{35%{transform:rotate(35deg)}}
+.wind svg.art .a-blade{transform:rotate(-120deg)!important;transition:transform .12s}
+@keyframes artsl{0%{transform:rotate(-8deg) translateX(-30px) skewX(6deg)}40%{transform:rotate(12deg) translateX(60px) skewX(-10deg) scale(1.04)}100%{transform:rotate(3deg) translateX(14px)}}
+@keyframes artrun{0%,100%{transform:translateY(0) rotate(9deg) skewX(-6deg)}50%{transform:translateY(-22px) rotate(12deg) skewX(-9deg)}}
+.leap8 svg.art{animation:leap8 .42s cubic-bezier(.3,.6,.4,1)}
+@keyframes leap8{0%{transform:none}50%{transform:translateY(-70px) rotate(-10deg)}100%{transform:none}}
+.back svg.art{animation:hop8 .27s ease-out}
+@keyframes hop8{50%{transform:scaleX(-1) translateY(-34px)}100%{transform:scaleX(-1)}}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -1869,7 +1888,7 @@ function arise7(name){if(RM2)return;const e=document.createElement('div');e.clas
 {const o_ex=extract;extract=function(){const before=S.sh.map(z=>z.id).join(',');const r=o_ex();if(S.sh.map(z=>z.id).join(',')!==before)arise7();return r}}
 
 /* ===== Update 8: Artworks ===== */
-const ART={m:{src:'img/ayo_m.webp',w:448,h:760,head:[.6,.015]},f:{src:'img/ayo_f.webp',w:464,h:760,head:[.62,.03]},ogre:{src:'img/ogre.webp',w:538,h:800,hue:258,head:[.27,.05]},
+const ART={m:{src:'img/ayo_m.webp',nb:'img/ayo_m_nb.webp',w:448,h:760,head:[.6,.015],bl:{src:'img/blade_m.webp',x:354,y:398,w:93,h:110,px:366,py:412}},f:{src:'img/ayo_f.webp',nb:'img/ayo_f_nb.webp',w:464,h:760,head:[.62,.03],bl:{src:'img/blade_f.webp',x:361,y:388,w:101,h:125,px:372,py:400}},ogre:{src:'img/ogre.webp',w:538,h:800,hue:258,head:[.27,.05]},
  beast:{src:'img/wolf.webp',w:820,h:536,hue:228,head:[.12,.2],wide:1},dragon:{src:'img/dragon.webp',w:820,h:531,hue:225,head:[.1,.1],wide:1},
  spider:{src:'img/spider.webp',w:820,h:423,hue:262,head:[.29,.4],wide:1},caster:{src:'img/witch.webp',w:537,h:800,hue:228,head:[.62,.02],float:1},
  small:{src:'img/goblin.webp',w:627,h:720,hue:255,head:[.33,.08]},knight:{src:'img/knight.webp',w:521,h:800,hue:228,head:[.45,.04]}};
@@ -1880,9 +1899,14 @@ const artOn8=lk=>{const L=lookOf8(lk);return !L||L.art!=='vec'};
 function wind8(VW,VH,u,edge,amp){const a=edge-.16,b=edge;return `<linearGradient id="gL${u}" x1="0" x2="1"><stop offset="${a}" stop-color="#fff"/><stop offset="${b}" stop-color="#000"/></linearGradient><linearGradient id="gR${u}" x1="0" x2="1"><stop offset="${a}" stop-color="#000"/><stop offset="${b}" stop-color="#fff"/></linearGradient>
  <mask id="mL${u}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><rect width="${VW}" height="${VH}" fill="url(#gL${u})"/></mask><mask id="mR${u}" maskUnits="userSpaceOnUse" x="0" y="0" width="${VW}" height="${VH}"><rect width="${VW}" height="${VH}" fill="url(#gR${u})"/></mask>
  <filter id="wd${u}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${VW*b+60}" height="${VH+40}"><feTurbulence type="fractalNoise" baseFrequency="0.007 0.018" numOctaves="2" seed="${u%9}"><animate attributeName="baseFrequency" dur="1.6s" values="0.007 0.018;0.010 0.026;0.007 0.018" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="${amp}" xChannelSelector="R" yChannelSelector="G"/></filter>`}
+function blade8(A,x0,u){const B=A.bl,px=x0+B.px,py=B.py,R=Math.hypot(B.w,B.h)*1.05;
+ const arc=(a0,a1)=>`M${(px+Math.cos(a0)*R).toFixed(1)} ${(py+Math.sin(a0)*R).toFixed(1)}A${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${(px+Math.cos(a1)*R).toFixed(1)} ${(py+Math.sin(a1)*R).toFixed(1)}`;
+ return `<defs><linearGradient id="tg${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff4ff" stop-opacity="0"/><stop offset=".6" stop-color="#7fe6ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+ <path class="a-trail" d="${arc(-2.2,1.2)}" stroke="url(#tg${u})" stroke-width="26" stroke-linecap="round" fill="none" pathLength="400" stroke-dasharray="400" style="filter:drop-shadow(0 0 10px #5cd6ff)"/>
+ <g class="a-blade" style="transform-origin:${px}px ${py}px"><image href="${B.src}" x="${x0+B.x}" y="${B.y}" width="${B.w}" height="${B.h}" style="filter:drop-shadow(0 0 6px #5cd6ff)"/></g>`}
 function heroArt8(lk){const u=++UID,WA=30,L=lookOf8(lk),A=ART[L&&L.sex==='f'?'f':'m'],VW=503,VH=A.h,x0=(VW-A.w)/2,crown=lk?lk.crown:(S&&S.rank>=10);
  const hx=x0+A.w*A.head[0],hy=A.h*A.head[1];
- return `<svg class="sp ay art" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><ellipse cx="${VW/2}" cy="${VH-8}" rx="${A.w*.36}" ry="14" fill="#000" opacity=".4" stroke="none"/><defs>${wind8(VW,VH,u,.46,WA)}</defs><g class="a-body" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}" mask="url(#mR${u})"/><image href="${A.src}" x="${x0}" y="0" width="${A.w}" height="${A.h}" mask="url(#mL${u})" filter="url(#wd${u})"/>${crown?`<path class="a-crown" d="M${hx-34} ${hy+8} ${hx-24} ${hy-22} ${hx-10} ${hy-2} ${hx} ${hy-30} ${hx+10} ${hy-2} ${hx+24} ${hy-22} ${hx+34} ${hy+8}Z" fill="#ffd166" stroke="#7a5a10" stroke-width="3" style="filter:drop-shadow(0 0 10px #ffd166)"/>`:''}</g></svg>`}
+ return `<svg class="sp ay art" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><ellipse cx="${VW/2}" cy="${VH-8}" rx="${A.w*.36}" ry="14" fill="#000" opacity=".4" stroke="none"/><defs>${wind8(VW,VH,u,.46,WA)}</defs><g class="a-body" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.nb}" x="${x0}" y="0" width="${A.w}" height="${A.h}" mask="url(#mR${u})"/><image href="${A.nb}" x="${x0}" y="0" width="${A.w}" height="${A.h}" mask="url(#mL${u})" filter="url(#wd${u})"/>${blade8(A,x0,u)}${crown?`<path class="a-crown" d="M${hx-34} ${hy+8} ${hx-24} ${hy-22} ${hx-10} ${hy-2} ${hx} ${hy-30} ${hx+10} ${hy-2} ${hx+24} ${hy-22} ${hx+34} ${hy+8}Z" fill="#ffd166" stroke="#7a5a10" stroke-width="3" style="filter:drop-shadow(0 0 10px #ffd166)"/>`:''}</g></svg>`}
 function hueOf8(c){const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c||'');if(!m)return null;const [r,g,b]=[1,2,3].map(i=>parseInt(m[i],16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;
  let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return (h*60+360)%360}
 function foeArt8(k,c){const A=ART[FOEART[k]],VW=A.wide?A.w:Math.round(A.h*.8),VH=A.h,x0=(VW-A.w)/2,u=++UID,h=hueOf8(c),rot=h===null?0:Math.round(h-A.hue);
@@ -1969,6 +1993,10 @@ function vGAdm11(){if(!isLeader11())return '';if(!GADM)return `<div class="card"
  return o_act(a,x,y)}}
 setInterval(()=>{if(!document.hidden&&S&&S.gld&&!F&&!DZ)gLoad()},60000);
 
+/* ===== Update 12: Kampfbewegungen ===== */
+{const o_dt=dashTo;dashTo=async function(){const w=$('ayoW');const art=w&&w.querySelector('svg.art');if(art&&Math.random()<.45)w.classList.add('leap8');
+ let n=0;const iv=setInterval(()=>{if(!$('ayoW')||n++>6)return clearInterval(iv);const a=rel('ayoW');emit(a.x-a.w*.2,a.y+a.w*.62,{n:4,k:'smoke',c:'#cfd8e3',spd:1.2,r:5,g:-.01,ang:-2.6,spread:1});sfx('step')},55);
+ await o_dt();clearInterval(iv);setTimeout(()=>{const x=$('ayoW');x&&x.classList.remove('leap8')},450)}}
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
