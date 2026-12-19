@@ -694,7 +694,7 @@ function produce(dt){for(const k in BLD){S.pend[k]+=prodR(k)*dt;if(S.pend[k]>=ca
 /* System-Fenster */
 let MQ=[],open=false;
 function sys(t,body,btns,snd){MQ.push({t,body,btns:btns||[['OK','close']],snd:snd||'sys'});if(!open)nextM()}
-const PN=()=>(S&&S.name)||'Ayo',VN=()=>(S&&S.vil)||'Fubukimura';const nm=h=>{if(typeof h!=='string')return h;h=h.replace(/Siedlung 7/g,VN());const n=PN();return n==='Ayo'?h:h.replace(/Ayos(?![a-zäöüß])/g,n+'s').replace(/Ayo(?![a-zäöüßk])/g,n)};
+const PN=()=>(S&&S.name)||'Ayo',VN=()=>(S&&S.vil)||'Fubukimura';const nm=h=>fem5(nm0(h));const nm0=h=>{if(typeof h!=='string')return h;h=h.replace(/Siedlung 7/g,VN());const n=PN();return n==='Ayo'?h:h.replace(/Ayos(?![a-zäöüß])/g,n+'s').replace(/Ayo(?![a-zäöüßk])/g,n)};
 let CURM=null;
 function nextM(){const m=MQ.shift();CURM=m||null;if(!m){$('ov').hidden=true;open=false;render();return}open=true;$('ov').hidden=false;$('mt').textContent=nm(m.t);$('mb').innerHTML=nm(m.body);$('mf').innerHTML=m.btns.map(([l,a],i)=>`<button class="${i?'':'pri'}" data-a="${a}">${l}</button>`).join('');sfx(m.snd)}
 let tt;function toast(s){const t=$('toast');t.textContent=nm(s);t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
@@ -755,7 +755,15 @@ function ayoSvg(pal,lk){const u=++UID,L=pal?{w:pal.w||'dolch',a:'none',face:!!pa
   <path d="M55 22 57 31 60 23 63 30 66 22 70 29 73 20Q66 14 56 17Z" fill="${HC}"/>
   <path d="M60 10 66 4M70 9 76 5" stroke="${TIP}" stroke-width="1.2" opacity=".8"/><path d="M56 15Q65 9 75 14" stroke="#fff" stroke-width="1.4" fill="none" opacity=".22"/></g>${L.crown?`<path d="M52 8 56 -2 60 6 64 -4 68 6 72 -2 76 8Z" fill="#ffd166" opacity=".95" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}`;
  const hood=`<path d="M44 38Q42 10 63 9Q84 10 82 38Q80 50 70 55H52Q44 50 44 38Z" fill="url(#ac${u})"/><path d="M52 30Q63 22 76 30V46Q65 54 54 46Z" fill="#03070e"/><path d="M44 38Q50 20 66 18" stroke="${TR}" stroke-width="1.4" fill="none" opacity=".6"/><g class="a-eyes"><path d="M60 37l7 -1 -.6 2.6 -5.6 .5Z" fill="${P.eye}" style="filter:drop-shadow(0 0 3px ${P.eye})" stroke="none"/><path d="M68.5 36l5 -.6 -.5 2.3 -4 .4Z" fill="${P.eye}" stroke="none"/></g>`;
- const head=L.face?face+hair:hood;
+ const FEM=!pal&&LK&&LK.sex==='f';
+ const femBack=`<g class="a-hair" style="transform-origin:52px 30px"><path d="M51 20Q40 28 41 50Q39 70 45 86Q50 82 52 74Q55 80 58 70Q56 58 57 46Q55 34 58 24Z" fill="url(#hg${u})"/><path d="M46 40Q44 60 48 80" stroke="${TIP}" stroke-width="1.1" fill="none" opacity=".5"/><path d="M50 36Q49 56 52 72" stroke="#000" stroke-width="1" fill="none" opacity=".18"/></g>`;
+ const femHair=`<g class="a-hair" style="transform-origin:62px 26px"><defs><linearGradient id="hg${u}" x1="0" y1="1" x2="0" y2="0"><stop offset=".45" stop-color="${HC}"/><stop offset="1" stop-color="${TIP}"/></linearGradient></defs>
+  <path d="M49 34Q44 11 63 7Q83 6 82 27Q80 33 77 36L76 24Q70 16 60 17Q53 20 51 34Z" fill="url(#hg${u})"/>
+  <path d="M53 19Q65 11 78 21Q73 21 69 27Q66 21 61 27Q59 22 55 28Q54 23 53 19Z" fill="${HC}"/>
+  <path d="M77 22Q81 30 78 40Q76 34 75 28Z" fill="${HC}"/>
+  <path d="M57 12Q66 8 75 12" stroke="#fff" stroke-width="1.4" fill="none" opacity=".25"/><path d="M52 24Q56 16 64 14" stroke="${TIP}" stroke-width="1" fill="none" opacity=".6"/></g>${L.crown?`<path d="M54 9 57.5 1 61 7 64 -1 67 7 70.5 1 74 9Z" fill="#ffd166" opacity=".95" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}`;
+ const femFace=f=>f.replace('#5e2f24','#9a3a50').replace('#c98478','#e8899a').replace('stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"','stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"')+`<path d="M60.2 31.2 70.4 29" stroke="#14141c" stroke-width="1.5" stroke-linecap="round"/><path d="M70.2 29.1 72.8 27.6M69 29.3 71 27.4" stroke="#14141c" stroke-width=".9" stroke-linecap="round"/><path d="M54.3 32.2 58.4 31.8" stroke="#14141c" stroke-width="1.1" stroke-linecap="round"/><circle cx="52.4" cy="39.6" r="1.1" fill="${TR}" stroke="none" style="filter:drop-shadow(0 0 2px ${TR})"/>`;
+ const head=L.face?(FEM?femBack+femFace(face)+femHair:face+hair):(FEM?femBack+hood+`<path d="M49 40Q43 58 47 76Q51 70 52 62Q55 68 57 58Q54 50 55 42Z" fill="${HC}"/><path d="M49 46Q47 60 49 72" stroke="${TIP}" stroke-width="1" fill="none" opacity=".6"/>`:hood);
  const fx=pal?'':L.job==='necro'?`<g opacity=".7">${[0,1,2,3].map(i=>`<circle class="a-smoke" cx="${40+i*12}" cy="146" r="${6+i%2*3}" fill="#6d4bd1" style="animation-delay:-${i*.4}s"/>`).join('')}</g>`:L.job==='magier'?[0,1,2].map(i=>`<path class="a-crys" d="M${26+i*36} ${30+i%2*14}l4 -8 4 8 -4 8Z" fill="#bdf3ff" style="animation-delay:-${i*.5}s;filter:drop-shadow(0 0 4px #7fe6ff)"/>`).join(''):'';
  const hem=(x0,x1,y)=>{let d=`M${x0} ${y}`;for(let x=x0;x<x1;x+=5)d+=` L${x+2.5} ${y+3+((x*7)%3)} L${x+5} ${y}`;return d};
  return `<svg class="sp ay" viewBox="0 0 120 160" aria-hidden="true"><defs><linearGradient id="ac${u}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${P.c1}"/><stop offset="1" stop-color="${P.c2}"/></linearGradient><linearGradient id="as${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${P.sc2}"/><stop offset="1" stop-color="${P.sc1}"/></linearGradient><linearGradient id="ab${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="${B.c}"/><stop offset="1" stop-color="${P.bl}"/></linearGradient></defs>
@@ -1285,6 +1293,7 @@ function onboard(st){if(!OB)OB=Object.assign({},LOOK0,{name:''});if(!OB.vil){con
  <div class="ccg"><div class="ccp">${pv}</div><div class="cco">
  <label>Name<input id="obn" maxlength="14" value="${(OB.name||'').replace(/[<>"&']/g,'')}" placeholder="Dein Name" autocomplete="off" ${OB.edit&&S.sbOk?'readonly':''}></label>${OB.edit?'':`<label style="margin-top:8px">PIN (4 Zahlen, geheim halten!)<input id="obp" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="${OB.pin||''}" placeholder="z. B. 4821" autocomplete="off"></label><p class="mut" style="font-size:12px">Name + PIN = dein Backup-Code. Damit lädst du deinen Spielstand auf jedem Handy.</p>`}
  <p>Dein Dorf</p><div class="vils">${VILS.map(([v,m],i)=>{const tk=vTaken(v);return `<button data-a="obset:vil:${i}" class="${OB.vil===v?'sel':''}" ${tk?'disabled':''} title="${m}"><b>${v}</b><small>${tk?'vergeben':m}</small></button>`}).join('')}</div>
+ <p>Charakter</p><div class="btns sexb"><button data-a="obset:sex:m" class="${OB.sex!=='f'?'pri':''}">♂ Männlich</button><button data-a="obset:sex:f" class="${OB.sex==='f'?'pri':''}">♀ Weiblich</button></div>
  <p>Haare</p>${sw('hair',HAIRS,OB.hair)}<p>Haarspitzen</p>${sw('tip',TIPS,OB.tip,v=>v==='same'?'#2a3a50':v)}
  <p>Mantel</p>${sw('coat',COATS,null,v=>`linear-gradient(135deg,${v.c[0]},${v.c[2]})`)}<p>Schal</p>${sw('scarf',SCARVES,null,v=>`linear-gradient(90deg,${v[1]},${v[0]})`)}
  <p>Augen</p>${sw('eye',EYES,OB.eye)}<p>Haut</p>${sw('skin',SKINS,OB.skin)}
@@ -1304,7 +1313,7 @@ async function obFinish(){const n=($('obn').value||'').trim().replace(/[<>"&']/g
   try{const ok=await rpc('gf_register',{p_name:n,p_pin:pin,p_vil:OB.vil});if(ok!==true){btn&&(btn.disabled=false,btn.textContent='Los geht’s!');toast('Dieser Name ist schon vergeben');$('obn').focus();return}reg=true}catch(e){reg=false}
   btn&&(btn.disabled=false);S.pin=pin;S.sbOk=reg}
  if(OB.edit&&S.sbOk&&n.toLowerCase()!==String(S.name).toLowerCase()){toast('Online-Namen kann man nicht ändern');return}
- const edit=OB.edit;S.name=n;S.vil=OB.vil||VN();S.look={hair:OB.hair,tip:OB.tip,coat:OB.coat,scarf:OB.scarf,eye:OB.eye,skin:OB.skin,hood:!!OB.hood};OB=null;$('ob').hidden=true;$('ob').innerHTML='';
+ const edit=OB.edit;S.name=n;S.vil=OB.vil||VN();S.look={hair:OB.hair,tip:OB.tip,coat:OB.coat,scarf:OB.scarf,eye:OB.eye,skin:OB.skin,hood:!!OB.hood,sex:OB.sex==="f"?"f":"m"};OB=null;$('ob').hidden=true;$('ob').innerHTML='';
  if(!edit){S.intro=true;S.joined=Date.now();startMusic();setTimeout(ogGrant,50);sys('Willkommen, '+n,`<p style="text-align:center">[Spieler <b>${n}</b> registriert.]</p><p style="text-align:center">Willkommen in deinem Dorf <b style="color:var(--acc)">${S.vil}</b>.</p><p style="text-align:center">Dein Backup-Code: Name <b class="done">${n}</b> + deine PIN.<br><span class="mut">Merk dir beides gut! Damit lädst du deinen Spielstand auf jedem Handy.</span>${reg?'':'<br><span class="mut">(Gerade keine Verbindung, ich registriere dich automatisch, sobald du online bist.)</span>'}</p><p class="mut" style="text-align:center">Tipp: Sammle zuerst in der Basis Ressourcen ein und betritt dann im Tab „Gates“ das blaue Gate.</p>`,null,'lvl')}else toast('Aussehen gespeichert');save();render()}
 function vAura(){if(S.lvl<10)return `<div class="card"><h3>Aura-Kontrolle</h3><p class="mut">Wird ab Level 10 freigeschaltet.</p></div>`;const sh=S.aura==='show';
  return `<div class="card" style="border-color:var(--acc)"><div class="row"><h3>Aura-Kontrolle</h3><b style="color:${sh?'var(--acc)':'var(--mut)'}">${sh?'Aura gezeigt':'Aura verborgen'}</b></div>
@@ -1677,6 +1686,11 @@ const dzFrozen4=(r,s)=>s==='a'?(r.b_aura&&+r.a_kk<+r.b_kk*.9):(r.a_aura&&+r.b_kk
  if(a==='auraoff4'){if(!F)return;cls('aura','on',false);cls('ayoW','hidden',true);S.aura='hide';freezeFx4('foeW',false);F.stun=0;blog('<b>Ayo verbirgt seine Aura.</b> Der Gegner kann sich wieder bewegen.');sfx('click');drawActs();return}
  if(a==='dzaura'){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();dzRpc('gf_duel_aura',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:DZ.id,p_on:x==='1'}).then(r=>{r=dzRow(r);if(DZ){DZ.req=false;if(r&&r.id)dzSync(r)}}).catch(e=>{if(DZ){DZ.req=false;dzBars()}toast(/owner/.test(String(e))?'Nur der Owner kann das (Owner-Panel einloggen)':/404|PGRST/.test(String(e))?'Arena-Update (arena2.sql) fehlt noch in Supabase':dzErr(e))});return}
  return o_act(a,x,y)}}
+
+/* ===== Update 5: weibliche Titel ===== */
+const FEMW=[[/ der Erfrorene/g,' die Erfrorene'],[/Der (Absolute|Ewige|Erwachte|Unermüdliche)/g,'Die $1'],[/Schwarzer Ritter(?!in)/g,'Schwarze Ritterin'],[/Gottgleicher Jäger(?!in)/g,'Gottgleiche Jägerin'],[/Herrscher des Winters/g,'Herrscherin des Winters'],[/(Wolfsjäger|Golembrecher|Hexentöter|Drachenbezwinger|Sturmbrecher|Kaiserbezwinger|Frostmonarch|Weltenmonarch)(?![a-zäöü])/g,'$1in']];
+function fem5(h){if(typeof h!=='string'||!S||!S.look||S.look.sex!=='f')return h;for(const [r,v] of FEMW)h=h.replace(r,v);return h}
+{const o_r=render;render=function(){const x=o_r();const w=$('who');if(w)w.textContent=fem5(w.textContent);return x}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
