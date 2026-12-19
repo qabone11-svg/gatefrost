@@ -85,7 +85,7 @@ h2{font-size:26px;margin:18px 0 4px}
 
 <style>
 body.th nav{bottom:60px}body.th #view{padding-bottom:170px}body.th .bt-bot{padding-bottom:72px}body.th #ob{padding-bottom:76px}body.th #toast{bottom:150px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:#0b1a2b;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#0b1a2b;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{background:none;border:0;font-size:10.5px;overflow:hidden;padding:4px 0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--acc)}
@@ -322,6 +322,10 @@ nav button.on{color:var(--acc)}
 #foeW.charging svg.fo{animation:chg2 .5s ease-in-out infinite alternate}
 @keyframes chg2{to{filter:drop-shadow(0 0 10px #ffd166) drop-shadow(0 0 22px #ff8a00) brightness(1.25)}}
 #foeW.pvp{width:30%;max-width:160px;right:10%}#foeW.pvp svg.sp{transform:scaleX(-1)}#foeW.pvp.back svg.sp{transform:none}#foeW.pvp svg.sp{filter:drop-shadow(0 0 1.2px #02050c) drop-shadow(2px -1px 4px #ff5a6e) drop-shadow(0 0 10px rgba(255,59,78,.45))}
+.subnav{display:flex;gap:6px;margin:4px 0 12px;position:sticky;top:0;z-index:3;padding:6px 0;background:linear-gradient(#050b14 70%,transparent)}
+.subnav button{flex:1;min-height:40px;font-weight:800}
+.subnav button.on{background:var(--acc);color:#04121e;border-color:var(--acc);box-shadow:0 0 14px rgba(92,214,255,.45)}
+.crk2{position:absolute;pointer-events:none;z-index:2;animation:ck2 .9s ease-out forwards}@keyframes ck2{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1)}70%{opacity:.9}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -739,12 +743,12 @@ function ayoSvg(pal,lk){const u=++UID,L=pal?{w:pal.w||'dolch',a:'none',face:!!pa
   <path d="M52 30q-4 1.5 -1 7.5l2.5 -.5z" fill="${SK1}"/>
   <path d="M60 27l9 -2.2M54.5 28l4 -.4" stroke="#1a1a24" stroke-width="1.8" stroke-linecap="round"/>
   <g class="a-eyes"><path d="M60.5 31.5l9.5 -1.9 -.9 4.2 -7.6 1Z" fill="#fff" stroke="none"/><path d="M64 30.9l4.6 -.9 -.6 3.6 -3.6 .5Z" fill="${eye}" stroke="none" style="filter:drop-shadow(0 0 2.5px ${eye})"/><path d="M54.5 32l4 -.3 -.3 2.4 -3.3 .2Z" fill="#fff" stroke="none"/><path d="M56 31.9l2 -.2 -.2 1.9 -1.6 .1Z" fill="${eye}" stroke="none"/>${pal?'':`<path d="M69 30.5Q80 27 90 30" stroke="${eye}" stroke-width="1.2" fill="none" opacity=".55" style="filter:drop-shadow(0 0 3px ${eye})"/>`}</g>
-  <path d="M70.5 34l2.6 3.2 -2.4 .6" fill="none" stroke="${SK1}" stroke-width="1"/><path d="M64.5 41.5h4.5" stroke="#7a4a36" stroke-width="1.2" stroke-linecap="round"/>`;
+  <path d="M70.5 34l2.6 3.2 -2.4 .6" fill="none" stroke="${SK1}" stroke-width="1"/><path d="M56 42Q61 47.5 67 46Q62 45 57.5 39.5Z" fill="#000" opacity=".13" stroke="none"/><ellipse cx="66.8" cy="38.8" rx="2.6" ry="1.1" fill="#ff8a8a" opacity=".1" stroke="none"/><path d="M63.8 41.3Q66.4 40.2 69.6 40.9" stroke="#5e2f24" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M64.6 41.6Q67 42.2 69.2 41.3" stroke="#c98478" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"/><path d="M65.2 43.2Q67 44 68.4 43.1" stroke="#9a5a4c" stroke-width=".7" fill="none" opacity=".7"/><circle cx="66.9" cy="31.6" r=".75" fill="#fff" stroke="none"/><circle cx="56.9" cy="32.6" r=".45" fill="#fff" stroke="none" opacity=".8"/>`;
  const hair=`<g class="a-hair" style="transform-origin:62px 26px"><defs><linearGradient id="hg${u}" x1="0" y1="1" x2="0" y2="0"><stop offset=".45" stop-color="${HC}"/><stop offset="1" stop-color="${TIP}"/></linearGradient></defs>
   <path d="M49 34Q44 12 62 8Q82 6 81 26L77 22 78 32 73 22Z" fill="${HC}"/>
   <path d="M48 30 40 18 50 22 46 8 56 15 58 2 64 13 72 1 72 14 84 6 79 18 90 16 80 26Q70 12 56 16Q50 20 50 30Z" fill="url(#hg${u})"/>
   <path d="M55 22 57 31 60 23 63 30 66 22 70 29 73 20Q66 14 56 17Z" fill="${HC}"/>
-  <path d="M60 10 66 4M70 9 76 5" stroke="${TIP}" stroke-width="1.2" opacity=".8"/></g>${L.crown?`<path d="M52 8 56 -2 60 6 64 -4 68 6 72 -2 76 8Z" fill="#ffd166" opacity=".95" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}`;
+  <path d="M60 10 66 4M70 9 76 5" stroke="${TIP}" stroke-width="1.2" opacity=".8"/><path d="M56 15Q65 9 75 14" stroke="#fff" stroke-width="1.4" fill="none" opacity=".22"/></g>${L.crown?`<path d="M52 8 56 -2 60 6 64 -4 68 6 72 -2 76 8Z" fill="#ffd166" opacity=".95" style="filter:drop-shadow(0 0 5px #ffd166)"/>`:''}`;
  const hood=`<path d="M44 38Q42 10 63 9Q84 10 82 38Q80 50 70 55H52Q44 50 44 38Z" fill="url(#ac${u})"/><path d="M52 30Q63 22 76 30V46Q65 54 54 46Z" fill="#03070e"/><path d="M44 38Q50 20 66 18" stroke="${TR}" stroke-width="1.4" fill="none" opacity=".6"/><g class="a-eyes"><path d="M60 37l7 -1 -.6 2.6 -5.6 .5Z" fill="${P.eye}" style="filter:drop-shadow(0 0 3px ${P.eye})" stroke="none"/><path d="M68.5 36l5 -.6 -.5 2.3 -4 .4Z" fill="${P.eye}" stroke="none"/></g>`;
  const head=L.face?face+hair:hood;
  const fx=pal?'':L.job==='necro'?`<g opacity=".7">${[0,1,2,3].map(i=>`<circle class="a-smoke" cx="${40+i*12}" cy="146" r="${6+i%2*3}" fill="#6d4bd1" style="animation-delay:-${i*.4}s"/>`).join('')}</g>`:L.job==='magier'?[0,1,2].map(i=>`<path class="a-crys" d="M${26+i*36} ${30+i%2*14}l4 -8 4 8 -4 8Z" fill="#bdf3ff" style="animation-delay:-${i*.5}s;filter:drop-shadow(0 0 4px #7fe6ff)"/>`).join(''):'';
@@ -803,14 +807,14 @@ function foeSvg(k,c){const u=++UID,f=`url(#eg${u})`,d=shade(c,.42),m=shade(c,.72
   +G('e-legb',96,102,`<path d="M90 98Q102 108 96 126L94 148H104L106 126Q110 108 102 96Z" fill="${m}"/><path d="M92 148h13l2 3H90z" fill="${claw}"/>`)
   +G('e-lega',50,102,`<path d="M48 98Q44 118 44 130L42 148H52L54 130Q58 114 60 100Z" fill="${m}"/><path d="M40 148h13l2 3H38z" fill="${claw}"/>`)
   +G('e-head',46,80,`<path d="M52 70Q40 58 22 62L6 72Q0 78 6 84L22 88Q32 96 46 92Q58 84 52 70Z" fill="${f}"/><path d="M8 72Q20 66 36 66" stroke="${hl}" stroke-width="2" fill="none" opacity=".6"/><path d="M36 64 36 42 48 64Z" fill="${f}"/><path d="M38 60 38 48 45 62Z" fill="${d}"/><path d="M18 70l10 -2" stroke="${d}" stroke-width="2.5" stroke-linecap="round"/>${EYE(19,74,10)}<path d="M2 73l5 -1.5 1 3.5 -5 1Z" fill="#111"/>`
-   +G('e-jaw',30,86,`<path d="M5 82Q16 92 34 92L32 100Q14 100 5 88Z" fill="${d}"/><path d="M8 83 10 88 12 84 14 89 16 84 18 89 20 85 22 89 24 85" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M8 82 10 92 12 83ZM24 84 26 94 28 85Z" fill="#fff"/>`));
+   +G('e-jaw',30,86,`<path d="M5 82Q16 92 34 92L32 100Q14 100 5 88Z" fill="${d}"/><path d="M8 85Q18 92 31 93L30 96Q16 95.5 8 88Z" fill="#7a1420" stroke="none"/><path d="M8 83 10 88 12 84 14 89 16 84 18 89 20 85 22 89 24 85" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M8 82 10 92 12 83ZM24 84 26 94 28 85Z" fill="#fff"/>`));
  else if(k==='spider')s=[0,1,2,3].map(i=>G('e-sleg',60+i*8,94,`<path d="M${60+i*8} 94 L${36+i*16} ${50+i*4} L${10+i*30} 150" fill="none" stroke="${i%2?m:d}" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${36+i*16}" cy="${50+i*4}" r="3" fill="${hl}"/><path d="M${10+i*30} 150l-3 2" stroke="${claw}" stroke-width="2"/>`)).join('')
   +`<ellipse cx="96" cy="94" rx="36" ry="27" fill="${f}"/><path d="M68 90Q96 70 126 88" stroke="${hl}" stroke-width="3" fill="none" opacity=".5"/>${[0,1,2].map(i=>`<path d="M${80+i*10} 80Q${84+i*10} 94 ${80+i*10} 108" stroke="${d}" stroke-width="3" fill="none"/>`).join('')}<path d="M92 84 102 94 92 104 82 94Z" fill="${e}" opacity=".9" style="filter:drop-shadow(0 0 4px ${e})"/>`
   +`<ellipse cx="54" cy="102" rx="22" ry="17" fill="${f}"/><path d="M38 96Q54 86 70 96" stroke="${hl}" stroke-width="2" fill="none" opacity=".5"/>`
   +G('e-head',52,102,[[38,96],[44,92],[50,95],[42,101],[48,100],[54,98]].map(([x,y],i)=>`<circle class="e-eye" cx="${x}" cy="${y}" r="${i<3?2.6:1.8}" fill="${e}"/>`).join('')+G('e-jaw',40,110,`<path d="M34 108Q28 118 32 124L36 114ZM44 110Q42 122 46 126L48 114Z" fill="${claw}"/>`));
  else if(k==='small')s=`<g>`+G('e-lega',56,116,`<path d="M52 114 48 136 46 148H56L58 136 60 116Z" fill="${d}"/><path d="M44 146h13l1 4H42z" fill="#3a2a1a"/>`)+G('e-legb',72,116,`<path d="M68 114 72 136 74 148H84L82 136 78 114Z" fill="${m}"/><path d="M72 146h13l2 4H72z" fill="#3a2a1a"/>`)
   +`<path d="M78 90Q90 98 88 112" stroke="${d}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M42 88Q60 76 80 86L84 118H38Z" fill="${f}"/><path d="M44 100Q60 94 78 100" stroke="${hl}" stroke-width="2" fill="none" opacity=".5"/><path d="M38 110H84L80 128 70 122 62 130 54 122 44 128Z" fill="#4a3020"/><path d="M40 112h42" stroke="#7a5230" stroke-width="3"/><circle cx="60" cy="112" r="3" fill="#c9a24a"/>`
-  +G('e-head',58,82,`<path d="M34 64Q34 40 56 38Q78 40 78 62Q76 80 58 84Q38 82 34 64Z" fill="${f}"/><path d="M36 58 6 40 30 66ZM76 56 104 38 80 66Z" fill="${f}"/><path d="M34 56 14 46 32 62Z" fill="${d}"/><path d="M40 52Q56 42 74 52" stroke="${d}" stroke-width="4" fill="none"/>${EYE(40,60,10).replace(e,'#ffd166')}${EYE(56,60,10).replace(e,'#ffd166')}<path d="M50 62 38 74 52 72Z" fill="${d}"/>`+G('e-jaw',56,74,`<path d="M42 74Q56 84 70 74L68 80Q56 88 44 80Z" fill="#2a0a0a"/><path d="M44 75 46 80 49 76 51 81 54 76 57 81 60 76 63 80 66 76" stroke="#fff" stroke-width="1.5" fill="none"/>`))
+  +G('e-head',58,82,`<path d="M34 64Q34 40 56 38Q78 40 78 62Q76 80 58 84Q38 82 34 64Z" fill="${f}"/><path d="M36 58 6 40 30 66ZM76 56 104 38 80 66Z" fill="${f}"/><path d="M34 56 14 46 32 62Z" fill="${d}"/><path d="M40 52Q56 42 74 52" stroke="${d}" stroke-width="4" fill="none"/>${EYE(40,60,10).replace(e,'#ffd166')}${EYE(56,60,10).replace(e,'#ffd166')}<path d="M50 62 38 74 52 72Z" fill="${d}"/>`+G('e-jaw',56,74,`<path d="M42 74Q56 84 70 74L68 80Q56 88 44 80Z" fill="#2a0a0a"/><path d="M49 81Q56 78 63 81Q56 86 49 81Z" fill="#c0404a" stroke="none"/><path d="M44 75 46 80 49 76 51 81 54 76 57 81 60 76 63 80 66 76" stroke="#fff" stroke-width="1.5" fill="none"/>`))
   +G('e-arm',46,90,`<path d="M46 90Q36 98 30 104" stroke="${f}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M30 104 16 66" stroke="#5a3a20" stroke-width="7" stroke-linecap="round"/><path d="M8 66Q16 50 26 64Q20 74 12 72Z" fill="#6b4426"/><path d="M10 60l-4 -2M16 56l0 -4M22 60l4 -2" stroke="#cfd8e3" stroke-width="2"/>`)+`</g>`;
  else if(k==='knight')s=G('e-cape',74,54,`<path d="M56 54H94L112 136 100 132 96 142 84 134 76 144 66 134 48 138Z" fill="#2a0a14"/><path d="M62 60 56 130M90 60 104 128" stroke="#4a1424" stroke-width="2"/>`)
   +G('e-lega',62,106,`<path d="M56 104 54 132 52 148H66L68 130 70 106Z" fill="#3a4658"/><path d="M52 118h16v8H52z" fill="#a9b6c6"/><path d="M50 145h18l2 5H48z" fill="#2a3240"/>`)+G('e-legb',80,106,`<path d="M76 104 80 130 82 148H96L92 128 88 104Z" fill="#2a3442"/><path d="M80 118h14v8H80z" fill="#8d9aab"/><path d="M80 145h18l2 5H80z" fill="#1e2632"/>`)
@@ -824,7 +828,7 @@ function foeSvg(k,c){const u=++UID,f=`url(#eg${u})`,d=shade(c,.42),m=shade(c,.72
   +G('e-legb',102,110,`<path d="M96 106Q108 118 104 132L102 148H114L116 130Q118 114 108 104Z" fill="${d}"/><path d="M100 148l-4 3M106 148l0 4M112 148l4 3" stroke="${claw}" stroke-width="2"/>`)
   +`<ellipse cx="86" cy="100" rx="34" ry="22" fill="${f}"/><path d="M58 108Q86 128 116 110" stroke="#ffe3a6" stroke-width="7" opacity=".55" fill="none"/>${[0,1,2,3].map(i=>`<path d="M${64+i*12} 112l6 6" stroke="#c9a86a" stroke-width="1.5" opacity=".7"/>`).join('')}<path d="M60 92Q86 74 116 88" stroke="${hl}" stroke-width="3" fill="none" opacity=".5"/>${[0,1,2,3,4].map(i=>`<path d="M${64+i*10} 84l4 -8 3 8Z" fill="${hl}"/>`).join('')}`
   +G('e-lega',72,110,`<path d="M66 106Q62 124 64 134L62 148H74L76 132Q80 118 78 106Z" fill="${m}"/><path d="M60 148l-4 3M66 148l0 4M72 148l4 3" stroke="${claw}" stroke-width="2"/>`)
-  +G('e-head',64,94,`<path d="M66 96Q50 64 38 50L28 58Q42 72 52 104Z" fill="${f}"/>${[0,1,2].map(i=>`<path d="M${56-i*6} ${80-i*10}l6 -4 0 7Z" fill="${hl}"/>`).join('')}<path d="M4 46 28 34 44 44 42 58 18 62Z" fill="${f}"/><path d="M8 46Q24 38 40 44" stroke="${hl}" stroke-width="2" fill="none" opacity=".6"/><path d="M32 36 40 12 44 40ZM38 40 52 24 46 44Z" fill="${bone}"/>${EYE(22,44,10)}<path d="M4 46l4 1" stroke="#111" stroke-width="2"/>`+G('e-jaw',34,56,`<path d="M8 56H38L32 66 14 64Z" fill="${d}"/><path d="M12 57 14 61 16 57 18 61 20 57 22 61 24 57" stroke="#fff" stroke-width="1.4" fill="none"/>`))
+  +G('e-head',64,94,`<path d="M66 96Q50 64 38 50L28 58Q42 72 52 104Z" fill="${f}"/>${[0,1,2].map(i=>`<path d="M${56-i*6} ${80-i*10}l6 -4 0 7Z" fill="${hl}"/>`).join('')}<path d="M4 46 28 34 44 44 42 58 18 62Z" fill="${f}"/><path d="M8 46Q24 38 40 44" stroke="${hl}" stroke-width="2" fill="none" opacity=".6"/><path d="M32 36 40 12 44 40ZM38 40 52 24 46 44Z" fill="${bone}"/>${EYE(22,44,10)}<path d="M4 46l4 1" stroke="#111" stroke-width="2"/>`+G('e-jaw',34,56,`<path d="M8 56H38L32 66 14 64Z" fill="${d}"/><path d="M11 57.5H35L30.5 62 15.5 61Z" fill="#ff6a1a" opacity=".6" stroke="none" style="filter:drop-shadow(0 0 3px #ff6a1a)"/><path d="M12 57 14 61 16 57 18 61 20 57 22 61 24 57" stroke="#fff" stroke-width="1.4" fill="none"/>`))
   +G('e-wing',78,76,`<path d="M78 76 86 12 100 36 118 22 114 58 128 56 98 90Z" fill="${f}" opacity=".95"/><path d="M86 14 92 80M100 36 96 84M118 24 102 86M128 56 100 88" stroke="${d}" stroke-width="2"/><path d="M84 30 92 40M100 48 108 54" stroke="${hl}" stroke-width="1.2" opacity=".6"/>`);
  else if(k==='caster')s=G('e-cape',70,46,`<path d="M70 40 108 146 98 142 92 150 84 142 76 150 70 142 62 150 54 142 46 150 40 142 32 146Z" fill="${f}"/><path d="M70 58 90 146H50Z" fill="${d}"/><path d="M70 44 84 146M70 44 56 146" stroke="${hl}" stroke-width="1.5" opacity=".35"/><path d="M34 140H106" stroke="#ffd166" stroke-width="2.5"/><path d="M58 70 82 70 80 76 60 76Z" fill="#ffd166" opacity=".8"/>`)
   +G('e-head',70,46,`<path d="M50 50Q70 4 90 50L86 68H54Z" fill="${d}"/><path d="M52 48Q70 14 88 48" stroke="${hl}" stroke-width="2" fill="none" opacity=".45"/><path d="M58 48Q70 30 82 48L80 62H60Z" fill="#06020f"/>${EYE(61,51,8)}${EYE(72,51,8)}<path d="M64 60h12" stroke="${e}" stroke-width="1" opacity=".6"/>`)
@@ -832,7 +836,7 @@ function foeSvg(k,c){const u=++UID,f=`url(#eg${u})`,d=shade(c,.42),m=shade(c,.72
  else s=G('e-legb',84,116,`<path d="M76 112 80 136 80 148H98L96 134 94 112Z" fill="${d}"/><path d="M78 146h22l2 4H76z" fill="#2a1a10"/>`)+G('e-lega',52,116,`<path d="M44 112 40 134 40 148H58L60 134 64 112Z" fill="${m}"/><path d="M38 146h22l1 4H36z" fill="#2a1a10"/>`)
   +G('e-arm',106,60,`<path d="M106 58Q126 76 122 106" stroke="${d}" stroke-width="18" stroke-linecap="round" fill="none"/><path d="M114 88h16v10h-16z" fill="#5d6a7a"/><circle cx="122" cy="112" r="12" fill="${d}"/>`)
   +`<path d="M26 60Q70 26 114 60L118 120Q70 136 22 120Z" fill="${f}"/><path d="M36 54Q70 34 104 54" stroke="${hl}" stroke-width="4" fill="none" opacity=".45"/><path d="M34 98Q70 112 106 98L110 120Q70 132 28 120Z" fill="${d}" opacity=".6"/><path d="M56 70Q70 78 84 70M60 84Q70 90 80 84" stroke="${d}" stroke-width="2.5" fill="none"/><path d="M26 106H116V116H26Z" fill="#4a3020"/><path d="M64 104h14v14H64z" fill="#c9a24a"/><path d="M40 116 46 132 54 118 62 134 70 118 78 134 86 118 94 132 100 116Z" fill="#3a2418"/>`
-  +G('e-head',70,46,`<path d="M52 30Q70 12 88 30L90 54Q70 64 50 54Z" fill="${f}"/><path d="M52 36Q70 28 88 36L88 42Q70 36 52 42Z" fill="${d}"/>${EYE(56,44,9)}${EYE(72,44,9)}<path d="M54 30 42 12 58 26ZM86 30 98 12 82 26Z" fill="${bone}"/>`+G('e-jaw',70,54,`<path d="M58 54 56 44 62 52ZM82 54 84 44 78 52Z" fill="${claw}"/><path d="M60 56H80" stroke="#1a0a0a" stroke-width="2"/>`))
+  +G('e-head',70,46,`<path d="M52 30Q70 12 88 30L90 54Q70 64 50 54Z" fill="${f}"/><path d="M52 36Q70 28 88 36L88 42Q70 36 52 42Z" fill="${d}"/>${EYE(56,44,9)}${EYE(72,44,9)}<path d="M54 30 42 12 58 26ZM86 30 98 12 82 26Z" fill="${bone}"/>`+G('e-jaw',70,54,`<path d="M57 52Q70 47 83 52Q81 63 70 65Q59 63 57 52Z" fill="#1a0306"/><path d="M62 60.5Q70 57 78 60.5Q74 64 70 64.3Q66 64 62 60.5Z" fill="#b8323e"/><path d="M66 60.5Q70 59 74 60.5" stroke="#7a1420" stroke-width=".8" fill="none"/><path d="M58.5 52.3 60.5 56 62.4 52 64.4 56.4 66.4 51.6 68.4 56.6 70.4 51.5 72.4 56.6 74.4 51.6 76.4 56.4 78.4 52 80.3 56 82 52.4Q70 49 58.5 52.3Z" fill="#efe8d6"/><path d="M61 61.5 63 58.8 65 62.6 67 59.4 69 63.2 71 59.4 73 63.2 75 59.2 77 62.4 79 59.5Q70 66 61 61.5Z" fill="#e2d9c2" opacity=".9"/><path d="M58 54 55 42 62 52ZM82 54 85 42 78 52Z" fill="${claw}"/>`))
   +`<path d="M32 56 22 38 42 52ZM108 56 118 38 98 52Z" fill="#d5dde8"/>`+G('e-arm',34,64,`<path d="M34 62Q12 80 14 110" stroke="${f}" stroke-width="20" stroke-linecap="round" fill="none"/><path d="M6 90h16v10H6z" fill="#8d9aab"/><path d="M8 92l-6 -3M8 98l-6 3" stroke="#cfd8e3" stroke-width="2.5"/><circle cx="14" cy="114" r="14" fill="${f}"/><path d="M6 110h16" stroke="${d}" stroke-width="2"/>`);
  return `<svg class="sp fo${k==='caster'?' float':''}" viewBox="0 0 140 160" aria-hidden="true"><defs><linearGradient id="eg${u}" x1=".1" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${shade(c,1.4)}"/><stop offset=".35" stop-color="${shade(c,1.05)}"/><stop offset=".8" stop-color="${shade(c,.62)}"/><stop offset="1" stop-color="${shade(c,.42)}"/></linearGradient></defs><ellipse cx="72" cy="152" rx="46" ry="5" fill="#000" opacity=".4" stroke="none"/><g class="e-all" style="transform-origin:70px 150px">${s}<ellipse cx="60" cy="62" rx="30" ry="14" fill="#fff" opacity=".09" stroke="none"/></g></svg>`}
 const THEME={ice:['linear-gradient(#06101d,#1d4369)','#2b5c88','pt','#5cd6ff'],red:['linear-gradient(#170206,#5a0d16)','#4a0d14','pt up','#ff3b4e'],tower:['linear-gradient(#140603,#4a1d0a)','#3a1406','pt up','#ff8a3d'],story:['linear-gradient(#0a0618,#2d1b4e)','#22163d','pt mote','#b48cff'],break:['linear-gradient(#0b1626,#3a2a1a)','#2a2a33','pt up','#ff9f43'],double:['linear-gradient(#070604,#3a3020)','#2a2418','pt gold','#ffd166']};
@@ -1327,12 +1331,12 @@ function vOffline(){const sp=shPow(),ok=GATES.filter(g=>!g.el&&S.rank>=g.rank&&s
 function vShadow(){if(!S.job)return vOffline()+`<h2>Schattenarmee</h2><div class="card"><p>Noch versiegelt.</p><p class="mut">Schliesse die Job-Wechsel-Quest ab (ab Level 15), um Schatten zu erwecken. Du bist Level ${S.lvl}.</p>${S.sh.length?'<p class="mut">Deine bisherigen Schatten kämpfen weiter mit.</p>':''}</div>`;
  const C=S.sh.filter(z=>z.cmd),N=S.sh.filter(z=>!z.cmd);
  return vOffline()+`<h2>Kommandanten</h2><p class="mut">${C.length}/5 · Entstehen aus Bossen (Rangprüfungen, rote Gates, Turm-Bosse). Entwickeln sich bei Lv 10, 20 und 30. Bonus: +${Math.round(cmdBonus()*100)}% Siegchance</p><div class="card">${C.length?[...C].sort((a,b)=>shP(b)-shP(a)).map(z=>`<div class="sh">${shIcon(5000)}<div><b style="color:var(--gold)">${z.n}</b> <span class="mut">· ${STG[stage(z)]} · Lv ${z.lv}</span><p class="mut">Früher: ${z.orig} · Fähigkeit: ${z.ab} (+${2+stage(z)}% Siegchance)</p><div class="bar" style="margin:4px 0"><i style="width:${z.lv>=30?100:z.xp/(40*z.lv**1.5)*100}%;background:var(--gold)"></i></div></div><b style="color:var(--mana)">+${fmt(shP(z))}</b></div>`).join(''):'<p class="mut">Noch keine Kommandanten. Besiege einen Boss und sag „Erhebe dich.“</p>'}</div>
- <h2>Schattenarmee</h2><p class="mut">${N.length}/12 Schatten · +${fmt(shPow())} Kampfkraft · Schatten bekommen bei jedem Sieg Erfahrung</p><div class="card">${N.length?[...N].sort((a,b)=>shP(b)-shP(a)).map(z=>`<div class="sh">${shIcon(shP(z))}<div><b>${z.n} · Lv ${z.lv}</b><p class="mut">${grade(shP(z))}</p><div class="bar" style="margin:4px 0"><i style="width:${z.lv>=30?100:z.xp/(40*z.lv**1.5)*100}%;background:var(--mana)"></i></div></div><b style="color:var(--mana)">+${shP(z)}</b></div>`).join(''):'<p class="mut">Noch keine Schatten. Gewinne ein Gate und sag „Erhebe dich.“</p>'}</div>`}
+ <h2>Schattenarmee</h2><p class="mut">${N.length}/12 Schatten · +${fmt(shPow())} Kampfkraft · Schatten bekommen bei jedem Sieg Erfahrung</p><div class="card">${N.length?[...N].sort((a,b)=>shP(b)-shP(a)).map(z=>`<div class="sh">${shIcon(shP(z))}<div><b>${z.n}${fuStars(z)} · Lv ${z.lv}</b><p class="mut">${grade(shP(z))}</p><div class="bar" style="margin:4px 0"><i style="width:${z.lv>=30?100:z.xp/(40*z.lv**1.5)*100}%;background:var(--mana)"></i></div></div><b style="color:var(--mana)">+${shP(z)}</b></div>`).join(''):'<p class="mut">Noch keine Schatten. Gewinne ein Gate und sag „Erhebe dich.“</p>'}</div>`}
 
 function render(){const r=RANKS[S.rank];$('who').textContent=`${PN()}${S.reb?' ✦'+S.reb:''} · Lv ${S.lvl} · Rang ${r.n} · KK ${fmt(power())}`;
  $('view').innerHTML=nm(vBreak()+vSQ()+{home:vHome,ayo:vAyo,skills:vSkills,gates:vGates,quest:vQuest,hunter:vHunter,inv:vInv,shadow:vShadow}[S.tab]());
  const dotSk=SK.some(k=>S.sk[k.id]&&((S.sk[k.id]<10&&S.skp>=S.sk[k.id])||(S.sk[k.id]>=10&&EVOREQ[ske(k.id)]&&S.skp>=EVOREQ[ske(k.id)].sp&&S.res.gold>=EVOREQ[ske(k.id)].g&&S.lvl>=EVOREQ[ske(k.id)].lv)));
- const dot={ayo:S.sp||(S.lvl>=15&&!S.job)||(S.job&&JQ[jt()+1]&&S.lvl>=JQ[jt()+1].lv),skills:dotSk,quest:S.q.tasks.every(t=>t.cur>=t.m)||!S.day.done||(STORY[S.story]&&reqOk(STORY[S.story].req)),hunter:S.inv.sig||S.inv.gsig};
+ const dot={ayo:S.sp||(S.lvl>=15&&!S.job)||(S.job&&JQ[jt()+1]&&S.lvl>=JQ[jt()+1].lv),skills:dotSk,quest:S.q.tasks.every(t=>t.cur>=t.m)||!S.day.done||(STORY[S.story]&&reqOk(STORY[S.story].req)),hunter:S.inv.sig||S.inv.gsig};dot.ayo=dot.ayo||dot.skills||dot.quest;DOT2=dot;
  $('nav').innerHTML=nm(TABS.map(([k,n,d])=>`<button class="${S.tab===k?'on':''}" data-a="tab:${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${n}${dot[k]?' •':''}</button>`).join(''));
  sndBtns();upd()}
 function upd(){for(const k in RN)$('r-'+k).textContent=fmt(S.res[k]);
@@ -1577,6 +1581,67 @@ async function dzDo(a,x){
 setInterval(()=>{if(document.hidden||!S||!S.intro||!dzOk())return;DZtick++;
  const fast=DZ||Date.now()-DZhot<130000||DZROWS.some(r=>r.status==='invited'),arena=S.tab==='gates';
  if(fast||(arena&&DZtick%2===0)||DZtick%8===0)dzPoll();if(DZ&&!DZ.anim)dzBars()},1600);
+
+/* ===== Update 3: Menü, Schatten-Verschmelzung, Sounds, Effekte ===== */
+/* --- Skills + Quest im Charakter-Menü --- */
+let DOT2={};
+for(const k of ['skills','quest']){const i=TABS.findIndex(t=>t[0]===k);if(i>=0)TABS.splice(i,1)}
+{const o_r=render;render=function(){if(S.tab==='skills'||S.tab==='quest'){S.sub=S.tab;S.tab='ayo'}return o_r()}}
+{const o_va=vAyo;vAyo=function(){const sb=S.sub||'status';
+ const nav=`<div class="subnav">${[['status',PN()],['skills','Skills'+(DOT2.skills?' •':'')],['quest','Quest'+(DOT2.quest?' •':'')]].map(([k,n])=>`<button class="${sb===k?'on':''}" data-a="sub:${k}">${n}</button>`).join('')}</div>`;
+ return nav+(sb==='skills'?vSkills():sb==='quest'?vQuest():o_va())}}
+/* --- Schatten verschmelzen --- */
+const FUMAX=5,fuStars=z=>z.fu?' <span style="color:var(--gold)">'+'★'.repeat(z.fu)+'</span>':'';
+function fuGroups(){const m=new Map();S.sh.filter(z=>!z.cmd).forEach(z=>{const k=z.n+'|'+(z.fu||0);if(!m.has(k))m.set(k,[]);m.get(k).push(z)});return [...m.values()].filter(g=>g.length>=2&&(g[0].fu||0)<FUMAX)}
+function fuse(key){const g=fuGroups().find(g=>g[0].n+'|'+(g[0].fu||0)===key);if(!g)return;const [a,b]=[...g].sort((x,y)=>shP(y)-shP(x));const before=shP(a)+shP(b);
+ const z={n:a.n,bp:Math.round((a.bp+b.bp)*1.35),lv:Math.max(a.lv,b.lv),xp:a.lv>=b.lv?a.xp:b.xp,fu:(a.fu||0)+1,id:Date.now()};
+ S.sh=S.sh.filter(x=>x!==a&&x!==b);S.sh.push(z);save();sfx('fuse');
+ sys('SCHATTEN-VERSCHMELZUNG',`<p style="text-align:center">Zwei <b>${a.n}</b> verschmelzen zu einem einzigen, mächtigeren Schatten.</p><p style="text-align:center;font-size:20px"><b style="color:var(--mana)">${z.n}</b>${fuStars(z)}</p><p style="text-align:center">Kampfkraft <b>${fmt(before)}</b> → <b style="color:var(--gold)">${fmt(shP(z))}</b></p><p class="mut" style="text-align:center">Ein Platz in deiner Armee ist wieder frei.</p>`,null,'lvl');render()}
+function vFuse(){const G=fuGroups();return `<h2>Verschmelzen</h2><p class="mut">Zwei gleiche Schatten (gleicher Name, gleiche Sterne) verschmelzen zu einem stärkeren mit +1 ★. Der neue Schatten hat 135% der gemeinsamen Grundkraft, und ein Platz wird frei. Maximal ${FUMAX} ★.</p><div class="card">${G.length?G.map(g=>{const a=g[0],f=a.fu||0;const tmp={...a,bp:Math.round((g[0].bp+g[1].bp)*1.35),lv:Math.max(g[0].lv,g[1].lv),fu:f+1};
+  return `<div class="it"><div><b>${a.n}</b>${fuStars(a)} <span class="mut">× ${g.length}</span><p class="mut">→ ${a.n} ${'★'.repeat(f+1)} · +${fmt(shP(tmp))} KK</p></div><button class="pri" data-a="fuse:${encodeURIComponent(a.n+'|'+f)}">Verschmelzen</button></div>`}).join(''):'<p class="mut">Gerade hast du keine zwei gleichen Schatten. Erwecke mehr Schatten mit „Erhebe dich.“</p>'}</div>`}
+{const o_vs=vShadow;vShadow=function(){let h=o_vs();if(!S.job)return h;const i=h.lastIndexOf('<h2>Schattenarmee</h2>');return i<0?h:h.slice(0,i)+vFuse()+h.slice(i)}}
+/* --- Neue Sounds --- */
+function growl(t,f,dur,vol,rate,f2,lp){const a=AC,o=a.createOscillator(),o2=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
+ o.type='sawtooth';o2.type='square';o.frequency.setValueAtTime(f,t);o2.frequency.setValueAtTime(f*1.01,t);if(f2){o.frequency.exponentialRampToValueAtTime(f2,t+dur);o2.frequency.exponentialRampToValueAtTime(f2*1.01,t+dur)}
+ fl.type='lowpass';fl.frequency.setValueAtTime(lp||900,t);fl.Q.value=4;lfo.frequency.value=rate||28;lg.gain.value=vol*.6;lfo.connect(lg);lg.connect(g.gain);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.06);g.gain.setValueAtTime(vol,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(FX);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+dur+.05)})}
+const VOICE={beast:'v_beast',dragon:'v_dragon',brute:'v_brute',spider:'v_spider',caster:'v_caster',small:'v_small',knight:'v_knight'};
+{const o_sfx=sfx;sfx=function(k){if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;switch(k){
+ case'swish':noise(t,.2,.22,FX,'bandpass',500,4200);noise(t+.02,.14,.1,FX,'highpass',3000,8000);break;
+ case'thud':tone(90,t,.18,'sine',.35,FX,40);noise(t,.08,.25,FX,'lowpass',900,200);break;
+ case'clang':tone(2350,t,.35,'triangle',.06,FX);tone(3170,t,.25,'sine',.04,FX);noise(t,.05,.15,FX,'highpass',4000);break;
+ case'crit':tone(70,t,.5,'sine',.45,FX,28);noise(t,.35,.35,FX,'lowpass',2500,120);tone(1600,t,.3,'triangle',.07,FX,2400);break;
+ case'magic':[84,88,91,96].forEach((m,i)=>tone(mf(m),t+i*.05,.5,'sine',.06,FX));noise(t,.6,.08,FX,'highpass',5000,9000);break;
+ case'shield':tone(520,t,.5,'sine',.12,FX,780);tone(1040,t,.4,'triangle',.05,FX);break;
+ case'step':noise(t,.06,.12,FX,'lowpass',600,150);break;
+ case'fuse':tone(55,t,1.6,'sawtooth',.2,FX,220,700);noise(t,1.4,.15,FX,'bandpass',200,5000);[69,72,76,81].forEach((m,i)=>tone(mf(m),t+.9+i*.08,.8,'triangle',.1,FX));break;
+ case'v_beast':growl(t,95,.75,.28,32,70,700);noise(t,.6,.12,FX,'bandpass',500,300);break;
+ case'v_dragon':growl(t,150,1.5,.32,22,55,1100);noise(t,1.3,.2,FX,'lowpass',1800,300);break;
+ case'v_brute':growl(t,75,.6,.32,18,55,500);tone(60,t,.4,'sine',.2,FX,40);break;
+ case'v_spider':noise(t,.7,.16,FX,'highpass',3500,6000);for(let i=0;i<6;i++)noise(t+i*.07,.02,.2,FX,'bandpass',2500);break;
+ case'v_caster':growl(t,220,1,.12,7,160,1600);tone(mf(63),t,.9,'sine',.07,FX,mf(58));tone(mf(70),t+.1,.8,'sine',.05,FX,mf(64));break;
+ case'v_small':growl(t,330,.35,.16,40,520,2200);growl(t+.3,380,.25,.12,45,300,2200);break;
+ case'v_knight':tone(110,t,.5,'sawtooth',.12,FX,80,600);noise(t,.1,.2,FX,'highpass',3000);tone(2100,t,.3,'triangle',.05,FX);break;
+ case'v_die':growl(t,180,1.1,.24,12,45,900);break;
+ default:return o_sfx(k)}}}
+const voice=(kind,boss)=>{sfx(VOICE[kind]||'v_brute');if(boss)setTimeout(()=>sfx('v_dragon'),180)};
+/* --- Sounds an die Kampf-Effekte koppeln --- */
+{const o_sl=slashFx;slashFx=function(col,x2,tg){sfx('swish');if(Math.random()<.5)setTimeout(()=>sfx('clang'),40);return o_sl(col,x2,tg)}}
+{const o_hl=hitLight;hitLight=function(who,col){sfx('thud');return o_hl(who,col)}}
+{const o_mc=mcirc2;mcirc2=function(c){sfx('magic');return o_mc(c)}}
+{const o_fi=fight;fight=function(title,lines,rec,done,o){const r=o_fi(title,lines,rec,done,o);const kind=F&&F.kind,boss=F&&F.boss;
+ for(let i=0;i<5;i++)setTimeout(()=>F&&sfx('step'),120+i*140);setTimeout(()=>{if(F)voice(kind,boss)},o&&o.boss?650:820);return r}}
+{const o_ft=foeTurn;foeTurn=async function(){if(F&&!F.stun&&Math.random()<.75)voice(F.kind,false);return o_ft()}}
+{const o_af=after;after=function(){if(F&&F.eHp<=0&&!F.p2&&!F._die){F._die=1;setTimeout(()=>sfx('v_die'),80)}return o_af()}}
+/* --- Bodenrisse bei schweren Treffern --- */
+function cracks2(){const fx=$('fx');if(!fx||!$('foeW')||RM2)return;const f=rel('foeW'),W=f.w*1.6,e=document.createElement('div');e.className='crk2';
+ e.style.cssText=`left:${f.x-W/2}px;top:${f.y+f.w*.52-W*.18}px;width:${W}px;height:${W*.36}px`;let d='';
+ for(let i=0;i<9;i++){const a=Math.PI*(i/8),l=40+Math.random()*55;let x=100,y=40,p=`M100 40`;for(let s=1;s<=3;s++){x=100+Math.cos(a)*l*s/3*(i%2?1:-1)+(Math.random()-.5)*10;y=40+Math.sin(a)*l*.35*s/3*(Math.random()<.5?1:-1);p+=`L${x.toFixed(1)} ${y.toFixed(1)}`}d+=p}
+ e.innerHTML=`<svg viewBox="0 0 200 80" width="100%" height="100%" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#e9fbff" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 4px #7fe6ff)"/><path d="${d}" fill="none" stroke="#0a1220" stroke-width="1"/></svg>`;fx.appendChild(e);setTimeout(()=>e.remove(),900);
+ emit(f.x,f.y+f.w*.5,{n:18,k:'shard',c:'#cfe8f5',spd:5,r:2.4,g:.25,ang:-1.57,spread:1.6,jx:f.w*.6,life:30})}
+{const o_imp=impact;impact=function(){sfx('crit');cracks2();return o_imp()}}
+{const o_act=act;act=function(a,x,y){if(a==='sub'){S.sub=x;render();try{scrollTo(0,0)}catch(e){}return}if(a==='fuse'){fuse(decodeURIComponent(x));return}return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
