@@ -1679,8 +1679,8 @@ const dzFrozen4=(r,s)=>s==='a'?(r.b_aura&&+r.a_kk<+r.b_kk*.9):(r.a_aura&&+r.b_kk
  if(isOwner4()&&OSEC4()){const on=!!r[m+'_aura'];a.insertAdjacentHTML('beforeend',`<button class="aub" data-a="dzaura:${on?0:1}" style="grid-column:1/-1" ${DZ.anim||DZ.req?'disabled':''}>👑 Aura ${on?'ausschalten':'zeigen'}${on?(opF?' · Gegner gelähmt':' · Gegner zu stark'):''}</button>`)}}}
 {const o_an=dzAnim;dzAnim=async function(e,r){const me=dzLow(e.by)===dzLow(S.name),name=me?S.name:dzOppName(r);
  if(e.act==='frozen'){blog(`${dzN(name)} ist vom Aura-Druck gelähmt und kann sich nicht bewegen!`);const id=me?'ayoW':'foeW';if($(id)){const p=rel(id);ringFx(p.x,p.y+p.w*.45,'#7fe6ff',p.w*1.2,22)}await wait(350);return}
- if(e.act==='aura_on'){const id=me?'ayoW':'foeW';if($(id)){const p=rel(id);emit(p.x,p.y+p.w*.3,{n:40,k:'flame',c:'#2a8dff',spd:2.5,r:10,g:-.1,ang:-1.57,spread:1.6,jx:p.w*.5});ringFx(p.x,p.y,'#7fe6ff',p.w*2.2,32);shake();sfx('arise')}blog(`<b style="color:var(--acc)">${dzN(name)} entfesselt seine Aura!</b>`);await wait(500);return}
- if(e.act==='aura_off'){blog(`${dzN(name)} verbirgt seine Aura wieder.`);await wait(200);return}
+ if(e.act==='aura_on'){const id=me?'ayoW':'foeW';if($(id)){const p=rel(id);emit(p.x,p.y+p.w*.3,{n:40,k:'flame',c:'#2a8dff',spd:2.5,r:10,g:-.1,ang:-1.57,spread:1.6,jx:p.w*.5});ringFx(p.x,p.y,'#7fe6ff',p.w*2.2,32);shake();sfx('arise')}blog(`<b style="color:var(--acc)">${dzN(name)} entfesselt die Aura!</b>`);await wait(500);return}
+ if(e.act==='aura_off'){blog(`${dzN(name)} verbirgt die Aura wieder.`);await wait(200);return}
  return o_an(e,r)}}
 {const o_act=act;act=function(a,x,y){
  if(a==='auraoff4'){if(!F)return;cls('aura','on',false);cls('ayoW','hidden',true);S.aura='hide';freezeFx4('foeW',false);F.stun=0;blog('<b>Ayo verbirgt seine Aura.</b> Der Gegner kann sich wieder bewegen.');sfx('click');drawActs();return}
@@ -1688,7 +1688,7 @@ const dzFrozen4=(r,s)=>s==='a'?(r.b_aura&&+r.a_kk<+r.b_kk*.9):(r.a_aura&&+r.b_kk
  return o_act(a,x,y)}}
 
 /* ===== Update 5: weibliche Titel ===== */
-const FEMW=[[/ der Erfrorene/g,' die Erfrorene'],[/Der (Absolute|Ewige|Erwachte|Unermüdliche)/g,'Die $1'],[/Schwarzer Ritter(?!in)/g,'Schwarze Ritterin'],[/Gottgleicher Jäger(?!in)/g,'Gottgleiche Jägerin'],[/Herrscher des Winters/g,'Herrscherin des Winters'],[/(Wolfsjäger|Golembrecher|Hexentöter|Drachenbezwinger|Sturmbrecher|Kaiserbezwinger|Frostmonarch|Weltenmonarch)(?![a-zäöü])/g,'$1in']];
+const FEMW=[[/ der Erfrorene/g,' die Erfrorene'],[/Der (Absolute|Ewige|Erwachte|Unermüdliche)/g,'Die $1'],[/Schwarzer Ritter(?!in)/g,'Schwarze Ritterin'],[/Gottgleicher Jäger(?!in)/g,'Gottgleiche Jägerin'],[/Herrscher des Winters/g,'Herrscherin des Winters'],[/seines Golds/g,'ihres Golds'],[/schleppt er sich/g,'schleppt sie sich'],[/entfesselt seine Aura/g,'entfesselt ihre Aura'],[/verbirgt seine Aura/g,'verbirgt ihre Aura'],[/am Bett seiner Mutter/g,'am Bett ihrer Mutter'],[/hinter ihm erheben sich seine Schatten/g,'hinter ihr erheben sich ihre Schatten'],[/mit einem seiner Schatten/g,'mit einer ihrer Schatten'],[/jetzt sein Held/g,'jetzt seine Heldin'],[/schliesst sich hinter ihm/g,'schliesst sich hinter ihr'],[/Hitze schlägt ihm entgegen/g,'Hitze schlägt ihr entgegen'],[/Sein eigenes Spiegelbild grinst ihn an/g,'Ihr eigenes Spiegelbild grinst sie an'],[/öffnet sich nur für ihn/g,'öffnet sich nur für sie'],[/Retter von/g,'Retterin von'],[/Monarch aller Pfade/g,'Monarchin aller Pfade'],[/(Wolfsjäger|Golembrecher|Hexentöter|Drachenbezwinger|Sturmbrecher|Kaiserbezwinger|Frostmonarch|Weltenmonarch)(?![a-zäöü])/g,'$1in']];
 function fem5(h){if(typeof h!=='string'||!S||!S.look||S.look.sex!=='f')return h;for(const [r,v] of FEMW)h=h.replace(r,v);return h}
 {const o_r=render;render=function(){const x=o_r();const w=$('who');if(w)w.textContent=fem5(w.textContent);return x}}
 
