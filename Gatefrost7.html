@@ -326,6 +326,11 @@ nav button.on{color:var(--acc)}
 .subnav button{flex:1;min-height:40px;font-weight:800}
 .subnav button.on{background:var(--acc);color:#04121e;border-color:var(--acc);box-shadow:0 0 14px rgba(92,214,255,.45)}
 .crk2{position:absolute;pointer-events:none;z-index:2;animation:ck2 .9s ease-out forwards}@keyframes ck2{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1)}70%{opacity:.9}100%{opacity:0}}
+.frozen2 svg.sp,.frozen2 svg.sp *{animation-play-state:paused!important}
+#foeW.frozen2 svg.fo,#foeW.pvp.frozen2 svg.sp,#ayoW.frozen2 svg.sp{filter:saturate(.35) brightness(.8) drop-shadow(0 0 3px #bff4ff) drop-shadow(0 0 12px #2a8dff)!important}
+.frozen2{animation:shiv2 .09s linear infinite}@keyframes shiv2{50%{margin-left:1.5px}}
+.frozen2::before{content:'';position:absolute;left:-8%;right:-8%;bottom:-3%;height:16%;border-radius:50%;border:2px solid rgba(127,230,255,.8);box-shadow:0 0 14px #2a8dff,inset 0 0 10px #2a8dff;animation:frz2 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes frz2{50%{transform:scale(1.12);opacity:.55}}
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <script>
@@ -1642,6 +1647,36 @@ function cracks2(){const fx=$('fx');if(!fx||!$('foeW')||RM2)return;const f=rel('
  emit(f.x,f.y+f.w*.5,{n:18,k:'shard',c:'#cfe8f5',spd:5,r:2.4,g:.25,ang:-1.57,spread:1.6,jx:f.w*.6,life:30})}
 {const o_imp=impact;impact=function(){sfx('crit');cracks2();return o_imp()}}
 {const o_act=act;act=function(a,x,y){if(a==='sub'){S.sub=x;render();try{scrollTo(0,0)}catch(e){}return}if(a==='fuse'){fuse(decodeURIComponent(x));return}return o_act(a,x,y)}}
+
+/* ===== Update 4: Owner-Aura-Druck (Gegner gelähmt) ===== */
+const isOwner4=()=>isOwnerName();
+const auraIsOn4=()=>!!($('aura')&&$('aura').classList.contains('on'));
+const ownerFreeze4=()=>!!(F&&isOwner4()&&auraIsOn4()&&F.rec<=power()*.9);
+function freezeFx4(id,on){const w=$(id);if(!w)return;const was=w.classList.contains('frozen2');w.classList.toggle('frozen2',!!on);
+ if(on&&!was){const p=rel(id);waveFx();ringFx(p.x,p.y+p.w*.45,'#7fe6ff',p.w*1.5,30);emit(p.x,p.y-p.w*.6,{n:26,k:'spark',c:'#9fe9ff',spd:6,r:1.6,ang:1.57,spread:.6,jx:p.w*.8,g:.3});sfx('arise');
+  const fx=$('fx');if(fx){const e=document.createElement('div');e.className='ovl';e.style.cssText=`left:${p.l-6}px;top:${p.y+p.w*.35}px;width:${p.w+12}px;height:14px;background:repeating-linear-gradient(115deg,transparent 0 8px,rgba(160,230,255,.85) 8px 10px);filter:drop-shadow(0 0 4px #7fe6ff);animation:tint 1s ease-out forwards`;fx.appendChild(e);setTimeout(()=>e.remove(),1000)}}}
+/* Gate- und Boss-Kämpfe */
+{const o_ft=foeTurn;foeTurn=async function(){if(ownerFreeze4()){F.stun=Math.max(F.stun||0,1);F.charge=false;freezeFx4('foeW',true)}else freezeFx4('foeW',false);return o_ft()}}
+{const o_da=drawActs;drawActs=function(){o_da();if(!F||!$('acts')||!isOwner4()||!auraIsOn4())return;const fr=F.rec<=power()*.9;
+ $('acts').insertAdjacentHTML('beforeend',`<button class="aub" data-a="auraoff4" style="grid-column:1/-1">👑 Aura ausschalten${fr?' · Gegner ist gelähmt':' · Gegner ist zu stark zum Lähmen'}</button>`);btUpd();const b=$('acts').querySelector('[data-a="auraoff4"]');if(b)b.disabled=false}}
+{const o_bu=btUpd;btUpd=function(){o_bu();if(F&&!DZ)freezeFx4('foeW',ownerFreeze4())}}
+/* Arena */
+const OSEC4=()=>{try{return localStorage.getItem(OKEY)||''}catch(e){return ''}};
+const dzFrozen4=(r,s)=>s==='a'?(r.b_aura&&+r.a_kk<+r.b_kk*.9):(r.a_aura&&+r.b_kk<+r.a_kk*.9);
+{const o_db=dzBars;dzBars=function(){o_db();if(!DZ)return;const r=DZ.r,m=dzSide(r),o=dzO(r),meF=dzFrozen4(r,m),opF=dzFrozen4(r,o);
+ freezeFx4('foeW',opF);freezeFx4('ayoW',meF);{const fw=$('foeW'),oa=fw&&fw.querySelector('.oaura4');if(fw&&r[o+'_aura']&&!oa)fw.insertAdjacentHTML('afterbegin',auraSvg().replace('id="aura"','').replace('class="aura"','class="aura on oaura4"'));else if(oa&&!r[o+'_aura'])oa.remove()}if(DZ.auraShown!==!!r[m+'_aura']){DZ.auraShown=!!r[m+'_aura'];cls('aura','on',DZ.auraShown)}
+ const st=$('dzst');if(st&&r.status==='active'){if(meF)st.innerHTML='<b style="color:#7fe6ff">Du bist vom Aura-Druck gelähmt!</b>';else if(opF&&dzLow(r.turn)===dzLow(S.name))st.innerHTML='<b style="color:var(--ok)">Du bist am Zug!</b> <span class="mut">Gegner gelähmt</span>'}
+ const a=$('acts');if(!a||r.status!=='active')return;if(meF)a.querySelectorAll('[data-a^="dzact:"]').forEach(b=>{if(b.dataset.a!=='dzact:timeout')b.disabled=true});
+ if(isOwner4()&&OSEC4()){const on=!!r[m+'_aura'];a.insertAdjacentHTML('beforeend',`<button class="aub" data-a="dzaura:${on?0:1}" style="grid-column:1/-1" ${DZ.anim||DZ.req?'disabled':''}>👑 Aura ${on?'ausschalten':'zeigen'}${on?(opF?' · Gegner gelähmt':' · Gegner zu stark'):''}</button>`)}}}
+{const o_an=dzAnim;dzAnim=async function(e,r){const me=dzLow(e.by)===dzLow(S.name),name=me?S.name:dzOppName(r);
+ if(e.act==='frozen'){blog(`${dzN(name)} ist vom Aura-Druck gelähmt und kann sich nicht bewegen!`);const id=me?'ayoW':'foeW';if($(id)){const p=rel(id);ringFx(p.x,p.y+p.w*.45,'#7fe6ff',p.w*1.2,22)}await wait(350);return}
+ if(e.act==='aura_on'){const id=me?'ayoW':'foeW';if($(id)){const p=rel(id);emit(p.x,p.y+p.w*.3,{n:40,k:'flame',c:'#2a8dff',spd:2.5,r:10,g:-.1,ang:-1.57,spread:1.6,jx:p.w*.5});ringFx(p.x,p.y,'#7fe6ff',p.w*2.2,32);shake();sfx('arise')}blog(`<b style="color:var(--acc)">${dzN(name)} entfesselt seine Aura!</b>`);await wait(500);return}
+ if(e.act==='aura_off'){blog(`${dzN(name)} verbirgt seine Aura wieder.`);await wait(200);return}
+ return o_an(e,r)}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='auraoff4'){if(!F)return;cls('aura','on',false);cls('ayoW','hidden',true);S.aura='hide';freezeFx4('foeW',false);F.stun=0;blog('<b>Ayo verbirgt seine Aura.</b> Der Gegner kann sich wieder bewegen.');sfx('click');drawActs();return}
+ if(a==='dzaura'){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();dzRpc('gf_duel_aura',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:DZ.id,p_on:x==='1'}).then(r=>{r=dzRow(r);if(DZ){DZ.req=false;if(r&&r.id)dzSync(r)}}).catch(e=>{if(DZ){DZ.req=false;dzBars()}toast(/owner/.test(String(e))?'Nur der Owner kann das (Owner-Panel einloggen)':/404|PGRST/.test(String(e))?'Arena-Update (arena2.sql) fehlt noch in Supabase':dzErr(e))});return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
