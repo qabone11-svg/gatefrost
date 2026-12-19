@@ -2068,6 +2068,28 @@ const shape15=L=>{const h=+(L&&L.hgt)||1,w=+(L&&L.wid)||1;return h===1&&w===1?''
 {const o_ob=onboard;onboard=function(st){o_ob(st);if(st!==3||!OB)return;const sx=document.querySelector('#ob .sexb');if(!sx)return;
  const row=(lbl,k,arr,cur)=>`<p>${lbl}</p><div class="btns sexb rc15">${arr.map(([v,n])=>`<button data-a="obset:${k}:${v}" class="${String(cur)===String(v)?'pri':''}">${n}</button>`).join('')}</div>`;
  sx.insertAdjacentHTML('afterend',row('Volk','race',RACES15,OB.race||'mensch')+row('Größe','hgt',HGT15,OB.hgt||1)+row('Statur','wid',WID15,OB.wid||1)+((OB.race||'mensch')!=='mensch'?'<p class="mut" style="font-size:12px">Für dieses Volk gibt es (noch) kein Artwork. In den Menüs siehst du deine gezeichnete Figur.</p>':''))}}
+/* ===== Update 16: Gilden-Verwaltung robuster ===== */
+let GADMERR=null;
+const gErr16=e=>{const m=String(e&&e.message||e||'');if(/abort/i.test(m))return 'Server antwortet nicht (Supabase pausiert?)';if(/Failed to fetch|Load failed|NetworkError/i.test(m))return 'Keine Internetverbindung';if(/PGRST202|Could not find the function|404/.test(m))return 'gilde.sql fehlt in Supabase';const j=m.match(/"message":"([^"]+)"/);return (j?j[1]:m).slice(0,120)};
+{const o_gl=gLoad;gLoad=async function(){await o_gl();if(!isLeader11()){GADMERR=null;return}
+ try{const r=await dzRpc('gf_guild_admin',{p_name:S.name,p_pin:S.pin});GADMERR=r?null:'Server sagt: du bist nicht Anführer dieser Gilde';if(r)GADM=r}catch(e){GADMERR=gErr16(e)}
+ if(S.tab==='hunter')render()}}
+{const o_v=vGAdm11;vGAdm11=function(){
+ if(S.gld&&GINFO&&!isLeader11())return `<div class="card"><h3>👑 Gilden-Verwaltung</h3><p class="mut">Nur der Anführer <b>${escH(GINFO.leader||'?')}</b> kann Anfragen annehmen, Mitglieder rauswerfen und die Gilde öffnen/schliessen.</p></div>`;
+ if(isLeader11()&&!GADM&&GADMERR)return `<div class="card" style="border-color:var(--bad)"><h3>👑 Gilden-Verwaltung</h3><p>⚠️ ${escH(GADMERR)}</p><div class="btns"><button class="pri" data-a="gadm16">🔄 Nochmal laden</button></div></div>`;
+ return o_v()}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='gadm16'){GADMERR=null;toast('Lädt …');gLoad();return}
+ if(a==='gman'){if(CURM&&/rauswerfen/i.test(CURM.t))nextM();const t=y?decodeURIComponent(y):'';
+  if(GADM){if(x==='open'||x==='close')GADM.open=x==='open';if(x==='accept'||x==='decline')GADM.reqs=(GADM.reqs||[]).filter(q=>q.n!==t)}
+  if(x==='kick'&&GINFO)GINFO.members=(GINFO.members||[]).filter(m=>m.n!==t);
+  if(x==='accept'&&GINFO&&!(GINFO.members||[]).some(m=>m.n===t))(GINFO.members=GINFO.members||[]).push({n:t,l:1,r:'E',t:new Date().toISOString()});
+  render();
+  dzRpc('gf_guild_manage',{p_name:S.name,p_pin:S.pin,p_act:x,p_target:t}).then(r=>{
+   toast(r==='ok'?({accept:t+' ist jetzt in deiner Gilde',decline:'Anfrage abgelehnt',kick:t+' wurde rausgeworfen',open:'Gilde ist jetzt offen',close:'Beitritt nur noch mit Anfrage'}[x]):({notleader:'Nur der Anführer kann das',full:'Die Gilde ist voll',inguild:t+' ist schon in einer anderen Gilde',self:'Du kannst dich nicht selbst rauswerfen'}[r]||GERR[r]||('Fehlgeschlagen: '+r)));GLIST=null;gLoad()})
+  .catch(e=>{toast('⚠️ '+gErr16(e));GLIST=null;gLoad()});return}
+ return o_act(a,x,y)}}
+
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
