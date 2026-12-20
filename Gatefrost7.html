@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=36;
+const GF_VER=37;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1429,7 +1429,7 @@ function vAyo(){const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 
 function vSkills(){return `<h2>Skills</h2><div class="card sysq"><div class="row"><span>Skillpunkte: <b style="color:var(--gold)">${S.skp}</b></span><span class="mut">+1 pro Level</span></div>
  <div class="bar mp"><i id="mpb"></i></div><p class="mut">MP <span id="mpt"></span> · Setze aktive Skills im Kampf ein, um die Siegchance zu erhöhen.</p></div>
- <div class="card">${SK.map(k=>{const l=S.sk[k.id];if(k.og&&!l)return '';if(!l)return `<div class="skl lock"><b>${k.n}</b><p class="mut">${k.rb?'Nur durch das '+(k.rb+1)+'. Erwachen':k.gift?'Legendäre Belohnung aus dem Doppel-Dungeon':'Freischaltung ab Level '+k.lv}</p></div>`;
+ <div class="card">${SK.map(k=>{const l=S.sk[k.id];if(k.og&&!l)return '';if(!l)return `<div class="skl lock"><b>${k.n}</b><p class="mut">${k.rb?'Nur durch das '+(k.rb+1)+'. Erwachen':k.sssk?'⚜️ Nur für Spieler mit dem legendären Rang SSS':k.gift?'Legendäre Belohnung aus dem Doppel-Dungeon':'Freischaltung ab Level '+k.lv}</p></div>`;
  const ev=ske(k.id),nx=EVOREQ[ev];return `<div class="skl"><div class="row"><b style="color:var(--acc)">${skN(k)} · Lv ${l}</b><span class="mut">${'★'.repeat(ev)}${ev?' · ':''}${k.pas?'Passiv':k.mp+' MP'}</span></div><p class="mut">${k.d}${ev?` Erweckt: ${ev}/3 (+${ev*50}% Wirkung).`:''}</p>
  ${k.rb?`<p style="color:#d38bff">${k.pas?'Wirkt einmal pro Kampf':k.id==='absol'?'Sofortiger Tod oder 50% der Boss-HP':'Schaden ×'+(SKX[k.id][0]*(1+(l-1)*.08)).toFixed(1)}</p>`:''}<p ${k.rb?'hidden':''}>${k.pas?'Kampfkraft':'Siegchance'} <b>+${Math.round(skB(k)*100)}%</b>${l<10?` <span class="mut">(nächste Stufe +${Math.round((skB(k)+k.bl*evoM(k.id))*100)}%)</span>`:''}</p>
  ${k.rb&&k.pas?'':l<10?`<div class="btns"><button data-a="skup:${k.id}" ${S.skp>=l?'':'disabled'}>Verbessern · ${l} Skillpunkt${l>1?'e':''}</button></div>`:nx&&EVO[k.id]?`<div class="card" style="margin:8px 0 0;border-color:var(--gold)"><b style="color:var(--gold)">Erweckung ${ev+1}: ${EVO[k.id][ev+1]}</b><p class="mut">+50% Wirkung, Skill startet wieder bei Lv 1 und kann neu bis 10 gelevelt werden. Kosten: ${nx.sp} Skillpunkte · ${fmt(nx.g)} Gold · ab Level ${nx.lv}</p><div class="btns"><button class="pri" data-a="skevo:${k.id}" style="background:var(--gold);border-color:var(--gold)" ${S.skp>=nx.sp&&S.res.gold>=nx.g&&S.lvl>=nx.lv?'':'disabled'}>Erwecken</button></div></div>`:'<p class="done">Höchste Erweckung erreicht</p>'}</div>`}).join('')}</div>`}
@@ -2442,7 +2442,7 @@ const sssTry26=()=>S.sssDay===gDay();
   p2:{mon:'Der Weltenmonarch (Erwacht)',rec:Math.round(rec*1.4),col:'#ff3b4e'},
   lines:['Das System schweigt. Dann öffnet sich ein goldenes Fenster:','[Legendäre Prüfung: Nur die Stärksten überleben.]','Der Weltenmonarch steigt von seinem Thron aus Eis herab.','„Viele kamen hierher. Keiner ging als Legende.“'],
   lose:'<b>Die Legende muss warten.</b> Der Weltenmonarch war zu stark. Morgen darfst du es erneut versuchen.',
-  win(){S.rank=7;addL(`<b style="color:var(--gold)">LEGENDÄRER RANG SSS!</b><br>Titel erhalten: <b>„${r.t}“</b>`);S.res.mana+=5000;loot(rec*3,rec*5);sssAnnounce26();$('mf').innerHTML=`<button class="pri" data-a="close">Weiter</button>`}});
+  win(){S.rank=7;S.sk.sss=S.sk.sss||1;addL(`<b style="color:var(--gold)">LEGENDÄRER RANG SSS!</b><br>Titel erhalten: <b>„${r.t}“</b>`);S.res.mana+=5000;loot(rec*3,rec*5);sssAnnounce26();$('mf').innerHTML=`<button class="pri" data-a="close">Weiter</button>`}});
  if(go){S.sssDay=gDay();save()}}}
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{const r=RANKS[S.rank+1],b=document.querySelector('#view [data-a="exam"]');
  if(r&&r.sss&&b){const ok1=S.lvl>=SSSREQ.lv,ok2=(S.tower||1)>SSSREQ.tower,ok3=!sssTry26();
@@ -2639,6 +2639,30 @@ setInterval(()=>{if(seeAll33())return;try{document.querySelectorAll('#bt .bt-top
 function sssGuild34(){try{if(S.tab!=='hunter'||S.hsub!=='gilde'||!S.gld||!GINFO)return;const sss=new Set((GINFO.members||[]).filter(m=>String(m.r||'')==='SSS').map(m=>String(m.n)));if(!sss.size)return;
  document.querySelectorAll('#view .it').forEach(it=>{const b=it.querySelector('b');if(!b)return;const n=b.textContent.trim();if(!sss.has(n)||it.classList.contains('sss34'))return;it.classList.add('sss34');b.insertAdjacentHTML('afterend','<span class="sssb34">⚜️ SSS</span>')})}catch(e){}}
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);sssGuild34();return x}}
+
+/* ===== Update 35: Legendäre SSS-Fähigkeit + wichtige Mitteilung ===== */
+SK.splice(SK.findIndex(k=>k.id==='domaene')+1,0,{id:'sss',n:'Urteil der Legende',lv:99999,gift:1,sssk:1,mp:80,b:.9,bl:.04,d:'Einzigartig für Rang SSS: Eine Krone aus goldenem Eis stürzt auf den Gegner. Gewaltiger Schaden, der Gegner ist 2 Runden eingefroren und du heilst 25% HP.'});
+SKM.sss=SK.find(k=>k.id==='sss');SKX.sss=[14,5,'cast'];ULT.sss='#ffd166';
+SKS30.sss=t=>{[523,659,784,1047].forEach((f,i)=>{tone(f,t+i*.11,.5,'sawtooth',.09,FX,f,2600);tone(f*2,t+i*.11,.45,'triangle',.06,FX)});tone(1047,t+.5,1,'triangle',.14,FX,1047);tone(1568,t+.5,1,'sine',.1,FX);noise(t+.45,.9,.35,FX,'highpass',5000,9000)};
+SKV31.sss=()=>{const f=fp31();v31('inset:0;background:radial-gradient(circle at 70% 55%,rgba(255,230,140,.6),rgba(255,209,102,.15) 40%,transparent 70%);animation:v31fade 1.2s forwards',1250);
+ for(let i=0;i<12;i++)v31(`left:${f.x}px;top:${f.y}px;width:6px;height:${f.w*2.6}px;margin-left:-3px;background:linear-gradient(#fff,#ffd166,transparent);transform-origin:top center;transform:rotate(${i*30}deg);opacity:.85;animation:v31fade 1s ease-out forwards`,1050);
+ v31(`left:${f.x-30}px;top:${f.y-f.w*1.4}px;font-size:60px;animation:v31fall .5s ease-in forwards`,600,'👑');setTimeout(()=>{try{shake();impact()}catch(e){}emit(f.x,f.y,{n:70,k:'shard',c:'#fff3c0',spd:7,r:4})},450)};
+{const o_b=bAct;bAct=async function(x){const go=x==='sss'&&F&&!F.busy&&S.sk.sss&&S.mp>=SKM.sss.mp&&!(F.cd.sss>0);const r=await o_b.apply(this,arguments);
+ if(go&&F){F.stun=Math.max(F.stun||0,2);const hl=Math.round(maxHp()*.25);S.hp=Math.min(maxHp(),S.hp+hl);try{pop('+'+hl,'ayo','heal')}catch(e){}blog('<b style="color:#ffd166">Urteil der Legende!</b> Der Gegner ist 2 Runden eingefroren.');btUpd()}return r}}
+/* --- Wichtige Mitteilung an alle (einmal, 15 Sekunden) --- */
+const ANN35='sss-info-1';
+function annShow35(){if(localStorage.getItem('gfAnn')===ANN35||!S||!S.intro)return;localStorage.setItem('gfAnn',ANN35);
+ const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99997;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,6,14,.8);opacity:0;transition:opacity .5s';
+ d.innerHTML=`<div style="max-width:420px;width:100%;padding:24px 18px 18px;border-radius:20px;border:2px solid #ff6b78;background:linear-gradient(170deg,rgba(40,10,22,.97),rgba(16,12,36,.97));box-shadow:0 0 36px rgba(255,107,120,.45);color:#fff;text-align:center">
+ <div style="display:inline-block;padding:3px 12px;border-radius:8px;background:#ff3b4e;color:#fff;font-weight:900;letter-spacing:3px;font-size:13px">⚠️ WICHTIG</div>
+ <div style="font-size:22px;font-weight:900;margin:12px 0 8px">Der legendäre Rang <span style="color:#ffd166">SSS</span></div>
+ <p style="margin:0 0 8px;font-size:15px;line-height:1.5">Der <b style="color:#ffd166">SSS-Rang</b> ist der schwierigste Rang in Gatefrost. Wer ihn erreicht, gehört zu den <b>allerstärksten Spielern</b>.</p>
+ <p style="margin:0 0 8px;font-size:15px;line-height:1.5">Jeder SSS-Spieler bekommt eine <b style="color:#ffd166">einzigartige Fähigkeit</b>, die sonst niemand hat.</p>
+ <p style="margin:10px 0 0;font-size:17px;font-weight:900;color:#6ef0b0">Also gebt euch Mühe! 💪</p>
+ <div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:14px;overflow:hidden"><i class="b" style="display:block;height:100%;width:100%;background:#ff6b78;transition:width 15s linear"></i></div></div>`;
+ document.body.appendChild(d);try{sfx('alarm')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';const b=d.querySelector('.b');if(b)b.style.width='0%'}));
+ setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),600)},15000)}
+setTimeout(()=>{if(!document.getElementById('bn22')&&!document.querySelector('.sss26'))annShow35();else setTimeout(annShow35,12000)},4500);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
