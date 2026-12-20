@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=35;
+const GF_VER=36;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2631,6 +2631,14 @@ function hideLv33(root){if(seeAll33()||!root)return;try{root.querySelectorAll('p
 {const o_s=vSeason24;vSeason24=function(){const h=o_s.apply(this,arguments);return seeAll33()?h:h.replace(/<span class="mut">Lv \d+<\/span>/g,'')}}
 {const o_sys=sys;sys=function(t,body,btns,snd){if(!seeAll33()&&typeof body==='string'&&/Live-Duell/.test(body))body=body.replace(/KK [0-9.,]+[a-zA-Z]* · /,'');return o_sys.call(this,t,body,btns,snd)}}
 setInterval(()=>{if(seeAll33())return;try{document.querySelectorAll('#bt .bt-top span.mut').forEach(e=>{if(/^\s*·\s*KK /.test(e.textContent))e.remove()})}catch(e){}},700);
+
+/* ===== Update 34: SSS-Rang nur für die eigene Gilde sichtbar (goldene Umrandung) ===== */
+{const st=document.createElement('style');st.textContent=`.sss34{border:2px solid #ffd166!important;border-radius:12px;padding:8px 10px!important;margin:6px 0;background:linear-gradient(90deg,rgba(255,209,102,.16),rgba(255,209,102,.03))!important;box-shadow:0 0 16px rgba(255,209,102,.45),inset 0 0 12px rgba(255,209,102,.15);animation:sss34g 2.4s ease-in-out infinite}
+@keyframes sss34g{0%,100%{box-shadow:0 0 12px rgba(255,209,102,.35),inset 0 0 10px rgba(255,209,102,.12)}50%{box-shadow:0 0 22px rgba(255,209,102,.7),inset 0 0 16px rgba(255,209,102,.25)}}
+.sssb34{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:1px;color:#1a1200;background:linear-gradient(180deg,#fff3b0,#ffb84d);box-shadow:0 0 8px #ffd166;vertical-align:middle}`;document.head.appendChild(st)}
+function sssGuild34(){try{if(S.tab!=='hunter'||S.hsub!=='gilde'||!S.gld||!GINFO)return;const sss=new Set((GINFO.members||[]).filter(m=>String(m.r||'')==='SSS').map(m=>String(m.n)));if(!sss.size)return;
+ document.querySelectorAll('#view .it').forEach(it=>{const b=it.querySelector('b');if(!b)return;const n=b.textContent.trim();if(!sss.has(n)||it.classList.contains('sss34'))return;it.classList.add('sss34');b.insertAdjacentHTML('afterend','<span class="sssb34">⚜️ SSS</span>')})}catch(e){}}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);sssGuild34();return x}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
