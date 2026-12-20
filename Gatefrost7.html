@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=68;
+const GF_VER=69;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -683,7 +683,7 @@ const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
 const spPer=l=>5+Math.floor(l/20);
 const needB=()=>Math.floor(25*S.lvl**1.25);
-const need=()=>Math.floor(34*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1));
+const need=()=>Math.floor(34*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1)*(S.lvl>=250?1+((S.lvl-249)/12)**1.6:1));
 const stage=z=>Math.min(3,Math.floor(z.lv/10));
 const shP=x=>Math.round(x.bp*(1+.12*(x.lv-1))*(x.cmd?1+.3*stage(x):1)*jobF('sh'));
 const cmdBonus=()=>S.sh.filter(z=>z.cmd).reduce((a,z)=>a+.02+.01*stage(z),0);
@@ -1415,7 +1415,6 @@ function vAyo(){const r=RANKS[S.rank],nx=RANKS[S.rank+1];
  <p class="mut">Intelligenz erhöht MP und MP-Regeneration. Pro Level bekommst du jetzt ${spPer(S.lvl+1)} Punkte (alle 20 Level +1).</p></div>
  <div class="card"><h3>Rangprüfung</h3>${nx?`<p>Nächster Rang: <b style="color:var(--gold)">${nx.n}</b> · ab Level ${nx.lv}</p><p class="mut">Boss: ${nx.boss[0]} · empfohlene KK ${fmt(nx.boss[1])}${S.lvl>=nx.lv?` · Siegchance ${Math.round(chance(nx.boss[1])*100)}%`:''}</p>
  <div class="btns"><button class="pri" data-a="exam" data-fight="1" data-lock="${S.lvl>=nx.lv?0:1}">${S.lvl>=nx.lv?'Prüfung starten':'Noch Level '+nx.lv+' nötig'}</button></div>`:'<p class="done">Du hast den höchsten Rang erreicht.</p>'}</div>
- ${vReb()}
  <div class="card"><h3>Titel</h3><p class="mut">Ein ausgerüsteter Titel gibt dir einen Bonus.</p>${Object.entries(TITLES).map(([k,t])=>{const own=S.titles.includes(k);return `<div class="it" ${own?'':'style="opacity:.5"'}><div><b>${t.n}</b><p class="mut">${abTxt(t.t,t.v)} · ${own?'freigeschaltet':t.how}</p></div>${S.title===k?'<b class="done">Aktiv</b>':own?`<button data-a="title:${k}">Ausrüsten</button>`:''}</div>`}).join('')}</div>
  ${isOwnerName()?'<div class="card" style="border-color:var(--gold)"><div class="row"><h3>👑 Owner</h3><button class="pri" data-a="owner">Owner-Panel öffnen</button></div><p class="mut">Nachrichten & Geschenke an alle, Events starten, alle Spieler sehen.</p></div>':''}
  <div class="card"><h3>Online-Konto</h3>${S.sbOk&&validPin(S.pin)?`<p>Angemeldet als <b class="done">${PN()}</b>. Dein Spielstand wird online gesichert. <span class="mut">${SBST}</span></p><p class="mut">Backup-Code: Name + PIN. Damit lädst du deinen Spielstand auf jedem Handy.</p><div class="btns"><button data-a="sbnow">Jetzt sichern</button><button data-a="pinshow">PIN anzeigen</button></div>`:`<p class="mut">Wähle eine 4-stellige PIN, dann wird dein Spielstand online gesichert und du erscheinst in der Spielerliste.</p><div class="btns"><input id="setpin" maxlength="4" inputmode="numeric" placeholder="PIN" autocomplete="off" style="width:90px;font:600 16px 'Exo 2',sans-serif;background:#071423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px"><button class="pri" data-a="setpin">Online sichern</button></div>`}
@@ -1430,7 +1429,7 @@ function vAyo(){const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 
 function vSkills(){return `<h2>Skills</h2><div class="card sysq"><div class="row"><span>Skillpunkte: <b style="color:var(--gold)">${S.skp}</b></span><span class="mut">+1 pro Level</span></div>
  <div class="bar mp"><i id="mpb"></i></div><p class="mut">MP <span id="mpt"></span> · Setze aktive Skills im Kampf ein, um die Siegchance zu erhöhen.</p></div>
- <div class="card">${SK.map(k=>{const l=S.sk[k.id];if((k.og||k.sssk||k.x38)&&!l)return '';if(!l)return `<div class="skl lock"><b>${k.n}</b><p class="mut">${k.rb?'Nur durch das '+(k.rb+1)+'. Erwachen':k.gift?'Legendäre Belohnung aus dem Doppel-Dungeon':'Freischaltung ab Level '+k.lv}</p></div>`;
+ <div class="card">${SK.map(k=>{const l=S.sk[k.id];if((k.og||k.sssk||k.x38||k.rb)&&!l)return '';if(!l)return `<div class="skl lock"><b>${k.n}</b><p class="mut">${k.rb?'Nur durch das '+(k.rb+1)+'. Erwachen':k.gift?'Legendäre Belohnung aus dem Doppel-Dungeon':'Freischaltung ab Level '+k.lv}</p></div>`;
  const ev=ske(k.id),nx=EVOREQ[ev];return `<div class="skl"><div class="row"><b style="color:var(--acc)">${skN(k)} · Lv ${l}</b><span class="mut">${'★'.repeat(ev)}${ev?' · ':''}${k.pas?'Passiv':k.mp+' MP'}</span></div><p class="mut">${k.d}${ev?` Erweckt: ${ev}/3 (+${ev*50}% Wirkung).`:''}</p>
  ${k.rb?`<p style="color:#d38bff">${k.pas?'Wirkt einmal pro Kampf':k.id==='absol'?'Sofortiger Tod oder 50% der Boss-HP':'Schaden ×'+(SKX[k.id][0]*(1+(l-1)*.08)).toFixed(1)}</p>`:''}<p ${k.rb?'hidden':''}>${k.pas?'Kampfkraft':'Siegchance'} <b>+${Math.round(skB(k)*100)}%</b>${l<10?` <span class="mut">(nächste Stufe +${Math.round((skB(k)+k.bl*evoM(k.id))*100)}%)</span>`:''}</p>
  ${k.rb&&k.pas?'':l<10?`<div class="btns"><button data-a="skup:${k.id}" ${S.skp>=l?'':'disabled'}>Verbessern · ${l} Skillpunkt${l>1?'e':''}</button></div>`:nx&&EVO[k.id]?`<div class="card" style="margin:8px 0 0;border-color:var(--gold)"><b style="color:var(--gold)">Erweckung ${ev+1}: ${EVO[k.id][ev+1]}</b><p class="mut">+50% Wirkung, Skill startet wieder bei Lv 1 und kann neu bis 10 gelevelt werden. Kosten: ${nx.sp} Skillpunkte · ${fmt(nx.g)} Gold · ab Level ${nx.lv}</p><div class="btns"><button class="pri" data-a="skevo:${k.id}" style="background:var(--gold);border-color:var(--gold)" ${S.skp>=nx.sp&&S.res.gold>=nx.g&&S.lvl>=nx.lv?'':'disabled'}>Erwecken</button></div></div>`:'<p class="done">Höchste Erweckung erreicht</p>'}</div>`}).join('')}</div>`}
@@ -1614,7 +1613,7 @@ function act(a,x,y){switch(a){
  case'aura':if(S.lvl<10)return;S.aura=x==='show'?'show':'hide';sfx(x==='show'?'arise':'click');toast(x==='show'?'Aura gezeigt':'Aura verborgen');render();break;
  case'auto':S.set.auto=!S.set.auto;$('bauto')&&$('bauto').classList.toggle('pri',S.set.auto);toast(S.set.auto?'Auto-Kampf an':'Auto-Kampf aus');if(S.set.auto&&F&&!F.busy)autoAct();break;
  case'forge':{const id=S.eq[x];if(!id||!GEAR[id]||fgL(id)>=10)return;const c=fgCost(id);if(!afford(c))return;pay(c);if(Math.random()<fgChance(id)){S.fg[id]=fgL(id)+1;sfx('win');toast(`${GEAR[id].n} → +${S.fg[id]}`)}else{sfx('lose');toast('Schmieden fehlgeschlagen!')}render();break}
- case'rebask':if(S.lvl<REBREQ.lv||S.rank<REBREQ.rank)return;sys('ZWEITES ERWACHEN',`<p style="text-align:center">Level ${S.lvl} → <b>1</b> · Rang ${RANKS[S.rank].n} → <b>E</b></p><p class="mut" style="text-align:center">Alles andere bleibt. Bist du bereit?</p>`,[['Erwachen','reborn'],['Abbrechen','close']],'alarm');break;
+ case'rebask':return;sys('ZWEITES ERWACHEN',`<p style="text-align:center">Level ${S.lvl} → <b>1</b> · Rang ${RANKS[S.rank].n} → <b>E</b></p><p class="mut" style="text-align:center">Alles andere bleibt. Bist du bereit?</p>`,[['Erwachen','reborn'],['Abbrechen','close']],'alarm');break;
  case'reborn':{if(S.lvl<REBREQ.lv||S.rank<REBREQ.rank)return nextM();S.reb=(S.reb||0)+1;S.lvl=1;S.xp=0;S.rank=0;S.mp=maxMp();S.hp=maxHp();S.fat=0;nextM();
   sys('DAS SYSTEM ERWACHT',`<p style="text-align:center">[Der Spieler ist gestorben.]</p><p style="text-align:center">[Der Spieler ist wiedererwacht.]</p><p style="text-align:center"><b style="color:#d38bff;font-size:20px">${S.reb+1}. Erwachen abgeschlossen</b></p><p class="mut" style="text-align:center">Kampfkraft dauerhaft +${S.reb*25}%</p>`,null,'arise');unlockSkills();render();break}
  case'skevo':{const k=SKM[x],ev=ske(x),nx=EVOREQ[ev];if(!k||!nx||!EVO[x]||(S.sk[x]||0)<10||S.skp<nx.sp||S.res.gold<nx.g||S.lvl<nx.lv)return;S.skp-=nx.sp;S.res.gold-=nx.g;S.ske[x]=ev+1;S.sk[x]=1;sys('SKILL-ERWECKUNG',`<p style="text-align:center">${EVO[x][ev]} erwacht zu</p><p style="text-align:center"><b style="color:var(--gold);font-size:20px">${EVO[x][ev+1]}</b></p><p class="mut" style="text-align:center">+50% Wirkung · neue Stufen 1 bis 10 freigeschaltet</p>`,null,'arise');break}
@@ -2153,7 +2152,7 @@ setTimeout(()=>{try{if(isOwnerName()&&!S.ohNote&&localStorage.getItem('gfOhNote'
 const awReady20=x=>+x.lvl>=REBREQ.lv&&String(x.rank||'')===RANKS[REBREQ.rank].n;
 const awSelf20=()=>S.lvl>=REBREQ.lv&&S.rank>=REBREQ.rank;
 {const o_v=vOPL;vOPL=function(){const h=o_v.apply(this,arguments);if(!Array.isArray(OPL)||!OPL.length)return h;
- const rdy=OPL.filter(awReady20);if(!rdy.length)return h;
+ const rdy=[];if(!rdy.length)return h;
  return h+`<div class="card" style="border:2px solid #c77dff;box-shadow:0 0 18px rgba(199,125,255,.25);margin-top:8px"><h3 style="color:#d38bff">✦ Erwachen erzwingen</h3><p class="mut">Diese Spieler könnten erwachen (Level ${REBREQ.lv}+, Rang ${RANKS[REBREQ.rank].n}), haben es aber noch nicht gemacht.</p>`+
   rdy.map(x=>`<div class="it"><div><b>${escH(x.name)}</b><p class="mut">Lv ${+x.lvl} · ${escH(x.rank)}${x.reb?' · ✦'+(+x.reb):''}</p></div><button class="pri" data-a="oaw20:${encodeURIComponent(x.name)}" style="background:#c77dff;border-color:#c77dff">Erwachen lassen</button></div>`).join('')+'</div>'}}
 {const o_nm=nextM;nextM=function(){const m=MQ[0];if(m&&m.mid&&m.gift&&m.gift.awaken){m.t='✦ Befehl vom Owner';
