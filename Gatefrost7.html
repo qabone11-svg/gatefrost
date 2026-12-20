@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=51"></script>
+<script src="frost.js?v=52"></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=60;
+const GF_VER=61;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3334,16 +3334,16 @@ gfxApply54();
   const dark=ovl('position:absolute;inset:0;background:radial-gradient(circle at 60% 60%,rgba(120,0,20,.25),rgba(0,0,0,.85));opacity:0;transition:opacity .35s;z-index:5',5200);setTimeout(()=>dark&&(dark.style.opacity='1'),20);
   await cutIn('Ein-Schlag-Tod','#ff2440');if(!ok())return;
   /* 1. Verschwinden */
-  snd39.tp();tpFx39(src);if(me)window.GF_TPV=0;setW(null,'0');await wait(260);if(!ok())return;
+  snd39.tp();tpFx39(src);if(me)window.GF_TPV=0;else window.GF_TPEV=0;setW(null,'0');await wait(260);if(!ok())return;
   /* 2. Hinter dem Gegner auftauchen */
   const a=rel(src),t=rel(tgt),aw=$('arena').clientWidth||400;
   if(me){window.GF_TP='back';window.GF_TPV=1;const bx=Math.min(t.x+t.w*.05,aw-a.w*.95);setW(`translateX(${bx-a.l}px) scaleX(-1)`,'1')}
-  else{const bx=Math.max(a.w*.05,t.l-a.w*.6);setW(`translateX(${bx-a.l}px) scaleX(-1)`,'1')}
+  else{window.GF_TPE='back';window.GF_TPEV=1;const bx=Math.max(a.w*.05,t.l-a.w*.6);setW(`translateX(${bx-a.l}px) scaleX(-1)`,'1')}
   sw&&(sw.style.zIndex='1');snd39.tp();tpFx39(tgt,'#ff6b78');blog(`<b style="color:#ff2440">${dzN(name)} verschwindet…</b> und taucht hinter dem Gegner auf!`);
   try{cls(tgt,me?'ehit':'hurt')}catch(x){}await wait(520);if(!ok())return;
   /* 3. Wieder vor dem Gegner, mit Abstand */
-  snd39.tp();if(me)window.GF_TPV=0;setW(null,'0');await wait(220);if(!ok())return;
-  if(me){window.GF_TP='front';window.GF_TPV=1;setW(`translateX(${Math.max(0,(t.l-a.r)*.25)}px)`,'1')}else setW(`translateX(${-Math.max(0,(a.l-t.r)*.25)}px)`,'1');
+  snd39.tp();if(me)window.GF_TPV=0;else window.GF_TPEV=0;setW(null,'0');await wait(220);if(!ok())return;
+  if(me){window.GF_TP='front';window.GF_TPV=1;setW(`translateX(${Math.max(0,(t.l-a.r)*.25)}px)`,'1')}else{window.GF_TPE='front';window.GF_TPEV=1;setW(`translateX(${-Math.max(0,(a.l-t.r)*.25)}px)`,'1')}
   sw&&(sw.style.zIndex='');tpFx39(src);await wait(240);if(!ok())return;
   /* 4. Hand ausstrecken, Kugel laden */
   if(me){window.GF_NOWPN=true;window.frost?.act('cast',0,900)}else window.frost?.act('cast',1,900);try{cls(src,'cast')}catch(x){}snd39.charge();
@@ -3359,7 +3359,7 @@ gfxApply54();
   await ohBoom30(tgt,me?1:0);setTimeout(bigShake39,450);
   blog(`<b style="color:#ff2440">EIN-SCHLAG-TOD!</b> ${dzN(name)}s rote Blitzkugel schleudert ${me?'den Gegner':'dich'} in den Himmel!`);
   await wait(1500)}
- finally{if(me){window.GF_TP=null;window.GF_TPV=1;window.GF_NOWPN=false}if(sw){sw.style.transform='';sw.style.opacity='1';sw.style.zIndex=''}try{cls(src,'cast',false)}catch(x){}}}}
+ finally{if(me){window.GF_TP=null;window.GF_TPV=1;window.GF_NOWPN=false}else{window.GF_TPE=null;window.GF_TPEV=1}if(sw){sw.style.transform='';sw.style.opacity='1';sw.style.zIndex=''}try{cls(src,'cast',false)}catch(x){}}}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
