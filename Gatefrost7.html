@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=51;
+const GF_VER=52;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3022,7 +3022,7 @@ function outGive44(o,src){const W=wear44();if(!o||W.own.includes(o.id))return;W.
 setTimeout(outSync44,300);setInterval(outSync44,5000);
 
 /* ===== Update 45: Owner-Skill Aura-Druck ===== */
-let AD45=false;
+let AD45=false,AD45S=false;
 {const st=document.createElement('style');st.textContent=`.ad45{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at var(--ax,30%) 62%,rgba(255,40,40,.55),rgba(120,0,10,.75) 45%,rgba(25,0,0,.88) 80%);opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
 .ad45v{position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 90px 30px rgba(200,0,20,.75);animation:ad45p .9s ease-in-out infinite}
 @keyframes ad45p{0%,100%{opacity:.55}50%{opacity:1}}
@@ -3034,10 +3034,11 @@ const ad45snd={roar:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;t
  crush:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;noise(t,.35,.8,FX,'lowpass',1400,80);tone(70,t,.4,'sine',.6,FX,30);tone(140,t,.18,'square',.12,FX,60,700)}};
 {const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);const el=$('acts');if(!F||!el||!isOwnerName()||el.querySelector('[data-a="ba:aurad"]'))return;
  el.insertAdjacentHTML('beforeend','<button class="pri ad45btn" data-a="ba:aurad" style="grid-column:1/-1">👑 Aura-Druck</button>')}}
-{const o_bu=btUpd;btUpd=function(){o_bu.apply(this,arguments);const b=document.querySelector('[data-a="ba:aurad"]');if(b)b.disabled=!F||F.busy||AD45}}
+{const o_bu=btUpd;btUpd=function(){o_bu.apply(this,arguments);const b=document.querySelector('[data-a="ba:aurad"]');if(b){b.disabled=!F||(F.busy&&!AD45)||AD45S;b.textContent=AD45?'⛔ Aura ausschalten':'👑 Aura-Druck'}}}
 {const o_b=bAct;bAct=async function(x){
  if(x!=='aurad')return o_b.apply(this,arguments);
- if(!F||F.busy||AD45||!isOwnerName())return;AD45=true;F.busy=true;btUpd();const ar=$('arena');
+ if(AD45){AD45S=true;btUpd();return}
+ if(!F||F.busy||!isOwnerName())return;AD45=true;AD45S=false;F.busy=true;btUpd();const ar=$('arena');
  try{ad45snd.roar();window.GF_NOWPN=true;$('ayoW')&&$('ayoW').classList.add('nowpn');
   await cutIn('Aura-Druck','#ff2440');if(!F)return;
   const a=rel('ayoW');try{cls('aura','on',true);S.aura='show';cls('ayoW','hidden',false)}catch(e){}
@@ -3050,13 +3051,14 @@ const ad45snd={roar:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;t
   window.GF_PRESS=performance.now();$('foeW')&&$('foeW').classList.add('ad45press');ad45snd.crush();try{shake();impact()}catch(e){}
   {const f=rel('foeW');try{ringFx(f.x,f.y+f.w*.5,'#ff3b4e',f.w*2.2,24);emit(f.x,f.y+f.w*.5,{n:36,k:'smoke',c:'#c9b8b0',spd:3,r:9,g:-.01,ang:-1.57,spread:3})}catch(e){}}
   F.stun=99;blog(`<b style="color:#ff3b4e">AURA-DRUCK!</b> ${F.mon} wird zu Boden gedrückt und kann nicht mehr aufstehen!`);
-  while(F&&F.eHp>0){await wait(1000);if(!F)break;const d=Math.max(1,Math.ceil(F.eMax*.25));F.eHp-=d;ad45snd.crush();try{pop('-25% '+fmt(d),'foe','crit');sparks('foeW','#ff3b4e',14);cls('foeW','ehit');shake();const f=rel('foeW');ringFx(f.x,f.y+f.w*.5,'#ff2440',f.w*1.6,18)}catch(e){}blog(`Der Aura-Druck zerquetscht ${F.mon}: <b style="color:#ff3b4e">${fmt(d)}</b> Schaden`);btUpd()}
-  clearInterval(smoke);if(!F)return;F.p2=null;F.stun=0;
-  setTimeout(()=>{ov.style.opacity='0';vg.remove();setTimeout(()=>ov.remove(),700)},500);
-  await wait(400);if(!F)return;after()}
- finally{AD45=false;window.GF_NOWPN=false;window.GF_PRESS=0;const w=$('ayoW');w&&w.classList.remove('nowpn');const fw=$('foeW');fw&&fw.classList.remove('ad45press')}}}
+  while(F&&F.eHp>0&&!AD45S){await wait(1000);if(!F||AD45S)break;const d=Math.max(1,Math.ceil(F.eMax*.25));F.eHp-=d;ad45snd.crush();try{pop('-25% '+fmt(d),'foe','crit');sparks('foeW','#ff3b4e',14);cls('foeW','ehit');shake();const f=rel('foeW');ringFx(f.x,f.y+f.w*.5,'#ff2440',f.w*1.6,18)}catch(e){}blog(`Der Aura-Druck zerquetscht ${F.mon}: <b style="color:#ff3b4e">${fmt(d)}</b> Schaden`);btUpd()}
+  clearInterval(smoke);if(!F)return;F.stun=0;
+  setTimeout(()=>{ov.style.opacity='0';vg.remove();setTimeout(()=>ov.remove(),700)},AD45S?50:500);
+  if(AD45S&&F.eHp>0){window.GF_PRESS=0;const fw=$('foeW');fw&&fw.classList.remove('ad45press');try{cls('aura','on',false)}catch(e){}blog(`Ayo schaltet seine Aura aus. ${F.mon} rappelt sich mühsam wieder auf.`);await wait(450);if(!F)return;AD45=false;nextTurn();return}
+  F.p2=null;await wait(400);if(!F)return;after()}
+ finally{AD45=false;AD45S=false;window.GF_NOWPN=false;window.GF_PRESS=0;btUpd&&F&&btUpd();const w=$('ayoW');w&&w.classList.remove('nowpn');const fw=$('foeW');fw&&fw.classList.remove('ad45press')}}}
 {const o_vs=vSkills;vSkills=function(){const h=o_vs.apply(this,arguments);if(!isOwnerName())return h;
- return h.replace('</h2>','</h2>'+`<div class="card" style="border-color:#ffd166;box-shadow:0 0 18px rgba(255,59,78,.35)"><div class="row"><h3 style="color:#ffd166">👑 Aura-Druck</h3><span style="color:var(--gold)">OWNER</span></div><p>Ayo setzt seine ganze Kraft frei. Eine riesige dunkelrote Aura hüllt das Schlachtfeld ein, der Gegner wird zu Boden gedrückt, kann nicht mehr aufstehen und verliert <b style="color:#ff3b4e">25% HP pro Sekunde</b>.</p><p class="mut">0 MP · keine Abklingzeit · goldener Knopf im Kampf</p></div>`)}}
+ return h.replace('</h2>','</h2>'+`<div class="card" style="border-color:#ffd166;box-shadow:0 0 18px rgba(255,59,78,.35)"><div class="row"><h3 style="color:#ffd166">👑 Aura-Druck</h3><span style="color:var(--gold)">OWNER</span></div><p>Ayo setzt seine ganze Kraft frei. Eine riesige dunkelrote Aura hüllt das Schlachtfeld ein, der Gegner wird zu Boden gedrückt, kann nicht mehr aufstehen und verliert <b style="color:#ff3b4e">25% HP pro Sekunde</b>. Du kannst die Aura jederzeit mit <b>⛔ Aura ausschalten</b> beenden.</p><p class="mut">0 MP · keine Abklingzeit · goldener Knopf im Kampf</p></div>`)}}
 
 /* ===== Update 46: Aura-Druck in der Arena ===== */
 {const o_db=dzBars;dzBars=function(){o_db.apply(this,arguments);if(!DZ)return;const r=DZ.r,a=$('acts');if(!a||r.status!=='active'||!isOwner4()||!OSEC4()||a.querySelector('[data-a="dzad"]'))return;
