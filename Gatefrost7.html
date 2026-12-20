@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=33"></script>
+<script src="frost.js?v=43"></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=42;
+const GF_VER=43;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2769,6 +2769,53 @@ let PEND38=null;
 {const o_ft=foeTurn;foeTurn=async function(){if(F&&F.dot38&&F.dot38.n>0&&F.eHp>0){const D=F.dot38;D.n--;const d=Math.max(1,Math.round(F.eMax*D.p*(F.boss?.5:1)));F.eHp-=d;pop(fmt(d),'foe','shd');try{sparks('foeW',D.c,8)}catch(e){}blog(`${D.name} wirkt: ${fmt(d)} Schaden${D.n?` (noch ${D.n})`:''}`);btUpd();if(F.eHp<=0){F.turn++;return after()}}
  return o_ft.apply(this,arguments)}}
 {const o_ed=eDmg;eDmg=function(){let d=o_ed.apply(this,arguments);if(F&&F.weak38>0){F.weak38--;d=Math.max(1,Math.round(d*.5))}return d}}
+
+/* ===== Update 39: Ein-Schlag-Tod neu: Teleport, rote Blitzkugel, Riesenknall ===== */
+{const st=document.createElement('style');st.textContent=`@keyframes x39sh{0%,100%{transform:translate(0,0)}10%{transform:translate(-14px,8px)}20%{transform:translate(12px,-10px)}30%{transform:translate(-10px,-6px)}40%{transform:translate(9px,9px)}50%{transform:translate(-7px,5px)}60%{transform:translate(6px,-6px)}70%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}90%{transform:translate(-1px,1px)}}
+.x39sh{animation:x39sh .9s linear}
+@keyframes x39orb{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6)}}
+.x39orb{position:absolute;z-index:6;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 40% 40%,#fff 0%,#ff9aa8 18%,#ff2440 45%,rgba(160,0,20,.6) 65%,transparent 72%);box-shadow:0 0 30px 10px rgba(255,36,64,.7),0 0 70px 20px rgba(255,0,40,.35);animation:x39orb .12s infinite}`;document.head.appendChild(st)}
+const snd39={tp:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;noise(t,.18,.45,FX,'bandpass',2500,7000);tone(1800,t,.15,'sine',.1,FX,4200)},
+ charge:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;tone(110,t,.75,'sawtooth',.16,FX,880,1800);for(let i=0;i<10;i++)noise(t+i*.07,.05,.3,FX,'bandpass',2000+Math.random()*4000);tone(55,t,.8,'square',.1,FX,110,500)},
+ fire:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;tone(2400,t,.2,'square',.12,FX,300,3000);noise(t,.15,.6,FX,'highpass',3000)},
+ boom:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;noise(t,.12,1,FX,'highpass',2500);noise(t,2.2,1,FX,'lowpass',5000,45);tone(110,t,1.9,'sine',.95,FX,22);tone(55,t,2.4,'sine',.7,FX,28);tone(220,t,.7,'sawtooth',.2,FX,60,900);noise(t+.25,1.4,.5,FX,'bandpass',300,80)}};
+function bigShake39(){['arena','bt'].forEach(id=>{const e=$(id);if(!e)return;e.classList.remove('x39sh');void e.offsetWidth;e.classList.add('x39sh');setTimeout(()=>e&&e.classList.remove('x39sh'),950)});try{navigator.vibrate&&navigator.vibrate([120,40,200])}catch(e){}}
+function tpFx39(id,col){if(!$(id))return;const p=rel(id);try{emit(p.x,p.y,{n:26,k:'smoke',c:'#1a0a12',spd:3,r:10,g:-.02});emit(p.x,p.y,{n:20,k:'sq',c:col||'#ff2440',spd:4,r:3});ringFx(p.x,p.y,col||'#ff2440',p.w,14)}catch(e){}}
+{const o_b=bAct;bAct=async function(x){
+ if(x!=='onehit')return o_b.apply(this,arguments);
+ if(!F||F.busy||OH17||!isOwnerName())return;OH17=true;F.busy=true;btUpd();
+ const gf3=$('arena')&&$('arena').classList.contains('gf3'),aw=$('ayoW');
+ const setAyo=(tf,op)=>{if(!aw)return;aw.style.transition='none';if(tf!=null)aw.style.transform=tf;if(op!=null)aw.style.opacity=op};
+ try{
+  const dark=ovl('position:absolute;inset:0;background:radial-gradient(circle at 60% 60%,rgba(120,0,20,.25),rgba(0,0,0,.85));opacity:0;transition:opacity .35s;z-index:5',5200);setTimeout(()=>dark&&(dark.style.opacity='1'),20);
+  await cutIn('Ein-Schlag-Tod','#ff2440');if(!F)return;
+  /* 1. Verschwinden */
+  snd39.tp();tpFx39('ayoW');window.GF_TPV=0;setAyo(null,'0');await wait(260);if(!F)return;
+  /* 2. Hinter dem Gegner auftauchen (Verwirrung) */
+  const a=rel('ayoW'),f=rel('foeW');window.GF_TP='back';window.GF_TPV=1;
+  {const aw2=$('arena')?$('arena').clientWidth:400,bx=Math.min(f.x+f.w*.05,aw2-a.w*.95);setAyo(`translateX(${bx-a.l}px) scaleX(-1)`,'1');aw&&(aw.style.zIndex='1')}snd39.tp();tpFx39('foeW','#ff6b78');blog('<b style="color:#ff2440">Ayo verschwindet…</b> und taucht hinter dem Gegner auf!');
+  try{cls('foeW','ehit')}catch(e){}await wait(520);if(!F)return;
+  /* 3. Wieder weg und direkt vor dem Gegner */
+  snd39.tp();window.GF_TPV=0;setAyo(null,'0');await wait(220);if(!F)return;
+  window.GF_TP='front';window.GF_TPV=1;aw&&(aw.style.zIndex='');setAyo(`translateX(${Math.max(0,f.l-a.r-a.w*.05)}px)`,'1');tpFx39('ayoW');await wait(240);if(!F)return;
+  /* 4. Hand ausstrecken, rote Blitzkugel laden */
+  window.frost?.act('cast',0,900);try{cls('ayoW','cast')}catch(e){}snd39.charge();
+  const A=rel('ayoW'),hx=A.r-A.w*.05,hy=A.y-A.w*.15,fx=$('fx'),orb=document.createElement('div');orb.className='x39orb';
+  const place=(x,y,s)=>{orb.style.left=(x-s/2)+'px';orb.style.top=(y-s/2)+'px';orb.style.width=orb.style.height=s+'px'};
+  if(fx){fx.appendChild(orb);place(hx,hy,6)}
+  for(let i=1;i<=10;i++){await wait(75);if(!F){orb.remove();return}const s=6+i*7;place(hx,hy,s);if(i%2)try{emit(hx,hy,{n:6,k:'sq',c:'#ff2440',spd:-2.5,r:2,jx:s*1.4,jy:s*1.4})}catch(e){}}
+  for(let i=0;i<3;i++)v31(`left:${hx-60}px;top:${hy-60}px;width:120px;height:120px`,260,`<svg viewBox="0 0 120 120" style="width:100%;height:100%;filter:drop-shadow(0 0 6px #ff2440)"><path d="M60 60 L${20+Math.random()*80} ${Math.random()*40} L${Math.random()*120} ${30+Math.random()*30}" stroke="#ff8a9a" stroke-width="3" fill="none"/></svg>`);
+  /* 5. Abfeuern */
+  snd39.fire();const F2=rel('foeW');orb.style.transition='left .16s ease-in,top .16s ease-in';place(F2.x,F2.y,76);await wait(170);orb.remove();if(!F)return;
+  /* 6. Riesenknall, alles zittert, Gegner fliegt */
+  snd39.boom();bigShake39();const d=Math.max(1,Math.ceil(F.eHp));pop('∞ '+fmt(d),'foe','crit');F.p2=null;F.eHp=0;
+  v31('inset:0;background:#ff2440;mix-blend-mode:screen;animation:v31fade .5s forwards',550);
+  await ohBoom30('foeW',1);setTimeout(bigShake39,450);
+  blog('<b style="color:#ff2440">EIN-SCHLAG-TOD!</b> Eine rote Blitzkugel schleudert den Gegner in den Himmel!');btUpd();
+  await wait(1500);if(!F)return;
+  window.GF_TP=null;setAyo('','1');try{cls('ayoW','cast',false)}catch(e){}
+  after()}
+ finally{OH17=false;if(!F){window.GF_TP=null;window.GF_TPV=1}}}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
