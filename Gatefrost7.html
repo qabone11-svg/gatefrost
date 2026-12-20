@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=33;
+const GF_VER=34;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2619,6 +2619,17 @@ async function updCheck32(){if(UPD32)return;try{const r=await fetch('Gatefrost7.
 setTimeout(updCheck32,8000);setInterval(()=>{if(!document.hidden)updCheck32()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck32,1500)});
 {const o_act=act;act=function(a,x,y){if(a==='upd32'){if(typeof UPD32==='function')UPD32();else location.reload();return}return o_act(a,x,y)}}
 {const o_vh=vHome;vHome=function(){return o_vh.apply(this,arguments)+`<p class="mut" style="text-align:center;font-size:12px;margin:14px 0 4px">Gatefrost · Version ${GF_VER}</p>`}}
+
+/* ===== Update 33: Level und Rang anderer Spieler nur für den Owner sichtbar ===== */
+const seeAll33=()=>isOwnerName();
+const LVR33=/(\s·\s)?Lv \d+ · Rang [A-Za-z+]+( · ✦\d+)?/g;
+function hideLv33(root){if(seeAll33()||!root)return;try{root.querySelectorAll('p.mut,span.mut').forEach(e=>{if(/Lv \d+ · Rang /.test(e.innerHTML))e.innerHTML=e.innerHTML.replace(LVR33,'').replace(/^\s*·\s*/,'').replace(/\s*·\s*$/,'')})}catch(e){}}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);hideLv33($('view'));return x}}
+{const o_rl=vRkList;vRkList=function(){const h=o_rl.apply(this,arguments);if(seeAll33())return h;const me=escH(S.name);
+ return h.split('<div class="it"').map((p,i)=>{if(!i)return p;if(p.includes(' '+me+'</b>')||p.includes(' '+me+' 👑</b>'))return p;return p.replace(/ · Rang [^<]*<\/p>/,'</p>').replace(/<b style="color:var\(--gold\)">[^<]*<\/b><\/div>$/,'</div>').replace(/<b style="color:var\(--gold\)">[^<]*<\/b><\/div>/,'</div>')}).join('<div class="it"')}}
+{const o_s=vSeason24;vSeason24=function(){const h=o_s.apply(this,arguments);return seeAll33()?h:h.replace(/<span class="mut">Lv \d+<\/span>/g,'')}}
+{const o_sys=sys;sys=function(t,body,btns,snd){if(!seeAll33()&&typeof body==='string'&&/Live-Duell/.test(body))body=body.replace(/KK [0-9.,]+[a-zA-Z]* · /,'');return o_sys.call(this,t,body,btns,snd)}}
+setInterval(()=>{if(seeAll33())return;try{document.querySelectorAll('#bt .bt-top span.mut').forEach(e=>{if(/^\s*·\s*KK /.test(e.textContent))e.remove()})}catch(e){}},700);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
