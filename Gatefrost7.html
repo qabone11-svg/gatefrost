@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=72;
+const GF_VER=73;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2625,10 +2625,11 @@ setTimeout(updCheck32,8000);setInterval(()=>{if(!document.hidden)updCheck32()},1
 /* ===== Update 33: Level und Rang anderer Spieler nur für den Owner sichtbar ===== */
 const seeAll33=()=>isOwnerName();
 const LVR33=/(\s·\s)?Lv \d+ · Rang [A-Za-z+]+( · ✦\d+)?/g;
-function hideLv33(root){if(seeAll33()||!root)return;try{root.querySelectorAll('p.mut,span.mut').forEach(e=>{if(/Lv \d+ · Rang /.test(e.innerHTML))e.innerHTML=e.innerHTML.replace(LVR33,'').replace(/^\s*·\s*/,'').replace(/\s*·\s*$/,'')})}catch(e){}}
+const gMates61=()=>new Set((S&&S.gld&&GINFO&&Array.isArray(GINFO.members)?GINFO.members:[]).map(m=>String(m.n||'').toLowerCase()));const rowName61=el=>{const r=el&&el.closest&&el.closest('.it');const b=r&&r.querySelector('b');return b?b.textContent.replace(/\u200B/g,'').replace(/^[^\p{L}\p{N}]*(\d+\.\s*)?/u,'').replace(/\s*👑.*$/,'').trim().toLowerCase():''};
+function hideLv33(root){if(seeAll33()||!root)return;const gm=gMates61();try{root.querySelectorAll('p.mut,span.mut').forEach(e=>{if(gm.size&&gm.has(rowName61(e)))return;if(/Lv \d+ · Rang /.test(e.innerHTML))e.innerHTML=e.innerHTML.replace(LVR33,'').replace(/^\s*·\s*/,'').replace(/\s*·\s*$/,'')})}catch(e){}}
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);hideLv33($('view'));return x}}
 {const o_rl=vRkList;vRkList=function(){const h=o_rl.apply(this,arguments);if(seeAll33())return h;const me=escH(S.name);
- return h.split('<div class="it"').map((p,i)=>{if(!i)return p;if(p.includes(' '+me+'</b>')||p.includes(' '+me+' 👑</b>'))return p;return p.replace(/ · Rang [^<]*<\/p>/,'</p>').replace(/<b style="color:var\(--gold\)">[^<]*<\/b><\/div>$/,'</div>').replace(/<b style="color:var\(--gold\)">[^<]*<\/b><\/div>/,'</div>')}).join('<div class="it"')}}
+ const gm=[...gMates61()];return h.split('<div class="it"').map((p,i)=>{if(!i)return p;if(p.includes(' '+me+'</b>')||p.includes(' '+me+' 👑</b>'))return p;{const mm=/<b>([^<]*)<\/b>/.exec(p);if(mm&&gm.includes(mm[1].replace(/\u200B/g,'').replace(/&amp;/g,'&').replace(/^[^\p{L}\p{N}]*(\d+\.\s*)?/u,'').trim().toLowerCase()))return p}return p.replace(/ · Rang [^<]*<\/p>/,'</p>').replace(/<b style="color:var\(--gold\)">[^<]*<\/b><\/div>$/,'</div>').replace(/<b style="color:var\(--gold\)">[^<]*<\/b><\/div>/,'</div>')}).join('<div class="it"')}}
 {const o_s=vSeason24;vSeason24=function(){const h=o_s.apply(this,arguments);return seeAll33()?h:h.replace(/<span class="mut">Lv \d+<\/span>/g,'')}}
 {const o_sys=sys;sys=function(t,body,btns,snd){if(!seeAll33()&&typeof body==='string'&&/Live-Duell/.test(body))body=body.replace(/KK [0-9.,]+[a-zA-Z]* · /,'');return o_sys.call(this,t,body,btns,snd)}}
 setInterval(()=>{if(seeAll33())return;try{document.querySelectorAll('#bt .bt-top span.mut').forEach(e=>{if(/^\s*·\s*KK /.test(e.textContent))e.remove()})}catch(e){}},700);
@@ -3239,7 +3240,7 @@ function trEl51(el){if(!el)return;if(el.nodeType===3){trNode51(el);return}if(el.
  const at=e=>{for(const a of ['placeholder','title','aria-label']){const v=e.getAttribute&&e.getAttribute(a);if(v&&!(e.closest&&e.closest('.notr'))){const o=trS51(v);if(o!==v)e.setAttribute(a,o)}}};
  at(el);el.querySelectorAll&&el.querySelectorAll('[placeholder],[title],[aria-label]').forEach(at)}
 /* Ränge/Level anderer Spieler auch in nachgeladenen Listen verstecken */
-function hide51(root){if(typeof S==='undefined'||!S||seeAll33()||!root||!root.querySelectorAll)return;try{root.querySelectorAll('p.mut,span.mut,p').forEach(e=>{if(e.closest('#chat48'))return;const h=e.innerHTML;if(/Lv \d+ · Rang /.test(h)){const me=e.closest('.it');const b=me&&me.querySelector('b');if(b&&dzLow(b.textContent).replace(/[^a-z0-9äöü ]/g,'').trim().endsWith(dzLow(S.name)))return;
+function hide51(root){if(typeof S==='undefined'||!S||seeAll33()||!root||!root.querySelectorAll)return;try{root.querySelectorAll('p.mut,span.mut,p').forEach(e=>{if(e.closest('#chat48'))return;const h=e.innerHTML;if(/Lv \d+ · Rang /.test(h)){{const gm=gMates61();if(gm.size&&gm.has(rowName61(e)))return}const me=e.closest('.it');const b=me&&me.querySelector('b');if(b&&dzLow(b.textContent).replace(/[^a-z0-9äöü ]/g,'').trim().endsWith(dzLow(S.name)))return;
   e.innerHTML=h.replace(LVR33,'').replace(/(^|\s)·\s*(?=<\/|$)/,'').replace(/^\s*·\s*/,'')}})}catch(e){}}
 let MO51=null,Q51=new Set(),QT51=0;
 function flush51(){QT51=0;const L=[...Q51];Q51.clear();for(const n of L){if(!n.isConnected)continue;if(n.nodeType===1)hide51(n);if(TR51.on)trEl51(n)}}
