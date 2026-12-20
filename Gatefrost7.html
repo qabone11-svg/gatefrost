@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=40;
+const GF_VER=41;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2674,6 +2674,29 @@ setTimeout(()=>{if(!document.getElementById('bn22')&&!document.querySelector('.s
   dzRpc('gf_owner_delete',{p_secret:OWN,p_name:n}).then(r=>{if(r==='ok'){toast(n+' wurde gelöscht');OPL=(OPL||[]).filter(p=>dzLow(p.name)!==dzLow(n));const el=$('opl');if(el)el.innerHTML=vOPL()}else toast(r==='owner'?'Owner-Passwort stimmt nicht':r==='none'?'Spieler nicht gefunden':r==='self'?'Dich selbst kannst du nicht löschen':String(r).slice(0,90))})
    .catch(e=>{const m=String(e&&e.message||e);toast(/PGRST202|404/.test(m)?'owner.sql fehlt noch in Supabase':'Fehler: '+m.slice(0,80))});return}
  return o_act(a,x,y)}}
+
+/* ===== Update 37: Owner verschenkt Spezial-Fähigkeiten ===== */
+const GSK37=()=>SK.filter(k=>k.lv>=99999&&!k.pas);
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;
+ const pl=(Array.isArray(OPL)?OPL:[]).filter(x=>dzLow(x.name)!=='ayo');
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:#c77dff"><h3 style="color:#d38bff">🎁 Fähigkeit schenken</h3><p class="mut">Gib einem Spieler eine besondere Fähigkeit, die man sonst nirgends bekommt. Er erhält sie per Post.</p>
+ <select id="gs37p" class="tin" style="width:100%"><option value="">— Spieler wählen —</option>${pl.map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('')}<option value="*">📢 Alle Spieler</option></select>
+ <select id="gs37k" class="tin" style="width:100%;margin-top:6px">${GSK37().map(k=>`<option value="${k.id}">${escH(k.n)}${k.sssk?' (SSS-Fähigkeit)':''}</option>`).join('')}</select>
+ <p class="mut" id="gs37d" style="font-size:12px;margin-top:6px">${escH((GSK37()[0]||{}).d||'')}</p>
+ <div class="btns"><button class="pri" data-a="gsk37" style="background:#c77dff;border-color:#c77dff">🎁 Schenken</button></div></div>`);
+ const sel=$('gs37k');if(sel)sel.onchange=()=>{const k=SKM[sel.value];$('gs37d').textContent=k?k.d:''}}}
+{const o_nm=nextM;nextM=function(){const m=MQ[0];if(m&&m.mid&&m.gift&&m.gift.skill&&SKM[m.gift.skill]&&!m._sk37){m._sk37=1;const k=SKM[m.gift.skill];
+ m.t='🎁 Geschenk vom Owner';m.body=`<p style="text-align:center">[Du hast eine besondere Fähigkeit bekommen!]</p><p style="text-align:center;font-size:20px"><b style="color:${(typeof ULT!=='undefined'&&ULT[k.id])||'#d38bff'}">${escH(k.n)}</b></p><p style="text-align:center">${escH(String(k.d).replace(' Geschenk vom Owner.',''))}</p><p class="mut" style="text-align:center">Kosten: ${k.mp} MP · Diese Fähigkeit gibt es nicht im Menü.</p>`;
+ m.btns=[['Annehmen','mailc:'+m.mid]];m.snd='arise'}return o_nm.apply(this,arguments)}}
+{const o_mc=mailClaim;mailClaim=function(id){const m=CURM,done=S.mailGot.includes(+id);o_mc.apply(this,arguments);if(done||!m||!m.gift||!m.gift.skill)return;const k=SKM[m.gift.skill];if(!k)return;
+ if(S.sk[k.id]){toast(k.n+' hast du schon');return}S.sk[k.id]=1;save();try{sfx('arise')}catch(e){}toast('Neue Fähigkeit: '+k.n);render()}}
+{const o_act=act;act=function(a,x,y){if(a==='gsk37'){const to=$('gs37p').value,sk=$('gs37k').value,k=SKM[sk];if(!to){toast('Bitte einen Spieler wählen');return}if(!k)return;
+  if(!confirm(`${k.n} an ${to==='*'?'ALLE Spieler':to} schenken?`))return;
+  dzRpc('gf_owner_mail',{p_secret:OWN,p_to:to==='*'?null:to,p_title:'Geschenk: '+k.n,p_body:'Der Owner schenkt dir eine besondere Fähigkeit.',p_gift:{skill:sk}}).then(ok=>{if(ok){toast('Fähigkeit verschickt an '+(to==='*'?'alle':to));try{dzRpc('gf_push_owner',{p_secret:OWN,p_to:to==='*'?null:to,p_title:'Geschenk vom Owner 🎁',p_body:'Du hast eine besondere Fähigkeit bekommen!'}).then(()=>pingPush24()).catch(()=>{})}catch(e){}}else toast('Spieler nicht gefunden')}).catch(()=>toast('Keine Verbindung'));return}
+ return o_act(a,x,y)}}
+
+{const o_ol=oplLoad;oplLoad=async function(){await o_ol.apply(this,arguments);const s=$('gs37p');if(!s||!Array.isArray(OPL))return;const cur=s.value;
+ s.innerHTML='<option value="">— Spieler wählen —</option>'+OPL.filter(x=>dzLow(x.name)!=='ayo').map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('')+'<option value="*">📢 Alle Spieler</option>';s.value=cur}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
