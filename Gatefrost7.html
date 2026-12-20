@@ -2114,6 +2114,13 @@ let OH17=false;
   .catch(e=>{if(DZ){DZ.req=false;dzBars()}toast(/owner/.test(String(e))?'Nur der Owner kann das (Owner-Panel einloggen)':/404|PGRST/.test(String(e))?'Arena-Update (arena4.sql) fehlt noch in Supabase':dzErr(e))});return}
  return o_act(a,x,y)}}
 
+/* ===== Update 19: Ein-Schlag-Tod sichtbar machen ===== */
+{const o_vs=vSkills;vSkills=function(){const h=o_vs.apply(this,arguments);if(!isOwnerName())return h;
+ const c=`<div class="card" style="border-color:#ffb84d;box-shadow:0 0 18px rgba(255,184,77,.3)"><div class="row"><h3>⚡ Ein-Schlag-Tod</h3><span style="color:var(--gold)">OWNER</span></div><p>Besiegt jeden Gegner mit einem einzigen Schlag. Auch Bosse, Gildenbosse und Spieler in der Arena.</p><p class="mut">0 MP · keine Abklingzeit · Knopf erscheint unten im Kampf</p></div>`;
+ return h.replace('</h2>','</h2>'+c)}}
+setTimeout(()=>{try{if(isOwnerName()&&!S.ohNote){S.ohNote=1;try{save()}catch(e){}
+ sys('⚡ Neue Fähigkeit erhalten','<p style="text-align:center;font-size:20px"><b style="color:var(--gold)">Ein-Schlag-Tod</b></p><p style="text-align:center">Besiegt jeden Gegner mit einem einzigen Schlag. Auch Bosse und Spieler in der Arena.</p><p class="mut" style="text-align:center">Im Kampf unten auf den goldenen Knopf tippen.</p>',null,'arise')}}catch(e){}},2500);
+
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
