@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=77;
+const GF_VER=78;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3647,6 +3647,43 @@ function gwClose65(fin){if(!GW65)return;clearInterval(GW65.poll);clearInterval(G
 {const o_v=vGv64;vGv64=function(){return o_v.apply(this,arguments).replace('⚔️ Angreifen · +100 Punkte','⚔️ Live beitreten').replace(/<span style="color:var\(--acc\)">\d+<\/span>/,m=>m).replace('Jeder Sieg eurer Mitglieder bringt 100 Punkte','Ihr kämpft live gegeneinander')}}
 /* Andere Kämpfe blockieren, solange der Gildenkampf offen ist */
 {const o_bat=battle;battle=function(o){if(GW65){toast('Du bist gerade im Gildenkampf');return false}return o_bat(o)}}
+
+/* ===== Update 66: 25 rote Legenden-Fähigkeiten + Owner kann sich selbst Skills schenken ===== */
+const X66=[
+ {id:'r_blutmond',n:'Blutmond-Urteil',mp:45,m:9,cd:4,st:'cast',fx:{crit:1,steal:.5},v:['burst','🌕'],s:['boom',110,'sawtooth'],d:'Ein blutroter Mond stürzt herab. Immer kritisch, du heilst 50% des Schadens.'},
+ {id:'r_hoellentor',n:'Höllentor',mp:50,m:4,cd:4,st:'cast',fx:{hits:4,dot:.1,dotN:3},v:['hole','🔥'],s:['growl',90,'sawtooth'],d:'Ein Tor zur Hölle öffnet sich: 4 Treffer und 3 Runden Höllenfeuer.'},
+ {id:'r_karmesin',n:'Karmesinsturm',mp:42,m:1.8,cd:3,st:'cast',fx:{hits:6},v:['tornado','🌪️'],s:['sweepUp',260,'sawtooth'],d:'Ein Sturm aus roten Klingen trifft den Gegner sechsmal.'},
+ {id:'r_todeskuss',n:'Kuss des Todes',mp:40,m:5,cd:5,st:'dash',fx:{exec:.5},v:['scythe','💋'],s:['sweepDown',600,'sine'],d:'Normale Gegner unter 50% HP sterben sofort.'},
+ {id:'r_drachenseele',n:'Rote Drachenseele',mp:55,m:10,cd:5,st:'cast',fx:{dot:.08,dotN:3},v:['fire','🐲'],s:['growl',120,'sawtooth'],d:'Die Seele eines roten Drachen verbrennt alles: riesiger Schaden und 3 Runden Feuer.'},
+ {id:'r_blutsiegel',n:'Blutsiegel',mp:35,m:4,cd:5,st:'cast',fx:{stun:3,weak:2},v:['curse','🩸'],s:['choir',150,'sawtooth'],d:'Ein Siegel aus Blut fesselt den Gegner 3 Runden und schwächt ihn.'},
+ {id:'r_inferno',n:'Inferno-Klinge',mp:38,m:6,cd:3,st:'dash',fx:{crit:1,dot:.06,dotN:3},v:['flame','🗡️'],s:['crackle',700,'sawtooth'],d:'Eine glühende Klinge: immer kritisch und setzt den Gegner in Brand.'},
+ {id:'r_racheengel',n:'Racheengel',mp:48,m:6,cd:5,st:'cast',fx:{heal:.4,crit:1},v:['wings','😇'],s:['choir',392,'square'],d:'Ein roter Engel schlägt zu, immer kritisch, und heilt dich um 40% HP.'},
+ {id:'r_scharlach',n:'Scharlachrote Nacht',mp:46,m:3,cd:5,st:'cast',fx:{stun:2,steal:.6},v:['fog','🌑'],s:['bubble',200,'sine'],d:'Die Nacht färbt sich rot: Gegner 2 Runden gelähmt, du saugst 60% des Schadens.'},
+ {id:'r_vulkan',n:'Vulkanausbruch',mp:52,m:11,cd:5,st:'cast',fx:{},v:['meteor','🌋'],s:['boom',80,'sawtooth'],d:'Ein Vulkan bricht unter dem Gegner aus. Gewaltiger Schaden.'},
+ {id:'r_daemonenhand',n:'Hand des Dämonenkönigs',mp:40,m:5,cd:4,st:'cast',fx:{stun:2,crit:1},v:['bolt','🖐️'],s:['zap',600,'square'],d:'Eine riesige rote Hand packt den Gegner: immer kritisch, 2 Runden betäubt.'},
+ {id:'r_blutregen',n:'Blutregen',mp:36,m:1.3,cd:3,st:'cast',fx:{hits:7},v:['rain','🩸'],s:['chime',900,'sawtooth'],d:'Rote Kristalle regnen siebenmal auf den Gegner.'},
+ {id:'r_phoenixzorn',n:'Zorn des roten Phönix',mp:50,m:7,cd:5,st:'cast',fx:{heal:.3,mp:.3},v:['burst','🐦‍🔥'],s:['arpUp',523,'sawtooth'],d:'Ein roter Phönix stürzt herab. Du heilst 30% HP und bekommst 30% Mana.'},
+ {id:'r_schattenrot',n:'Roter Schattentanz',mp:34,m:2,cd:3,st:'dash',fx:{hits:4,dodge:1},v:['clone','👥'],s:['echo',440,'sawtooth'],d:'Vier rote Schatten schlagen zu. Danach weichst du dem nächsten Angriff aus.'},
+ {id:'r_zerstoerer',n:'Weltenzerstörer',mp:60,m:13,cd:6,st:'cast',fx:{},v:['hole','💥'],s:['boom',60,'square'],d:'Der stärkste Einzelschlag: die Welt bricht unter dem Gegner auseinander.'},
+ {id:'r_blutpakt',n:'Blutpakt',mp:15,m:12,cd:5,st:'dash',fx:{cost:.25,crit:1},v:['blood','📜'],s:['heart',60,'sine'],d:'Opfere 25% deiner HP für einen kritischen Vernichtungsschlag.'},
+ {id:'r_kettenhoelle',n:'Kettenhölle',mp:44,m:2.5,cd:4,st:'dash',fx:{hits:3,stun:2},v:['chain','⛓️'],s:['pulse',140,'sawtooth'],d:'Glühende Ketten schlagen dreimal zu und fesseln den Gegner 2 Runden.'},
+ {id:'r_herzbrecher',n:'Herzbrecher',mp:42,m:7,cd:4,st:'dash',fx:{exec:.3,crit:1},v:['bite','💔'],s:['sweepDown',500,'square'],d:'Zielt direkt aufs Herz: immer kritisch, normale Gegner unter 30% HP sterben sofort.'},
+ {id:'r_feuerwand',n:'Feuerwand',mp:38,m:3,cd:4,st:'cast',fx:{weak:3,dot:.07,dotN:3},v:['fire','🧱'],s:['crackle',500,'sawtooth'],d:'Eine Wand aus Feuer: Gegner macht 3 Runden nur halben Schaden und brennt.'},
+ {id:'r_rubinlanze',n:'Rubinlanze',mp:32,m:6.5,cd:3,st:'cast',fx:{crit:1},v:['arrow','💎'],s:['zap',2400,'square'],d:'Eine Lanze aus Rubin durchbohrt den Gegner. Immer kritisch.'},
+ {id:'r_zeitblut',n:'Blutige Zeitschleife',mp:55,m:3,cd:6,st:'cast',fx:{stun:4},v:['clock','⌛'],s:['tick',800,'sawtooth'],d:'Die Zeit dreht sich im Kreis: Der Gegner kann 4 Runden nichts tun.'},
+ {id:'r_wolfsblut',n:'Blutwolf-Rudel',mp:40,m:2.2,cd:3,st:'dash',fx:{hits:4,steal:.3},v:['wolves','🐺'],s:['howl',300,'sawtooth'],d:'Vier rote Geisterwölfe greifen an, du heilst 30% des Schadens.'},
+ {id:'r_magmafaust',n:'Magmafaust',mp:36,m:5.5,cd:3,st:'dash',fx:{stun:1,dot:.05,dotN:3},v:['quake','👊'],s:['rumble',70,'sawtooth'],d:'Eine Faust aus Magma: betäubt 1 Runde und verbrennt 3 Runden.'},
+ {id:'r_rotekrone',n:'Krone des roten Königs',mp:45,m:5,cd:5,st:'cast',fx:{buff:3,heal:.2},v:['rays','👑'],s:['arpUp',330,'square'],d:'Die rote Krone stärkt dich: dein nächster Angriff macht dreifachen Schaden, +20% HP.'},
+ {id:'r_apokalypse',n:'Rote Apokalypse',mp:70,m:8,cd:7,st:'cast',fx:{hits:3,stun:2,dot:.1,dotN:3},v:['meteor','☄️'],s:['boom',50,'sawtooth'],d:'Das Ende der Welt: 3 Einschläge, 2 Runden Betäubung und 3 Runden Höllenfeuer.'}];
+X66.forEach(x=>{x.c=x.c||'#ff2a3a';X38.push(x);X38M[x.id]=x;SK.push({id:x.id,n:'🔴 '+x.n,lv:99999,gift:1,x38:1,x66:1,mp:x.mp,b:.4,bl:.03,d:x.d});SKM[x.id]=SK[SK.length-1];SKX[x.id]=[x.m,x.cd,x.st];ULT[x.id]='#ff2a3a';try{const ref=X38.find(y=>!y.id.startsWith('r_')&&y.s[0]===x.s[0]);if(ref&&SKS30[ref.id])SKS30[x.id]=SKS30[ref.id];SKV31[x.id]=()=>vis38(x)}catch(e){}});
+(function(){const st=document.createElement('style');st.textContent=`.skr .skb.r66,.skl.r66{border-color:#ff2a3a!important;box-shadow:0 0 12px rgba(255,42,58,.45)!important}.skr .skb.r66{color:#ffd0d4!important;background:linear-gradient(160deg,#3a0810,#1a0408)!important}`;document.head.appendChild(st)})();
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);document.querySelectorAll('#acts [data-sk]').forEach(b=>{if(SKM[b.dataset.sk]&&SKM[b.dataset.sk].x66)b.classList.add('r66')})}}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#view .skl').forEach(e=>{if(/🔴/.test(e.textContent))e.classList.add('r66')})}catch(e){}return x}}
+/* Geschenk-Auswahl: rote Skills markieren, Owner selbst als Empfänger */
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);const p=$('gs37p');if(p&&!p.querySelector('option[value="@self"]'))p.insertAdjacentHTML('afterbegin','<option value="@self">👑 Ich selbst (Owner)</option>');p&&(p.value=p.value||'');
+ const k=$('gs37k');if(k){k.querySelectorAll('option').forEach(o=>{const s=SKM[o.value];if(s&&s.x66){o.style.color='#ff2a3a';o.textContent=s.n+' (rot)'}})}}}
+{const o_ol=oplLoad;oplLoad=async function(){await o_ol.apply(this,arguments);const p=$('gs37p');if(p&&!p.querySelector('option[value="@self"]')){const v=p.value;p.insertAdjacentHTML('afterbegin','<option value="@self">👑 Ich selbst (Owner)</option>');p.value=v}}}
+{const o_act=act;act=function(a,x,y){if(a==='gsk37'&&$('gs37p')&&$('gs37p').value==='@self'){const k=SKM[$('gs37k').value];if(!k||!isOwnerName())return;if(S.sk[k.id]){toast('Hast du schon: '+k.n);return}S.sk[k.id]=1;save();try{sfx('arise')}catch(e){}toast('Neue Fähigkeit für dich: '+k.n);render();return}return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
