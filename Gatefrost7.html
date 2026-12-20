@@ -2144,6 +2144,140 @@ const awSelf20=()=>S.lvl>=REBREQ.lv&&S.rank>=REBREQ.rank;
    .then(ok=>toast(ok?n+' muss beim nächsten Öffnen erwachen':'Spieler nicht gefunden')).catch(()=>toast('Keine Verbindung'));return}
  return o_act(a,x,y)}}
 
+/* ===== Update 21: Gilden-Menü, Einladungen, Live-Raid zusammen ===== */
+let G21={sub:'info',adm:null,admErr:null,invs:[],invSeen:new Set(),raid:null,raidSeen:new Set(),descr:''},R21=null,HSUB21=null,NOG21=false;
+const gMe21=n=>dzLow(n)===dzLow(S.name);
+const gOn21=t=>Date.now()-Date.parse(t)<5*60e3;
+const gE21=e=>{const m=String(e&&e.message||e||'');return /PGRST202|Could not find the function|404/.test(m)?'gilde2.sql fehlt noch in Supabase':gErr16(e)};
+const GERR21={notleader:'Nur der Anführer kann das',none:'Spieler nicht gefunden',self:'Das bist du selbst',member:'Ist schon in deiner Gilde',inguild:'Ist schon in einer anderen Gilde',full:'Die Gilde ist voll (20)',bad:'Name 3–20 Zeichen, Kürzel 2–4 Buchstaben/Zahlen',taken:'Diesen Gildennamen gibt es schon',noguild:'Du bist in keiner Gilde',auth:'Name oder PIN stimmt nicht'};
+async function gLoad21(){if(!dzOk())return;
+ try{G21.invs=S.gld?[]:((await dzRpc('gf_guild_invites',{p_name:S.name,p_pin:S.pin}))||[]);
+  const nw=G21.invs.filter(i=>!G21.invSeen.has(i.key));nw.forEach(i=>G21.invSeen.add(i.key));
+  if(nw.length&&!F&&!DZ){const i=nw[0];sys('📨 Gilden-Einladung',`<p style="text-align:center"><b>${escH(i.by||'Jemand')}</b> lädt dich in die Gilde ein:</p><p style="text-align:center;font-size:20px"><b style="color:var(--gold)">${escH(i.name)} [${escH(i.tag)}]</b></p><p class="mut" style="text-align:center">${+i.members}/20 Mitglieder</p>`,[['Beitreten','ginv21:'+encodeURIComponent(i.key)+':1'],['Ablehnen','ginv21:'+encodeURIComponent(i.key)+':0']],'lvl')}}catch(e){}
+ if(S.gld&&GINFO){try{G21.descr=(await dzRpc('gf_guild_descr',{p_gkey:S.gld.key}))||''}catch(e){}}
+ if(isLeader11()){try{G21.adm=await dzRpc('gf_guild_admin2',{p_name:S.name,p_pin:S.pin});G21.admErr=G21.adm?null:'Server sagt: du bist nicht Anführer'}catch(e){G21.adm=null;G21.admErr=gE21(e)}}else{G21.adm=null;G21.admErr=null}
+ if(S.tab==='hunter'&&!F)render()}
+{const o_gl=gLoad;gLoad=async function(){await o_gl.apply(this,arguments);await gLoad21()}}
+
+/* --- Hunter-Tab: Unter-Menü Hunter | Gilde --- */
+{const o_vg=vGuild;vGuild=function(){return NOG21?'':o_vg.apply(this,arguments)}}
+{const o_va=vGAdm11;vGAdm11=function(){return NOG21?'':o_va.apply(this,arguments)}}
+{const o_vh=vHunter;vHunter=function(){const sb=S.hsub==='gilde'?'gilde':'hunter';
+ const rd=G21.raid&&G21.raid.status==='active'&&!(G21.raid.parts||{})[dzLow(S.name)];
+ const nav=`<div class="subnav"><button class="${sb==='hunter'?'on':''}" data-a="hsub21:hunter">Hunter</button><button class="${sb==='gilde'?'on':''}" data-a="hsub21:gilde">🏰 Gilde${(G21.invs.length||rd)?' •':''}</button></div>`;
+ if(sb==='gilde')return nav+vGM21();
+ NOG21=true;try{return nav+o_vh.apply(this,arguments)}finally{NOG21=false}}}
+
+function vGM21(){
+ if(!(S.gld&&GINFO)){const inv=G21.invs.length?`<div class="card" style="border-color:var(--gold)"><h3>📨 Einladungen</h3>${G21.invs.map(i=>`<div class="it"><div><b>${escH(i.name)} [${escH(i.tag)}]</b><p class="mut">von ${escH(i.by||'?')} · ${+i.members}/20</p></div><div class="btns" style="margin:0"><button class="pri" data-a="ginv21:${encodeURIComponent(i.key)}:1">Beitreten</button><button data-a="ginv21:${encodeURIComponent(i.key)}:0">❌</button></div></div>`).join('')}</div>`:'';
+  return `<h2>Gilde</h2>${inv}${vGuild()}`}
+ const L=isLeader11(),sb=G21.sub==='adm'&&!L?'info':G21.sub;
+ const nav=`<div class="subnav">${[['info','Übersicht'],['raid','⚔️ Kampf'],...(L?[['adm','👑 Verwaltung']]:[])].map(([k,n])=>`<button class="${sb===k?'on':''}" data-a="gsub21:${k}">${n}</button>`).join('')}</div>`;
+ const head=`<h2>${escH(GINFO.name)} <span class="tagc">[${escH(GINFO.tag)}]</span></h2>`;
+ if(sb==='raid')return head+nav+vRaid21();
+ if(sb==='adm')return head+nav+vAdm21();
+ let h;{const keep=vGAdm11;vGAdm11=()=>'';try{h=vGuild()}finally{vGAdm11=keep}}
+ if(G21.descr)h=h.replace('<p>Gilden-Bonus',`<p style="white-space:pre-wrap;border-left:3px solid var(--gold);padding-left:8px">${escH(G21.descr)}</p><p>Gilden-Bonus`);
+ h=h.replace('<button class="pri" data-a="gboss"','<button data-a="gsub21:raid">⚔️ Live zusammen kämpfen</button><button class="pri" data-a="gboss"');
+ return head+nav+h}
+
+function vRaid21(){const r=G21.raid,on=(GINFO.members||[]).filter(m=>gOn21(m.t)),now=Date.now()/1000;
+ const P=r?Object.values(r.parts||{}).filter(p=>now-(+p.t||0)<30):[];
+ const live=r&&r.status==='active'?`<div class="card" style="border:2px solid #ff6b3d;box-shadow:0 0 20px rgba(255,107,61,.3)"><h3 style="color:#ff9a6b">🔥 Raid läuft: ${escH(r.mon)} · Lv ${+r.lvl}</h3><div class="bar hp"><i style="width:${Math.max(0,Math.min(100,r.hp*100))}%"></i></div><p class="mut">${Math.ceil(r.hp*100)}% HP übrig · gestartet von ${escH(r.starter||'?')}</p><p>Im Kampf: ${P.length?P.map(p=>'<b>'+escH(p.n)+'</b>').join(', '):'<span class="mut">gerade niemand</span>'}</p><div class="btns"><button class="pri" data-a="raid21" style="background:#ff6b3d;border-color:#ff6b3d">⚔️ Mitkämpfen</button></div></div>`:'';
+ return `${live}<div class="card"><h3>⚔️ Live-Raid</h3><p>Kämpft zusammen live gegen ein riesiges Monster. Alle Gildenmitglieder, die gerade online sind, bekommen eine Nachricht und können dazukommen.</p>
+ <p class="mut">Jeder Treffer zählt für alle: Ihr seht die Angriffe der anderen im Kampf. Ist niemand online, kämpfst du allein. Zusammen ist das Monster viel schneller besiegt.</p>
+ <p>Gerade online: ${on.length?on.map(m=>'<b>'+escH(m.n)+'</b>').join(', '):'<span class="mut">niemand</span>'}</p>
+ ${r&&r.status==='active'?'':`<div class="btns"><button class="pri" data-a="raid21">⚔️ Raid starten</button></div>`}
+ <p class="mut" style="font-size:12px">Belohnung bei Sieg: viel Gold, Mana und XP für jeden, der dabei war.</p></div>`}
+
+function vAdm21(){if(!G21.adm)return `<div class="card"><h3>👑 Verwaltung</h3><p>${G21.admErr?'⚠️ '+escH(G21.admErr):'Lädt …'}</p><div class="btns"><button class="pri" data-a="gadm21">🔄 Nochmal laden</button></div></div>`;
+ const A=G21.adm,R=A.reqs||[],I=A.invs||[],M=GINFO.members||[],mem=new Set(M.map(m=>dzLow(m.n))),inv=new Set(I.map(i=>dzLow(i.n)));
+ const cand=(PLIST||[]).filter(p=>p&&p.n&&!mem.has(dzLow(p.n))&&!inv.has(dzLow(p.n))).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,15);
+ return `<div class="card" style="border-color:var(--gold)"><h3>✏️ Gilde bearbeiten</h3>
+ <label class="mut">Name</label><input id="g21n" maxlength="20" class="tin" style="width:100%" value="${escH(A.name||GINFO.name)}">
+ <label class="mut">Kürzel</label><input id="g21t" maxlength="4" class="tin" style="width:100%" value="${escH(A.tag||GINFO.tag)}">
+ <label class="mut">Beschreibung / Nachricht an alle Mitglieder</label><textarea id="g21d" maxlength="300" class="tin" style="width:100%;min-height:70px">${escH(A.descr||'')}</textarea>
+ <div class="btns"><button class="pri" data-a="gedit21">Speichern</button></div></div>
+ <div class="card" style="border-color:var(--gold)"><h3>🚪 Beitritt</h3><p>Zurzeit: <b style="color:${A.open?'var(--ok)':'var(--gold)'}">${A.open?'offen für alle':'nur mit Anfrage oder Einladung'}</b></p>
+ <div class="btns"><button class="${A.open?'':'pri'}" data-a="gman:close">🔒 Nur mit Anfrage</button><button class="${A.open?'pri':''}" data-a="gman:open">🔓 Offen</button></div></div>
+ <div class="card" style="border-color:var(--gold)"><h3>📨 Spieler einladen</h3><div class="btns"><input id="g21i" maxlength="20" class="tin" style="flex:1;min-width:0" placeholder="Spielername"><button class="pri" data-a="ginvite21">Einladen</button></div>
+ ${cand.length?`<p class="mut">Oder direkt antippen:</p>${cand.map(p=>`<div class="it"><div><b>${escH(p.n)}</b><p class="mut">Lv ${+p.l||1} · Rang ${escH(p.r||'E')}${Date.now()-(p.t||0)<5*60e3?' · <span style="color:var(--ok)">● online</span>':''}</p></div><button data-a="ginvite21:${encodeURIComponent(p.n)}">Einladen</button></div>`).join('')}`:''}
+ <h3 style="margin-top:12px">Offene Einladungen (${I.length})</h3>${I.length?I.map(i=>`<div class="it"><div><b>${escH(i.n)}</b><p class="mut">Lv ${+i.l||1} · Rang ${escH(i.r||'E')}</p></div><button data-a="gm21:uninv:${encodeURIComponent(i.n)}">Zurückziehen</button></div>`).join(''):'<p class="mut">Keine.</p>'}</div>
+ <div class="card" style="border-color:var(--gold)"><h3>🙋 Beitrittsanfragen (${R.length})</h3>${R.length?R.map(q=>`<div class="it"><div><b>${escH(q.n)}</b><p class="mut">Lv ${+q.l||1} · Rang ${escH(q.r||'E')}</p></div><div class="btns" style="margin:0"><button class="pri" data-a="gman:accept:${encodeURIComponent(q.n)}">✅</button><button data-a="gman:decline:${encodeURIComponent(q.n)}">❌</button></div></div>`).join(''):'<p class="mut">Keine offenen Anfragen.</p>'}</div>
+ <div class="card" style="border-color:var(--gold)"><h3>👥 Mitglieder (${M.length}/20)</h3>${M.map(m=>`<div class="it"><div><b>${escH(m.n)}</b>${dzLow(m.n)===dzLow(GINFO.leader)?' <span class="tagc">👑</span>':''}<p class="mut">Lv ${+m.l} · Rang ${escH(m.r)} · <span style="color:${gOn21(m.t)?'var(--ok)':'var(--mut)'}">${gOn21(m.t)?'● online':'○ offline'}</span></p></div>${gMe21(m.n)?'':`<div class="btns" style="margin:0"><button data-a="glead21:${encodeURIComponent(m.n)}" title="Zum Anführer machen">👑</button><button data-a="gkick:${encodeURIComponent(m.n)}">Rauswerfen</button></div>`}</div>`).join('')}</div>`}
+
+/* --- Live-Raid --- */
+const RAIDM21=['Frostriese','Eisdämon','Kristallgolem','Schattendrache','Himmelsdrache','Abgrund-Dämon'];
+async function raidPoll21(){if(!dzOk()||!S.gld)return;try{const r=dzRow(await dzRpc('gf_raid_poll',{p_name:S.name,p_pin:S.pin}));const had=G21.raid;G21.raid=r||null;
+ if(r&&r.status==='active'&&!G21.raidSeen.has(r.id)&&!(r.parts||{})[dzLow(S.name)]&&!F&&!DZ&&!R21){G21.raidSeen.add(r.id);const who=Object.values(r.parts||{}).map(p=>p.n).filter(n=>!gMe21(n));
+  sfx('alarm');sys('⚔️ GILDEN-RAID',`<p style="text-align:center"><b>${escH(who.join(', ')||r.starter||'Deine Gilde')}</b> kämpft gerade gegen</p><p style="text-align:center;font-size:20px"><b style="color:#ff9a6b">${escH(r.mon)} · Lv ${+r.lvl}</b></p><p class="mut" style="text-align:center">Noch ${Math.ceil(r.hp*100)}% HP. Hilf mit!</p>`,[['⚔️ Mitkämpfen','raid21'],['Später','close']],'alarm')}
+ if(S.tab==='hunter'&&S.hsub==='gilde'&&!F&&!open&&(!!had!==!!r||(had&&r&&(had.hp!==r.hp||had.id!==r.id))))render()}catch(e){}}
+
+async function raidGo21(){if(F||DZ||R21)return;if(!S.gld){toast('Du bist in keiner Gilde');return}
+ if(open&&CURM&&/RAID/.test(CURM.t||''))nextM();
+ const lv=GINFO?GINFO.boss_lvl||1:1,mon=(G21.raid&&G21.raid.status==='active')?G21.raid.mon:RAIDM21[Math.floor(Math.random()*RAIDM21.length)];
+ let r;try{r=dzRow(await dzRpc('gf_raid_start',{p_name:S.name,p_pin:S.pin,p_mon:mon,p_lvl:lv,p_kk:Math.min(power(),9e15),p_look:ayoLook()}))}catch(e){toast('⚠️ '+gE21(e));return}
+ if(!r||r.status!=='active'){toast('Raid nicht verfügbar');return}
+ G21.raid=r;G21.raidSeen.add(r.id);
+ const others=Object.values(r.parts||{}).filter(p=>!gMe21(p.n)&&Date.now()/1000-(+p.t||0)<30);
+ const rec=Math.max(60,Math.round(power()*1.1));
+ const go=battle({title:`Gilden-Raid · ${r.mon}`,mon:r.mon,boss:1,col:'#ff6b3d',rec,fat:6,hpMul:7,cap:.12,noFlee:false,
+  lines:[others.length?`Ayo kämpft zusammen mit ${others.map(p=>p.n).join(', ')}!`:'Ayo kämpft allein. Gildenmitglieder können jederzeit dazukommen.',`${r.mon} (Raid Lv ${+r.lvl}) brüllt!`],
+  lose:'<b>Rückzug!</b> Dein Schaden zählt trotzdem für den Raid.',
+  win(){const g=Math.round(Math.max(8000,power()*15)),mn=Math.round(Math.max(3000,power()*6));S.res.mana+=mn;loot(Math.round(need()*.25),g);addL(`Gilden-Raid gewonnen! +${fmt(mn)} Mana`,'color:#ff9a6b');$('mf').innerHTML=`<button class="pri" data-a="close">Weiter</button>`},
+  onLose(){}});
+ if(!go){dzRpc('gf_raid_leave',{p_name:S.name,p_pin:S.pin,p_id:r.id}).catch(()=>{});return}
+ R21={id:r.id,seq:+r.seq||0,parts:{}};F.raid=r.id;F.eHp=Math.max(1,Math.round(F.eMax*r.hp));F._lh=F.eHp;btUpd();raidFig21(r);
+ R21.iv=setInterval(()=>{if(!F||F.raid!==R21?.id)return;if(document.hidden)return;dzRpc('gf_raid_get',{p_name:S.name,p_pin:S.pin,p_id:R21.id}).then(x=>raidSync21(dzRow(x))).catch(()=>{})},1500)}
+
+function raidFig21(r){const cam=$('cam');if(!cam||!R21)return;const now=Date.now()/1000;
+ Object.entries(r.parts||{}).forEach(([k,p])=>{if(gMe21(p.n))return;const id='rp21_'+k.replace(/[^a-z0-9]/gi,'_');const act=now-(+p.t||0)<20;let el=$(id);
+  if(!act){if(el){el.remove();blog(`${escH(p.n)} hat den Raid verlassen.`)}return}
+  if(el)return;const i=cam.querySelectorAll('.rp21').length;if(i>=3)return;
+  cam.insertAdjacentHTML('beforeend',`<div class="unit hW rp21" id="${id}" style="left:${[2,10,-6][i]}%;bottom:${[34,40,30][i]}%;transform:translateX(-140%);transition:transform .6s ease-out">${dzSvg(p.look)}<div style="position:absolute;left:0;right:0;top:-14px;text-align:center;font-size:11px;font-weight:800;color:#ffd7c2;text-shadow:0 0 4px #000">${escH(p.n)}</div></div>`);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$(id);if(e)e.style.transform=''}));
+  if(!R21.parts[k]){R21.parts[k]=1;blog(`<b style="color:#ff9a6b">${escH(p.n)} kämpft jetzt mit!</b>`);sfx('arise')}})}
+
+async function raidHitFx21(n,k,f,sk){if(!F)return;const d=Math.max(1,Math.round(F.eMax*f));const id='rp21_'+k.replace(/[^a-z0-9]/gi,'_'),el=$(id);
+ if(el&&$('foeW')){const a=rel(id),fo=rel('foeW');el.style.transition='transform .22s ease-in';el.style.transform=`translateX(${Math.max(0,fo.l-a.r+a.w*.4)}px)`;setTimeout(()=>{if(!$(id))return;slashFx(sk?'#ffd166':'#ff9a6b');setTimeout(()=>{const e=$(id);if(e){e.style.transition='transform .3s ease-out';e.style.transform=''}},150)},220)}
+ setTimeout(()=>{if(!F)return;pop(fmt(d),'foe','shd');sparks('foeW','#ff9a6b',8);cls('foeW','ehit')},240);
+ blog(`<b style="color:#ff9a6b">${escH(n)}</b>${sk?` setzt <b>${escH(sk)}</b> ein`:' greift an'}: <b>${fmt(d)}</b> Schaden`)}
+
+function raidSync21(r){if(!r||!F||!R21||F.raid!==r.id)return;
+ const pend=F._lh-F.eHp,sv=Math.max(0,r.hp)*F.eMax;
+ (r.log||[]).filter(e=>+e.s>R21.seq).forEach(e=>{R21.seq=Math.max(R21.seq,+e.s);if(gMe21(e.n))return;const k=Object.keys(r.parts||{}).find(q=>(r.parts[q]||{}).n===e.n)||dzLow(e.n);raidHitFx21(e.n,k,+e.f,e.sk)});
+ R21.seq=Math.max(R21.seq,+r.seq||0);
+ if(sv<F._lh-.5){F._lh=sv;F.eHp=sv-pend;btUpd()}
+ raidFig21(r);
+ if((r.status==='won'||F.eHp<=0)&&!F.busy){F.eHp=Math.min(F.eHp,0);if(r.status==='won')blog('<b style="color:var(--gold)">Das Monster fällt! Der Raid ist gewonnen!</b>');after()}}
+
+function raidSend21(sk){if(!F||!F.raid||!R21)return;const d=F._lh-F.eHp;if(d<=0)return;F._lh=F.eHp;
+ dzRpc('gf_raid_hit',{p_name:S.name,p_pin:S.pin,p_id:F.raid,p_frac:d/F.eMax,p_sk:sk||''}).then(x=>raidSync21(dzRow(x))).catch(()=>{})}
+let RSK21='';
+{const o_b=bAct;bAct=async function(x){if(F&&F.raid&&!F.busy){const k=SKM[x];RSK21=k?skN(k):x==='onehit'?'Ein-Schlag-Tod':''}return o_b.apply(this,arguments)}}
+{const o_af=after;after=function(){if(F&&F.raid){raidSend21(RSK21);RSK21=''}return o_af.apply(this,arguments)}}
+{const o_ef=endF;endF=function(win,flee){const f=F;if(f&&f.raid&&R21){clearInterval(R21.iv);const id=R21.id;R21=null;if(!win)dzRpc('gf_raid_leave',{p_name:S.name,p_pin:S.pin,p_id:id}).catch(()=>{});setTimeout(raidPoll21,1500)}return o_ef.apply(this,arguments)}}
+
+/* --- Aktionen --- */
+{const o_act=act;act=function(a,x,y){
+ if(a==='hsub21'){S.hsub=x;if(x==='gilde'){gLoad();raidPoll21()}render();try{scrollTo(0,0)}catch(e){}return}
+ if(a==='gsub21'){G21.sub=x;S.hsub='gilde';if(x==='raid')raidPoll21();if(x==='adm')gLoad21();render();try{scrollTo(0,0)}catch(e){}return}
+ if(a==='gadm21'){G21.admErr=null;G21.adm=null;render();gLoad21();return}
+ if(a==='raid21'){raidGo21();return}
+ if(a==='ginv21'){if(open&&CURM&&/Einladung/.test(CURM.t||''))nextM();const k=decodeURIComponent(x),yes=y==='1';
+  dzRpc('gf_guild_inv_answer',{p_name:S.name,p_pin:S.pin,p_gkey:k,p_yes:yes}).then(r=>{if(r==='ok'){toast(yes?'Willkommen in der Gilde!':'Einladung abgelehnt');G21.invs=G21.invs.filter(i=>i.key!==k);if(yes){S.hsub='gilde';G21.sub='info'}GLIST=null;gLoad()}else toast(GERR21[r]||GERR[r]||'Fehlgeschlagen')}).catch(e=>toast('⚠️ '+gE21(e)));return}
+ if(a==='ginvite21'){const t=x?decodeURIComponent(x):($('g21i')?$('g21i').value.trim():'');if(!t){toast('Spielername eingeben');return}
+  dzRpc('gf_guild_invite',{p_name:S.name,p_pin:S.pin,p_target:t}).then(r=>{if(r==='ok'){toast('Einladung an '+t+' gesendet');if($('g21i'))$('g21i').value='';gLoad21()}else toast(GERR21[r]||'Fehlgeschlagen')}).catch(e=>toast('⚠️ '+gE21(e)));return}
+ if(a==='gm21'){const t=decodeURIComponent(y||'');if(CURM&&/Anführer/.test(CURM.t||''))nextM();
+  dzRpc('gf_guild_manage2',{p_name:S.name,p_pin:S.pin,p_act:x,p_target:t}).then(r=>{if(r==='ok'){toast(x==='leader'?t+' ist jetzt Anführer':'Einladung zurückgezogen');if(x==='leader')G21.sub='info';GLIST=null;gLoad()}else toast(GERR21[r]||'Fehlgeschlagen')}).catch(e=>toast('⚠️ '+gE21(e)));return}
+ if(a==='glead21'){const n=decodeURIComponent(x);sys('Anführer übergeben?',`<p style="text-align:center">Willst du <b>${escH(n)}</b> zum Anführer machen? Danach kann nur noch ${escH(n)} die Gilde verwalten.</p>`,[['Abbrechen','close'],['👑 Übergeben','gm21:leader:'+x]]);return}
+ if(a==='gedit21'){const n=$('g21n').value.trim(),t=$('g21t').value.trim(),d=$('g21d').value;
+  dzRpc('gf_guild_edit',{p_name:S.name,p_pin:S.pin,p_gname:n,p_tag:t,p_descr:d}).then(r=>{if(r==='ok'){toast('Gilde gespeichert');GLIST=null;gLoad()}else toast(GERR21[r]||'Fehlgeschlagen')}).catch(e=>toast('⚠️ '+gE21(e)));return}
+ return o_act(a,x,y)}}
+setInterval(()=>{if(document.hidden||!S||!S.gld||!dzOk()||R21)return;raidPoll21()},5000);
+setInterval(()=>{if(document.hidden||!S||S.gld||!dzOk()||F)return;gLoad21()},60000);
+setTimeout(()=>{try{gLoad21();raidPoll21()}catch(e){}},5000);
+
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
