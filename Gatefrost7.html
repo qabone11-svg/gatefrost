@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=74;
+const GF_VER=75;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3406,7 +3406,7 @@ function rtStart57(){if(F&&!F.rtOn){F.rtOn=true;rtSched57(1800)}}
 function rtSched57(ms){const f=F;if(!f)return;clearTimeout(f.rtT);f.rtT=setTimeout(()=>rtFoe57(f),ms!=null?ms:(f.charge?1400:1500+Math.random()*1000))}
 function rtFoe57(f,waited){if(F!==f||!F)return;
  if((typeof AD45!=='undefined'&&AD45)||(typeof OH17!=='undefined'&&OH17)){f.rtT=setTimeout(()=>rtFoe57(f),300);return}
- if(F.busy||F.ebusy){f.rtT=setTimeout(()=>rtFoe57(f,(waited||0)+150),150);return}
+ if(F.busy||F.ebusy||document.hidden){f.rtT=setTimeout(()=>rtFoe57(f,(waited||0)+150),document.hidden?500:150);return}
  F.ebusy=true;btUpd();try{foeTurn()}catch(e){F.ebusy=false;rtSched57()}}
 /* Wrapper */
 {const o_b=bAct;bAct=async function(x){if(RT57&&F){if(x==='def')return;if(F.ebusy||F.pstun>Date.now()||F.hold)return}return o_b.apply(this,arguments)}}
@@ -3535,6 +3535,12 @@ function deco62(){if(!WIN62||!open)return;const mf=$('mf');if(!mf||mf.querySelec
   if(L.k==='gate')runGate(L.i);else if(L.k==='dun')runDungeon(L.i);else runTower();if(!F&&!open)render();return}
  if(a==='close')WIN62=false;
  return o_act(a,x,y)}}
+
+
+/* ===== Update 63: Owner kann eigenen SSS-Versuch zurücksetzen ===== */
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w||w.querySelector('[data-a="sss63"]'))return;
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:#ffd166"><h3 style="color:#ffd166">⚜️ SSS-Prüfung</h3><p class="mut">${S.sssDay===gDay()?'Dein Versuch für heute ist verbraucht.':'Du kannst die SSS-Prüfung heute noch machen.'}</p><div class="btns"><button class="pri" data-a="sss63" ${S.sssDay===gDay()?'':'disabled'}>🔄 Meinen Versuch zurücksetzen</button></div></div>`)}}
+{const o_act=act;act=function(a,x,y){if(a==='sss63'){if(!isOwnerName())return;S.sssDay='';save();toast('SSS-Prüfung ist wieder frei');ownOpen();return}return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
