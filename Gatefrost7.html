@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=48;
+const GF_VER=49;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2873,8 +2873,8 @@ const beds46=()=>2+4*vl46('huette');
 const foodCap46=()=>120+90*vl46('lager')+30*vl46('kueche');
 const night46=()=>{const h=new Date().getHours();return h>=21||h<6};
 const temp46=()=>tempC()-(night46()?8:0);
-const workNeed46=()=>2+(S.b.holz+S.b.erz+S.b.mana)/3;
-function v2Eff(){const V=S&&S.v2;if(!V)return 1;const w=Math.max(0,V.pop-V.sick);let e=Math.max(.3,Math.min(1,w/workNeed46()));if(V.food<=0)e*=.5;if(V.mood<30)e*=.75;else if(V.mood>=85)e*=1.1;return e}
+const workNeed46=()=>2+(S.b.holz+S.b.erz+S.b.mana)/6;
+function v2Eff(){const V=S&&S.v2;if(!V)return 1;const w=Math.max(0,V.pop-V.sick);let e=Math.max(.6,Math.min(1,w/workNeed46()));if(V.food<=0)e*=.5;if(V.mood<30)e*=.75;else if(V.mood>=85)e*=1.1;return e}
 const foodRate46=()=>{const V=S.v2;const hunters=Math.min(Math.max(0,V.pop-V.sick),1+vl46('jaeger')*2);return (1.1*vl46('jaeger')+.25*hunters)*(1+.15*vl46('kueche'))};/* pro Minute */
 const eatRate46=()=>S.v2.pop*.22;/* pro Minute */
 const bTime46=(l,core)=>Math.round(Math.min(8*3600,15*1.42**(l-1))*(core?2:1));/* Sekunden für Stufe l */
@@ -2887,7 +2887,8 @@ function v2Done46(q){if(q.kind==='core'){S.core=q.to;sys('Mana-Kern verstärkt',
 function v2Tick46(){const V=v2();if(!V||!S.intro)return;const now=Date.now();let dt=Math.min(12*3600,Math.max(0,(now-(V.t||now))/1000));V.t=now;if(!dt)return;const mn=dt/60;
  if(V.q&&now>=V.q.end){const q=V.q;V.q=null;v2Done46(q)}
  V.food=Math.max(0,Math.min(foodCap46(),V.food+(foodRate46()-eatRate46())*mn));
- V.gt+=dt;const gEvery=V.food>0&&V.mood>=40?240:0;if(gEvery&&V.pop<beds46()){while(V.gt>=gEvery&&V.pop<beds46()){V.gt-=gEvery;V.pop++;if(dt<5)toast('🏠 Ein neuer Bewohner ist ins Dorf gezogen')}}else V.gt=Math.min(V.gt,240);
+ if(!V.m2){V.m2=1;V.pop=Math.max(V.pop,Math.min(beds46(),Math.ceil(workNeed46())))}
+ V.gt+=dt;const gEvery=V.food>0&&V.mood>=40?(V.pop<workNeed46()?120:240):0;if(gEvery&&V.pop<beds46()){while(V.gt>=gEvery&&V.pop<beds46()){V.gt-=gEvery;V.pop++;if(dt<5)toast('🏠 Ein neuer Bewohner ist ins Dorf gezogen')}}else V.gt=Math.min(V.gt,240);
  if(V.pop>beds46()+2)V.pop=beds46()+2;
  V.st+=dt;const T=temp46();
  while(V.st>=600){V.st-=600;if(T<-40&&V.sick<V.pop&&Math.random()<(T<-46?.5:.3))V.sick++;const heal=vl46('lazarett')?Math.min(V.sick,vl46('lazarett')):(V.sick&&Math.random()<.35?1:0);V.sick=Math.max(0,V.sick-heal)}
@@ -2924,7 +2925,7 @@ function v2Start46(kind,k,to){const V=v2();if(V.q){toast('Der Baumeister arbeite
 /* Wachturm schwächt Dungeon-Breaks */
 {const o_rb=runBreak;runBreak=function(){const r0=S.brk.rec,f=Math.max(.5,1-.05*vl46('turm'));S.brk.rec=Math.round(r0*f);try{return o_rb.apply(this,arguments)}finally{if(S.brk.rec===Math.round(r0*f))S.brk.rec=r0}}}
 /* Lebendige Dorfszene */
-function v2Bld46(k,x,y,l){const s=.55+Math.min(.35,l*.03);const smoke=`<g class="v2smk"><circle cx="6" cy="-30" r="3" fill="#cfd8e3" opacity=".5"/><circle cx="9" cy="-37" r="4" fill="#cfd8e3" opacity=".35"/></g>`;
+function v2Bld46(k,x,y,l,sc){const s=(sc||1)*(.6+Math.min(.3,l*.025));const smoke=`<g class="v2smk"><circle cx="6" cy="-30" r="3" fill="#cfd8e3" opacity=".5"/><circle cx="9" cy="-37" r="4" fill="#cfd8e3" opacity=".35"/></g>`;
  const roof=c=>`<path d="M-16 -14 0 -28 16 -14Z" fill="${c}"/><path d="M-16 -14 0 -28 16 -14 12 -14 0 -24 -12 -14Z" fill="#f2faff"/>`;
  const body={huette:`<rect x="-13" y="-14" width="26" height="14" fill="#5a3a26"/>${roof('#6b4426')}<rect x="-4" y="-10" width="7" height="6" fill="#ffd27a" style="filter:drop-shadow(0 0 3px #ffb84d)"/><rect x="4" y="-30" width="4" height="8" fill="#3a2418"/>${smoke}`,
   jaeger:`<rect x="-12" y="-13" width="24" height="13" fill="#6a4a2a"/>${roof('#4a6a3a')}<path d="M-6 -30 -9 -36M-6 -30 -3 -36M6 -30 3 -36M6 -30 9 -36M-6 -30H6" stroke="#e8dcc0" stroke-width="1.6"/>`,
@@ -2936,12 +2937,19 @@ function v2Bld46(k,x,y,l){const s=.55+Math.min(.35,l*.03);const smoke=`<g class=
   kaserne:`<rect x="-18" y="-15" width="36" height="15" fill="#5a4a3a"/>${roof('#3a4a6a')}<path d="M14 -28V-46" stroke="#ccc" stroke-width="1.2"/><path d="M14 -46 24 -42 14 -38Z" fill="#ff3b4e"/>`}[k];
  return `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`}
 {const o_sc=scene;scene=function(){let h=o_sc.apply(this,arguments);const V=v2();if(!V)return h;
- const pos={huette:[30,128],jaeger:[330,126],kueche:[78,122],lager:[285,122],lazarett:[118,116],schmiede:[245,116],turm:[16,118],kaserne:[200,112]};
- let add='';Object.keys(pos).forEach(k=>{const l=vl46(k);if(!l)return;add+=v2Bld46(k,pos[k][0],pos[k][1],l);if(k==='huette'&&l>=3)add+=v2Bld46(k,52,132,l-2);if(k==='huette'&&l>=6)add+=v2Bld46(k,350,134,l-5)});
- const n=Math.min(12,Math.max(0,V.pop-6));let ppl='';for(let i=0;i<n;i++)ppl+=`<g class="walker" style="animation-duration:${16+i*2.3}s;animation-delay:-${i*3.1}s"><g transform="translate(0 ${146+(i%4)*3})"><path d="M0 -12a3 3 0 1 0 .01 0z" fill="#e8c4a0"/><path d="M-3 -9h6l1 7h-8z" fill="${['#6a3a8a','#8a6a2a','#2a6a6a','#8a2a4a','#4a4a8a'][i%5]}"/><path d="M-2 -2v4M2 -2v4" stroke="#222" stroke-width="1.5"/></g></g>`;
- const nt=night46()?'<rect x="0" y="0" width="360" height="190" fill="#020611" opacity=".38" pointer-events="none"/>':'';
+ const slots={turm:16,huette:62,jaeger:108,kueche:150,lazarett:206,lager:250,schmiede:294,kaserne:340};
+ let row='';Object.keys(slots).forEach(k=>{const x=slots[k],l=vl46(k);if(l)row+=v2Bld46(k,x,228,l,1.6);else row+=`<g transform="translate(${x} 226)" opacity=".35"><path d="M-12 0h24" stroke="#9fb7c8" stroke-width="2" stroke-dasharray="3 3"/></g>`});
+ if(vl46('huette')>=3)row+=v2Bld46("huette",86,234,vl46("huette")-2,1.3);
+ const n=Math.min(12,Math.max(0,V.pop-4));let ppl='';for(let i=0;i<n;i++)ppl+=`<g class="walker" style="animation-duration:${16+i*2.3}s;animation-delay:-${i*3.1}s"><g transform="translate(0 ${i%2?196:150+(i%3)*3})"><path d="M0 -12a3 3 0 1 0 .01 0z" fill="#e8c4a0"/><path d="M-3 -9h6l1 7h-8z" fill="${['#6a3a8a','#8a6a2a','#2a6a6a','#8a2a4a','#4a4a8a'][i%5]}"/><path d="M-2 -2v4M2 -2v4" stroke="#222" stroke-width="1.5"/></g></g>`;
+ const ground=`<rect x="0" y="186" width="360" height="56" fill="#eaf7ff"/><path d="M0 194Q180 186 360 194" stroke="#d3e8f5" stroke-width="2" fill="none"/><path d="M0 204Q90 198 180 202T360 204" stroke="#c4dcec" stroke-width="7" fill="none" opacity=".55"/>`+
+  [[38,214],[128,214],[230,214],[318,214]].map(([x,y])=>`<path d="M${x} ${y}v-13" stroke="#3b2418" stroke-width="2"/><circle cx="${x}" cy="${y-15}" r="3" fill="#ffd38a" class="glw" style="filter:drop-shadow(0 0 5px #ffb25c)"/>`).join('')+
+  [[4,230],[176,236],[356,232]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="14" ry="5" fill="#ffffff"/>`).join('');
+ const nt=night46()?'<rect x="0" y="0" width="360" height="242" fill="#020611" opacity=".38" pointer-events="none"/>':'';
  const ico=`<text x="352" y="16" text-anchor="end" font-size="11" fill="#e8f4ff">${night46()?'🌙':'☀️'} ${temp46()}°C · 👥 ${V.pop}${V.sick?' · 🤒 '+V.sick:''}</text>`;
- return h.replace('</svg>',add+ppl+nt+ico+'</svg>')}}
+ h=h.replace('viewBox="0 0 360 190"','viewBox="0 0 360 242"');
+ const cut=h.indexOf('<path d="M0 146 Q90 128 180 140 T360 138');
+ if(cut>0)h=h.slice(0,cut)+ground+h.slice(cut);
+ return h.replace('</svg>',row+ppl+nt+ico+'</svg>')}}
 {const st=document.createElement('style');st.textContent='@keyframes v2smk{0%{transform:translateY(0);opacity:.6}100%{transform:translateY(-10px);opacity:0}}.v2smk{animation:v2smk 3s ease-out infinite}';document.head.appendChild(st)}
 setTimeout(()=>{try{v2();v2Tick46()}catch(e){}},500);
 
