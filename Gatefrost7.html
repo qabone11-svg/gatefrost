@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#060a15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Gatefrost">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" href="img/icon-192.png">
 <title>Gatefrost: Erwachen</title>
 <meta name="claude:search" content="Ein spielbarer Browser-Prototyp eines Aufbau- und Rollenspiels in einer eisigen Welt voller Dimensionstore. Man baut ein Dorf um einen leuchtenden Mana-Kern aus, levelt den Hunter Ayo, kämpft rundenbasiert mit animierten Figuren, Schadenszahlen, Skills und einer blauen Aura, die man verbergen oder zeigen kann, verstärkt Ausrüstung in der Schmiede, löst plötzliche Quests, räumt farbige und rote Gates, überlebt seltene Doppel-Dungeons, Instant Dungeons und einen Dämonenturm, verteidigt das Dorf bei Dungeon Breaks, kauft Waffen und Tränke im Shop, rekrutiert Hunter mit Seltenheiten, spielt Story-Kapitel, sammelt Titel, wählt eine Klasse und levelt Schatten-Soldaten. Mit Hintergrundmusik, Soundeffekten und automatischem Speichern. Dunkles Eisblau mit leuchtenden System-Fenstern, ähnlich wie Survival-Aufbauspiele und Hunter-Anime.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -637,7 +645,9 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
-const def=()=>({v:8,resetId:RESET21,mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
+function curRid22(){return SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21}
+const def=()=>({v:8,resetId:curRid22(),mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
@@ -654,11 +664,11 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.gifts===undefined)d.gifts=[];
  if(o.intro&&o.protLeft===undefined)d.protLeft=0;
  if(o.intro&&!o.vil)d.vil='Fubukimura';
- if(o.intro&&o.resetId!==RESET21){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&m.og)keep[k]=o.sk[k]}
+ if(o.intro&&o.resetId!==curRid22()){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&m.og)keep[k]=o.sk[k]}
   d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
   d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();
   {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
- d.resetId=RESET21;d.v=8;return d}
+ d.resetId=curRid22();d.v=8;return d}
 let S;
 const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
@@ -816,7 +826,7 @@ async function codeRestore(){const c=[CODE_SNAP];try{c.push(JSON.parse(localStor
  if(best&&prog(best)>prog(S)){const tab=S.tab;S=load(best);S.tab=tab;S.intro=true;S.last=Date.now();S.lastSeen=Date.now();forceBest=false;save();backup();cloudSave(true);render();$('imp').value='';sys('Code akzeptiert',`<p style="text-align:center">[ayokagame] Dein Fortschritt wurde wiederhergestellt.</p><p style="text-align:center"><b>Level ${S.lvl} · Rang ${RANKS[S.rank].n} · ${S.reb}× erwacht</b></p>`,null,'lvl')}
  else{$('imp').value='';toast('Code ok: Du hast bereits deinen besten Fortschritt')}}
 function backup(){try{let o=null;try{o=JSON.parse(localStorage.getItem(BAK))}catch(e){}if(!o||prog(S)>=prog(o)||forceBest)localStorage.setItem(BAK,JSON.stringify(S))}catch(e){}}
-const prog=x=>x&&x.intro&&x.resetId===RESET21?((x.reb||0)*1e6+(x.rank||0)*1e4+(x.lvl||1)+Math.min(.99,(x.wins||0)*1e-6)):0;
+const prog=x=>x&&x.intro&&x.resetId===curRid22()?((x.reb||0)*1e6+(x.rank||0)*1e4+(x.lvl||1)+Math.min(.99,(x.wins||0)*1e-6)):0;
 let BEST=null,bestProg=0,forceBest=false;
 const rdSnap=sn=>{try{const c=sn&&sn.exists?sn.data():null;return c&&c.s?JSON.parse(c.s):null}catch(e){return null}};
 async function cloudSave(force){if(!cloudOk||!DOC||cloudBusy||(!dirty&&!force))return;cloudBusy=true;dirty=false;
@@ -2288,14 +2298,16 @@ setTimeout(()=>{try{gLoad21();raidPoll21()}catch(e){}},5000);
 /* ===== Update 22: Grosses Update – Neustart für alle ===== */
 function bigNote22(){if(document.getElementById('bn22'))return;const d=document.createElement('div');d.id='bn22';
  d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:99999;padding:16px 18px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(14,28,52,.97),rgba(30,16,60,.97));border:2px solid #7fe6ff;box-shadow:0 0 28px rgba(127,230,255,.45);color:#eaf6ff;text-align:center;font-size:15px;line-height:1.45;transition:opacity .6s,transform .6s;opacity:0;transform:translateY(-20px)';
- d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔥 Grosses Update!</div>
+ const sea=SEAS22&&SEAS22.rid&&curRid22()!==RESET21;
+ if(sea)d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">❄️ Neue Saison: ${escH(SEAS22.name||'')}</div><div>Alle Spieler starten neu bei <b>Level 1</b> und <b>Rang E</b>. Wer wird diesmal die Nummer 1?</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Viel Glück und spiel fleissig! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
+ else d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔥 Grosses Update!</div>
  <div>Gatefrost hat ein grosses Update bekommen. Wegen ein paar Fehlern wurden <b>alle Spieler</b> auf <b>Level 1</b> und <b>Rang E</b> zurückgesetzt, auch Werte und Ressourcen.</div>
  <div style="margin-top:6px">Leveln ist jetzt realistischer und fairer für alle.</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Spiel weiter so fleissig! 💪</div>
  <div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
  document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';d.style.transform='';const b=document.getElementById('bn22b');if(b)b.style.width='0%'}));
  try{sfx('alarm')}catch(e){}d.onclick=()=>{d.style.opacity='0';setTimeout(()=>d.remove(),600)};
  setTimeout(()=>{d.style.opacity='0';d.style.transform='translateY(-20px)';setTimeout(()=>d.remove(),700)},10000)}
-setTimeout(()=>{try{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;S.resetId=RESET21;save();try{backup()}catch(e){}try{cloudSave(true)}catch(e){}try{sbSync(true)}catch(e){}render();bigNote22()}}catch(e){}},1500);
+setTimeout(()=>{try{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;S.resetId=curRid22();save();try{backup()}catch(e){}try{cloudSave(true)}catch(e){}try{sbSync(true)}catch(e){}render();bigNote22()}}catch(e){}},1500);
 setInterval(()=>{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;try{save();render()}catch(e){}bigNote22()}},4000);
 
 /* ===== Update 23: Grund anzeigen, wenn ein Knopf gesperrt ist ===== */
@@ -2307,6 +2319,88 @@ setInterval(()=>{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;try{save();render
   if(m.length)b.parentElement.insertAdjacentHTML('afterend',`<p class="mut miss23" style="color:#ff9a6b;margin-top:2px">Es fehlen noch ${m.join(' · ')}${c.mana?' – Mana bekommst du in „Basis“ von der Mana-Quelle':''}</p>`)});
  if(!canFight()){const why=S.fat>=100?'Zu müde – ruh dich aus oder trink einen Erholungstrank':'Zu wenig HP – warte kurz oder trink einen Heiltrank';const b=document.querySelector('#view button[data-fight][disabled]:not([data-lock="1"])');
   if(b)b.parentElement.insertAdjacentHTML('afterend',`<p class="mut miss23" style="color:#ff9a6b;margin-top:2px">${why}</p>`)}}catch(e){}return r}}
+
+/* ===== Update 24: Als App installieren, Push-Nachrichten, Saisons ===== */
+const isApp24=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS24=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushOk24=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let INST24=null,PUSHB24=false,PPLAN24={lager:0,quest:0};
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST24=e;if(S&&S.tab==='home'&&!F)render()});
+addEventListener('appinstalled',()=>{INST24=null;toast('Gatefrost ist jetzt als App installiert!');if(S&&S.tab==='home')render()});
+const pushOn24=()=>pushOk24()&&localStorage.getItem('gfPush')==='1'&&Notification.permission==='granted';
+const pingPush24=()=>{try{fetch(SB_URL+'/functions/v1/gf-push',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'}).catch(()=>{})}catch(e){}};
+const b64u24=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+async function pushEnable24(){if(PUSHB24)return;if(!dzOk()){toast('Erstelle zuerst im Tab „Ayo“ ein Online-Konto (PIN)');return}
+ if(isIOS24()&&!isApp24()){toast('Installiere zuerst die App (Anleitung oben)');return}
+ PUSHB24=true;render();
+ try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Benachrichtigungen wurden nicht erlaubt');return}
+  let key=await dzRpc('gf_push_key',{});if(!key){await fetch(SB_URL+'/functions/v1/gf-push',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'}).catch(()=>{});key=await dzRpc('gf_push_key',{})}
+  if(!key){toast('Push-Server fehlt noch in Supabase (gf-push)');return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u24(key)});
+  const r=await dzRpc('gf_push_save',{p_name:S.name,p_pin:S.pin,p_sub:sub.toJSON()});
+  if(r==='ok'){localStorage.setItem('gfPush','1');PPLAN24={lager:0,quest:0};toast('🔔 Benachrichtigungen sind an');pushPlan24(true)}else toast('Fehlgeschlagen: '+r)}
+ catch(e){const m=String(e&&e.message||e);toast(/PGRST202|404|Could not find/.test(m)?'app.sql fehlt noch in Supabase':'Fehler: '+m.slice(0,80))}
+ finally{PUSHB24=false;render()}}
+async function pushDisable24(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){dzRpc('gf_push_off',{p_name:S.name,p_pin:S.pin,p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}localStorage.removeItem('gfPush');toast('🔕 Benachrichtigungen aus');render()}
+function pushPlan24(force){if(!pushOn24()||!dzOk()||!S.intro)return;const now=Date.now();
+ let s=Infinity;try{for(const k in BLD){const r=prodR(k);if(r>0)s=Math.min(s,Math.max(0,(cap(k)-(S.pend[k]||0))/r))}}catch(e){}
+ const plan={lager:isFinite(s)?now+Math.max(60,s)*1000:0,quest:now+20*3600e3};
+ for(const k of ['lager','quest']){const at=plan[k];if(!at)continue;if(!force&&Math.abs(at-PPLAN24[k])<5*60e3)continue;PPLAN24[k]=at;
+  dzRpc('gf_push_plan',{p_name:S.name,p_pin:S.pin,p_kind:k,p_at:new Date(at).toISOString()}).catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pushPlan24(true)});
+setInterval(()=>pushPlan24(false),10*60e3);
+
+/* --- Saisons --- */
+async function seasonLoad24(){try{const s=await dzRpc('gf_season_get',{});if(!s||!s.id)return;const old=curRid22();SEAS22=s;localStorage.setItem('gfSeason',JSON.stringify(s));
+ if(curRid22()!==old)seasonApply24();if(S&&S.tab==='home'&&!F&&!open)render()}catch(e){}}
+function seasonApply24(){if(!S||!S.intro||S.resetId===curRid22())return;if(F||DZ){setTimeout(seasonApply24,5000);return}
+ const tab=S.tab;S=load(JSON.parse(JSON.stringify(S)));S.tab=tab;S.intro=true;forceBest=true;try{save();backup()}catch(e){}}
+const tLeft24=ms=>{if(ms<=0)return 'beendet';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} T ${h} Std`:h?`${h} Std ${m} Min`:`${m} Min`};
+function vSeason24(){const s=SEAS22;if(!s||!s.id)return '';const left=Date.parse(s.ends)-Date.now();
+ const top=(RK.by==='lvl'&&Array.isArray(RK.list)?RK.list:[]).filter(x=>dzLow(x.name)!=='ayo').slice(0,3);
+ return `<div class="card" style="border:2px solid #7fe6ff;box-shadow:0 0 18px rgba(127,230,255,.2)"><div class="row"><h3 style="color:#7fe6ff">🏆 Saison ${+s.id}: ${escH(s.name)}</h3><span class="mut">${left>0?'noch '+tLeft24(left):'endet bald'}</span></div>
+ <p class="mut">Am Ende der Saison bekommen die Top 3 nach Level Preise per Post: 🥇 5 Mio. Gold · 🥈 2,5 Mio. · 🥉 1 Mio. (plus Mana und XP)</p>
+ ${top.length?top.map((x,i)=>`<div class="it"><div><b>${['🥇','🥈','🥉'][i]} ${escH(x.name)}</b></div><span class="mut">Lv ${+x.lvl}</span></div>`).join(''):''}</div>`}
+
+/* --- Karten auf der Basis --- */
+function vInstall24(){if(isApp24()||localStorage.getItem('gfInstOff')==='1')return '';
+ const body=isIOS24()?`<p>So bekommst du Gatefrost mit eigenem Icon und im Vollbild:</p><p>1. Öffne diese Seite in <b>Safari</b><br>2. Tippe unten auf <b>Teilen</b> (Quadrat mit Pfeil ↑)<br>3. Wähle <b>„Zum Home-Bildschirm“</b><br>4. Tippe auf <b>„Hinzufügen“</b></p>`
+  :INST24?`<p>Installiere Gatefrost mit eigenem Icon und im Vollbild.</p><div class="btns"><button class="pri" data-a="inst24">📲 Jetzt installieren</button></div>`
+  :`<p>So bekommst du Gatefrost mit eigenem Icon und im Vollbild:</p><p>1. Tippe oben rechts auf <b>⋮</b> (Menü)<br>2. Wähle <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b></p>`;
+ return `<div class="card" style="border-color:#6ef0b0"><div class="row"><h3 style="color:#6ef0b0">📲 Gatefrost als App</h3><button data-a="inst24off" style="min-height:32px;padding:2px 10px">Später</button></div>${body}<p class="mut" style="font-size:12px">Updates kommen trotzdem automatisch. Dein Spielstand bleibt gleich.</p></div>`}
+function vPush24(){if(!pushOk24()&&!(isIOS24()&&!isApp24()))return '';
+ if(pushOn24())return `<div class="card"><div class="row"><h3>🔔 Benachrichtigungen</h3><b class="done">an</b></div><p class="mut">Du bekommst eine Nachricht, wenn deine Lager voll sind, ein Gilden-Raid startet, Post vom Owner kommt oder eine neue Saison beginnt.</p><div class="btns"><button data-a="push24:0">Ausschalten</button></div></div>`;
+ if(isIOS24()&&!isApp24())return `<div class="card"><h3>🔔 Benachrichtigungen</h3><p class="mut">Auf dem iPhone gehen Benachrichtigungen nur in der installierten App. Installiere Gatefrost zuerst (siehe oben) und öffne es dann über das Icon.</p></div>`;
+ if(typeof Notification!=='undefined'&&Notification.permission==='denied')return `<div class="card"><h3>🔔 Benachrichtigungen</h3><p class="mut">Du hast Benachrichtigungen blockiert. Erlaube sie in den Handy-Einstellungen für Gatefrost, dann hier nochmal versuchen.</p><div class="btns"><button data-a="push24:1">Nochmal versuchen</button></div></div>`;
+ return `<div class="card"><h3>🔔 Benachrichtigungen</h3><p>Lass dich erinnern, wenn deine Lager voll sind, ein Gilden-Raid startet, Post vom Owner kommt oder eine neue Saison beginnt.</p><div class="btns"><button class="pri" data-a="push24:1" ${PUSHB24?'disabled':''}>${PUSHB24?'Einen Moment …':'🔔 Aktivieren'}</button></div></div>`}
+{const o_vh=vHome;vHome=function(){return vInstall24()+vSeason24()+o_vh.apply(this,arguments)+vPush24()}}
+
+/* --- Push bei Raid und Owner-Post --- */
+{const o_rg=raidGo21;raidGo21=async function(){const had=G21.raid&&G21.raid.status==='active';await o_rg.apply(this,arguments);
+ if(!had&&R21&&G21.raid&&gMe21(G21.raid.starter))dzRpc('gf_push_ev',{p_name:S.name,p_pin:S.pin,p_kind:'raid',p_txt:G21.raid.mon}).then(r=>{if(r==='ok')pingPush24()}).catch(()=>{})}}
+
+/* --- Owner: Saison starten --- */
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;const last=w.lastElementChild;const s=SEAS22;
+ last.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:#7fe6ff"><h3>🏆 Saison</h3><p class="mut">${s&&s.id?`Aktuell: Saison ${+s.id} „${escH(s.name)}“ · ${Date.parse(s.ends)>Date.now()?'noch '+tLeft24(Date.parse(s.ends)-Date.now()):'beendet'}`:'Noch keine Saison (app.sql in Supabase ausführen).'}</p>
+ <input id="sn24" maxlength="40" class="tin" style="width:100%" placeholder="Name der neuen Saison, z. B. Eiszeit">
+ <div class="btns"><select id="sd24" class="tin"><option value="7">7 Tage</option><option value="14">14 Tage</option><option value="30" selected>30 Tage</option><option value="60">60 Tage</option></select>
+ <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="sr24"> Alle auf Level 1</label></div>
+ <p class="mut" style="font-size:12px">Beim Start bekommen die Top 3 der alten Saison automatisch ihre Preise per Post.</p>
+ <div class="btns"><button class="pri" data-a="oseason24">Neue Saison starten</button></div></div>`)}}
+
+{const o_act=act;act=function(a,x,y){
+ if(a==='inst24'){if(INST24){INST24.prompt();INST24.userChoice.finally(()=>{INST24=null;render()})}return}
+ if(a==='inst24off'){localStorage.setItem('gfInstOff','1');render();return}
+ if(a==='push24'){x==='1'?pushEnable24():pushDisable24();return}
+ if(a==='oseason24'){const n=($('sn24').value||'').trim(),dd=+$('sd24').value,rs=$('sr24').checked;if(n.length<2){toast('Bitte einen Namen eingeben');return}
+  if(!confirm(`Saison „${n}“ für ${dd} Tage starten?${rs?'\nALLE Spieler werden auf Level 1 zurückgesetzt!':''}\nDie Top 3 der alten Saison bekommen ihre Preise.`))return;
+  dzRpc('gf_season_start',{p_secret:OWN,p_name:n,p_days:dd,p_reset:rs}).then(r=>{if(r==='ok'){toast('Neue Saison gestartet!');pingPush24();seasonLoad24().then(()=>ownOpen())}else toast(r==='owner'?'Owner-Passwort stimmt nicht':'Fehlgeschlagen: '+r)}).catch(e=>toast(/PGRST202|404/.test(String(e))?'app.sql fehlt noch in Supabase':'Keine Verbindung'));return}
+ if(a==='omail'&&OWN){const to=($('mto')&&$('mto').value.trim())||'',ti=($('mti')&&$('mti').value.trim())||'',bo=($('mbo')&&$('mbo').value.trim())||'';
+  const r=o_act(a,x,y);if(ti)dzRpc('gf_push_owner',{p_secret:OWN,p_to:to||null,p_title:ti,p_body:bo}).then(v=>{if(v==='ok')pingPush24()}).catch(()=>{});return r}
+ return o_act(a,x,y)}}
+setTimeout(seasonLoad24,3000);setInterval(()=>{if(!document.hidden)seasonLoad24()},5*60e3);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
