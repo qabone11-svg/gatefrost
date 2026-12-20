@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=78;
+const GF_VER=79;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3684,6 +3684,16 @@ X66.forEach(x=>{x.c=x.c||'#ff2a3a';X38.push(x);X38M[x.id]=x;SK.push({id:x.id,n:'
  const k=$('gs37k');if(k){k.querySelectorAll('option').forEach(o=>{const s=SKM[o.value];if(s&&s.x66){o.style.color='#ff2a3a';o.textContent=s.n+' (rot)'}})}}}
 {const o_ol=oplLoad;oplLoad=async function(){await o_ol.apply(this,arguments);const p=$('gs37p');if(p&&!p.querySelector('option[value="@self"]')){const v=p.value;p.insertAdjacentHTML('afterbegin','<option value="@self">👑 Ich selbst (Owner)</option>');p.value=v}}}
 {const o_act=act;act=function(a,x,y){if(a==='gsk37'&&$('gs37p')&&$('gs37p').value==='@self'){const k=SKM[$('gs37k').value];if(!k||!isOwnerName())return;if(S.sk[k.id]){toast('Hast du schon: '+k.n);return}S.sk[k.id]=1;save();try{sfx('arise')}catch(e){}toast('Neue Fähigkeit für dich: '+k.n);render();return}return o_act(a,x,y)}}
+
+/* ===== Update 67: "Sofort fertig" direkt beim Gebäude, das gerade ausgebaut wird ===== */
+function fastNear67(){try{if(!S||S.tab!=='home'||F)return;const V=S.v2;const old=document.getElementById('fn67');if(!V||!V.q){old&&old.remove();return}
+ const q=V.q,sel=q.kind==='core'?'[data-a="core"]':q.kind==='old'?`[data-a="up:${q.k}"]`:`[data-a="v2up:${q.k}"]`;const b=document.querySelector('#view '+sel);if(!b){old&&old.remove();return}
+ const left=Math.max(0,(q.end-Date.now())/1000),pct=Math.min(100,(1-(q.end-Date.now())/(q.end-q.start))*100),cost=v2FastCost46(),can=S.res.gold>=cost;
+ const html=`<div style="flex:1;min-width:140px"><div class="mut" style="font-size:12px">🔨 Wird ausgebaut → Stufe ${q.to} · noch <b>${tFmt46(left)}</b></div><div class="bar" style="margin-top:3px"><i style="width:${pct}%;background:var(--gold)"></i></div></div><button data-a="v2fast" ${can?'':'disabled'} style="background:linear-gradient(90deg,#ffd166,#ffb84d);color:#1a1200;border-color:#ffd166;font-weight:800">⚡ Sofort fertig · ${fmt(cost)} Gold</button>`;
+ if(old&&old.previousElementSibling===b){old.innerHTML=html;return}old&&old.remove();
+ b.insertAdjacentHTML('afterend',`<div id="fn67" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px solid var(--gold);border-radius:10px">${html}</div>`)}catch(e){}}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);fastNear67();return x}}
+setInterval(()=>{if(!document.hidden)fastNear67()},1000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
