@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=38;
+const GF_VER=39;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2663,6 +2663,17 @@ function annShow35(){if(localStorage.getItem('gfAnn')===ANN35||!S||!S.intro)retu
  document.body.appendChild(d);try{sfx('alarm')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';const b=d.querySelector('.b');if(b)b.style.width='0%'}));
  setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),600)},15000)}
 setTimeout(()=>{if(!document.getElementById('bn22')&&!document.querySelector('.sss26'))annShow35();else setTimeout(annShow35,12000)},4500);
+
+/* ===== Update 36: Owner kann Spieler-Accounts löschen ===== */
+{const o_v=vOPL;vOPL=function(){let h=o_v.apply(this,arguments);if(!Array.isArray(OPL)||!OPL.length)return h;
+ OPL.forEach(x=>{if(dzLow(x.name)==='ayo')return;const tag=`<div><b>${escH(x.name)}</b>`;const i=h.indexOf(tag);if(i<0)return;const j=h.indexOf('</div><span',i);if(j<0)return;
+  const k=h.indexOf('</span></div>',j);if(k<0)return;const end=k+'</span>'.length;
+  h=h.slice(0,end)+`<button data-a="odel36:${encodeURIComponent(x.name)}" style="min-height:34px;padding:2px 10px;margin-left:6px;border-color:var(--red);color:var(--red)">🗑️</button>`+h.slice(end)});return h}}
+{const o_act=act;act=function(a,x,y){if(a==='odel36'){const n=decodeURIComponent(x||'');if(!n||!OWN)return;
+  if(!confirm(`Account „${n}“ wirklich löschen?\nSpielstand, Gilde, Post usw. sind danach weg.`))return;if(!confirm(`Ganz sicher? „${n}“ kann nicht wiederhergestellt werden.`))return;
+  dzRpc('gf_owner_delete',{p_secret:OWN,p_name:n}).then(r=>{if(r==='ok'){toast(n+' wurde gelöscht');OPL=(OPL||[]).filter(p=>dzLow(p.name)!==dzLow(n));const el=$('opl');if(el)el.innerHTML=vOPL()}else toast(r==='owner'?'Owner-Passwort stimmt nicht':r==='none'?'Spieler nicht gefunden':r==='self'?'Dich selbst kannst du nicht löschen':String(r).slice(0,90))})
+   .catch(e=>{const m=String(e&&e.message||e);toast(/PGRST202|404/.test(m)?'owner.sql fehlt noch in Supabase':'Fehler: '+m.slice(0,80))});return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
