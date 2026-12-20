@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=48"></script>
+<script src="frost.js?v=50"></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=49;
+const GF_VER=50;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3020,6 +3020,43 @@ function outGive44(o,src){const W=wear44();if(!o||W.own.includes(o.id))return;W.
   dzRpc('gf_owner_mail',{p_secret:OWN,p_to:to==='*'?null:to,p_title:'Geschenk: '+o.n,p_body:'Der Owner schenkt dir ein seltenes Outfit.',p_gift:{outfit:id}}).then(ok=>toast(ok?'Outfit verschickt':'Spieler nicht gefunden')).catch(()=>toast('Keine Verbindung'));return}
  return o_act(a,x,y)}}
 setTimeout(outSync44,300);setInterval(outSync44,5000);
+
+/* ===== Update 45: Owner-Skill Aura-Druck ===== */
+let AD45=false;
+{const st=document.createElement('style');st.textContent=`.ad45{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at var(--ax,30%) 62%,rgba(255,40,40,.55),rgba(120,0,10,.75) 45%,rgba(25,0,0,.88) 80%);opacity:0;transition:opacity .6s;mix-blend-mode:multiply}
+.ad45v{position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 90px 30px rgba(200,0,20,.75);animation:ad45p .9s ease-in-out infinite}
+@keyframes ad45p{0%,100%{opacity:.55}50%{opacity:1}}
+.ad45r{position:absolute;pointer-events:none;z-index:5;border-radius:50%;border:3px solid rgba(255,90,60,.85);box-shadow:0 0 30px rgba(255,40,40,.8),inset 0 0 30px rgba(255,40,40,.6);transform:translate(-50%,-50%) scale(.1);animation:ad45g 1.1s ease-out forwards}
+@keyframes ad45g{to{transform:translate(-50%,-50%) scale(6);opacity:0}}
+#foeW.ad45press{transition:transform .35s cubic-bezier(.3,1.6,.5,1)!important;transform:translateY(18%) scaleY(.62) rotate(4deg)!important}
+.ad45btn{background:linear-gradient(90deg,#ffd166,#c4102e)!important;color:#fff!important;font-weight:900!important;box-shadow:0 0 18px #ff3b4e!important;border-color:#ffd166!important}`;document.head.appendChild(st)}
+const ad45snd={roar:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;tone(55,t,2.4,'sawtooth',.25,FX,110,500);tone(82,t,2.4,'sawtooth',.18,FX,165,600);noise(t,2.4,.4,FX,'lowpass',200,1400);for(let i=0;i<4;i++)tone(60,t+.2+i*.5,.18,'sine',.5,FX,40)},
+ crush:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;noise(t,.35,.8,FX,'lowpass',1400,80);tone(70,t,.4,'sine',.6,FX,30);tone(140,t,.18,'square',.12,FX,60,700)}};
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);const el=$('acts');if(!F||!el||!isOwnerName()||el.querySelector('[data-a="ba:aurad"]'))return;
+ el.insertAdjacentHTML('beforeend','<button class="pri ad45btn" data-a="ba:aurad" style="grid-column:1/-1">👑 Aura-Druck</button>')}}
+{const o_bu=btUpd;btUpd=function(){o_bu.apply(this,arguments);const b=document.querySelector('[data-a="ba:aurad"]');if(b)b.disabled=!F||F.busy||AD45}}
+{const o_b=bAct;bAct=async function(x){
+ if(x!=='aurad')return o_b.apply(this,arguments);
+ if(!F||F.busy||AD45||!isOwnerName())return;AD45=true;F.busy=true;btUpd();const ar=$('arena');
+ try{ad45snd.roar();window.GF_NOWPN=true;$('ayoW')&&$('ayoW').classList.add('nowpn');
+  await cutIn('Aura-Druck','#ff2440');if(!F)return;
+  const a=rel('ayoW');try{cls('aura','on',true);S.aura='show';cls('ayoW','hidden',false)}catch(e){}
+  for(let i=0;i<4;i++)setTimeout(()=>{if(!$('fx'))return;const r=document.createElement('div');r.className='ad45r';r.style.left=a.x+'px';r.style.top=a.y+'px';r.style.width=r.style.height=a.w+'px';$('fx').appendChild(r);setTimeout(()=>r.remove(),1200)},i*220);
+  const ov=document.createElement('div');ov.className='ad45';ov.style.setProperty('--ax',Math.round(a.x/(ar?ar.clientWidth:400)*100)+'%');const vg=document.createElement('div');vg.className='ad45v';
+  $('fx')&&($('fx').appendChild(ov),$('fx').appendChild(vg));setTimeout(()=>ov.style.opacity='1',30);
+  const smoke=setInterval(()=>{if(!F||!$('ayoW'))return;const p=rel('ayoW');try{emit(p.x,p.y+p.w*.5,{n:4,k:'smoke',c:'#3a0008',spd:1.2,r:10,g:-.04,ang:-1.57,spread:1.4,jx:p.w*1.4,life:50});emit(p.x,p.y+p.w*.4,{n:3,k:'flame',c:'#ff2a2a',spd:1.8,r:6,g:-.06,ang:-1.57,spread:.8,jx:p.w,life:36})}catch(e){}},110);
+  await wait(700);if(!F){clearInterval(smoke);return}
+  /* Gegner wird zu Boden gedrückt */
+  window.GF_PRESS=performance.now();$('foeW')&&$('foeW').classList.add('ad45press');ad45snd.crush();try{shake();impact()}catch(e){}
+  {const f=rel('foeW');try{ringFx(f.x,f.y+f.w*.5,'#ff3b4e',f.w*2.2,24);emit(f.x,f.y+f.w*.5,{n:36,k:'smoke',c:'#c9b8b0',spd:3,r:9,g:-.01,ang:-1.57,spread:3})}catch(e){}}
+  F.stun=99;blog(`<b style="color:#ff3b4e">AURA-DRUCK!</b> ${F.mon} wird zu Boden gedrückt und kann nicht mehr aufstehen!`);
+  while(F&&F.eHp>0){await wait(1000);if(!F)break;const d=Math.max(1,Math.ceil(F.eMax*.25));F.eHp-=d;ad45snd.crush();try{pop('-25% '+fmt(d),'foe','crit');sparks('foeW','#ff3b4e',14);cls('foeW','ehit');shake();const f=rel('foeW');ringFx(f.x,f.y+f.w*.5,'#ff2440',f.w*1.6,18)}catch(e){}blog(`Der Aura-Druck zerquetscht ${F.mon}: <b style="color:#ff3b4e">${fmt(d)}</b> Schaden`);btUpd()}
+  clearInterval(smoke);if(!F)return;F.p2=null;F.stun=0;
+  setTimeout(()=>{ov.style.opacity='0';vg.remove();setTimeout(()=>ov.remove(),700)},500);
+  await wait(400);if(!F)return;after()}
+ finally{AD45=false;window.GF_NOWPN=false;window.GF_PRESS=0;const w=$('ayoW');w&&w.classList.remove('nowpn');const fw=$('foeW');fw&&fw.classList.remove('ad45press')}}}
+{const o_vs=vSkills;vSkills=function(){const h=o_vs.apply(this,arguments);if(!isOwnerName())return h;
+ return h.replace('</h2>','</h2>'+`<div class="card" style="border-color:#ffd166;box-shadow:0 0 18px rgba(255,59,78,.35)"><div class="row"><h3 style="color:#ffd166">👑 Aura-Druck</h3><span style="color:var(--gold)">OWNER</span></div><p>Ayo setzt seine ganze Kraft frei. Eine riesige dunkelrote Aura hüllt das Schlachtfeld ein, der Gegner wird zu Boden gedrückt, kann nicht mehr aufstehen und verliert <b style="color:#ff3b4e">25% HP pro Sekunde</b>.</p><p class="mut">0 MP · keine Abklingzeit · goldener Knopf im Kampf</p></div>`)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
