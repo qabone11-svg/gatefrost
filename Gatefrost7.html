@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=71;
+const GF_VER=72;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -731,7 +731,7 @@ const pkey=n=>'gatefrost_p_'+String(n||'').trim().toLowerCase();
 function save(){S.saved=Date.now();dirty=true;try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(S.intro&&S.name){let o=null;try{o=JSON.parse(localStorage.getItem(pkey(S.name)))}catch(e){}if(!o||prog(S)>=prog(o)||forceBest)localStorage.setItem(pkey(S.name),js)}}catch(e){}}
 let REG=null,PLC=null,PLIST=null,CLIST=null,OLIST=null,SBST='';
 const SB_URL='https://udnppolhnzombmdjkayp.supabase.co',SB_KEY='sb_publishable_1drTHpLlSp2-QtkjXOQ_3Q_JpZSs99v';
-async function rpc(fn,args){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+async function rpc(fn,args){args=args&&JSON.parse(JSON.stringify(args).replace(/\u200B/g,''));const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
  try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}finally{clearTimeout(tm)}}
 const validPin=p=>/^[0-9]{4}$/.test(String(p||''));
 function mergeList(){const m=new Map();[...(CLIST||[]),...(OLIST||[])].forEach(x=>{const k=String(x.n).toLowerCase(),o=m.get(k);if(!o||(x.t||0)>(o.t||0))m.set(k,x)});PLIST=(CLIST||OLIST)?[...m.values()].sort((a,b)=>(b.t||0)-(a.t||0)):null;const el=$('plist');if(el)el.innerHTML=vPlist()}
@@ -819,7 +819,7 @@ async function sbLoad(name,pin){name=String(name||'').trim();if(!name||!validPin
   const tab=S.tab;S=load(o);S.tab=tab||'home';S.pin=pin;S.sbOk=true;S.lastSeen=Date.now();S.last=Date.now();forceBest=true;save();backup();$('ob').hidden=true;$('ob').innerHTML='';OB=null;MQ=[];nextM();render();toast('Willkommen zurück, '+S.name);return true}
  catch(e){toast('Keine Verbindung. Versuch es gleich nochmal.');return false}}
 
-const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/Ayo/g,'A\u200Byo');
 async function regPing(){if(!REG||!S.intro)return;try{await REG.set({n:String(S.name||'Ayo').slice(0,14),v:VN(),l:S.lvl,r:RANKS[S.rank].n,b:S.reb||0,j:S.joined||Date.now(),t:Date.now()})}catch(e){}}
 async function loadPlayers(){sbList();if(!PLC)return;try{const q=await PLC.get();CLIST=q.docs.map(d=>d.data()).filter(x=>x&&x.n);mergeList()}catch(e){}}
 function vPlist(){if(!PLIST)return '<p class="mut">Spielerliste wird geladen …</p>';if(!PLIST.length)return '<p class="mut">Noch keine Spieler registriert.</p>';
@@ -1721,7 +1721,7 @@ function mcirc2(col){const fx=$('fx');if(!fx||!$('ayoW'))return;const a=rel('ayo
  return r}}
 
 /* ===== ARENA: Live-Duell 1 gegen 1 ===== */
-async function dzRpc(fn,args){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});const t=await r.text();if(!r.ok)throw new Error('HTTP '+r.status+' '+t);return t?JSON.parse(t):null}finally{clearTimeout(tm)}}
+async function dzRpc(fn,args){args=args&&JSON.parse(JSON.stringify(args).replace(/\u200B/g,''));const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});const t=await r.text();if(!r.ok)throw new Error('HTTP '+r.status+' '+t);return t?JSON.parse(t):null}finally{clearTimeout(tm)}}
 let DZ=null,DZROWS=[],DZseen=new Set(),DZbusy=false,DZtick=0,DZhot=0;
 const dzOk=()=>!!(S&&S.sbOk&&validPin(S.pin));
 const dzLow=s=>String(s||'').toLowerCase();
