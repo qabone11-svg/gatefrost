@@ -644,12 +644,13 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=52;
+const GF_VER=53;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
 const SKR25='skills-2026-12-20';const BRS28='bauten-2026-12-20';const RM26=[0,1,2,3,4,5,5,6,6,6,6,7,7,7,7,7];let SKR25_NEW=false;
-function curRid22(){const b=SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21;return SEAS22&&SEAS22.xr?b+'-x'+SEAS22.xr:b}
+let PRS47=null;try{PRS47=JSON.parse(localStorage.getItem('gfPrs')||'null')}catch(e){}
+function curRid22(nm){let b=SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21;if(SEAS22&&SEAS22.xr)b+='-x'+SEAS22.xr;const n=String(nm!=null?nm:(typeof S!=='undefined'&&S&&S.name)||'').toLowerCase();if(PRS47&&PRS47.id&&n&&PRS47.n===n)b+='-p'+PRS47.id;return b}
 const def=()=>({v:8,v2:null,wear:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
@@ -667,7 +668,7 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.gifts===undefined)d.gifts=[];
  if(o.intro&&o.protLeft===undefined)d.protLeft=0;
  if(o.intro&&!o.vil)d.vil='Fubukimura';
- if(o.intro&&o.resetId!==curRid22()){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&(m.og||m.x38))keep[k]=o.sk[k]}
+ if(o.intro&&o.resetId!==curRid22(o.name)){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&(m.og||m.x38))keep[k]=o.sk[k]}
   d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
   d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();
   {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day','b','core','pend','v2'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
@@ -676,7 +677,7 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.intro&&o.bReset!==BRS28){const z=def();d.b=z.b;d.core=z.core;d.pend=z.pend;d.res.holz=Math.min(d.res.holz,150);d.res.erz=Math.min(d.res.erz,80);d.res.mana=Math.min(d.res.mana,20)}
  d.bReset=BRS28;
  if(o.intro&&o.rv!==2)d.rank=RM26[Math.max(0,Math.min(15,(+o.rank)|0))];
- d.rv=2;d.skReset=SKR25;d.resetId=curRid22();d.v=8;return d}
+ d.rv=2;d.skReset=SKR25;d.resetId=curRid22(o.name);d.v=8;return d}
 let S;
 const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
@@ -834,7 +835,7 @@ async function codeRestore(){const c=[CODE_SNAP];try{c.push(JSON.parse(localStor
  if(best&&prog(best)>prog(S)){const tab=S.tab;S=load(best);S.tab=tab;S.intro=true;S.last=Date.now();S.lastSeen=Date.now();forceBest=false;save();backup();cloudSave(true);render();$('imp').value='';sys('Code akzeptiert',`<p style="text-align:center">[ayokagame] Dein Fortschritt wurde wiederhergestellt.</p><p style="text-align:center"><b>Level ${S.lvl} · Rang ${RANKS[S.rank].n} · ${S.reb}× erwacht</b></p>`,null,'lvl')}
  else{$('imp').value='';toast('Code ok: Du hast bereits deinen besten Fortschritt')}}
 function backup(){try{let o=null;try{o=JSON.parse(localStorage.getItem(BAK))}catch(e){}if(!o||prog(S)>=prog(o)||forceBest)localStorage.setItem(BAK,JSON.stringify(S))}catch(e){}}
-const prog=x=>x&&x.intro&&x.resetId===curRid22()?((x.reb||0)*1e6+(x.rank||0)*1e4+(x.lvl||1)+Math.min(.99,(x.wins||0)*1e-6)):0;
+const prog=x=>x&&x.intro&&x.resetId===curRid22(x.name)?((x.reb||0)*1e6+(x.rank||0)*1e4+(x.lvl||1)+Math.min(.99,(x.wins||0)*1e-6)):0;
 let BEST=null,bestProg=0,forceBest=false;
 const rdSnap=sn=>{try{const c=sn&&sn.exists?sn.data():null;return c&&c.s?JSON.parse(c.s):null}catch(e){return null}};
 async function cloudSave(force){if(!cloudOk||!DOC||cloudBusy||(!dirty&&!force))return;cloudBusy=true;dirty=false;
@@ -2309,7 +2310,8 @@ setTimeout(()=>{try{gLoad21();raidPoll21()}catch(e){}},5000);
 function bigNote22(){if(document.getElementById('bn22'))return;const d=document.createElement('div');d.id='bn22';
  d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:99999;padding:16px 18px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(14,28,52,.97),rgba(30,16,60,.97));border:2px solid #7fe6ff;box-shadow:0 0 28px rgba(127,230,255,.45);color:#eaf6ff;text-align:center;font-size:15px;line-height:1.45;transition:opacity .6s,transform .6s;opacity:0;transform:translateY(-20px)';
  const sea=!!(SEAS22&&SEAS22.rid&&!(SEAS22.xr&&Date.parse(SEAS22.xrat)>Date.parse(SEAS22.starts)));
- if(!sea&&SEAS22&&SEAS22.xr)d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔄 Neustart!</div><div>Gatefrost wurde neu gestartet. <b>Alle Spieler</b> beginnen wieder bei <b>Level 1</b> und <b>Rang E</b>. Alle haben die gleiche Chance.</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Zeig, was du kannst! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
+ if(window.PRS_BAN){window.PRS_BAN=0;d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔄 Neustart</div><div>Dein Spielstand wurde vom <b>Owner</b> zurückgesetzt. Du beginnst wieder bei <b>Level 1</b> und <b>Rang E</b>.</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Viel Glück beim Neuanfang! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`}
+ else if(!sea&&SEAS22&&SEAS22.xr)d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔄 Neustart!</div><div>Gatefrost wurde neu gestartet. <b>Alle Spieler</b> beginnen wieder bei <b>Level 1</b> und <b>Rang E</b>. Alle haben die gleiche Chance.</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Zeig, was du kannst! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
  else if(sea)d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">❄️ Neue Saison: ${escH(SEAS22.name||'')}</div><div>Alle Spieler starten neu bei <b>Level 1</b> und <b>Rang E</b>. Wer wird diesmal die Nummer 1?</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Viel Glück und spiel fleissig! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
  else d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔥 Grosses Update!</div>
  <div>Gatefrost hat ein grosses Update bekommen. Wegen ein paar Fehlern wurden <b>alle Spieler</b> auf <b>Level 1</b> und <b>Rang E</b> zurückgesetzt, auch Werte und Ressourcen.</div>
@@ -3079,6 +3081,22 @@ const ad45snd={roar:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;t
  if(a==='dzad'){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();
   dzRpc('gf_duel_aurad',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:DZ.id}).then(r=>{r=dzRow(r);if(DZ){DZ.req=false;if(r&&r.id)dzSync(r)}})
   .catch(e=>{if(DZ){DZ.req=false;dzBars()}toast(/owner/.test(String(e))?'Nur der Owner kann das (Owner-Panel einloggen)':/404|PGRST/.test(String(e))?'Arena-Update (arena5.sql) fehlt noch in Supabase':dzErr(e))});return}
+ return o_act(a,x,y)}}
+
+/* ===== Update 47: Owner setzt einzelne Spieler zurück ===== */
+async function prsLoad47(){if(!dzOk()||!S||!S.intro)return;try{const id=+(await dzRpc('gf_my_reset',{p_name:S.name,p_pin:S.pin}))||0;const n=String(S.name).toLowerCase();const cur=PRS47&&PRS47.n===n?PRS47.id:0;if(id===cur)return;
+ const first=!PRS47||PRS47.n!==n;PRS47={n,id};localStorage.setItem('gfPrs',JSON.stringify(PRS47));
+ if(S.resetId!==curRid22()){if(!first||id>0){window.PRS_BAN=1;seasonApply24();const w=()=>{if(S&&S.resetId===curRid22()){try{bigNote22()}catch(e){}}else setTimeout(w,3000)};setTimeout(w,300)}}}catch(e){}}
+setTimeout(prsLoad47,4000);setInterval(()=>{if(!document.hidden)prsLoad47()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(prsLoad47,1200)});
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;const pl=(Array.isArray(OPL)?OPL:[]);
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:var(--red)"><h3 style="color:var(--red)">🔄 Einzelnen Spieler zurücksetzen</h3><p class="mut">Nur dieser Spieler startet neu bei Level 1 und Rang E (Werte, Ressourcen, Schatten, Hunter, Ausrüstung, Klasse, Titel, Skills, Dorf). Owner-Geschenke und Outfits bleiben.</p>
+ <select id="pr47" class="tin" style="width:100%"><option value="">— Spieler wählen —</option>${pl.map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('')}</select>
+ <div class="btns"><button data-a="pr47" style="background:var(--red);border-color:var(--red);color:#fff">Diesen Spieler zurücksetzen</button></div></div>`)}}
+{const o_ol=oplLoad;oplLoad=async function(){await o_ol.apply(this,arguments);const s=$('pr47');if(!s||!Array.isArray(OPL))return;const cur=s.value;s.innerHTML='<option value="">— Spieler wählen —</option>'+OPL.map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('');s.value=cur}}
+{const o_act=act;act=function(a,x,y){if(a==='pr47'){const n=$('pr47')?$('pr47').value:'';if(!n){toast('Bitte einen Spieler wählen');return}
+  if(!confirm(`${n} wirklich auf Level 1 zurücksetzen?`))return;if(!confirm(`Ganz sicher? Das kann man nicht rückgängig machen.`))return;
+  dzRpc('gf_owner_preset',{p_secret:OWN,p_name:n}).then(r=>{if(r==='ok'){toast(n+' wird zurückgesetzt');pingPush24();OPL=null;ownOpen();if(dzLow(n)===dzLow(S.name))prsLoad47()}else toast(r==='owner'?'Owner-Passwort stimmt nicht':r==='none'?'Spieler nicht gefunden':'Fehlgeschlagen: '+r)})
+   .catch(e=>{const m=String(e&&e.message||e);toast(/PGRST202|404/.test(m)?'preset.sql fehlt noch in Supabase':'Fehler: '+m.slice(0,80))});return}
  return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
