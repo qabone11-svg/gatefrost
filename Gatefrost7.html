@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=34;
+const GF_VER=35;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2454,11 +2454,12 @@ let SSSL26=null;
 async function sssAnnounce26(){if(S.sssAnn||!dzOk())return;try{try{await sbSync(true)}catch(e){}const r=await dzRpc('gf_sss_reach',{p_name:S.name,p_pin:S.pin});if(r&&r.pos){S.sssAnn=true;save();pingPush24();sssLoad26()}}catch(e){setTimeout(sssAnnounce26,60000)}}
 function sssBanner26(n,pos,me){const d=document.createElement('div');d.className='sss26';
  d.style.cssText='position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:rgba(5,6,12,.82);opacity:0;transition:opacity .6s;padding:18px';
- const line=pos<=1?`${me?'Du bist':escH(n)+' ist'} der <b>erste SSS-Hunter</b> in der Geschichte von Gatefrost!`:`${me?'Du gehörst':escH(n)+' gehört'} jetzt zu den <b>${pos} stärksten Spielern</b> auf Gatefrost!`;
+ const line=me?(pos<=1?'Du bist der <b>erste SSS-Hunter</b> in der Geschichte von Gatefrost. Niemand weiss, dass du es bist. Nur du.':`Du gehörst jetzt zu den <b>${pos} stärksten Spielern</b> auf Gatefrost. Niemand weiss, dass du es bist. Nur du.`)
+  :(pos<=1?'Zum ersten Mal in der Geschichte von Gatefrost hat jemand den Rang SSS erreicht. <b>Wer könnte das sein…?</b>':`Diese Person gehört jetzt zu den <b>${pos} stärksten Spielern</b> auf Gatefrost. <b>Wer könnte das sein…?</b>`);
  d.innerHTML=`<div style="max-width:420px;width:100%;text-align:center;padding:26px 18px;border-radius:20px;border:2px solid #ffd166;background:radial-gradient(circle at 50% 0%,rgba(255,209,102,.25),rgba(20,14,40,.96) 60%);box-shadow:0 0 40px rgba(255,209,102,.5);color:#fff7e0">
  <div style="font-size:11px;letter-spacing:4px;color:#ffd166;font-weight:800">SYSTEM · WELTWEITE MELDUNG</div>
  <div style="font-size:54px;font-weight:900;margin:8px 0;background:linear-gradient(180deg,#fff3b0,#ffb84d);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(255,209,102,.5)">SSS</div>
- <div style="font-size:20px;font-weight:900">👑 ${me?'Du hast':escH(n)+' hat'} den legendären Rang SSS erreicht!</div>
+ <div style="font-size:20px;font-weight:900">👑 ${me?'Du hast':'Ein Spieler hat'} den legendären Rang SSS erreicht!</div>
  <p style="margin:10px 0 0;font-size:15px;line-height:1.5">${line}</p>
  <div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:16px;overflow:hidden"><i class="b" style="display:block;height:100%;width:100%;background:#ffd166;transition:width 10s linear"></i></div></div>`;
  document.body.appendChild(d);try{sfx('arise')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';const b=d.querySelector('.b');if(b)b.style.width='0%'}));
@@ -2470,7 +2471,7 @@ async function sssLoad26(){try{const L=(await dzRpc('gf_sss_list',{}))||[];SSSL2
 setTimeout(sssLoad26,6000);setInterval(()=>{if(!document.hidden)sssLoad26()},120000);
 setInterval(()=>{try{if(S&&S.intro&&S.rank>=7&&!S.sssAnn)sssAnnounce26()}catch(e){}},30000);
 /* SSS-Spieler in Ranglisten golden markieren */
-{const o_rl=vRkList;vRkList=function(){let h=o_rl.apply(this,arguments);try{(SSSL26||[]).forEach(x=>{h=h.split('<b>'+escH(x.name)+'</b>').join('<b style="color:#ffd166">'+escH(x.name)+' 👑</b>')})}catch(e){}return h}}
+
 
 /* ===== Update 27: Owner kann alle Spieler sofort zurücksetzen ===== */
 {const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;

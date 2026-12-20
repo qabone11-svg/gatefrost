@@ -24,8 +24,8 @@ begin
   if isnew and to_regclass('public.gf_push_out') is not null then
     insert into gf_push_out(name_key, title, body, tag)
       select distinct s.name_key, '👑 Legendärer Rang SSS!',
-        coalesce(nm, p_name) || case when pos = 1 then ' ist der erste Spieler mit dem legendären Rang SSS!' else ' hat den Rang SSS erreicht und gehört jetzt zu den ' || pos || ' stärksten Spielern auf Gatefrost!' end, 'sss'
-      from gf_push s;
+        case when pos = 1 then 'Zum ersten Mal hat jemand den Rang SSS erreicht. Wer könnte das sein…?' else 'Ein Spieler hat den Rang SSS erreicht und gehört jetzt zu den ' || pos || ' stärksten auf Gatefrost. Wer könnte das sein…?' end, 'sss'
+      from gf_push s where s.name_key <> k;
   end if;
   return jsonb_build_object('pos', pos, 'new', isnew);
 end $f$;
