@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=54;
+const GF_VER=56;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -839,7 +839,7 @@ const prog=x=>x&&x.intro&&x.resetId===curRid22(x.name)?((x.reb||0)*1e6+(x.rank||
 let BEST=null,bestProg=0,forceBest=false;
 const rdSnap=sn=>{try{const c=sn&&sn.exists?sn.data():null;return c&&c.s?JSON.parse(c.s):null}catch(e){return null}};
 async function cloudSave(force){if(!cloudOk||!DOC||cloudBusy||(!dirty&&!force))return;cloudBusy=true;dirty=false;
- try{if(!forceBest&&BEST){const rb=rdSnap(await BEST.get());bestProg=prog(rb);if(rb&&prog(rb)>prog(S)+.5&&!F){const tab=S.tab;S=load(rb);S.tab=tab;S.last=Date.now();S.lastSeen=Date.now();save();backup();render();toast('Besserer Spielstand aus der Cloud geladen');cloudBusy=false;return}}
+ try{if(!forceBest&&BEST){const rb=rdSnap(await BEST.get());bestProg=prog(rb);if(rb&&!(localStorage.getItem('gfLoggedOut')&&!S.intro)&&String(rb.name||'').toLowerCase()===String(S.name||'').toLowerCase()&&prog(rb)>prog(S)+.5&&!F){const tab=S.tab;S=load(rb);S.tab=tab;S.last=Date.now();S.lastSeen=Date.now();save();backup();render();toast('Besserer Spielstand aus der Cloud geladen');cloudBusy=false;return}}
   const js=JSON.stringify(S);await DOC.set({s:js,t:Date.now()});
   if(BEST&&(forceBest||prog(S)>=bestProg)){await BEST.set({s:js,t:Date.now()});bestProg=prog(S);forceBest=false}
   cloudAt=Date.now();CS='lokal + Cloud gespeichert';regPing()}catch(e){CS='lokal gespeichert (Cloud gerade nicht erreichbar)';dirty=true}
@@ -851,7 +851,7 @@ async function cloudInit(){try{const db=await window.claude?.use?.('db');const u
  const rd=rdSnap;
  const cs=rd(a),bs=rd(b);bestProg=prog(bs);
  const cand=[cs,bs].filter(Boolean).sort((x,y)=>prog(y)-prog(x)||(y.saved||0)-(x.saved||0))[0];
- if(cand&&(prog(cand)>prog(S)||(prog(cand)===prog(S)&&(cand.saved||0)>(S.saved||0)+3000))){const tab=S.tab;S=load(cand);S.tab=tab;S.last=Date.now();S.lastSeen=Date.now();save();backup();render();toast('Spielstand aus der Cloud geladen')}
+ if(cand&&!(localStorage.getItem('gfLoggedOut')&&!S.intro)&&(!S.intro||String(cand.name||'').toLowerCase()===String(S.name||'').toLowerCase())&&(prog(cand)>prog(S)||(prog(cand)===prog(S)&&(cand.saved||0)>(S.saved||0)+3000))){const tab=S.tab;S=load(cand);S.tab=tab;S.last=Date.now();S.lastSeen=Date.now();save();backup();render();toast('Spielstand aus der Cloud geladen')}
  cloudOk=true;cloudSave(true);loadPlayers()}catch(e){CS='lokal gespeichert'}}
 
 /* ===== Sound: Musik + Effekte, alles live erzeugt ===== */
@@ -3218,9 +3218,87 @@ addEventListener('resize',()=>{if(TUTI50>=0&&$('tut50'))tutDraw50()});
  if(a==='tut50'){tutStart50();return}
  return o_act(a,x,y)}}
 {const o_vh=vHome;vHome=function(){return o_vh()+`<div class="card"><div class="row"><div><h3>📖 Anleitung</h3><p class="mut">Kurze Tour durch alle Menüs des Spiels.</p></div><button data-a="tut50">Anschauen</button></div></div>`}}
-setInterval(()=>{if(TUTI50>=0||!S||!S.intro||open||F||DZ||$('ob')&&!$('ob').hidden)return;
+setInterval(()=>{if(TUTI50>=0||!S||!S.intro||open||F||DZ||$('ob')&&!$('ob').hidden||$('lang51')||(typeof LANG51!=='undefined'&&!LANG51))return;
  let done=false;try{done=!!localStorage.getItem(tutKey50())}catch(e){}if(done)return;
  if(S.joined&&Date.now()-S.joined<30*60e3&&S.lvl<=3)tutStart50();else try{localStorage.setItem(tutKey50(),'1')}catch(e){}},2000);
+
+/* ===== Update 51: Sprache Deutsch / Shqip + Ränge anderer Spieler verstecken ===== */
+let LANG51='de';try{LANG51=localStorage.getItem('gfLang')||''}catch(e){}
+const TR51={D:null,re:null,cache:new Map(),done:new WeakMap(),on:false};
+function trInit51(){const D=window.GF_SQ||{};TR51.D=D;const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const ks=Object.keys(D).filter(k=>k.length>=4&&(/\s/.test(k)||/^[A-ZÄÖÜ0-9+🔔🔥⚔✨❄📲👑🏆🔨⚡🎁👕🔑📨🔄🏘📢🔋🏭✦⚜✅📩🔕⛔🗑💬🌍🛡🏰🧣🧥🎨👥🍖⚙🌙☀]/u.test(k))).sort((a,b)=>b.length-a.length);
+ TR51.re=new RegExp('(^|[^A-Za-zÄÖÜäöüß])('+ks.map(esc).join('|')+')(?=[^A-Za-zÄÖÜäöüß]|$)','g')}
+function trS51(s){if(!s||!TR51.D||!/[A-Za-zÄÖÜäöüß]{2}/.test(s))return s;const c=TR51.cache.get(s);if(c!==undefined)return c;
+ const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),D=TR51.D,pn=(typeof S!=='undefined'&&S&&S.name&&S.name!=='Ayo'&&S.name.length>=3)?S.name:'';let core=m[2];if(pn)core=core.split(pn).join('Ayo');let r=D[core];
+ if(r===undefined){const p=core.match(/^([\s\S]*?)([\s.!?:…,]*)$/);if(p&&p[2]&&D[p[1]]!==undefined)r=D[p[1]]+p[2]}
+ if(r===undefined)r=core.replace(TR51.re,(x,a,k)=>a+D[k]);
+ if(pn)r=r.split('Ayo').join(pn);const out=m[1]+r+m[3];if(TR51.cache.size>6000)TR51.cache.clear();TR51.cache.set(s,out);return out}
+const TRSKIP51=n=>{const p=n.parentNode;if(!p||p.nodeType!==1)return true;const t=p.nodeName;if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA')return true;return !!(p.closest&&p.closest('.notr,#chat48 .m'))};
+function trNode51(n){if(TRSKIP51(n))return;const v=n.nodeValue,d=TR51.done.get(n);if(d===v)return;const o=trS51(v);if(o!==v){TR51.done.set(n,o);n.nodeValue=o}else TR51.done.set(n,v)}
+function trEl51(el){if(!el)return;if(el.nodeType===3){trNode51(el);return}if(el.nodeType!==1)return;
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode51(n);
+ const at=e=>{for(const a of ['placeholder','title','aria-label']){const v=e.getAttribute&&e.getAttribute(a);if(v&&!(e.closest&&e.closest('.notr'))){const o=trS51(v);if(o!==v)e.setAttribute(a,o)}}};
+ at(el);el.querySelectorAll&&el.querySelectorAll('[placeholder],[title],[aria-label]').forEach(at)}
+/* Ränge/Level anderer Spieler auch in nachgeladenen Listen verstecken */
+function hide51(root){if(typeof S==='undefined'||!S||seeAll33()||!root||!root.querySelectorAll)return;try{root.querySelectorAll('p.mut,span.mut,p').forEach(e=>{if(e.closest('#chat48'))return;const h=e.innerHTML;if(/Lv \d+ · Rang /.test(h)){const me=e.closest('.it');const b=me&&me.querySelector('b');if(b&&dzLow(b.textContent).replace(/[^a-z0-9äöü ]/g,'').trim().endsWith(dzLow(S.name)))return;
+  e.innerHTML=h.replace(LVR33,'').replace(/(^|\s)·\s*(?=<\/|$)/,'').replace(/^\s*·\s*/,'')}})}catch(e){}}
+let MO51=null,Q51=new Set(),QT51=0;
+function flush51(){QT51=0;const L=[...Q51];Q51.clear();for(const n of L){if(!n.isConnected)continue;if(n.nodeType===1)hide51(n);if(TR51.on)trEl51(n)}}
+function obs51(){if(MO51)return;MO51=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){if(TR51.on)Q51.add(m.target)}else{m.addedNodes.forEach(n=>Q51.add(n));if(m.target&&m.target.nodeType===1&&m.addedNodes.length)Q51.add(m.target)}}
+ if(!QT51){QT51=1;flush51()}});MO51.observe(document.body,{childList:true,subtree:true,characterData:true})}
+obs51();hide51(document.body);
+function langOn51(){if(TR51.on)return;const go=()=>{trInit51();TR51.on=true;document.documentElement.lang='sq';trEl51(document.body)};
+ if(window.GF_SQ)go();else{const s=document.createElement('script');s.src='sq.js?v='+GF_VER;s.onload=go;s.onerror=()=>toast('Sprachdatei konnte nicht geladen werden');document.head.appendChild(s)}}
+for(const f of ['confirm','alert','prompt']){const o=window[f];window[f]=function(msg,...r){return o.call(window,TR51.on?trS51(String(msg)):msg,...r)}}
+{const o_t=toast;toast=function(m,...r){return o_t.call(this,TR51.on&&typeof m==='string'?trS51(m):m,...r)}}
+function setLang51(l){try{localStorage.setItem('gfLang',l)}catch(e){}if(l===LANG51&&(l!=='sq'||TR51.on))return;const was=LANG51;LANG51=l;const w=$('lang51');if(w)w.remove();
+ if(l==='sq')langOn51();else if(was==='sq'){location.reload()}}
+function langPick51(){if($('lang51'))return;const d=document.createElement('div');d.id='lang51';d.className='notr';
+ d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(2,6,14,.85);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML=`<div style="background:linear-gradient(160deg,#0e1c34,#1e1040);border:2px solid #7fe6ff;border-radius:18px;padding:20px;max-width:340px;width:100%;text-align:center;color:#eaf6ff">
+ <div style="font-size:34px">🌐</div><h3 style="margin:6px 0 4px;font-size:20px">Sprache · Gjuha</h3><p style="color:#9fb6cc;margin:0 0 14px;font-size:14px">Wähle deine Sprache<br>Zgjidh gjuhën tënde</p>
+ <button class="pri" data-a="lang51:de" style="width:100%;min-height:50px;font-size:17px;margin-bottom:10px">🇩🇪 Deutsch</button>
+ <button class="pri" data-a="lang51:sq" style="width:100%;min-height:50px;font-size:17px;background:#e41e20;border-color:#e41e20;color:#fff">🇦🇱 Shqip</button></div>`;document.body.appendChild(d)}
+{const o_act=act;act=function(a,x,y){if(a==='lang51'){setLang51(x);if(x==='sq')toast('Gjuha: Shqip 🇦🇱');else toast('Sprache: Deutsch 🇩🇪');return}if(a==='langp51'){langPick51();return}return o_act(a,x,y)}}
+{const o_vh=vHome;vHome=function(){return o_vh()+`<div class="card notr"><div class="row"><div><h3>🌐 Sprache · Gjuha</h3><p class="mut">${LANG51==='sq'?'Shqip 🇦🇱':'Deutsch 🇩🇪'}</p></div><div class="btns" style="margin:0"><button data-a="lang51:de" class="${LANG51!=='sq'?'pri':''}">🇩🇪 DE</button><button data-a="lang51:sq" class="${LANG51==='sq'?'pri':''}">🇦🇱 SQ</button></div></div></div>`}}
+if(LANG51==='sq')langOn51();
+setInterval(()=>{if(LANG51||!S||!S.intro||open||F||$('tut50'))return;langPick51()},1500);
+
+/* ===== Update 52: Einstellungen (Lautstärke, Sprache, Ausloggen) ===== */
+const vol52=k=>{let v=100;try{const x=localStorage.getItem(k);if(x!==null)v=+x}catch(e){}return isFinite(v)?Math.max(0,Math.min(100,v)):100};
+function applyVol52(){try{if(FX&&AC)FX.gain.setTargetAtTime(.5*vol52('gfVolF')/100,AC.currentTime,.05)}catch(e){}try{if(mus&&AC){mus.g.gain.cancelScheduledValues(AC.currentTime);mus.g.gain.setTargetAtTime(.14*vol52('gfVolM')/100,AC.currentTime,.1)}}catch(e){}}
+{const o_sm=startMusic;startMusic=function(){const r=o_sm.apply(this,arguments);setTimeout(applyVol52,2100);try{if(mus&&AC){mus.g.gain.cancelScheduledValues(AC.currentTime);mus.g.gain.value=0;mus.g.gain.linearRampToValueAtTime(.14*vol52('gfVolM')/100,AC.currentTime+2)}}catch(e){}return r}}
+{const o_ac=ac;ac=function(){const r=o_ac.apply(this,arguments);try{if(FX&&!FX.__v52){FX.__v52=1;FX.gain.value=.5*vol52('gfVolF')/100}}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`
+#set52{position:fixed;inset:0;z-index:72;background:#040a14;overflow-y:auto;max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#set52 .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}#set52 .hd h2{flex:1;margin:0}
+#set52 .vr{display:flex;align-items:center;gap:10px;margin:10px 0}#set52 .vr span{min-width:92px}#set52 .vr b{min-width:44px;text-align:right}
+#set52 input[type=range]{flex:1;height:32px;accent-color:#7fe6ff}`;document.head.appendChild(st);
+ const s=document.querySelector('header .snd');if(s){const b=document.createElement('button');b.id='bset';b.setAttribute('data-a','set52');b.setAttribute('aria-label','Einstellungen');b.textContent='⚙️';s.prepend(b)}})();
+function setHtml52(){const on=validPin(S.pin)&&S.sbOk;return `<div class="hd"><h2>⚙️ Einstellungen</h2><button data-a="set52x" aria-label="Einstellungen schliessen">✕</button></div>
+ <div class="card"><h3>🔊 Audio</h3>
+  <div class="vr"><span>🎵 Musik</span><input type="range" min="0" max="100" step="5" value="${vol52('gfVolM')}" data-v="gfVolM"><b id="vgfVolM">${vol52('gfVolM')}%</b></div>
+  <div class="vr"><span>💥 Effekte</span><input type="range" min="0" max="100" step="5" value="${vol52('gfVolF')}" data-v="gfVolF"><b id="vgfVolF">${vol52('gfVolF')}%</b></div>
+  <div class="btns"><button data-a="mu" class="${S.set.mu?'pri':''}">Musik ${S.set.mu?'an':'aus'}</button><button data-a="fx" class="${S.set.fx?'pri':''}">Effekte ${S.set.fx?'an':'aus'}</button><button data-a="set52t">▶ Test-Sound</button></div></div>
+ <div class="card notr"><h3>🌐 Sprache · Gjuha</h3><div class="btns"><button data-a="lang51:de" class="${LANG51!=='sq'?'pri':''}">🇩🇪 Deutsch</button><button data-a="lang51:sq" class="${LANG51==='sq'?'pri':''}">🇦🇱 Shqip</button></div></div>
+ <div class="card"><h3>👤 Konto</h3><p class="mut">${on?`Angemeldet als <b class="notr">${escH(S.name)}</b>. Dein Spielstand ist online gesichert.`:'Du hast noch kein Online-Konto. Erstelle zuerst im Tab „'+escH(PN())+'“ ein Online-Konto (Name + PIN), sonst geht dein Fortschritt beim Ausloggen verloren.'}</p>
+  <div class="btns"><button data-a="logout52" style="background:var(--red);border-color:var(--red);color:#fff">🚪 Ausloggen</button></div></div>
+ <p class="mut" style="text-align:center">Gatefrost · Version ${GF_VER}</p>`}
+function setOpen52(){let w=$('set52');if(!w){w=document.createElement('div');w.id='set52';document.body.appendChild(w)}w.innerHTML=setHtml52();
+ w.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>{try{localStorage.setItem(r.dataset.v,r.value)}catch(e){}const l=$('v'+r.dataset.v);if(l)l.textContent=r.value+'%';ac();applyVol52()}))}
+function setClose52(){const w=$('set52');if(w)w.remove()}
+async function logout52(){if(F||DZ){toast('Beende zuerst den Kampf');return}
+ if(!(validPin(S.pin)&&S.sbOk)){sys('Ausloggen nicht möglich','<p>Du hast noch kein Online-Konto. Ohne Konto wäre dein Fortschritt nach dem Ausloggen weg.</p><p class="mut">Erstelle zuerst im Tab „'+escH(PN())+'“ ein Online-Konto mit Name und PIN.</p>');return}
+ if(!confirm('Wirklich ausloggen? Du kannst dich jederzeit mit Name + PIN wieder anmelden.'))return;
+ toast('Speichere …');let ok=false;try{S.saved=Date.now();ok=await rpc('gf_save',{p_name:S.name,p_pin:S.pin,p_save:JSON.stringify(S),p_lvl:Math.min(S.lvl,2e9)|0,p_rank:RANKS[S.rank].n,p_reb:S.reb||0,p_vil:VN()})}catch(e){ok=false}
+ if(!ok){toast('Speichern fehlgeschlagen – Ausloggen abgebrochen');return}
+ try{localStorage.setItem('gfLoggedOut','1');localStorage.removeItem(KEY);localStorage.removeItem(BAK)}catch(e){}
+ S=def();S.intro=false;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload()}
+setInterval(()=>{try{if(S&&S.intro&&localStorage.getItem('gfLoggedOut'))localStorage.removeItem('gfLoggedOut')}catch(e){}},2000);
+{const o_act=act;act=function(a,x,y){
+ if(a==='set52'){setOpen52();return}if(a==='set52x'){setClose52();return}if(a==='logout52'){logout52();return}
+ if(a==='set52t'){ac();try{sfx('coin')}catch(e){}return}
+ const r=o_act(a,x,y);if((a==='mu'||a==='fx'||a==='lang51')&&$('set52'))setTimeout(()=>{if($('set52')){setOpen52();applyVol52()}},50);return r}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
