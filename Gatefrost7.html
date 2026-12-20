@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=65;
+const GF_VER=66;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3460,8 +3460,8 @@ setInterval(()=>{if(DZ&&DZ.hold){try{window.frost?.act('def')}catch(e){}}},420);
 setInterval(()=>{if(DZ&&!document.hidden&&!DZ.end)try{dzPoll()}catch(e){}},800);
 
 /* ===== Update 59: Eigener Avatar auch im 3D-Kampf ===== */
-function lk3d59(L){if(!L||typeof L!=='object')return null;const hx=v=>{try{return v?hex44(Array.isArray(v)?v[0]:v):null}catch(e){return null}};
- const f=L.sex==='f',o={t:f?6:0,r:L.race||'mensch',hg:+L.hgt||1,wd:+L.wid||1};if(L.art==='art')return o;
+function lk3d59(L){if(!L||typeof L!=='object')L={sex:'m',art:'art'};const hx=v=>{try{return v?hex44(Array.isArray(v)?v[0]:v):null}catch(e){return null}};
+ const f=L.sex==='f',o={t:f?6:0,r:L.race||'mensch',hg:+L.hgt||1,wd:+L.wid||1};if(L.art!=='vec'){Object.assign(o,{c:0xe8eef6,h:0x15171d,l:0x5cc8ff,y:0x5cc8ff});const u=hx(L.skin);if(u!=null&&!isNaN(u))o.u=u;return o}
  Object.assign(o,{c:hx(L.hair),l:hx(L.scarf),h:hx(L.coat),u:hx(L.skin),y:hx(L.eye)});for(const k of ['c','l','h','u','y'])if(o[k]==null||isNaN(o[k]))delete o[k];return o}
 function myLk59(){try{const lk=ayoLook();return lk3d59(lk&&lk.look)}catch(e){return lk3d59(S.look)}}
 (function(){const hook=()=>{const fr=window.frost;if(!fr||fr.__lk59)return!!fr;fr.__lk59=1;const ob=fr.begin;fr.begin=function(a,t){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?lk3d59(fl.look):null}}catch(e){}window.GF_LKQ=[myLk59(),foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
