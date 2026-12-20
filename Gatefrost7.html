@@ -644,6 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
+window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
 const SKR25='skills-2026-12-20';const BRS28='bauten-2026-12-20';const RM26=[0,1,2,3,4,5,5,6,6,6,6,7,7,7,7,7];let SKR25_NEW=false;
@@ -1073,12 +1074,13 @@ function blog(h){const b=$('blog');if(!b)return;h=nm(h);b.insertAdjacentHTML('be
 function rel(id){const a=$('arena').getBoundingClientRect(),r=$(id).getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height*.45,w:r.width,l:r.left-a.left,r:r.right-a.left}}
 function pop(t,who,c){const fx=$('fx');if(!fx)return;const p=rel(who==='foe'?'foeW':'ayoW'),e=document.createElement('div');e.className='dmg '+(c||'');e.textContent=t;e.style.left=(p.x-30+Math.random()*30)+'px';e.style.top=(p.y-40-Math.random()*20)+'px';fx.appendChild(e);setTimeout(()=>e.remove(),1000)}
 let PX=null;
-function pxInit(theme){const ar=$('arena');if(!ar)return;const c=document.createElement('canvas');c.id='pxc';ar.appendChild(c);const ctx=c.getContext('2d'),dpr=Math.min(ar.classList.contains('gf3')?1.25:2,window.devicePixelRatio||1);
+function ecoRaf(f){if(window.GF_ECO)setTimeout(()=>requestAnimationFrame(f),20);else requestAnimationFrame(f)}
+function pxInit(theme){const ar=$('arena');if(!ar)return;const c=document.createElement('canvas');c.id='pxc';ar.appendChild(c);const ctx=c.getContext('2d'),dpr=window.GF_ECO?1:Math.min(ar.classList.contains('gf3')?1.25:2,window.devicePixelRatio||1);
  const kind=theme==='red'||theme==='tower'||theme==='break'?'ember':theme==='story'?'mote':theme==='double'?'gold':'snow';
  const P={c,ctx,run:true,amb:[],bur:[],kind,w:0,h:0};
  P.rs=()=>{const w=ar.clientWidth,h=ar.clientHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);P.w=w;P.h=h};P.rs();
  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
- for(let i=0;i<(red?0:46);i++)P.amb.push({x:Math.random()*P.w,y:Math.random()*P.h,r:.6+Math.random()*2.2,v:.2+Math.random()*.8,ph:Math.random()*6});
+ for(let i=0;i<(red?0:window.GF_ECO?18:46);i++)P.amb.push({x:Math.random()*P.w,y:Math.random()*P.h,r:.6+Math.random()*2.2,v:.2+Math.random()*.8,ph:Math.random()*6});
  const col={snow:'255,255,255',ember:'255,150,70',mote:'200,170,255',gold:'255,214,110'}[kind];
  let last=performance.now();
  const loop=t=>{if(!P.run)return;const dt=Math.min(50,t-last)/16.7;last=t;ctx.clearRect(0,0,P.w,P.h);
@@ -1092,7 +1094,7 @@ function pxInit(theme){const ar=$('arena');if(!ar)return;const c=document.create
    else if(b.k==='sq'){ctx.fillStyle=b.c;ctx.shadowBlur=6;ctx.shadowColor=b.c;ctx.fillRect(b.x,b.y,b.r,b.r)}
    else if(b.k==='flame'){ctx.globalAlpha=al*.8;const gr=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*(1+(1-al)));gr.addColorStop(0,'#fff6c8');gr.addColorStop(.4,b.c);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(1+(1-al)),0,6.283);ctx.fill()}
    else{ctx.strokeStyle=b.c;ctx.lineWidth=b.r;ctx.shadowBlur=8;ctx.shadowColor=b.c;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*2.2,b.y-b.vy*2.2);ctx.stroke()}ctx.shadowBlur=0}
-  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';requestAnimationFrame(loop)};requestAnimationFrame(loop);PX=P}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ecoRaf(loop)};requestAnimationFrame(loop);PX=P}
 addEventListener('resize',()=>PX&&PX.rs());
 function sparks(who,col,n){if(PX&&$(who)){const p=rel(who);for(let i=0;i<n*1.6;i++){const a=Math.random()*6.283,v=2+Math.random()*5;PX.bur.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,c:col,r:1.2+Math.random()*1.8,l:1,m:18+Math.random()*14})}return}const fx=$('fx');if(!fx)return;const p=rel(who);for(let i=0;i<n;i++){const e=document.createElement('i');e.className='spk';const a=Math.random()*6.28,r=30+Math.random()*50;e.style.cssText=`left:${p.x}px;top:${p.y}px;background:${col};box-shadow:0 0 6px ${col};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;fx.appendChild(e);setTimeout(()=>e.remove(),600)}}
 const ULT={og_sturm:'#ff6b78',og_phoenix:'#ff9d3c',og_mond:'#9a6bff',og_donner:'#ffe14d',og_stern:'#8fd8ff',og_blut:'#d81e3a',og_geist:'#6ef0b0',og_drache:'#5ce1ff',gnade:'#c77dff',welt:'#ffffff',absol:'#ffd166',sysx:'#7fe6ff',domaene:'#7fe6ff'};
@@ -1680,7 +1682,7 @@ function start(d){let s=null,bk=null;try{s=JSON.parse(localStorage.getItem(KEY))
  if(!S.intro)onboard(0);else if(false)sys('Willkommen, Spieler',`<p>Du hast die verborgenen Bedingungen erfüllt.</p><p>Ab jetzt kannst du als Einziger <b>unbegrenzt leveln</b>.</p><p class="mut">Baue Siedlung 7 aus, räume Gates und werde vom schwächsten Hunter zum Frostmonarchen.</p>`,[['Akzeptieren','accept']]);
  save();backup();
  loadPlayers();evLoad();setTimeout(()=>{mailLoad();gLoad();rkLoad()},2500);setInterval(()=>{if(!document.hidden){sbSync();if(S.tab==='ayo')sbList()}},60000);setInterval(()=>{if(!document.hidden){evLoad();mailLoad();if(S.tab==='hunter')gLoad()}},180000);setTimeout(()=>sbSync(true),4000);
- let n=0;setInterval(()=>{const t=Date.now();if(!document.hidden)S.lastSeen=t;produce((t-S.last)/1000);S.last=t;checkDay();if(!F)loginBonus();checkSQ();if(!F)checkBreak();upd();if(F)btUpd();save();if(++n%30===0)backup();if(n%15===0)cloudSave()},1000);
+ let n=0;setInterval(()=>{const t=Date.now();if(!document.hidden)S.lastSeen=t;produce((t-S.last)/1000);S.last=t;checkDay();if(!F)loginBonus();checkSQ();if(!F)checkBreak();upd();if(F)btUpd();if(F||n%4===0)save();if(++n%30===0)backup();if(n%15===0)cloudSave()},1000);
  window.claude?.hot?.snapshot(()=>S);
  cloudInit()}
 /* ===== FX 2.0: Effekte, Licht, Finisher ===== */
@@ -1913,7 +1915,7 @@ let VKEY7='';
 {const o_r=render;render=function(){const x=o_r();const k=S.tab+'|'+(S.sub||'');const v=$('view');if(v&&k!==VKEY7){VKEY7=k;v.classList.remove('vin2');void v.offsetWidth;v.classList.add('vin2')}return x}}
 /* Kampf: Bloom-Ebene + Parallax */
 {const o_px=pxInit;pxInit=function(theme){o_px(theme);const ar=$('arena');if(!ar||!PX||RM2||ar.classList.contains('gf3'))return;
- const P=PX,g=document.createElement('canvas');g.id='pxg';ar.appendChild(g);const gx=g.getContext('2d');
+ if(window.GF_ECO)return;const P=PX,g=document.createElement('canvas');g.id='pxg';ar.appendChild(g);const gx=g.getContext('2d');
  const fit=()=>{g.width=Math.max(1,Math.round(P.w/3));g.height=Math.max(1,Math.round(P.h/3))};fit();
  const loop=()=>{if(!P.run||!g.isConnected)return;if(g.width!==Math.round(P.w/3))fit();gx.clearRect(0,0,g.width,g.height);gx.drawImage(P.c,0,0,g.width,g.height);requestAnimationFrame(loop)};requestAnimationFrame(loop);
  const cam=$('cam');if(cam){const L=[[ar.querySelector('.bd'),.45],[ar.querySelector('.stars'),.2],[ar.querySelector('.aurora'),.25],[ar.querySelector('.portal'),.6]].filter(z=>z[0]);
@@ -2298,7 +2300,7 @@ let RSK21='';
  if(a==='gedit21'){const n=$('g21n').value.trim(),t=$('g21t').value.trim(),d=$('g21d').value;
   dzRpc('gf_guild_edit',{p_name:S.name,p_pin:S.pin,p_gname:n,p_tag:t,p_descr:d}).then(r=>{if(r==='ok'){toast('Gilde gespeichert');GLIST=null;gLoad()}else toast(GERR21[r]||'Fehlgeschlagen')}).catch(e=>toast('⚠️ '+gE21(e)));return}
  return o_act(a,x,y)}}
-setInterval(()=>{if(document.hidden||!S||!S.gld||!dzOk()||R21)return;raidPoll21()},5000);
+let RPN21=0;setInterval(()=>{if(document.hidden||!S||!S.gld||!dzOk()||R21)return;RPN21++;if(!(S.tab==='hunter'&&S.hsub==='gilde')&&RPN21%3)return;raidPoll21()},5000);
 setInterval(()=>{if(document.hidden||!S||S.gld||!dzOk()||F)return;gLoad21()},60000);
 setTimeout(()=>{try{gLoad21();raidPoll21()}catch(e){}},5000);
 
@@ -2481,6 +2483,18 @@ setInterval(()=>{try{if(S&&S.intro&&S.rank>=7&&!S.sssAnn)sssAnnounce26()}catch(e
 {const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;const on=localStorage.getItem('gfOwnProd')==='1';
  w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card"><h3>🏭 Owner-Produktion</h3><p class="mut">Wenn an, produzieren deine Gebäude 10 Billionen pro Minute (nur bei dir). Aus = du spielst fair wie alle anderen.</p><div class="btns"><button class="${on?'':'pri'}" data-a="oprod28:0">Aus (fair)</button><button class="${on?'pri':''}" data-a="oprod28:1">An</button></div></div>`)}}
 {const o_act=act;act=function(a,x,y){if(a==='oprod28'){if(x==='1')localStorage.setItem('gfOwnProd','1');else{localStorage.removeItem('gfOwnProd');for(const k in BLD)S.pend[k]=Math.min(S.pend[k]||0,cap(k))}save();toast(x==='1'?'Owner-Produktion an':'Owner-Produktion aus');ownOpen();render();return}return o_act(a,x,y)}}
+
+/* ===== Update 29: Akku-Sparmodus (Handy wird nicht mehr so warm) ===== */
+function ecoPause29(){if(!window.GF_ECO)return;try{const bt=$('bt'),inB=bt&&!bt.hidden;document.getAnimations().forEach(a=>{try{const t=a.effect&&a.effect.getComputedTiming&&a.effect.getComputedTiming();if(!t||t.iterations!==Infinity)return;const el=a.effect.target;
+ if(inB&&el&&el.closest&&el.closest('#bt'))return;if(a.playState==='running')a.pause()}catch(e){}})}catch(e){}}
+if(window.GF_ECO){document.documentElement.classList.add('eco29');const st=document.createElement('style');st.textContent='.eco29 .card,.eco29 .btn,.eco29 button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.eco29 #view .bar i,.eco29 [id^="b-"]{transition:none!important}';document.head.appendChild(st)}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);if(window.GF_ECO)setTimeout(ecoPause29,700);return x}}
+setInterval(()=>{if(!document.hidden)ecoPause29()},3000);setTimeout(ecoPause29,1500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{save()}catch(e){}}});
+addEventListener('pagehide',()=>{try{save()}catch(e){}});
+function vEco29(){const on=!!window.GF_ECO;return `<div class="card"><div class="row"><h3>🔋 Akku-Sparmodus</h3><b class="${on?'done':'mut'}">${on?'an':'aus'}</b></div><p class="mut">${on?'Weniger Hintergrund-Animationen und flüssige 30 Bilder pro Sekunde im Kampf. Dein Handy bleibt kühler und der Akku hält länger.':'Volle Grafik mit allen Effekten. Das Handy kann dabei warm werden.'}</p><div class="btns"><button data-a="eco29:${on?0:1}">${on?'Volle Grafik einschalten':'Sparmodus einschalten'}</button></div></div>`}
+{const o_vh=vHome;vHome=function(){return o_vh.apply(this,arguments)+vEco29()}}
+{const o_act=act;act=function(a,x,y){if(a==='eco29'){try{localStorage.setItem('gfEco',x==='1'?'1':'0')}catch(e){}toast(x==='1'?'Akku-Sparmodus an':'Volle Grafik an');setTimeout(()=>location.reload(),600);return}return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
