@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=53;
+const GF_VER=54;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3098,6 +3098,129 @@ setTimeout(prsLoad47,4000);setInterval(()=>{if(!document.hidden)prsLoad47()},600
   dzRpc('gf_owner_preset',{p_secret:OWN,p_name:n}).then(r=>{if(r==='ok'){toast(n+' wird zurückgesetzt');pingPush24();OPL=null;ownOpen();if(dzLow(n)===dzLow(S.name))prsLoad47()}else toast(r==='owner'?'Owner-Passwort stimmt nicht':r==='none'?'Spieler nicht gefunden':'Fehlgeschlagen: '+r)})
    .catch(e=>{const m=String(e&&e.message||e);toast(/PGRST202|404/.test(m)?'preset.sql fehlt noch in Supabase':'Fehler: '+m.slice(0,80))});return}
  return o_act(a,x,y)}}
+
+/* ===== Update 48: Chat (Welt + Gilde) ===== */
+let CH48={open:false,ch:'w',list:{w:[],g:[]},head:{w:0,g:0},busy:false,t:0};
+let RD48={};try{RD48=JSON.parse(localStorage.getItem('gfChatRd')||'{}')}catch(e){}
+const rdKey48=()=>dzLow(S&&S.name);
+function rd48(c){const r=RD48[rdKey48()]||{};return r[c]}
+function setRd48(c,v){const k=rdKey48();RD48[k]=RD48[k]||{};if((RD48[k][c]||0)<v){RD48[k][c]=v;try{localStorage.setItem('gfChatRd',JSON.stringify(RD48))}catch(e){}}}
+function unread48(c){const r=rd48(c);return r!=null&&CH48.head[c]>r}
+function chDot48(){const b=$('bchat');if(!b)return;const u=unread48('w')||(S&&S.gld&&unread48('g'));b.classList.toggle('dot',!!u);
+ if(CH48.open){for(const c of ['w','g']){const t=document.querySelector(`#chat48 [data-a="chc:${c}"]`);if(t)t.classList.toggle('dot',c!==CH48.ch&&unread48(c))}}}
+(function(){const st=document.createElement('style');st.textContent=`
+#bchat{position:relative}#bchat.dot::after,#chat48 .tb.dot::after{content:'';position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 6px #ff4d5e}
+#chat48{position:fixed;inset:0;z-index:70;background:#040a14;display:flex;flex-direction:column;max-width:720px;margin:0 auto;height:100dvh;padding-top:env(safe-area-inset-top,0px)}
+#chat48 .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#chat48 .hd h3{flex:1;margin:0;font-size:18px}
+#chat48 .tbs{display:flex;gap:6px;padding:8px 12px}
+#chat48 .tb{position:relative;flex:1;min-height:40px}#chat48 .tb.on{background:var(--acc);color:#04121d;border-color:var(--acc)}
+#chat48 .ls{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+#chat48 .m{max-width:82%;align-self:flex-start;background:#13263b;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:6px 10px;font-size:15px;line-height:1.35;word-wrap:break-word}
+#chat48 .m.me{align-self:flex-end;background:#16405c;border-radius:14px 14px 4px 14px}
+#chat48 .m .n{font:700 12px Oxanium,sans-serif;color:#7fe6ff;display:flex;gap:6px;align-items:center}
+#chat48 .m .n.ow{color:var(--gold)}#chat48 .m .n i{font-style:normal;color:#6f8aa3;font-weight:400;margin-left:auto}
+#chat48 .m .mo{display:flex;gap:6px;margin-top:4px}#chat48 .m .mo button{min-height:28px;padding:2px 8px;font-size:12px}
+#chat48 .ft{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#chat48 .ft input{flex:1;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;background:#0b1a2b;border:1px solid var(--line);color:#eaf6ff}
+#chat48 .ft button{min-width:64px}
+#chat48 .em{margin:auto;text-align:center;color:#7d97ae;padding:20px}`;document.head.appendChild(st);
+ const s=document.querySelector('header .snd');if(s){const b=document.createElement('button');b.id='bchat';b.setAttribute('data-a','chat48');b.setAttribute('aria-label','Chat öffnen');b.textContent='💬';s.prepend(b)}})();
+function chHtml48(){const c=CH48.ch,L=CH48.list[c]||[],ow=isOwnerName();
+ if(c==='g'&&!S.gld)return '<div class="em">Du bist in keiner Gilde.<br>Tritt einer Gilde bei, um hier mit deinen Gildenmitgliedern zu schreiben.</div>';
+ if(!dzOk())return '<div class="em">Keine Verbindung. Melde dich mit Name und PIN an, um zu chatten.</div>';
+ if(!L.length)return `<div class="em">${CH48.busy?'Lade …':'Noch keine Nachrichten.<br>Schreib die erste! 👋'}</div>`;
+ let lastD='';return L.map(m=>{const d=new Date(m.at),ds=d.toLocaleDateString('de-CH'),own=dzLow(m.n)==='ayo';
+  const sep=ds!==lastD?(lastD=ds,`<div style="align-self:center;font-size:11px;color:#6f8aa3;margin:4px 0">${ds===new Date().toLocaleDateString('de-CH')?'Heute':ds}</div>`):'';
+  return sep+`<div class="m${m.mine?' me':''}"><div class="n${own?' ow':''}">${own?'👑 ':''}${escH(m.n)}<i>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</i></div><div>${escH(m.t)}</div>${ow&&!m.mine?`<div class="mo"><button data-a="chdel:${m.id}">🗑 Löschen</button><button data-a="chmute:${escH(m.n)}">🔇 1 Std stumm</button></div>`:ow&&m.mine?`<div class="mo"><button data-a="chdel:${m.id}">🗑</button></div>`:''}</div>`}).join('')}
+function chDraw48(keep){const w=$('chat48');if(!w)return;const ls=w.querySelector('.ls');const atB=!keep||ls.scrollHeight-ls.scrollTop-ls.clientHeight<80;
+ w.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.a==='chc:'+CH48.ch));
+ const inp=w.querySelector('input');const dis=!dzOk()||(CH48.ch==='g'&&!S.gld);inp.disabled=dis;w.querySelector('[data-a="chsend"]').disabled=dis;
+ inp.placeholder=CH48.ch==='g'?'Nachricht an deine Gilde …':'Nachricht an alle …';
+ ls.innerHTML=chHtml48();if(atB)ls.scrollTop=ls.scrollHeight;chDot48()}
+async function chLoad48(c){c=c||CH48.ch;if(!dzOk()||(c==='g'&&!S.gld))return;try{const r=await dzRpc('gf_chat_get',{p_name:S.name,p_pin:S.pin,p_ch:c});const L=Array.isArray(r)?r:[];
+ const old=CH48.list[c]||[];const ch=L.length!==old.length||(L.length&&L[L.length-1].id!==old[old.length-1].id);CH48.list[c]=L;
+ if(L.length){const mx=Math.max(...L.map(m=>m.id));if(CH48.open&&CH48.ch===c)setRd48(c,mx);CH48.head[c]=Math.max(CH48.head[c],...L.filter(m=>!m.mine).map(m=>m.id),0)}
+ if(CH48.open&&CH48.ch===c&&(ch||CH48.busy)){CH48.busy=false;chDraw48(true)}}catch(e){CH48.busy=false;if(CH48.open)chDraw48(true)}}
+async function chHead48(){if(!dzOk()||!S.intro)return;try{const h=await dzRpc('gf_chat_head',{p_name:S.name,p_pin:S.pin});if(!h)return;CH48.head={w:+h.w||0,g:+h.g||0};
+ for(const c of ['w','g'])if(rd48(c)==null)setRd48(c,CH48.head[c]);chDot48()}catch(e){}}
+function chOpen48(c){if(c)CH48.ch=c;CH48.open=true;CH48.busy=true;let w=$('chat48');
+ if(!w){w=document.createElement('div');w.id='chat48';document.body.appendChild(w)}
+ w.innerHTML=`<div class="hd"><h3>💬 Chat</h3><button data-a="chclose" aria-label="Chat schliessen">✕</button></div>
+ <div class="tbs"><button class="tb" data-a="chc:w">🌍 Welt</button><button class="tb" data-a="chc:g">🛡️ Gilde</button></div>
+ <div class="ls"></div><div class="ft"><input id="chin" maxlength="200" enterkeyhint="send" autocomplete="off"><button class="pri" data-a="chsend">Senden</button></div>`;
+ w.querySelector('input').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chSend48()}});
+ chDraw48();chLoad48();clearInterval(CH48.t);CH48.t=setInterval(()=>{if(!document.hidden&&CH48.open){chLoad48();chHead48()}},3000)}
+function chClose48(){CH48.open=false;clearInterval(CH48.t);const w=$('chat48');if(w)w.remove();chDot48()}
+const CHERR48={muted:'Du wurdest vom Owner stumm geschaltet.',slow:'Nicht so schnell, warte kurz.',noguild:'Du bist in keiner Gilde.',auth:'Bitte neu anmelden.',empty:'Schreib zuerst etwas.'};
+async function chSend48(){const inp=$('chin');if(!inp)return;const t=inp.value.trim();if(!t)return;const c=CH48.ch;inp.value='';
+ try{const r=await dzRpc('gf_chat_send',{p_name:S.name,p_pin:S.pin,p_ch:c,p_txt:t});if(r!=='ok'){toast(CHERR48[r]||('Fehler: '+r));if(r==='slow')inp.value=t;return}
+  sfx&&sfx('click');await chLoad48(c);chDraw48()}catch(e){inp.value=t;const m=String(e&&e.message||e);toast(/PGRST202|404/.test(m)?'chat.sql fehlt noch in Supabase':'Keine Verbindung')}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='chat48'){chOpen48();return}if(a==='chclose'){chClose48();return}if(a==='chsend'){chSend48();return}
+ if(a==='chc'){CH48.ch=x;CH48.busy=!(CH48.list[x]||[]).length;chDraw48();chLoad48(x);return}
+ if(a==='chdel'){if(!confirm('Diese Nachricht löschen?'))return;dzRpc('gf_owner_chat_del',{p_secret:localStorage.getItem(OKEY)||'',p_id:+x}).then(r=>{if(r==='ok'){toast('Gelöscht');chLoad48()}else toast(r==='owner'?'Öffne zuerst das Owner-Panel und melde dich an':'Fehler: '+r)}).catch(()=>toast('Keine Verbindung'));return}
+ if(a==='chmute'){if(!confirm(x+' für 1 Stunde stumm schalten?'))return;dzRpc('gf_owner_chat_mute',{p_secret:localStorage.getItem(OKEY)||'',p_name:x,p_min:60}).then(r=>toast(r==='ok'?x+' ist 1 Std stumm':r==='owner'?'Öffne zuerst das Owner-Panel und melde dich an':'Fehler: '+r)).catch(()=>toast('Keine Verbindung'));return}
+ return o_act(a,x,y)}}
+setTimeout(chHead48,5000);setInterval(()=>{if(!document.hidden&&!CH48.open)chHead48()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(chHead48,1500)});
+/* ===== Update 49: Kommandanten verschmelzen ===== */
+function cfuGroups(){const m=new Map();S.sh.filter(z=>z.cmd).forEach(z=>{const k=z.n+'|'+(z.fu||0);if(!m.has(k))m.set(k,[]);m.get(k).push(z)});return [...m.values()].filter(g=>g.length>=2&&(g[0].fu||0)<FUMAX)}
+const cfuNew=(a,b)=>({...a,bp:Math.round((a.bp+b.bp)*1.35),lv:Math.max(a.lv,b.lv),xp:a.lv>=b.lv?a.xp:b.xp,fu:(a.fu||0)+1,id:Date.now()});
+function cfuse(key){const g=cfuGroups().find(g=>g[0].n+'|'+(g[0].fu||0)===key);if(!g)return;const [a,b]=[...g].sort((x,y)=>shP(y)-shP(x));const before=shP(a)+shP(b);const z=cfuNew(a,b);
+ S.sh=S.sh.filter(x=>x!==a&&x!==b);S.sh.push(z);save();sfx('fuse');
+ sys('KOMMANDANTEN-VERSCHMELZUNG',`<p style="text-align:center">Zwei <b>${a.n}</b> verschmelzen zu einem einzigen, mächtigeren Kommandanten.</p><p style="text-align:center;font-size:20px"><b style="color:var(--gold)">${z.n}</b>${fuStars(z)}</p><p style="text-align:center">Kampfkraft <b>${fmt(before)}</b> → <b style="color:var(--gold)">${fmt(shP(z))}</b></p><p class="mut" style="text-align:center">Ein Kommandanten-Platz ist wieder frei. Besiege einen Boss, um einen neuen zu erwecken.</p>`,null,'lvl');render()}
+function vCFuse(){const G=cfuGroups();if(!S.sh.some(z=>z.cmd))return '';return `<h2>Kommandanten verschmelzen</h2><p class="mut">Zwei gleiche Kommandanten (gleicher Name, gleiche Sterne) verschmelzen zu einem stärkeren mit +1 ★. Er hat 135% der gemeinsamen Grundkraft, behält seine Fähigkeit, und ein Kommandanten-Platz wird frei. Maximal ${FUMAX} ★.</p><div class="card">${G.length?G.map(g=>{const a=g[0],f=a.fu||0,[p,q]=[...g].sort((x,y)=>shP(y)-shP(x)),tmp=cfuNew(p,q);
+  return `<div class="it"><div><b style="color:var(--gold)">${a.n}</b>${fuStars(a)} <span class="mut">× ${g.length}</span><p class="mut">→ ${a.n} ${'★'.repeat(f+1)} · +${fmt(shP(tmp))} KK (vorher +${fmt(shP(p)+shP(q))})</p></div><button class="pri" data-a="cfuse:${encodeURIComponent(a.n+'|'+f)}">Verschmelzen</button></div>`}).join(''):'<p class="mut">Gerade hast du keine zwei gleichen Kommandanten.</p>'}</div>`}
+{const o_vs=vShadow;vShadow=function(){let h=o_vs();if(!S.job)return h;
+ const C=[...S.sh.filter(z=>z.cmd)].sort((a,b)=>shP(b)-shP(a));let i=0;h=h.replace(/<b style="color:var\(--gold\)">([^<]+)<\/b> <span class="mut">· /g,(m,n)=>{const z=C[i++];return z&&z.fu?`<b style="color:var(--gold)">${n}</b>${fuStars(z)} <span class="mut">· `:m});
+ const k=h.indexOf('<h2>Verschmelzen</h2>'),j=k>=0?k:h.lastIndexOf('<h2>Schattenarmee</h2>');return j<0?h+vCFuse():h.slice(0,j)+vCFuse()+h.slice(j)}}
+{const o_act=act;act=function(a,x,y){if(a==='cfuse'){cfuse(decodeURIComponent(x));return}return o_act(a,x,y)}}
+
+/* ===== Update 50: Anleitung für neue Spieler ===== */
+const TUT50=[
+ {t:'Willkommen bei Gatefrost! ❄️',b:'Ich zeige dir kurz, wie alles funktioniert. Das dauert nur eine Minute.'},
+ {s:'#who',t:'Dein Status',b:'Hier siehst du dein <b>Level</b>, deinen <b>Rang</b> (von E bis SSS) und deine <b>Kampfkraft (KK)</b>. Je höher die KK, desto stärkere Gegner kannst du besiegen.'},
+ {s:'header .res',t:'Ressourcen',b:'<b>Holz</b> und <b>Erz</b> brauchst du zum Bauen, <b>Mana</b> für Gates und <b>Gold</b> für fast alles andere.'},
+ {tab:'home',s:'[data-a="tab:home"]',t:'Basis',b:'Deine Basis produziert ständig Ressourcen, auch wenn du offline bist. Sammle sie hier ein und baue dein Dorf aus.'},
+ {tab:'gates',s:'[data-a="tab:gates"]',t:'Gates – hier kämpfst du',b:'Hier bekämpfst du Monster. Jeder Sieg gibt <b>EP</b> zum Leveln, <b>Gold</b> und Beute. Fang mit dem ersten Gate an!'},
+ {tab:'ayo',sub:'status',s:'[data-a="tab:ayo"]',t:'Dein Held',b:'Hier verteilst du Stärkepunkte, legst Ausrüstung und Outfits an und machst später den Job-Wechsel. Ein <b>•</b> zeigt, dass es hier etwas zu tun gibt.'},
+ {tab:'ayo',sub:'skills',s:'[data-a="sub:skills"]',t:'Skills',b:'Mit jedem Level bekommst du Skillpunkte. Damit lernst und verbesserst du deine Fähigkeiten für den Kampf.'},
+ {tab:'ayo',sub:'quest',s:'[data-a="sub:quest"]',t:'Quests',b:'Tägliche Aufgaben und die Geschichte. Erledige sie für extra Belohnungen.'},
+ {tab:'hunter',s:'[data-a="tab:hunter"]',t:'Hunter',b:'Tritt einer <b>Gilde</b> bei, kämpfe in der <b>Arena</b> gegen andere Spieler und schau in die Rangliste.'},
+ {tab:'inv',s:'[data-a="tab:inv"]',t:'Items',b:'Hier findest du Tränke, Siegel und Beute. Benutze sie, wenn ein Kampf schwierig wird.'},
+ {tab:'shadow',s:'[data-a="tab:shadow"]',t:'Schatten',b:'Ab Level 15 kannst du besiegte Gegner als Schatten erwecken („Erhebe dich“). Sie kämpfen für dich und machen dich stärker.'},
+ {tab:'home',s:'#bchat',t:'Chat',b:'Hier schreibst du mit allen Spielern oder nur mit deiner Gilde. Ein roter Punkt heisst: neue Nachrichten.'},
+ {t:'Bereit? ⚔️',b:'Das Wichtigste: <b>Kämpfe in den Gates, level auf und werde stärker.</b> Schaffst du es bis zum geheimnisvollen <b>SSS-Rang</b>?<br><br>Die Anleitung findest du jederzeit wieder unten in der Basis.',end:1}];
+let TUTI50=-1;
+(function(){const st=document.createElement('style');st.textContent=`
+#tut50{position:fixed;inset:0;z-index:90}
+#tut50 .hl{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(2,6,14,.78),0 0 0 3px #7fe6ff,0 0 22px #7fe6ff;transition:all .35s ease;pointer-events:none}
+#tut50 .bx{position:fixed;left:14px;right:14px;max-width:460px;margin:0 auto;background:linear-gradient(160deg,#0e1c34,#1e1040);border:2px solid #7fe6ff;border-radius:16px;padding:14px 16px;color:#eaf6ff;box-shadow:0 10px 40px rgba(0,0,0,.6);transition:top .35s ease}
+#tut50 .bx h3{margin:0 0 6px;color:#ffd166;font-size:18px}#tut50 .bx p{margin:0;font-size:15px;line-height:1.45}
+#tut50 .ft{display:flex;align-items:center;gap:8px;margin-top:12px}#tut50 .ft .dots{flex:1;font-size:11px;color:#7d97ae}`;document.head.appendChild(st)})();
+function tutKey50(){return 'gfTut_'+dzLow(S&&S.name)}
+function tutStart50(){if(!S||!S.intro)return;TUTI50=0;if(F)return;tutDraw50()}
+function tutEnd50(){TUTI50=-1;try{localStorage.setItem(tutKey50(),'1')}catch(e){}const w=$('tut50');if(w)w.remove()}
+function tutDraw50(){const st=TUT50[TUTI50];if(!st){tutEnd50();return}
+ if(st.tab&&(S.tab!==st.tab||(st.sub&&S.sub!==st.sub))){S.tab=st.tab;if(st.sub)S.sub=st.sub;render();try{scrollTo(0,0)}catch(e){}}
+ let w=$('tut50');if(!w){w=document.createElement('div');w.id='tut50';w.innerHTML='<div class="hl"></div><div class="bx"></div>';document.body.appendChild(w)}
+ const hl=w.querySelector('.hl'),bx=w.querySelector('.bx');const el=st.s&&document.querySelector(st.s);
+ bx.innerHTML=`<h3>${st.t}</h3><p>${nm(st.b)}</p><div class="ft"><span class="dots">${TUTI50+1} / ${TUT50.length}</span>${st.end?'':'<button data-a="tutx">Überspringen</button>'}<button class="pri" data-a="tutn">${st.end?'Los geht\'s!':'Weiter'}</button></div>`;
+ const H=innerHeight;
+ if(el){const r=el.getBoundingClientRect(),p=6;Object.assign(hl.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px',opacity:1});
+  const bh=bx.offsetHeight||180;bx.style.top=(r.top+r.height/2<H/2?Math.min(H-bh-12,r.bottom+18):Math.max(12,r.top-bh-18))+'px'}
+ else{Object.assign(hl.style,{left:'50%',top:'50%',width:'0px',height:'0px',opacity:1});bx.style.top=Math.max(12,(H-(bx.offsetHeight||180))/2)+'px'}}
+addEventListener('resize',()=>{if(TUTI50>=0&&$('tut50'))tutDraw50()});
+{const o_act=act;act=function(a,x,y){
+ if(a==='tutn'){const end=TUT50[TUTI50]&&TUT50[TUTI50].end;TUTI50++;if(end||TUTI50>=TUT50.length){tutEnd50();S.tab='gates';render();try{scrollTo(0,0)}catch(e){}}else tutDraw50();return}
+ if(a==='tutx'){tutEnd50();return}
+ if(a==='tut50'){tutStart50();return}
+ return o_act(a,x,y)}}
+{const o_vh=vHome;vHome=function(){return o_vh()+`<div class="card"><div class="row"><div><h3>📖 Anleitung</h3><p class="mut">Kurze Tour durch alle Menüs des Spiels.</p></div><button data-a="tut50">Anschauen</button></div></div>`}}
+setInterval(()=>{if(TUTI50>=0||!S||!S.intro||open||F||DZ||$('ob')&&!$('ob').hidden)return;
+ let done=false;try{done=!!localStorage.getItem(tutKey50())}catch(e){}if(done)return;
+ if(S.joined&&Date.now()-S.joined<30*60e3&&S.lvl<=3)tutStart50();else try{localStorage.setItem(tutKey50(),'1')}catch(e){}},2000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
