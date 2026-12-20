@@ -2121,6 +2121,29 @@ let OH17=false;
 setTimeout(()=>{try{if(isOwnerName()&&!S.ohNote){S.ohNote=1;try{save()}catch(e){}
  sys('⚡ Neue Fähigkeit erhalten','<p style="text-align:center;font-size:20px"><b style="color:var(--gold)">Ein-Schlag-Tod</b></p><p style="text-align:center">Besiegt jeden Gegner mit einem einzigen Schlag. Auch Bosse und Spieler in der Arena.</p><p class="mut" style="text-align:center">Im Kampf unten auf den goldenen Knopf tippen.</p>',null,'arise')}}catch(e){}},2500);
 
+/* ===== Update 20: Owner erzwingt das Erwachen ===== */
+const awReady20=x=>+x.lvl>=REBREQ.lv&&String(x.rank||'')===RANKS[REBREQ.rank].n;
+const awSelf20=()=>S.lvl>=REBREQ.lv&&S.rank>=REBREQ.rank;
+{const o_v=vOPL;vOPL=function(){const h=o_v.apply(this,arguments);if(!Array.isArray(OPL)||!OPL.length)return h;
+ const rdy=OPL.filter(awReady20);if(!rdy.length)return h;
+ return h+`<div class="card" style="border:2px solid #c77dff;box-shadow:0 0 18px rgba(199,125,255,.25);margin-top:8px"><h3 style="color:#d38bff">✦ Erwachen erzwingen</h3><p class="mut">Diese Spieler könnten erwachen (Level ${REBREQ.lv}+, Rang ${RANKS[REBREQ.rank].n}), haben es aber noch nicht gemacht.</p>`+
+  rdy.map(x=>`<div class="it"><div><b>${escH(x.name)}</b><p class="mut">Lv ${+x.lvl} · ${escH(x.rank)}${x.reb?' · ✦'+(+x.reb):''}</p></div><button class="pri" data-a="oaw20:${encodeURIComponent(x.name)}" style="background:#c77dff;border-color:#c77dff">Erwachen lassen</button></div>`).join('')+'</div>'}}
+{const o_nm=nextM;nextM=function(){const m=MQ[0];if(m&&m.mid&&m.gift&&m.gift.awaken){m.t='✦ Befehl vom Owner';
+  m.body=`<p style="text-align:center;font-size:18px"><b style="color:#d38bff">Erzwungenes Erwachen</b></p><p style="text-align:center">[Der Owner hat entschieden: Du musst jetzt erwachen.]</p><p class="mut" style="text-align:center">Level und Rang gehen auf 1 und E zurück. Werte, Skills, Schatten, Items und Gold bleiben. Dafür +25% Kampfkraft dauerhaft.</p>`;
+  m.btns=[['Erwachen','mailc:'+m.mid]];m.snd='alarm'}return o_nm.apply(this,arguments)}}
+{const o_mc=mailClaim;mailClaim=function(id){const m=CURM,done=S.mailGot.includes(+id);o_mc.apply(this,arguments);
+ if(done||!m||!m.gift||!m.gift.awaken)return;
+ if(!awSelf20()){toast('Erwachen nicht mehr möglich');return}
+ S.reb=(S.reb||0)+1;S.lvl=1;S.xp=0;S.rank=0;S.mp=maxMp();S.hp=maxHp();S.fat=0;save();
+ sys('DAS SYSTEM ERWACHT',`<p style="text-align:center">[Der Owner hat dein Erwachen erzwungen.]</p><p style="text-align:center">[Der Spieler ist wiedererwacht.]</p><p style="text-align:center"><b style="color:#d38bff;font-size:20px">${S.reb+1}. Erwachen abgeschlossen</b></p><p class="mut" style="text-align:center">Kampfkraft dauerhaft +${S.reb*25}%</p>`,null,'arise');
+ try{unlockSkills()}catch(e){}try{sbSync(true)}catch(e){}}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='oaw20'){const n=decodeURIComponent(x||'');if(!n||!OWN)return;
+  if(!confirm(n+' jetzt zum Erwachen zwingen?\nLevel und Rang gehen auf 1 und E zurück.'))return;
+  rpc('gf_owner_mail',{p_secret:OWN,p_to:n,p_title:'Erzwungenes Erwachen',p_body:'Der Owner hat entschieden: Du musst jetzt erwachen.',p_gift:{awaken:1}})
+   .then(ok=>toast(ok?n+' muss beim nächsten Öffnen erwachen':'Spieler nicht gefunden')).catch(()=>toast('Keine Verbindung'));return}
+ return o_act(a,x,y)}}
+
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
