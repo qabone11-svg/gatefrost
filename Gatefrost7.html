@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=39;
+const GF_VER=40;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1654,12 +1654,12 @@ function act(a,x,y){switch(a){
  case'setpin':{const v=($('setpin').value||'').trim();if(!validPin(v)){toast('Bitte 4 Zahlen eingeben');break}S.pin=v;S.sbOk=false;save();sbSync(true).then(()=>{loadPlayers();render();if(S.sbOk)toast('Online-Konto erstellt')});break}
  case'sbload':sbLoad($('ldn').value,($('ldp').value||'').trim());break;
  case'plref':PLIST=null;$('plist')&&($('plist').innerHTML=vPlist());loadPlayers();break;
- case'obload':{const v=($('obc').value||'').trim(),pp=($('obcp').value||'').trim();if(!v)break;if(v.toLowerCase()==='ayokagame'){$('ob').hidden=true;codeRestore();break}if(validPin(pp)){sbLoad(v,pp);break}nameRestore(v).then(ok=>{if(!ok)toast('Bitte gib auch deine PIN ein')});break}
+ case'obload':{const v=($('obc').value||'').trim(),pp=($('obcp').value||'').trim();if(!v)break;if(v.toLowerCase()==='ayokagame'){toast('Name oder PIN falsch');break}if(validPin(pp)){sbLoad(v,pp);break}nameRestore(v).then(ok=>{if(!ok)toast('Bitte gib auch deine PIN ein')});break}
  case'obclose':OB=null;$('ob').hidden=true;$('ob').innerHTML='';break;
  case'obset':{const [k,v]=[x,y];if(k==='vil')OB.vil=VILS[+v][0];else if(k==='coat')OB.coat=COATS[+v].c;else if(k==='scarf')OB.scarf=SCARVES[+v];else if(k==='hood')OB.hood=v==='1';else OB[k]=v;onboard(3);break}
  case'obdone':obFinish();break;
  case'look':OB=Object.assign({},S.look||LOOK0,{name:PN(),vil:VN(),edit:1});onboard(3);break;
- case'imp':{const cv=$('imp').value.trim();if(cv.toLowerCase()==='ayokagame'){codeRestore();break}if(cv&&cv.length<=14){nameRestore(cv).then(ok=>{if(!ok)toast('Kein Spielstand mit diesem Namen auf diesem Gerät gefunden')});break}try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!o||!o.st)throw 0;S=load(o);S.last=Date.now();save();cloudSave(true);toast('Backup geladen');render()}catch(e){toast('Ungültiger Backup-Code')}break}
+ case'imp':{const cv=$('imp').value.trim();if(cv.toLowerCase()==='ayokagame'){toast('Ungültiger Code');break}if(cv&&cv.length<=14){nameRestore(cv).then(ok=>{if(!ok)toast('Kein Spielstand mit diesem Namen auf diesem Gerät gefunden')});break}try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!o||!o.st)throw 0;S=load(o);S.last=Date.now();save();cloudSave(true);toast('Backup geladen');render()}catch(e){toast('Ungültiger Backup-Code')}break}
  case'askreset':sys('Neustart?','<p>Dein ganzer Fortschritt wird gelöscht, auch in der Cloud.</p>',[['Abbrechen','close'],['Neu starten','reset']]);break;
  case'reset':forceBest=true;S=def();S.intro=true;MQ=[];save();try{localStorage.setItem(BAK,JSON.stringify(S))}catch(e){}cloudSave(true);nextM();break}
  save()}
