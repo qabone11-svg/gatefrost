@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=62;
+const GF_VER=64;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1226,11 +1226,11 @@ function after(){if(!F)return;F.busy=true;btUpd();
   blog('<b>Die Statue zerbricht… doch hinter ihr erhebt sich etwas Grösseres!</b>');
   return setTimeout(()=>{if(!F)return;F.mon=p.mon;F.kind=sprKind(p.mon);F.rec=p.rec;F.eMax=Math.round(p.rec*3);F.eHp=F.eMax;F.enr=false;F.charge=false;F.stun=0;F.turn=0;
    $('emon').innerHTML='<b style="color:var(--red)">BOSS</b> '+p.mon;$('foeW').innerHTML=foeSvg(sprKind(p.mon),p.col);shake();sfx('alarm');waveFx();
-   blog(`<b style="color:var(--gold)">Phase 2: ${p.mon}!</b>`);btUpd();setTimeout(foeTurn,700)},1300)}
+   blog(`<b style="color:var(--gold)">Phase 2: ${p.mon}!</b>`);btUpd();if(typeof RT57!=='undefined'&&RT57)rtPD57();else setTimeout(foeTurn,700)},1300)}
  if(F.eHp<=0){const fs=$('foeW').querySelector('svg');fs&&fs.classList.add('edie');sparks('foeW','#ffffff',18);{const f=rel('foeW');impact();emit(f.x,f.y,{n:50,k:'shard',c:F.col||'#bff4ff',spd:6,r:3.5,jx:f.w*.6,jy:f.w*.6});emit(f.x,f.y+f.w*.3,{n:24,k:'smoke',c:'#cfd8e3',spd:1.5,r:9,g:-.03})}return setTimeout(()=>endF(true),1100)}
  if(F.boss&&!F.enr&&F.eHp<F.eMax*.3){F.enr=true;blog(`<b style="color:var(--red)">${F.mon} wird rasend vor Wut!</b>`);shake()}
- setTimeout(foeTurn,450)}
-function nextTurn(){if(!F)return;F.def=false;F.busy=false;drawActs();if(S.set.auto)setTimeout(autoAct,650)}
+ if(typeof RT57!=='undefined'&&RT57)return rtPD57();setTimeout(foeTurn,450)}
+function nextTurn(){if(!F)return;if(typeof RT57!=='undefined'&&RT57)return rtND57();F.def=false;F.busy=false;drawActs();if(S.set.auto)setTimeout(autoAct,650)}
 async function foeTurn(){if(!F)return;F.turn++;for(const k in F.cd)if(F.cd[k]>0)F.cd[k]--;
  {const on=$('aura')&&$('aura').classList.contains('on'),r=power()/F.rec,pb=auraPress(),extra=on&&r>=1.2?.08*Math.min(r,3)/1.2:0,pct=(pb*(on?2:1)+extra)*(F.boss?.5:1);
   if(pct>0){const d=Math.max(1,Math.round(F.eMax*pct));F.eHp-=d;crushFx(on);pop(fmt(d),'foe','shd');blog(pb?`<b style="color:var(--acc)">Aura-Druck!</b> Ayos Aura zerquetscht ${F.mon}: ${fmt(d)}`:`Deine Aura lastet auf ${F.mon}: ${fmt(d)} Schaden`);btUpd();if(F.eHp<=0)return after()}}
@@ -1502,7 +1502,7 @@ const LOOK0={hair:'#e8edf5',tip:'#ffffff',coat:COATS[0].c,scarf:SCARVES[0],eye:'
 let OB=null;
 const OBP=[
  ['Willkommen in GATEFROST',`<p>Vor zehn Jahren öffneten sich überall auf der Welt <b>Gates</b>, Risse zu anderen Dimensionen. Seitdem herrscht ewiger Winter.</p><p>Du bist ein <b>Hunter</b> in einem kleinen Dorf im ewigen Eis. Eines Tages erscheint vor dir ein blaues Fenster: <b>[Du wurdest als Spieler ausgewählt.]</b> Ab jetzt kannst du unbegrenzt stärker werden.</p>`],
- ['So läuft das Spiel',`<p><b>Basis:</b> Gebäude produzieren Holz, Eis-Erz und Mana, auch wenn du offline bist. Mit dem Mana-Kern schaltest du höhere Stufen frei.</p><p><b>Gates:</b> Hier kämpfst du. Ein Gate kostet Mana und gibt XP, Gold und Beute. Im Kampf wählst du jede Runde: Angriff, Skill, Abwehr, Trank oder Flucht. Mit „Auto“ kämpfst du automatisch.</p><p><b>Quest:</b> Erledige jeden Tag mindestens eine Quest, sonst landest du in der Strafzone.</p><p><b>Aufstieg:</b> Verteile Statuspunkte, lerne Skills, bestehe Rangprüfungen (E bis Weltenmonarch), wähle ab Level 15 eine Klasse und erwecke Schatten, die für dich kämpfen.</p>`],
+ ['So läuft das Spiel',`<p><b>Basis:</b> Gebäude produzieren Holz, Eis-Erz und Mana, auch wenn du offline bist. Mit dem Mana-Kern schaltest du höhere Stufen frei.</p><p><b>Gates:</b> Hier kämpfst du. Ein Gate kostet Mana und gibt XP, Gold und Beute. Der Kampf läuft in Echtzeit: Greif an, so oft du willst, und halte „Abwehr“ gedrückt, wenn der Gegner zuschlägt.</p><p><b>Quest:</b> Erledige jeden Tag mindestens eine Quest, sonst landest du in der Strafzone.</p><p><b>Aufstieg:</b> Verteile Statuspunkte, lerne Skills, bestehe Rangprüfungen (E bis Weltenmonarch), wähle ab Level 15 eine Klasse und erwecke Schatten, die für dich kämpfen.</p>`],
  ['Dein Schutz',`<p>Für den Anfang bekommst du <b style="color:var(--ok)">Anfängerschutz</b>: In deinen ersten <b>5 Kämpfen</b> kannst du nicht sterben. Das System rettet dich jedes Mal.</p><p>Danach gilt: Achte auf deine HP, trink Tränke und nutze Abwehr, wenn ein Boss zu einem mächtigen Schlag ausholt.</p><p class="mut">Dein Fortschritt wird automatisch gespeichert.</p>`]];
 function onboard(st){if(!OB)OB=Object.assign({},LOOK0,{name:''});if(!OB.vil){const fr=VILS.filter(([v])=>!vTaken(v));OB.vil=(fr.length?fr:VILS)[Math.floor(Math.random()*(fr.length||VILS.length))][0]}const ob=$('ob');ob.hidden=false;
  if(st<3){ob.innerHTML=`<div class="obw"><div class="tag">SYSTEM</div><h2>${OBP[st][0]}</h2><div class="obt">${OBP[st][1]}</div>${st===0?`<div class="card" style="margin-top:12px"><b>Schon gespielt?</b><p class="mut">Gib deinen Spielernamen und deine PIN ein.</p><div class="btns"><input id="obcp" maxlength="4" inputmode="numeric" placeholder="PIN" autocomplete="off" style="width:80px;flex:none;font:600 16px 'Exo 2',sans-serif;background:#071423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px"><input id="obc" maxlength="20" placeholder="Spielername" autocomplete="off" style="flex:1;min-width:0;font:600 16px 'Exo 2',sans-serif;background:#071423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px"><button data-a="obload">Laden</button></div></div>`:''}<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div><div class="btns" style="justify-content:space-between">${st?`<button data-a="ob:${st-1}">Zurück</button>`:'<span></span>'}<button class="pri" data-a="ob:${st+1}">${st<2?'Weiter':'Charakter erstellen'}</button></div></div>`;return}
@@ -1540,7 +1540,7 @@ function vAura(){if(S.lvl<10)return `<div class="card"><h3>Aura-Kontrolle</h3><p
  <div class="btns"><button class="${sh?'pri':''}" data-a="aura:show">Aura zeigen</button><button class="${sh?'':'pri'}" data-a="aura:hide">Aura verbergen</button></div></div>`}
 function vGates(){return `<h2>Gates</h2>${vEvent()}${S.protLeft>0?`<div class="card" style="border-color:var(--ok)"><b class="done">Anfängerschutz aktiv</b><p class="mut">In deinen nächsten ${S.protLeft} Kämpfen kannst du nicht sterben. Das System rettet dich mit 35% HP.</p></div>`:''}${vAura()}${S.inv.kDD?`<div class="card" style="border-color:#ffd166"><h3 style="color:#ffd166">Tempelschlüssel</h3><p class="mut">Öffnet den Doppel-Dungeon (Rang S, 2 Phasen, kein Entkommen). Der Schlüssel verschwindet nach dem Benutzen.${S.ddGift?'':' Beim ersten Sieg wartet eine legendäre System-Belohnung.'}</p><div class="btns"><button class="pri" data-a="dblgo:key" data-fight="1" style="background:#ffd166;border-color:#ffd166">Tempel betreten</button></div></div>`:''}<div class="card">${vitals()}<div class="btns"><button data-a="use:hp" ${S.inv.hp?'':'disabled'}>Heiltrank (${S.inv.hp})</button><button data-a="use:el" ${S.inv.el?'':'disabled'}>Erholungstrank (${S.inv.el})</button></div><p class="mut">Ab 50 Müdigkeit sinkt deine Siegchance. HP und Müdigkeit erholen sich mit der Zeit.</p></div>
  <h3 style="margin-top:16px">Instant Dungeons</h3><p class="mut">Nur du kannst hinein. Kostet einen Schlüssel, gibt viel XP und Gold.</p>`+DUNG.map((d,i)=>{const lock=S.rank<d.r;return `<div class="card gate" style="border-left-color:#e8f4ff">${lock?'':`<div class="pv">${foeSvg(sprKind(d.mon),'#d8ecff')}</div>`}<div class="row"><h3>${d.n}</h3><span class="mut">Schlüssel: ${S.inv[d.k]}</span></div><p class="mut">${d.mon} · Empfohlen ${fmt(dRec(d))} KK${lock?' · ab Rang '+RANKS[d.r].n:` · Siegchance <b style="color:var(--ink)">${Math.round(chance(dRec(d))*100)}%</b>`}</p><p class="mut">Beute: ${fmt(d.xp)} XP · ${fmt(d.g)} Gold</p><div class="btns"><button class="pri" data-a="dun:${i}" data-fight="1" data-lock="${lock||!S.inv[d.k]?1:0}">${lock?'Gesperrt':S.inv[d.k]?'Betreten':'Kein Schlüssel'}</button></div></div>`}).join('')+
- vTower()+`<h3 style="margin-top:16px">Gates</h3><p class="mut">Selten (3%, ab Level 10) verbirgt sich hinter einem Gate ein Doppel-Dungeon auf Rang S. Jedes Gate kostet Mana. Kämpfe sind rundenbasiert: Angreifen, Skills, Abwehr, Tränke. Mit „Auto“ kämpft Ayo selbst.</p>`+GATES.map((g,i)=>{const lock=S.rank<g.rank;
+ vTower()+`<h3 style="margin-top:16px">Gates</h3><p class="mut">Selten (3%, ab Level 10) verbirgt sich hinter einem Gate ein Doppel-Dungeon auf Rang S. Jedes Gate kostet Mana. Kämpfe laufen in Echtzeit: Der Gegner greift von selbst an. Halte „Abwehr“ gedrückt für einen Schild – zu starke Angriffe brechen ihn.</p>`+GATES.map((g,i)=>{const lock=S.rank<g.rank;
  return `<div class="card gate" style="border-left-color:${g.col}">${lock?'':`<div class="pv">${foeSvg(sprKind(g.mon),g.col)}</div>`}<div class="row"><h3 style="color:${g.col}">${g.c}</h3><span class="mut">ab Rang ${RANKS[g.rank].n}</span></div>
  <p class="mut">Monster: ${g.mon} · Empfohlen ${fmt(gRec(g))} KK${lock?'':` · Siegchance ca. <b style="color:var(--ink)">${Math.round(chance(gRec(g))*100)}%</b>`}</p>${g.el?`<p style="color:var(--red);font-size:14px">Elite-Gate: Gegner wachsen mit deiner Stärke, haben 3× HP und fallen nicht mit einem Schlag · +${Math.round((g.dmg-1)*100)}% Gegnerschaden${g.storm?` · Eissturm: -${g.storm*100}% HP pro Runde`:''}</p>`:''}<p class="mut">Beute: ${fmt(Math.round(g.xp*gRec(g)/g.rec))} XP · ${fmt(Math.round(GOLD[i]*gRec(g)/g.rec))} Gold · ${fmt(g.h)} Holz · ${fmt(g.e)} Eis-Erz</p>
  <div class="btns"><button class="pri" data-a="gate:${i}" data-fight="1" data-cost='{"mana":${g.cost}}' data-lock="${lock?1:0}">${lock?'Gesperrt':'Betreten · '+g.cost+' Mana'}</button></div></div>`}).join('')}
@@ -3379,6 +3379,85 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeou
 setInterval(()=>{if(document.hidden||!S||!S.intro||F||DZ)return;try{mailLoad()}catch(e){}},30000);
 setInterval(()=>{if(document.hidden||!S||!S.intro)return;try{evLoad()}catch(e){}},60000);
 {const o_ef=endF;endF=function(){const r=o_ef.apply(this,arguments);setTimeout(()=>{try{if(!F&&!DZ)mailLoad()}catch(e){}},2500);return r}}
+
+/* ===== Update 57: Echtzeit-Kampf + Abwehr gedrückt halten ===== */
+const RT57=true;
+(function(){const st=document.createElement('style');st.textContent=`
+#bauto{display:none!important}
+.shd57{position:absolute;pointer-events:none;z-index:4;border-radius:50%;border:3px solid rgba(166,139,255,.95);box-shadow:0 0 22px #a68bff,inset 0 0 18px rgba(166,139,255,.6);background:radial-gradient(circle,rgba(166,139,255,.12),rgba(166,139,255,.03) 60%,transparent 70%);animation:shd57p .8s ease-in-out infinite}
+@keyframes shd57p{0%,100%{opacity:.85}50%{opacity:1}}
+.chg57 svg{filter:drop-shadow(0 0 10px #ff2440) drop-shadow(0 0 22px #ff2440)!important;animation:chg57 .35s ease-in-out infinite}
+@keyframes chg57{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+#acts [data-a="ba:def"]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#acts [data-a="ba:def"].hold57{background:#a68bff!important;border-color:#a68bff!important;color:#120a26!important;box-shadow:0 0 18px #a68bff}
+.pst57{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,transparent 40%,rgba(255,60,80,.35));animation:v31fade .9s forwards}`;document.head.appendChild(st)})();
+let SHD57=null;
+function shieldOn57(on){if(!F)return;F.hold=!!on;F.def=!!on;const b=document.querySelector('#acts [data-a="ba:def"]');b&&b.classList.toggle('hold57',!!on);
+ if(on){if(!SHD57||!SHD57.isConnected){SHD57=document.createElement('div');SHD57.className='shd57';const fx=$('fx');fx&&fx.appendChild(SHD57)}const A=rel('ayoW');Object.assign(SHD57.style,{left:(A.l-14)+'px',top:(A.y-A.w*.8)+'px',width:(A.w+28)+'px',height:(A.w*1.6)+'px'});try{window.frost?.act('def')}catch(e){}if(!F.hsnd){F.hsnd=1;try{sfx('click')}catch(e){}}}
+ else{SHD57&&SHD57.remove();SHD57=null;F.hsnd=0}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#acts [data-a="ba:def"]');if(!b||!F||!RT57)return;e.preventDefault();if(F.pstun>Date.now())return;shieldOn57(true)},{passive:false});
+['pointerup','pointercancel','blur'].forEach(t=>(t==='blur'?window:document).addEventListener(t,()=>{if(F&&F.hold)shieldOn57(false)}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#acts [data-a="ba:def"]'))e.preventDefault()});
+setInterval(()=>{if(F&&F.hold){try{window.frost?.act('def')}catch(e){}if(SHD57){const A=rel('ayoW');Object.assign(SHD57.style,{left:(A.l-14)+'px',top:(A.y-A.w*.8)+'px'})}}},420);
+/* Spieler fertig → sofort wieder handeln */
+function rtPD57(){if(!F)return;F.busy=false;F.def=!!F.hold;drawActs();if(F.hold)shieldOn57(true);rtStart57()}
+/* Gegner fertig → nächsten Angriff planen */
+function rtND57(){if(!F)return;F.ebusy=false;F.busy=false;F.def=!!F.hold;drawActs();if(F.hold)shieldOn57(true);rtSched57()}
+function rtStart57(){if(F&&!F.rtOn){F.rtOn=true;rtSched57(1800)}}
+function rtSched57(ms){const f=F;if(!f)return;clearTimeout(f.rtT);f.rtT=setTimeout(()=>rtFoe57(f),ms!=null?ms:(f.charge?1400:1500+Math.random()*1000))}
+function rtFoe57(f,waited){if(F!==f||!F)return;
+ if((typeof AD45!=='undefined'&&AD45)||(typeof OH17!=='undefined'&&OH17)){f.rtT=setTimeout(()=>rtFoe57(f),300);return}
+ if(F.busy||F.ebusy){f.rtT=setTimeout(()=>rtFoe57(f,(waited||0)+150),150);return}
+ F.ebusy=true;btUpd();try{foeTurn()}catch(e){F.ebusy=false;rtSched57()}}
+/* Wrapper */
+{const o_b=bAct;bAct=async function(x){if(RT57&&F){if(x==='def')return;if(F.ebusy||F.pstun>Date.now()||F.hold)return}return o_b.apply(this,arguments)}}
+{const o_bu=btUpd;btUpd=function(){o_bu.apply(this,arguments);if(!RT57||!F||!$('acts'))return;const lock=F.ebusy||F.pstun>Date.now();
+ $('acts').querySelectorAll('button').forEach(b=>{if(b.dataset.a==='ba:def'){b.disabled=false;return}if(lock)b.disabled=true});const fw=$('foeW');fw&&fw.classList.toggle('chg57',!!F.charge)}}
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);if(!RT57||!F)return;const b=document.querySelector('#acts [data-a="ba:def"]');if(b){b.innerHTML='🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">halten</small>';b.classList.toggle('hold57',!!F.hold)}}}
+{const o_ed=eDmg;eDmg=function(){if(!RT57||!F||!F.hold)return o_ed.apply(this,arguments);const wd=F.def;F.def=false;const raw=o_ed.apply(this,arguments);F.def=wd;
+ const cap=maxHp()*.3*Math.min(3,Math.max(.4,power()/F.rec));
+ if(raw<=cap){F.blk57=1;S.mp=Math.min(maxMp(),S.mp+maxMp()*.04);setTimeout(()=>{try{pop('GEBLOCKT','ayo','miss');const A=rel('ayoW');ringFx(A.x,A.y,'#a68bff',A.w*1.3,22);sfx('shield')}catch(e){}},10);return 0}
+ F.hold=false;F.def=false;F.pstun=Date.now()+900;setTimeout(()=>{try{shieldOn57(false);pop('SCHILD GEBROCHEN','ayo','crit');const A=rel('ayoW');emit(A.x,A.y,{n:30,k:'shard',c:'#c4a6ff',spd:6,r:3});shake();const fx=$('fx');if(fx){const o=document.createElement('div');o.className='pst57';fx.appendChild(o);setTimeout(()=>o.remove(),950)}blog('<b style="color:#ff6b78">Der Angriff ist zu stark – dein Schild bricht!</b>')}catch(e){}},10);
+ setTimeout(()=>{try{btUpd()}catch(e){}},950);return raw}}
+{const o_p=pop;pop=function(t,who,c){if(RT57&&F&&F.blk57&&who==='ayo'&&c==='hurt'&&/^-0$/.test(String(t))){F.blk57=0;return}return o_p.apply(this,arguments)}}
+{const o_bl=blog;blog=function(t){if(RT57&&F&&typeof t==='string'&&/<b style="color:var\(--red\)">0<\/b> Schaden/.test(t))t=t.replace(/: <b style="color:var\(--red\)">0<\/b> Schaden( \(abgewehrt\))?/,' – <b style="color:#a68bff">geblockt!</b>');return o_bl.call(this,t)}}
+/* Kampfstart: Auto aus, Gegner-Uhr starten */
+setInterval(()=>{if(!RT57||!F)return;if(S.set.auto)S.set.auto=false;if(!F.rtOn&&!F.busy)rtStart57();if(F.pstun&&F.pstun<Date.now()){F.pstun=0;btUpd()}const fw=$('foeW');fw&&fw.classList.toggle('chg57',!!F.charge)},200);
+{const o_ef=endF;endF=function(){if(F){clearTimeout(F.rtT);F.hold=false}SHD57&&SHD57.remove();SHD57=null;return o_ef.apply(this,arguments)}}
+
+/* ===== Update 58: Echtzeit-Arena + Schild gedrückt halten ===== */
+{const o_db=dzBars;dzBars=function(){if(!DZ)return o_db.apply(this,arguments);const r=DZ.r,t=r.turn;r.turn=S.name;try{o_db.apply(this,arguments)}finally{r.turn=t}
+ if(r.status!=='active')return;const st=$('dzst');if(st)st.innerHTML='<b style="color:#ff5a6e">● LIVE</b>';
+ const a=$('acts');if(!a)return;const d=a.querySelector('[data-a="dzact:def"]');
+ if(d){d.setAttribute('data-a','dzhold');d.disabled=false;d.innerHTML='🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">halten</small>';d.style.touchAction='none';d.classList.toggle('hold57',!!DZ.hold)}
+ if(DZ.hold)a.querySelectorAll('button').forEach(b=>{if(b.dataset.a!=='dzhold'&&b.dataset.a!=='dzquit')b.disabled=true});
+ if(DZ.stu&&DZ.stu>Date.now())a.querySelectorAll('button').forEach(b=>{if(b.dataset.a!=='dzquit')b.disabled=true});
+ const late=Date.now()-(DZ.oppAt||DZ.turnAt||Date.now())>63000;if(late&&!a.querySelector('[data-a="dzact:timeout"]'))a.insertAdjacentHTML('afterbegin','<button class="pri" data-a="dzact:timeout" style="grid-column:1/-1">Gegner reagiert nicht · Sieg einfordern</button>')}}
+function dzShield58(on){if(!DZ)return;DZ.hold=!!on;clearInterval(DZ.hT);const send=x=>dzRpc('gf_duel_act',{p_name:S.name,p_pin:S.pin,p_id:DZ.id,p_act:x}).catch(e=>{if(/act|PGRST|404/.test(String(e)))toast('Arena-Update (arena6.sql) fehlt noch in Supabase')});
+ if(on){send('blk_on');DZ.hT=setInterval(()=>{if(DZ&&DZ.hold)send('blk_on')},700);
+  if(!SHD57||!SHD57.isConnected){SHD57=document.createElement('div');SHD57.className='shd57';$('fx')&&$('fx').appendChild(SHD57)}const A=rel('ayoW');Object.assign(SHD57.style,{left:(A.l-14)+'px',top:(A.y-A.w*.8)+'px',width:(A.w+28)+'px',height:(A.w*1.6)+'px'});try{window.frost?.act('def')}catch(e){}}
+ else{send('blk_off');SHD57&&SHD57.remove();SHD57=null}dzBars()}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#acts [data-a="dzhold"]');if(!b||!DZ)return;e.preventDefault();if(DZ.stu&&DZ.stu>Date.now())return;dzShield58(true)},{passive:false});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(DZ&&DZ.hold)dzShield58(false)}));
+window.addEventListener('blur',()=>{if(DZ&&DZ.hold)dzShield58(false)});
+setInterval(()=>{if(DZ&&DZ.hold){try{window.frost?.act('def')}catch(e){}}},420);
+{const o_act=act;act=function(a,x,y){
+ if(a==='dzhold')return;
+ if(a==='dzact'&&DZ){if(x==='def')return;if(DZ.anim||DZ.req||DZ.hold)return;if(DZ.stu&&DZ.stu>Date.now()){toast('Du bist betäubt!');return}
+  const pa=x==='sk'&&y?'sk:'+y:x;DZ.req=true;dzBars();
+  dzRpc('gf_duel_act',{p_name:S.name,p_pin:S.pin,p_id:DZ.id,p_act:pa}).then(r=>{if(DZ)DZ.req=false;r=dzRow(r);if(r&&r.id)dzSync(r);else dzBars()})
+  .catch(e=>{if(DZ){DZ.req=false;dzBars()}const m=String(e&&e.message||e);if(/slow/.test(m))return;
+   toast(/stunned/.test(m)?'Du bist betäubt!':/frozen/.test(m)?'Du bist vom Aura-Druck gelähmt!':/turn/.test(m)?'Arena-Update (arena6.sql) fehlt noch in Supabase':/noskill/.test(m)?'Diesen Skill hast du online noch nicht gespeichert. Warte kurz und versuch es nochmal.':/cooldown/.test(m)?'Der Skill lädt noch auf.':/mana/.test(m)?'Zu wenig Duell-MP.':/early/.test(m)?'Dein Gegner war in der letzten Minute noch aktiv.':dzErr(e))});return}
+ return o_act(a,x,y)}}
+/* Gegner-Aktionen merken, Schild-Bruch und Betäubung anzeigen */
+{const o_sy=dzSync;dzSync=function(r){if(DZ&&r&&r.id===DZ.id){const L=r.log||[];for(const e of L.slice(DZ.shown)){if(e&&dzLow(e.by)!==dzLow(S.name))DZ.oppAt=Date.now();
+  if(e&&e.brk&&dzLow(e.by)!==dzLow(S.name)){DZ.stu=Date.now()+900;if(DZ.hold){DZ.hold=false;clearInterval(DZ.hT);SHD57&&SHD57.remove();SHD57=null}}
+  if(e&&e.stun&&dzLow(e.by)!==dzLow(S.name))DZ.stu=Math.max(DZ.stu||0,Date.now()+2000)}
+  if(!DZ.oppAt)DZ.oppAt=Date.now()}return o_sy.apply(this,arguments)}}
+{const o_an=dzAnim;dzAnim=async function(e,r){const x=await o_an.apply(this,arguments);if(!e||!$('arena'))return x;const me=dzLow(e.by)===dzLow(S.name),tgt=me?'foeW':'ayoW';
+ try{if(e.brk){pop('SCHILD GEBROCHEN',me?'foe':'ayo','crit');const T=rel(tgt);emit(T.x,T.y,{n:30,k:'shard',c:'#c4a6ff',spd:6,r:3});shake();blog(`<b style="color:#ff6b78">${me?dzN(dzOppName(r))+'s':'Dein'} Schild bricht!</b>`)}
+  else if(e.blocked&&!e.dodged){pop('GEBLOCKT',me?'foe':'ayo','miss');const T=rel(tgt);ringFx(T.x,T.y,'#a68bff',T.w*1.3,22)}}catch(z){}return x}}
+setInterval(()=>{if(DZ&&!document.hidden&&!DZ.end)try{dzPoll()}catch(e){}},800);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
