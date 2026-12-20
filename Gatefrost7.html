@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=41;
+const GF_VER=42;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -667,7 +667,7 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.gifts===undefined)d.gifts=[];
  if(o.intro&&o.protLeft===undefined)d.protLeft=0;
  if(o.intro&&!o.vil)d.vil='Fubukimura';
- if(o.intro&&o.resetId!==curRid22()){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&m.og)keep[k]=o.sk[k]}
+ if(o.intro&&o.resetId!==curRid22()){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&(m.og||m.x38))keep[k]=o.sk[k]}
   d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
   d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();
   {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day','b','core','pend'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
@@ -1429,7 +1429,7 @@ function vAyo(){const r=RANKS[S.rank],nx=RANKS[S.rank+1];
 
 function vSkills(){return `<h2>Skills</h2><div class="card sysq"><div class="row"><span>Skillpunkte: <b style="color:var(--gold)">${S.skp}</b></span><span class="mut">+1 pro Level</span></div>
  <div class="bar mp"><i id="mpb"></i></div><p class="mut">MP <span id="mpt"></span> · Setze aktive Skills im Kampf ein, um die Siegchance zu erhöhen.</p></div>
- <div class="card">${SK.map(k=>{const l=S.sk[k.id];if((k.og||k.sssk)&&!l)return '';if(!l)return `<div class="skl lock"><b>${k.n}</b><p class="mut">${k.rb?'Nur durch das '+(k.rb+1)+'. Erwachen':k.gift?'Legendäre Belohnung aus dem Doppel-Dungeon':'Freischaltung ab Level '+k.lv}</p></div>`;
+ <div class="card">${SK.map(k=>{const l=S.sk[k.id];if((k.og||k.sssk||k.x38)&&!l)return '';if(!l)return `<div class="skl lock"><b>${k.n}</b><p class="mut">${k.rb?'Nur durch das '+(k.rb+1)+'. Erwachen':k.gift?'Legendäre Belohnung aus dem Doppel-Dungeon':'Freischaltung ab Level '+k.lv}</p></div>`;
  const ev=ske(k.id),nx=EVOREQ[ev];return `<div class="skl"><div class="row"><b style="color:var(--acc)">${skN(k)} · Lv ${l}</b><span class="mut">${'★'.repeat(ev)}${ev?' · ':''}${k.pas?'Passiv':k.mp+' MP'}</span></div><p class="mut">${k.d}${ev?` Erweckt: ${ev}/3 (+${ev*50}% Wirkung).`:''}</p>
  ${k.rb?`<p style="color:#d38bff">${k.pas?'Wirkt einmal pro Kampf':k.id==='absol'?'Sofortiger Tod oder 50% der Boss-HP':'Schaden ×'+(SKX[k.id][0]*(1+(l-1)*.08)).toFixed(1)}</p>`:''}<p ${k.rb?'hidden':''}>${k.pas?'Kampfkraft':'Siegchance'} <b>+${Math.round(skB(k)*100)}%</b>${l<10?` <span class="mut">(nächste Stufe +${Math.round((skB(k)+k.bl*evoM(k.id))*100)}%)</span>`:''}</p>
  ${k.rb&&k.pas?'':l<10?`<div class="btns"><button data-a="skup:${k.id}" ${S.skp>=l?'':'disabled'}>Verbessern · ${l} Skillpunkt${l>1?'e':''}</button></div>`:nx&&EVO[k.id]?`<div class="card" style="margin:8px 0 0;border-color:var(--gold)"><b style="color:var(--gold)">Erweckung ${ev+1}: ${EVO[k.id][ev+1]}</b><p class="mut">+50% Wirkung, Skill startet wieder bei Lv 1 und kann neu bis 10 gelevelt werden. Kosten: ${nx.sp} Skillpunkte · ${fmt(nx.g)} Gold · ab Level ${nx.lv}</p><div class="btns"><button class="pri" data-a="skevo:${k.id}" style="background:var(--gold);border-color:var(--gold)" ${S.skp>=nx.sp&&S.res.gold>=nx.g&&S.lvl>=nx.lv?'':'disabled'}>Erwecken</button></div></div>`:'<p class="done">Höchste Erweckung erreicht</p>'}</div>`}).join('')}</div>`}
@@ -2697,6 +2697,78 @@ const GSK37=()=>SK.filter(k=>k.lv>=99999&&!k.pas);
 
 {const o_ol=oplLoad;oplLoad=async function(){await o_ol.apply(this,arguments);const s=$('gs37p');if(!s||!Array.isArray(OPL))return;const cur=s.value;
  s.innerHTML='<option value="">— Spieler wählen —</option>'+OPL.filter(x=>dzLow(x.name)!=='ayo').map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('')+'<option value="*">📢 Alle Spieler</option>';s.value=cur}}
+
+/* ===== Update 38: 25 exklusive Owner-Fähigkeiten ===== */
+const X38=[
+ {id:'x_stern',n:'Sternenschwert',c:'#fff3b0',mp:30,m:5,cd:3,st:'dash',fx:{crit:1},v:['rays','⚔️'],s:['arpUp',880,'triangle'],d:'Ein Schwert aus Sternenlicht. Trifft immer kritisch.'},
+ {id:'x_kette',n:'Höllenkette',c:'#ff5a2a',mp:28,m:2,cd:2,st:'dash',fx:{hits:3},v:['chain','⛓️'],s:['pulse',180,'sawtooth'],d:'Glühende Ketten schlagen dreimal hintereinander zu.'},
+ {id:'x_sarg',n:'Eisiger Sarg',c:'#9ff0ff',mp:32,m:3,cd:4,st:'cast',fx:{stun:2},v:['ice','🧊'],s:['chime',1400,'sine'],d:'Der Gegner wird in einem Sarg aus Eis eingeschlossen. 2 Runden eingefroren.'},
+ {id:'x_gift',n:'Giftnebel der Nacht',c:'#6fff6a',mp:24,m:2,cd:3,st:'cast',fx:{dot:.06,dotN:4},v:['fog','☠️'],s:['bubble',300,'sine'],d:'Giftiger Nebel frisst 4 Runden lang am Gegner.'},
+ {id:'x_vamp',n:'Vampirbiss',c:'#c4102e',mp:26,m:3,cd:3,st:'dash',fx:{steal:.4},v:['bite','🦇'],s:['sweepDown',900,'square'],d:'Saugt dem Gegner Leben aus. Du heilst 40% des Schadens.'},
+ {id:'x_zeit',n:'Zeitstillstand',c:'#d9c8ff',mp:40,m:1.5,cd:5,st:'cast',fx:{stun:3},v:['clock','⏳'],s:['tick',1200,'square'],d:'Die Zeit bleibt stehen. Der Gegner kann 3 Runden nichts tun.'},
+ {id:'x_meteor',n:'Meteor des Untergangs',c:'#ff8a2a',mp:45,m:7,cd:4,st:'cast',fx:{},v:['meteor','☄️'],s:['boom',220,'sawtooth'],d:'Ein brennender Meteor schlägt auf dem Schlachtfeld ein.'},
+ {id:'x_klon',n:'Schattenklon',c:'#7a4dff',mp:30,m:1.5,cd:3,st:'dash',fx:{hits:3},v:['clone','👤'],s:['echo',520,'triangle'],d:'Zwei Schattenklone greifen zusammen mit dir an.'},
+ {id:'x_schild',n:'Heiliger Schild',c:'#ffe58a',mp:25,m:1,cd:4,st:'cast',fx:{dodge:1,heal:.3},v:['shield','🛡️'],s:['choir',440,'triangle'],d:'Ein heiliger Schild blockt den nächsten Angriff und heilt 30% HP.'},
+ {id:'x_wirbel',n:'Sturmwirbel',c:'#8fd8ff',mp:28,m:1.2,cd:2,st:'cast',fx:{hits:4},v:['tornado','🌪️'],s:['sweepUp',300,'sawtooth'],d:'Ein Wirbelsturm trifft den Gegner viermal.'},
+ {id:'x_ernte',n:'Seelenernte',c:'#b06bff',mp:35,m:3,cd:4,st:'dash',fx:{exec:.35},v:['scythe','💀'],s:['sweepDown',700,'sawtooth'],d:'Normale Gegner unter 35% HP sterben sofort.'},
+ {id:'x_zorn',n:'Drachenzorn',c:'#ff3b1a',mp:34,m:3,cd:3,st:'cast',fx:{dot:.08,dotN:3},v:['fire','🐉'],s:['growl',150,'sawtooth'],d:'Drachenfeuer verbrennt den Gegner 3 Runden lang.'},
+ {id:'x_mond',n:'Mondlichtpfeil',c:'#cfe6ff',mp:22,m:4,cd:2,st:'cast',fx:{crit:1},v:['arrow','🌙'],s:['zap',1800,'sine'],d:'Ein Pfeil aus Mondlicht. Trifft immer kritisch.'},
+ {id:'x_beben',n:'Erdbeben',c:'#c79a5a',mp:33,m:4,cd:3,st:'cast',fx:{weak:2},v:['quake','🪨'],s:['rumble',90,'square'],d:'Der Boden bricht auf. Der Gegner macht 2 Runden nur halben Schaden.'},
+ {id:'x_phantom',n:'Phantomklinge',c:'#b8c2d6',mp:24,m:3,cd:2,st:'dash',fx:{dodge:1},v:['ghostblade','🗡️'],s:['whoosh',2000,'triangle'],d:'Unsichtbarer Schnitt. Danach weichst du dem nächsten Angriff aus.'},
+ {id:'x_kristall',n:'Kristallregen',c:'#ff9ce0',mp:30,m:.9,cd:2,st:'cast',fx:{hits:5},v:['rain','💎'],s:['chime',2200,'triangle'],d:'Scharfe Kristalle regnen fünfmal auf den Gegner.'},
+ {id:'x_fluch',n:'Fluch der Schwäche',c:'#3e8a3a',mp:26,m:1.5,cd:4,st:'cast',fx:{weak:3,dot:.04,dotN:3},v:['curse','🕯️'],s:['choir',196,'sawtooth'],d:'Ein Fluch schwächt den Gegner 3 Runden und lässt ihn leiden.'},
+ {id:'x_licht',n:'Lichtexplosion',c:'#fff7a0',mp:36,m:5,cd:3,st:'cast',fx:{mp:.3},v:['burst','✨'],s:['arpUp',660,'square'],d:'Eine Explosion aus reinem Licht. Du bekommst 30% Mana zurück.'},
+ {id:'x_opfer',n:'Blutopfer',c:'#8a0014',mp:10,m:8,cd:4,st:'dash',fx:{cost:.2},v:['blood','🩸'],s:['heart',70,'sine'],d:'Opfere 20% deiner HP für einen gewaltigen Schlag.'},
+ {id:'x_nova',n:'Frostnova',c:'#bff4ff',mp:34,m:3.5,cd:3,st:'cast',fx:{stun:1,dot:.03,dotN:3},v:['nova','❄️'],s:['chime',1760,'sine'],d:'Eine eisige Explosion. Gegner 1 Runde eingefroren und Frostbrand.'},
+ {id:'x_faust',n:'Donnerfaust',c:'#ffe14d',mp:30,m:4,cd:3,st:'dash',fx:{crit:1,stun:1},v:['bolt','👊'],s:['zap',3000,'square'],d:'Ein Schlag voller Blitze. Immer kritisch, betäubt 1 Runde.'},
+ {id:'x_loch',n:'Schwarzes Loch',c:'#5a2a9a',mp:50,m:6,cd:5,st:'cast',fx:{},v:['hole','🕳️'],s:['sweepDown',1400,'sine'],d:'Ein schwarzes Loch reisst den Gegner in die Tiefe.'},
+ {id:'x_engel',n:'Engelsflügel',c:'#ffffff',mp:30,m:.5,cd:5,st:'cast',fx:{heal:.5,mp:.5},v:['wings','🪽'],s:['choir',523,'triangle'],d:'Engelsflügel heilen 50% HP und geben 50% Mana zurück.'},
+ {id:'x_rudel',n:'Wolfsrudel',c:'#d0d8e0',mp:28,m:1.6,cd:3,st:'dash',fx:{hits:3},v:['wolves','🐺'],s:['howl',400,'triangle'],d:'Drei Geisterwölfe stürzen sich auf den Gegner.'},
+ {id:'x_flamme',n:'Ewige Flamme',c:'#ffb02a',mp:32,m:2.5,cd:4,st:'cast',fx:{buff:2},v:['flame','🔥'],s:['crackle',800,'sawtooth'],d:'Eine Flamme, die nie erlischt. Dein nächster Angriff macht doppelten Schaden.'}];
+const X38M={};
+X38.forEach(x=>{X38M[x.id]=x;SK.push({id:x.id,n:x.n,lv:99999,gift:1,x38:1,mp:x.mp,b:.3,bl:.02,d:x.d});SKM[x.id]=SK[SK.length-1];SKX[x.id]=[x.m,x.cd,x.st];ULT[x.id]=x.c});
+/* Sounds */
+{const N=(f,t,d,ty,v,f2,lp)=>tone(f,t,d,ty,v,FX,f2,lp),Z=(t,d,v,ty,f,f2)=>noise(t,d,v,FX,ty,f,f2);
+ const R={arpUp:(t,b,w)=>[1,1.25,1.5,2,2.5].forEach((m,i)=>N(b*m,t+i*.07,.3,w,.12)),arpDown:(t,b,w)=>[2.5,2,1.5,1.25,1].forEach((m,i)=>N(b*m,t+i*.07,.3,w,.12)),
+  pulse:(t,b,w)=>{for(let i=0;i<5;i++)N(b*(1+i*.2),t+i*.09,.08,w,.18,b,1800);Z(t,.5,.3,'bandpass',1200,600)},chime:(t,b,w)=>{for(let i=0;i<6;i++)N(b*(1+Math.random()*.8),t+i*.06,.5,w,.08)},
+  bubble:(t,b,w)=>{for(let i=0;i<8;i++)N(b+Math.random()*400,t+i*.07,.09,w,.12,b*2.2)},sweepDown:(t,b,w)=>{N(b,t,.5,w,.16,b/4,2600);Z(t,.4,.25,'bandpass',b,b/3)},sweepUp:(t,b,w)=>{N(b,t,.6,w,.14,b*5,2600);Z(t,.6,.3,'bandpass',400,3000)},
+  tick:(t,b,w)=>{for(let i=0;i<6;i++)N(i%2?b:b*1.5,t+i*.12,.04,w,.14);N(b/2,t+.75,.6,'sine',.15,b/4)},boom:(t,b,w)=>{N(b*4,t,.5,w,.12,b,2000);Z(t+.45,.9,.8,'lowpass',3000,120);N(b/2,t+.45,.9,'sine',.4,40)},
+  echo:(t,b,w)=>[0,.12,.24].forEach((d,i)=>N(b,t+d,.25,w,.16/(i+1),b*.8)),choir:(t,b,w)=>[1,1.26,1.5].forEach(m=>N(b*m,t,1,w,.09,b*m)),growl:(t,b,w)=>{N(b,t,.9,w,.2,b*.7,1300);N(b*1.06,t,.9,w,.16,b*.65,1200);Z(t,.8,.35,'bandpass',700,300)},
+  zap:(t,b,w)=>{N(b,t,.25,w,.13,b/6);N(b*.8,t+.1,.25,w,.1,b/8);Z(t,.15,.5,'highpass',4000)},rumble:(t,b,w)=>{for(let i=0;i<6;i++)N(b*(1+Math.random()*.5),t+i*.08,.15,w,.18,b,700);Z(t,.9,.5,'lowpass',900,120)},
+  whoosh:(t,b,w)=>{Z(t,.35,.5,'bandpass',800,b*2);N(b,t+.25,.3,w,.08,b*1.5)},heart:(t,b,w)=>{N(b*2,t,.15,w,.5,b);N(b*2,t+.25,.17,w,.45,b);N(b*4,t+.5,.6,'sawtooth',.12,b*8,1500)},
+  howl:(t,b,w)=>{N(b,t,.6,w,.16,b*1.6);N(b*1.6,t+.6,.5,w,.14,b*1.2);N(b*1.02,t+.1,.9,'sine',.06,b*1.5)},crackle:(t,b,w)=>{for(let i=0;i<14;i++)Z(t+i*.05,.04,.35,'bandpass',800+Math.random()*2500);N(b,t,.7,w,.08,b*1.5,2000)}};
+ X38.forEach(x=>{SKS30[x.id]=t=>{try{R[x.s[0]](t,x.s[1],x.s[2])}catch(e){}}})}
+/* Effekte */
+{const st=document.createElement('style');st.textContent=`@keyframes x38spin{to{transform:translate(-50%,-50%) rotate(360deg) scale(1.4);opacity:0}}@keyframes x38drop{0%{transform:translateY(-60vh) scale(.6)}80%{transform:translateY(0) scale(1.2)}100%{transform:translateY(0) scale(1.6);opacity:0}}@keyframes x38pop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}`;document.head.appendChild(st)}
+function vis38(x){const f=fp31(),a=fp31('ayoW'),c=x.c,e=x.v[1],k=x.v[0];
+ v31(`inset:0;background:radial-gradient(circle at 70% 55%,${c}55,transparent 65%);animation:v31fade .8s forwards`,850);
+ const many=(n,css,html,dl)=>{for(let i=0;i<n;i++)v31(css(i),1500,html);};
+ if(['rain','tornado','chain','wolves','clone'].includes(k))many(x.fx.hits||4,i=>`left:${f.x-20+(i-1.5)*26}px;top:${f.y-30}px;font-size:34px;opacity:0;animation:x38pop .6s ease-out ${i*.12}s forwards`,e);
+ else if(k==='meteor'||k==='hole'||k==='quake')v31(`left:${f.x-40}px;top:${f.y-50}px;font-size:80px;animation:x38drop .7s ease-in forwards`,800,e);
+ else if(k==='wings'||k==='shield'||k==='flame')v31(`left:${a.x}px;top:${a.y}px;font-size:70px;opacity:0;animation:x38pop .9s ease-out forwards`,950,e);
+ else v31(`left:${f.x}px;top:${f.y}px;font-size:70px;opacity:0;animation:x38pop .8s ease-out forwards`,850,e);
+ setTimeout(()=>{try{ringFx(f.x,f.y,c,f.w*1.8,22);emit(f.x,f.y,{n:36,k:k==='fire'||k==='flame'||k==='meteor'?'flame':'shard',c,spd:5,r:k==='fire'?9:3})}catch(e){}},350);
+ if(k==='meteor'||k==='hole'||k==='quake')setTimeout(()=>{try{shake();impact()}catch(e){}},600)}
+X38.forEach(x=>{SKV31[x.id]=()=>vis38(x)});
+/* Spezial-Wirkungen */
+let PEND38=null;
+{const o_b=bAct;bAct=async function(x){const X=X38M[x];if(!X||!F||F.busy||!S.sk[x]||S.mp<X.mp||(F.cd[x]>0))return o_b.apply(this,arguments);
+ const fx=X.fx,op=pDmg,hp0=F.eHp;if(fx.cost){const c=Math.round(maxHp()*fx.cost);if(S.hp<=c+1){toast('Zu wenig HP für Blutopfer');return}S.hp-=c;pop('-'+c,'ayo','hurt')}
+ if(fx.crit)pDmg=m=>{const r=op(m);return [Math.round(r[0]*(r[1]?1:1.8)),true]};
+ PEND38={x,X,hp0};try{return await o_b.apply(this,arguments)}finally{pDmg=op;PEND38=null}}}
+{const o_pd=pDmg;pDmg=function(m){const r=o_pd.apply(this,arguments);if(F&&F.buff38&&!PEND38){F.buff38=0;r[0]=Math.round(r[0]*2);blog('<b style="color:#ffb02a">Ewige Flamme!</b> Doppelter Schaden.')}return r}}
+{const o_af=after;after=function(){const P=PEND38;PEND38=null;if(P&&F){const fx=P.X.fx;
+ if(fx.hits&&F.eHp>0){let tot=0;for(let i=1;i<fx.hits;i++){const d=Math.min(pDmg(SKX[P.x][0]*.8)[0],Math.round(F.eMax*F.cap*.8));F.eHp-=d;tot+=d}if(tot>0){pop('×'+(fx.hits)+' '+fmt(tot),'foe','crit');blog(`${P.X.n}: ${fx.hits} Treffer, +${fmt(tot)} Schaden`)}}
+ if(fx.exec&&!F.boss&&F.eHp>0&&F.eHp<F.eMax*fx.exec){F.eHp=0;pop('SEELE GEERNTET','foe','crit')}
+ if(fx.steal){const h=Math.round(Math.max(0,P.hp0-F.eHp)*fx.steal*Math.min(1,maxHp()/Math.max(1,F.eMax)*3));const hh=Math.min(maxHp()-S.hp,Math.max(1,h));if(hh>0){S.hp+=hh;pop('+'+fmt(hh),'ayo','heal')}}
+ if(fx.heal){const h=Math.round(maxHp()*fx.heal);S.hp=Math.min(maxHp(),S.hp+h);pop('+'+h,'ayo','heal')}
+ if(fx.mp)S.mp=Math.min(maxMp(),S.mp+Math.round(maxMp()*fx.mp));
+ if(fx.stun)F.stun=Math.max(F.stun||0,fx.stun);if(fx.dodge)F.dodge=true;if(fx.weak)F.weak38=Math.max(F.weak38||0,fx.weak);
+ if(fx.dot){F.dot38={p:fx.dot,n:fx.dotN||3,c:P.X.c,name:P.X.n}}if(fx.buff)F.buff38=1;btUpd()}
+ return o_af.apply(this,arguments)}}
+{const o_ft=foeTurn;foeTurn=async function(){if(F&&F.dot38&&F.dot38.n>0&&F.eHp>0){const D=F.dot38;D.n--;const d=Math.max(1,Math.round(F.eMax*D.p*(F.boss?.5:1)));F.eHp-=d;pop(fmt(d),'foe','shd');try{sparks('foeW',D.c,8)}catch(e){}blog(`${D.name} wirkt: ${fmt(d)} Schaden${D.n?` (noch ${D.n})`:''}`);btUpd();if(F.eHp<=0){F.turn++;return after()}}
+ return o_ft.apply(this,arguments)}}
+{const o_ed=eDmg;eDmg=function(){let d=o_ed.apply(this,arguments);if(F&&F.weak38>0){F.weak38--;d=Math.max(1,Math.round(d*.5))}return d}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
