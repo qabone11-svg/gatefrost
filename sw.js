@@ -1,6 +1,6 @@
 /* Gatefrost Service Worker: App-Installation, Offline-Fallback und Push-Nachrichten.
    Seiten werden immer zuerst frisch aus dem Netz geladen, damit Updates sofort ankommen. */
-const CACHE = 'gatefrost-v1';
+const CACHE = 'gatefrost-v2';
 const CORE = ['./Gatefrost7.html', './frost.js', './manifest.json', './img/icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(r).then(res => {
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {
     if (res && res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)).catch(() => {}); }
     return res;
   }).catch(() => caches.match(r).then(m => m || caches.match('./Gatefrost7.html'))));
