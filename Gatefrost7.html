@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=85;
+const GF_VER=86;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3961,6 +3961,118 @@ function vTower72(n){const T=TW72[n];
 {const o_c=cont62;cont62=function(){const L=LAST62;if(L&&L.k==='tw72'){const f=tw72F(L.n);return {t:L.n===3&&f===50?'👑 Zum Dämonenkönig':'⚔️ Nächste Etage ('+f+')',ok:tw72Open(L.n)&&f<=50,why:'Turm geschafft'}}return o_c.apply(this,arguments)}}
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{if(S.tower>100&&!S.tw72a){S.tw72a=1;save();sys('Neuer Turm freigeschaltet',`<p style="text-align:center;font-size:38px">🔥</p><p style="text-align:center"><b style="color:#ff3d2e">Der Erz-Dämonenturm ist erwacht.</b></p><p class="mut" style="text-align:center">50 neue Etagen mit noch stärkeren Dämonen. Du findest ihn unter Gates.</p>`,null,'lvl')}
  if(tw72F(2)>50&&S.tower>100&&!S.tw72b){S.tw72b=1;save();sys('Der letzte Turm',`<p style="text-align:center;font-size:38px">👑</p><p style="text-align:center"><b style="color:#d43cff">Der Turm des Dämonenkönigs öffnet sich.</b></p><p class="mut" style="text-align:center">Oben auf Etage 50 wartet der Dämonenkönig Baal.</p>`,null,'lvl')}}catch(e){}return x}}
+
+/* ===== Update 73: Einzigartige dämonische Fähigkeit nach dem Sieg über den Dämonenkönig ===== */
+const X73=[{"id": "d_spalter", "n": "Dämonenspalter", "mp": 60, "m": 15, "cd": 5, "st": "dash", "fx": {"crit": 1}, "v": ["split", "🪓"], "s": ["boom", 70, "sawtooth"], "hit": 800, "d": "Eine riesige Dämonenaxt spaltet die Welt und den Gegner in zwei Hälften. Gewaltiger kritischer Treffer."}, {"id": "d_schlund", "n": "Höllenschlund", "mp": 62, "m": 10, "cd": 6, "st": "cast", "fx": {"stun": 2, "dot": 0.1, "dotN": 3}, "v": ["pit", "🕳️"], "s": ["growl", 60, "sawtooth"], "hit": 900, "d": "Der Boden reisst auf, der Höllenschlund verschlingt den Gegner: 2 Runden gefangen, 3 Runden Höllenfeuer."}, {"id": "d_legion", "n": "Schattenlegion", "mp": 58, "m": 3, "cd": 5, "st": "cast", "fx": {"hits": 6}, "v": ["legion", "👤"], "s": ["choir", 110, "sawtooth"], "hit": 600, "gap": 150, "d": "Sechs Dämonensoldaten steigen aus deinem Schatten und stürmen nacheinander auf den Gegner."}, {"id": "d_seelenernte", "n": "Seelenernte", "mp": 55, "m": 9, "cd": 5, "st": "dash", "fx": {"steal": 0.8, "exec": 0.3}, "v": ["scythe2", "💀"], "s": ["sweepDown", 500, "sawtooth"], "hit": 650, "d": "Eine Dämonensense erntet die Seele: du heilst 80% des Schadens, normale Gegner unter 30% sterben sofort."}, {"id": "d_teufelsauge", "n": "Auge des Teufels", "mp": 60, "m": 11, "cd": 6, "st": "cast", "fx": {"stun": 2, "weak": 2}, "v": ["eye", "👁️"], "s": ["crackle", 300, "square"], "hit": 1000, "d": "Ein riesiges Auge öffnet sich im Himmel und brennt einen Strahl durch den Gegner. Betäubt und geschwächt."}, {"id": "d_ketten", "n": "Ketten der Unterwelt", "mp": 54, "m": 8, "cd": 5, "st": "cast", "fx": {"stun": 3}, "v": ["chains", "⛓️"], "s": ["growl", 100, "square"], "hit": 850, "d": "Glühende Ketten schiessen aus vier Richtungen, fesseln und zerquetschen den Gegner. 3 Runden gefangen."}, {"id": "d_blutfluch", "n": "Pentagramm des Blutes", "mp": 56, "m": 7, "cd": 5, "st": "cast", "fx": {"dot": 0.15, "dotN": 4, "weak": 3}, "v": ["penta", "⛧"], "s": ["choir", 90, "sawtooth"], "hit": 1100, "d": "Ein Pentagramm brennt sich unter den Gegner: 4 Runden schwerer Fluch-Schaden und halber Schaden für ihn."}, {"id": "d_hoerner", "n": "Sturm der Hörner", "mp": 55, "m": 3.4, "cd": 4, "st": "cast", "fx": {"hits": 5, "crit": 1}, "v": ["spikes", "🦴"], "s": ["sweepUp", 200, "sawtooth"], "hit": 500, "gap": 140, "d": "Dämonenhörner brechen in einer Reihe aus dem Boden bis zum Gegner. 5 kritische Treffer."}, {"id": "d_schwingen", "n": "Schwingen des Abgrunds", "mp": 58, "m": 13, "cd": 5, "st": "cast", "fx": {"crit": 1, "dodge": 1}, "v": ["wings2", "🦇"], "s": ["sweepDown", 300, "sawtooth"], "hit": 1150, "d": "Schwarze Dämonenflügel wachsen dir, du steigst auf und stürzt dich auf den Gegner. Kritisch, und du weichst dem nächsten Angriff aus."}, {"id": "d_koenigsflamme", "n": "Flamme des Dämonenkönigs", "mp": 64, "m": 12, "cd": 6, "st": "cast", "fx": {"dot": 0.12, "dotN": 3, "buff": 1}, "v": ["pillar", "🔥"], "s": ["crackle", 150, "sawtooth"], "hit": 850, "d": "Eine Säule aus violettem Höllenfeuer verschlingt den Gegner. Er brennt 3 Runden und dein nächster Angriff macht doppelten Schaden."}, {"id": "d_abgrundtor", "n": "Tor des Abgrunds", "mp": 62, "m": 9, "cd": 6, "st": "cast", "fx": {"exec": 0.45}, "v": ["portal", "🖐️"], "s": ["growl", 80, "sine"], "hit": 1000, "d": "Hinter dem Gegner öffnet sich ein Tor, Dämonenhände ziehen ihn hinein. Normale Gegner unter 45% HP verschwinden sofort."}, {"id": "d_nachtmahr", "n": "Nachtmahr", "mp": 60, "m": 12, "cd": 6, "st": "cast", "fx": {"stun": 1, "crit": 1, "mp": 0.3}, "v": ["night", "😈"], "s": ["choir", 70, "square"], "hit": 1300, "d": "Alles wird schwarz, nur rote Augen leuchten. Dann schlägt der Nachtmahr zu: kritisch, betäubt, +30% Mana."}];
+X73.forEach(x=>{x.c='#8a1cff';X38.push(x);X38M[x.id]=x;SK.push({id:x.id,n:'😈 '+x.n,lv:99998,dm:1,x38:1,x73:1,mp:x.mp,b:.4,bl:.03,d:x.d+' Einzigartig: nur ein Spieler besitzt sie.'});SKM[x.id]=SK[SK.length-1];SKX[x.id]=[x.m,x.cd,x.st];ULT[x.id]='#8a1cff';
+ try{const ref=X38.find(y=>!/^[rbd]_/.test(y.id)&&y.s[0]===x.s[0]);if(ref&&SKS30[ref.id])SKS30[x.id]=SKS30[ref.id]}catch(e){}});
+(function(){const st=document.createElement('style');st.textContent=`
+.skr .skb.d73,.skl.d73{border-color:#8a1cff!important;box-shadow:0 0 14px rgba(138,28,255,.55),inset 0 0 10px rgba(255,0,60,.25)!important}.skr .skb.d73{color:#f0d6ff!important;background:linear-gradient(160deg,#1a0030,#060008)!important}
+@keyframes d73half{0%{transform:translateX(0)}30%{transform:translateX(var(--dx))}80%{transform:translateX(var(--dx));opacity:1}100%{transform:translateX(0);opacity:0}}
+@keyframes d73eye{0%{transform:scaleY(0)}25%{transform:scaleY(.15)}45%{transform:scaleY(1)}90%{transform:scaleY(1);opacity:1}100%{transform:scaleY(0);opacity:0}}
+@keyframes d73wing{0%{transform:scaleX(0);opacity:0}30%{transform:scaleX(1);opacity:1}60%{transform:scaleX(.8)}80%{transform:scaleX(1);opacity:1}100%{opacity:0}}`;document.head.appendChild(st)})();
+const D73={dark:(ms,c)=>B71.sky(`radial-gradient(circle at 60% 55%,${c||'rgba(120,0,40,.35)'},rgba(5,0,10,.88))`,ms)};
+/* 1 Dämonenspalter: Axt spaltet die Welt */
+SKV31.d_spalter=async()=>{const f=fp31(),W=B71.W(),H=B71.H();D73.dark(2000);B71.snd(80,1,'sawtooth',40);
+ v31(`left:${f.x-60}px;top:-140px;font-size:130px;line-height:1;filter:drop-shadow(0 0 16px #ff1a3a);--dx:0px;--dy:${f.y+60}px;transform:rotate(-30deg);animation:b71fall .45s cubic-bezier(.5,0,1,1) .35s forwards;opacity:0`,820,'🪓');
+ await wait(800);if(!B71.on())return;
+ v31(`left:${f.x-3}px;top:0;width:6px;height:${H}px;background:#fff;box-shadow:0 0 30px 8px #ff1a3a;animation:v31split .6s ease-out forwards`,620);
+ v31(`left:0;top:0;width:${f.x}px;height:${H}px;background:rgba(0,0,0,.35);--dx:-14px;animation:d73half .7s ease-out forwards`,700);
+ v31(`left:${f.x}px;top:0;width:${W-f.x}px;height:${H}px;background:rgba(0,0,0,.35);--dx:14px;animation:d73half .7s ease-out forwards`,700);
+ B71.hit(f,'#ff1a3a',50);B71.nz(.9,400);try{shake();impact()}catch(e){}};
+/* 2 Höllenschlund */
+SKV31.d_schlund=async()=>{const f=fp31();D73.dark(2400,'rgba(255,60,0,.3)');B71.snd(45,1.6,'sawtooth',30);
+ v31(`left:${f.x-f.w*1.1}px;top:${f.y+f.w*.3}px;width:${f.w*2.2}px;height:${f.w*.7}px;border-radius:50%;background:radial-gradient(ellipse,#000 45%,#5a0a00 65%,#ff4a00 78%,transparent 82%);box-shadow:0 0 30px #ff4a00;animation:b71grow .6s ease-out forwards`,2200);
+ for(let i=0;i<4;i++)setTimeout(()=>{if(!B71.on())return;const x=f.x+(i-1.5)*f.w*.5;v31(`left:${x-14}px;top:${f.y-f.w*.9}px;width:28px;height:${f.w*1.3}px;transform-origin:bottom;background:linear-gradient(0deg,#ff4a00,#ffb300 60%,transparent);filter:blur(1px);animation:b71up .7s ease-out forwards`,700)},400+i*90);
+ await wait(900);if(!B71.on())return;const w=$('foeW');if(w){w.style.transition='transform .35s ease-in';w.style.transform='translateY(40px) scale(.85)';setTimeout(()=>{w.style.transform=''},700)}
+ B71.hit(f,'#ff4a00',40);try{shake()}catch(e){}};
+/* 3 Schattenlegion */
+SKV31.d_legion=async()=>{const a=fp31('ayoW');D73.dark(2400,'rgba(80,0,120,.3)');B71.snd(110,1.4,'sawtooth',220);
+ for(let i=0;i<6;i++){const sx=a.x-a.w*.6+(i%3)*a.w*.5,sy=a.y+(i<3?-20:20);
+  v31(`left:${sx-18}px;top:${sy-18}px;font-size:36px;filter:brightness(0) drop-shadow(0 0 8px #8a1cff);transform-origin:bottom;animation:b71up .5s ease-out forwards`,600+i*150,'👤');
+  setTimeout(()=>{if(!B71.on())return;const F2=fp31();v31(`left:${sx-18}px;top:${sy-18}px;font-size:36px;filter:brightness(0) drop-shadow(0 0 10px #ff1a3a);--dx:${F2.x-sx}px;--dy:${F2.y-sy}px;animation:b71fall .22s ease-in forwards`,240,'👤');
+   setTimeout(()=>{try{slashFx('#b44cff',i%2,'foeW');emit(F2.x,F2.y,{n:10,k:'smoke',c:'#14001f',spd:2,r:8,g:-.02})}catch(e){}},220)},380+i*150)}};
+/* 4 Seelenernte */
+SKV31.d_seelenernte=async()=>{const f=fp31();D73.dark(2000,'rgba(0,200,150,.18)');B71.snd(500,.8,'sawtooth',80);
+ v31(`left:${f.x-f.w*1.2}px;top:${f.y-f.w*1.2}px;width:${f.w*2.4}px;height:${f.w*2.4}px;border-radius:50%;border:8px solid transparent;border-top-color:#d9ffef;filter:drop-shadow(0 0 14px #3dffb0);--r:-300deg;animation:b71spin .5s ease-in .15s forwards`,700);
+ await wait(650);if(!B71.on())return;B71.hit(f,'#3dffb0',30);
+ for(let i=0;i<6;i++)setTimeout(()=>{if(!B71.on())return;const A=fp31('ayoW'),F2=fp31();v31(`left:${F2.x-14}px;top:${F2.y-20}px;font-size:28px;opacity:.85;filter:drop-shadow(0 0 8px #3dffb0);--dx:${A.x-F2.x}px;--dy:${A.y-F2.y}px;animation:b71fall .5s ease-in-out forwards`,520,'👻')},i*90)};
+/* 5 Auge des Teufels */
+SKV31.d_teufelsauge=async()=>{const f=fp31(),W=B71.W();D73.dark(2600);B71.snd(70,2,'square',50);
+ const ex=W*.5,ey=50;v31(`left:${ex-90}px;top:${ey-40}px;width:180px;height:80px;border-radius:50%;background:radial-gradient(circle,#000 14%,#ff1a1a 16%,#ff7a00 32%,#2a0000 34%,#5a0000 60%,#ffd0c0 62%);box-shadow:0 0 40px #ff1a1a;animation:d73eye 1.8s ease-in-out forwards`,1800);
+ await wait(1000);if(!B71.on())return;const L=Math.hypot(f.x-ex,f.y-ey),ang=Math.atan2(f.y-ey,f.x-ex)*180/Math.PI;
+ v31(`left:${ex}px;top:${ey-9}px;width:${L}px;height:18px;border-radius:9px;background:linear-gradient(90deg,#fff,#ff1a1a 40%,#ff7a00);box-shadow:0 0 24px #ff1a1a;transform-origin:0 50%;transform:rotate(${ang}deg);animation:b71fade .6s forwards`,600);
+ B71.hit(f,'#ff3a1a',40);B71.nz(.6,2000);try{shake()}catch(e){}};
+/* 6 Ketten der Unterwelt */
+SKV31.d_ketten=async()=>{const f=fp31(),W=B71.W(),H=B71.H();D73.dark(2200,'rgba(255,90,0,.2)');
+ [[0,0],[W,0],[0,H],[W,H]].forEach(([x,y],i)=>setTimeout(()=>{if(!B71.on())return;const L=Math.hypot(f.x-x,f.y-y),ang=Math.atan2(f.y-y,f.x-x)*180/Math.PI;B71.snd(300-i*30,.2,'square');
+  v31(`left:${x}px;top:${y-5}px;width:${L}px;height:10px;transform-origin:0 50%;transform:rotate(${ang}deg);background:repeating-linear-gradient(90deg,#3a1a00 0 12px,#ff6a00 12px 20px);box-shadow:0 0 12px #ff4a00;animation:r68chain .5s ease-out forwards`,1300)},i*120));
+ await wait(850);if(!B71.on())return;const w=$('foeW');if(w){w.style.transition='transform .12s';w.style.transform='scaleX(.8) scaleY(1.1)';setTimeout(()=>{w.style.transform=''},500)}
+ B71.hit(f,'#ff6a00',34);B71.nz(.4,800);try{shake()}catch(e){}};
+/* 7 Pentagramm des Blutes */
+SKV31.d_blutfluch=async()=>{const f=fp31();D73.dark(2600,'rgba(200,0,30,.3)');B71.snd(90,2,'sawtooth',60);
+ const R=f.w*1.1,pts=[0,1,2,3,4].map(i=>{const a=-Math.PI/2+i*4*Math.PI/5;return `${50+Math.cos(a)*48}% ${50+Math.sin(a)*48}%`}).join(',');
+ v31(`left:${f.x-R}px;top:${f.y+f.w*.45-R*.35}px;width:${R*2}px;height:${R*.7}px;border-radius:50%;border:3px solid #ff1a3a;box-shadow:0 0 20px #ff1a3a;animation:b71grow .5s ease-out forwards`,2400);
+ v31(`left:${f.x-R}px;top:${f.y+f.w*.45-R*.35}px;width:${R*2}px;height:${R*.7}px;background:#ff1a3a;clip-path:polygon(${pts});opacity:.6;filter:drop-shadow(0 0 10px #ff0030);animation:b71fade 2.2s forwards`,2200);
+ for(let i=0;i<3;i++)setTimeout(()=>B71.on()&&v31(`left:${f.x-f.w*.5}px;top:0;width:${f.w}px;height:${f.y+f.w*.5}px;background:linear-gradient(180deg,transparent,rgba(255,20,50,.45));transform-origin:bottom;animation:b71up .6s ease-out forwards`,600),500+i*250);
+ await wait(1100);if(!B71.on())return;B71.hit(f,'#ff1a3a',40);try{shake()}catch(e){}};
+/* 8 Sturm der Hörner */
+SKV31.d_hoerner=async()=>{const f=fp31(),a=fp31('ayoW');D73.dark(2000);
+ const n=7;for(let i=0;i<n;i++)setTimeout(()=>{if(!B71.on())return;const t=(i+1)/n,x=a.x+(f.x-a.x)*t,h=f.w*(.5+t*.8);B71.snd(200+i*40,.15,'sawtooth');
+  v31(`left:${x-14}px;top:${f.y+f.w*.5-h}px;width:28px;height:${h}px;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(0deg,#1a0008,#8a1030 60%,#ffd0d8);filter:drop-shadow(0 0 8px #ff1a3a);transform-origin:bottom;animation:b71up .7s ease-out forwards`,700);
+  try{emit(x,f.y+f.w*.4,{n:6,k:'sq',c:'#5a2a10',spd:3,r:3,g:.2,ang:-1.57,spread:1.6})}catch(e){}},i*70)};
+/* 9 Schwingen des Abgrunds */
+SKV31.d_schwingen=async()=>{const a=fp31('ayoW'),aw=$('ayoW');D73.dark(2600,'rgba(60,0,90,.3)');B71.snd(150,1.2,'sawtooth',500);
+ [-1,1].forEach(s=>v31(`left:${s<0?a.x-a.w*1.4:a.x}px;top:${a.y-a.w*.9}px;width:${a.w*1.4}px;height:${a.w*1.1}px;transform-origin:${s<0?'right':'left'} 60%;background:#0a0010;clip-path:${s<0?'polygon(100% 60%,0 0,20% 40%,5% 55%,30% 70%,20% 90%,100% 85%)':'polygon(0 60%,100% 0,80% 40%,95% 55%,70% 70%,80% 90%,0 85%)'};filter:drop-shadow(0 0 10px #8a1cff);animation:d73wing 1.1s ease-out forwards`,1100));
+ if(aw){aw.style.transition='transform .5s ease-out';aw.style.transform='translateY(-70px)'}
+ await wait(800);if(!B71.on())return;const f=fp31();if(aw){aw.style.transition='transform .3s ease-in';aw.style.transform=`translate(${f.x-a.x-f.w*.3}px,0)`}
+ await wait(350);if(!B71.on())return;B71.hit(f,'#b44cff',50);try{shake();impact()}catch(e){}
+ setTimeout(()=>{if(aw){aw.style.transition='transform .35s';aw.style.transform=''}},300)};
+/* 10 Flamme des Dämonenkönigs */
+SKV31.d_koenigsflamme=async()=>{const f=fp31(),H=B71.H();D73.dark(2400,'rgba(150,0,255,.3)');B71.nz(1.8,900);
+ v31(`left:${f.x-f.w*.3}px;top:${f.y+f.w*.3}px;width:${f.w*.6}px;height:${f.w*.25}px;border-radius:50%;background:#b44cff;box-shadow:0 0 30px #8a1cff;animation:b71grow .4s ease-out forwards`,900);
+ await wait(500);if(!B71.on())return;
+ v31(`left:${f.x-f.w*.7}px;top:0;width:${f.w*1.4}px;height:${f.y+f.w*.5}px;transform-origin:bottom;background:linear-gradient(0deg,#fff,#d08cff 15%,#8a1cff 45%,#2a0040 85%,transparent);filter:blur(2px);box-shadow:0 0 40px #8a1cff;animation:b71up 1.2s ease-out forwards`,1200);
+ for(let i=0;i<4;i++)setTimeout(()=>{try{emit(f.x,f.y,{n:16,k:'flame',c:'#b44cff',spd:3,r:9,g:-.12,ang:-1.57,spread:1,jx:f.w})}catch(e){}},300+i*150);
+ await wait(350);if(!B71.on())return;B71.hit(f,'#d08cff',30);try{shake()}catch(e){}};
+/* 11 Tor des Abgrunds */
+SKV31.d_abgrundtor=async()=>{const f=fp31();D73.dark(2600);B71.snd(60,2,'sine',30);
+ const R=f.w*.9;v31(`left:${f.x+f.w*.1-R*.5}px;top:${f.y-R}px;width:${R}px;height:${R*2}px;border-radius:50%;background:radial-gradient(ellipse,#000 40%,#2a0040 60%,#8a1cff 75%,transparent 80%);box-shadow:0 0 40px #8a1cff;--r:0deg;animation:b71grow .6s ease-out forwards`,2400);
+ for(let i=0;i<4;i++)setTimeout(()=>{if(!B71.on())return;v31(`left:${f.x+f.w*.2}px;top:${f.y-f.w*.6+i*f.w*.35}px;font-size:34px;filter:brightness(.3) sepia(1) hue-rotate(230deg) saturate(4) drop-shadow(0 0 6px #8a1cff);--dx:${-f.w*.55}px;--dy:0px;transform:scaleX(-1);animation:b71fall .3s ease-out forwards`,1200,'🖐️')},400+i*110);
+ await wait(1000);if(!B71.on())return;const w=$('foeW');if(w){w.style.transition='transform .4s ease-in';w.style.transform='translateX(30px) scale(.7)';setTimeout(()=>{w.style.transform=''},800)}
+ B71.hit(f,'#8a1cff',36)};
+/* 12 Nachtmahr */
+SKV31.d_nachtmahr=async()=>{const f=fp31(),W=B71.W(),H=B71.H();B71.snd(60,2.2,'square',40);
+ v31('inset:0;background:#000;animation:r68sky 2.2s forwards',2200);
+ for(let i=0;i<14;i++)v31(`left:${Math.random()*W}px;top:${Math.random()*H*.8}px;font-size:${10+Math.random()*10}px;letter-spacing:6px;color:#ff1a1a;text-shadow:0 0 8px #ff0000;animation:b71fade ${1+Math.random()}s ease ${Math.random()*.5}s forwards;opacity:0`,2000,'● ●');
+ v31(`left:0;right:0;top:32%;text-align:center;font-size:90px;line-height:1;filter:drop-shadow(0 0 20px #ff0000);animation:b71txt 1.3s ease-out forwards`,1300,'😈');
+ await wait(1300);if(!B71.on())return;v31('inset:0;background:#ff1a1a;animation:b71fade .25s forwards',250);B71.hit(f,'#ff1a1a',50);B71.nz(.8,600);try{shake();impact()}catch(e){}};
+
+Object.assign(PVP10,{"d_spalter":{"m":3.6,"c":60,"cd":5,"e":"crit"},"d_schlund":{"m":3.6,"c":62,"cd":6,"e":"stun"},"d_legion":{"m":2.19,"c":58,"cd":5},"d_seelenernte":{"m":3.18,"c":55,"cd":5,"e":"heal","h":320},"d_teufelsauge":{"m":3.6,"c":60,"cd":6,"e":"stun"},"d_ketten":{"m":2.96,"c":54,"cd":5,"e":"stun"},"d_blutfluch":{"m":3.2,"c":56,"cd":5},"d_hoerner":{"m":2.32,"c":55,"cd":4,"e":"crit"},"d_schwingen":{"m":3.6,"c":58,"cd":5,"e":"crit"},"d_koenigsflamme":{"m":3.6,"c":64,"cd":6},"d_abgrundtor":{"m":3.18,"c":62,"cd":6},"d_nachtmahr":{"m":3.6,"c":60,"cd":6,"e":"stun"}});
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);document.querySelectorAll('#acts [data-sk]').forEach(b=>{if(SKM[b.dataset.sk]&&SKM[b.dataset.sk].x73)b.classList.add('d73')})}}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#view .skl').forEach(e=>{if(/😈/.test(e.textContent))e.classList.add('d73')})}catch(e){}return x}}
+let DM73={busy:false,next:0};
+async function dmClaim73(){try{if(DM73.busy||!S||!S.name||!S.pin||typeof tw72F!=='function'||!(tw72F(3)>50)||!(S.tower>100))return;
+ if(S.dmSk&&S.dmSk!=='none'){if(!S.sk[S.dmSk]){S.sk[S.dmSk]=1;save()}return}
+ if(Date.now()<DM73.next)return;DM73.busy=true;
+ const r=await rpc('gf_demon_claim',{p_name:S.name,p_pin:S.pin});const id=r&&r.skill;
+ if(id&&SKM[id]){S.dmSk=id;S.sk[id]=1;save();const k=SKM[id];try{sfx('arise')}catch(e){}
+  sys('Dämonische Fähigkeit',`<p style="text-align:center;font-size:42px">😈</p><p style="text-align:center">Der gefallene Dämonenkönig hinterlässt dir seine Macht.</p><p style="text-align:center"><b style="color:#b44cff;font-size:18px">${escH(k.n)}</b></p><p class="mut" style="text-align:center">${escH(k.d)}</p><p class="mut" style="text-align:center">Diese Fähigkeit gehört nur dir. Kein anderer Spieler kann sie bekommen.</p>`,null,'lvl');render()}
+ else if(r&&r.full){DM73.next=Date.now()+6*3600e3}else DM73.next=Date.now()+60e3}
+ catch(e){DM73.next=Date.now()+60e3}finally{DM73.busy=false}}
+setInterval(()=>{if(!document.hidden&&!F)dmClaim73()},15000);setTimeout(()=>dmClaim73(),4000);
+{const o_e=endF;endF=function(win){const r=o_e.apply(this,arguments);if(win)setTimeout(()=>dmClaim73(),1500);return r}}
+/* Owner: Wer hat welche dämonische Fähigkeit */
+let DML73=null;
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w||w.querySelector('#dm73'))return;
+ const L=DML73;w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" id="dm73" style="border-color:#8a1cff"><h3 style="color:#b44cff">😈 Dämonische Fähigkeiten</h3><p class="mut">Jeder Bezwinger des Dämonenkönigs bekommt eine eigene. Noch frei: ${L?X73.length-L.length:'?'} von ${X73.length}.</p>
+ ${L?L.map(c=>`<div class="it"><div><b>${escH((SKM[c.skill]||{}).n||c.skill)}</b><p class="mut">${escH(c.name||'?')}</p></div><button data-a="dmfree73:${c.skill}">Freigeben</button></div>`).join('')||'<p class="mut">Noch hat niemand den Dämonenkönig besiegt.</p>':''}<div class="btns"><button data-a="dmload73">↻ Laden</button></div></div>`)}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='dmload73'){rpc('gf_demon_list',{p_secret:OSEC4()}).then(r=>{DML73=Array.isArray(r)?r:[];const e=$('dm73');e&&e.remove();ownOpen()}).catch(e=>toast(/PGRST|404/.test(String(e))?'demon.sql fehlt noch in Supabase':'Keine Verbindung'));return}
+ if(a==='dmfree73'){if(!confirm('Diese Fähigkeit wieder freigeben? Der Spieler verliert sie.'))return;rpc('gf_demon_free',{p_secret:OSEC4(),p_skill:x}).then(()=>{toast('Freigegeben');act('dmload73')}).catch(()=>toast('Fehler'));return}
+ return o_act(a,x,y)}}
+/* Freigegebene Fähigkeit beim Spieler wieder entfernen */
+setInterval(async()=>{try{if(!S||!S.dmSk||S.dmSk==='none'||document.hidden||F)return;const r=await rpc('gf_demon_mine',{p_name:S.name,p_pin:S.pin});if(r&&r.ok&&r.skill!==S.dmSk){delete S.sk[S.dmSk];S.dmSk=null;save();render()}}catch(e){}},120000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
