@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=73;
+const GF_VER=74;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3515,6 +3515,26 @@ async function blitzAnim60(src,tgt,me,dmgTxt){const ar=$('arena');if(!ar)return;
 /* Skill-Liste: Aura-Druck-Karte durch Blitz-Tanz ersetzen */
 {const o_vs=vSkills;vSkills=function(){let h=o_vs.apply(this,arguments);if(!isOwnerName())return h;
  return h.replace(/<div class="card"[^>]*>(?:(?!<div class="card")[\s\S])*?Aura-Druck[\s\S]*?<\/div><\/div>/,`<div class="card" style="border-color:#ffd23d;box-shadow:0 0 18px rgba(255,210,61,.35)"><div class="row"><h3>⚡ Blitz-Tanz</h3><span style="color:var(--gold)">OWNER</span></div><p>Ayo bewegt sich so schnell wie ein Blitz, dass man ihn kaum sieht, und trifft den Gegner mit dem Schwert am Kopf. Der Gegner verliert <b style="color:#ffd23d">immer die Hälfte seiner aktuellen HP</b>, egal wie viel er hat.</p><p class="mut">0 MP · goldener Knopf im Kampf · auch in der Arena</p></div>`)}}
+
+/* ===== Update 62: Nach dem Sieg direkt weiterkämpfen ===== */
+let LAST62=null,WIN62=false;
+{const o=runGate;runGate=function(i,force){const r=o.apply(this,arguments);if(F)LAST62={k:'gate',i};return r}}
+{const o=runDungeon;runDungeon=function(i){const r=o.apply(this,arguments);if(F)LAST62={k:'dun',i};return r}}
+{const o=runTower;runTower=function(){const r=o.apply(this,arguments);if(F)LAST62={k:'tower'};return r}}
+function cont62(){const L=LAST62;if(!L)return null;
+ if(L.k==='gate'){const g=GATES[L.i];if(!g)return null;const mana=(S.res.mana||0)+Math.floor((S.pend&&S.pend.mana)||0);return {t:'⚔️ Nächstes Gate',ok:S.rank>=g.rank&&mana>=g.cost,why:'Zu wenig Mana'}}
+ if(L.k==='dun'){const d=DUNG[L.i];if(!d)return null;return {t:'⚔️ Nächster Dungeon',ok:S.rank>=d.r&&(S.inv[d.k]||0)>0,why:'Kein Schlüssel mehr'}}
+ if(L.k==='tower')return {t:'⚔️ Nächste Etage ('+S.tower+')',ok:S.tower<=100,why:'Turm geschafft'};return null}
+function deco62(){if(!WIN62||!open)return;const mf=$('mf');if(!mf||mf.querySelector('[data-a="cont62"]'))return;const c=cont62();if(!c)return;
+ mf.querySelectorAll('[data-a="close"]').forEach(b=>b.textContent='Beenden');
+ mf.insertAdjacentHTML('afterbegin',`<button class="pri" data-a="cont62" ${c.ok?'':'disabled'}>${c.ok?c.t:c.why}</button>`)}
+{const o=endF;endF=function(win,flee){WIN62=false;const L=LAST62;const r=o.apply(this,arguments);if(win&&L&&!DZ){WIN62=true;deco62();setTimeout(deco62,50)}return r}}
+{const o=extract;extract=function(){const r=o.apply(this,arguments);deco62();return r}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='cont62'){const L=LAST62,c=cont62();if(!L||!c||!c.ok)return;WIN62=false;EX=null;$('ov').hidden=true;open=false;CURM=null;
+  if(L.k==='gate')runGate(L.i);else if(L.k==='dun')runDungeon(L.i);else runTower();if(!F&&!open)render();return}
+ if(a==='close')WIN62=false;
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
