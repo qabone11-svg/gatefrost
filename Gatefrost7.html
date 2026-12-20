@@ -2092,6 +2092,18 @@ const gErr16=e=>{const m=String(e&&e.message||e||'');if(/abort/i.test(m))return 
   .catch(e=>{toast('⚠️ '+gErr16(e));GLIST=null;gLoad()});return}
  return o_act(a,x,y)}}
 
+/* ===== Update 17: Owner-Skill Ein-Schlag-Tod ===== */
+let OH17=false;
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);const el=$('acts');if(!F||!el||!isOwnerName()||el.querySelector('[data-a="ba:onehit"]'))return;
+ el.insertAdjacentHTML('beforeend','<button class="pri" data-a="ba:onehit" style="grid-column:1/-1;background:linear-gradient(90deg,#ffd166,#ff6b3d);color:#1a0d00;font-weight:900;box-shadow:0 0 18px #ffb84d">⚡ Ein-Schlag-Tod</button>')}}
+{const o_b=bAct;bAct=async function(x){
+ if(x!=='onehit')return o_b.apply(this,arguments);
+ if(!F||F.busy||OH17||!isOwnerName())return;OH17=true;
+ const op=pDmg,oc=F.cap;
+ try{await cutIn('Ein-Schlag-Tod','#ffd166');if(!F)return;F.cap=1e12;pDmg=()=>[Math.max(1,Math.ceil(F.eHp)),true];F.ambush=false;flashFx('#ffd166');
+  await o_b.call(this,'atk')}
+ finally{pDmg=op;if(F&&F.cap===1e12)F.cap=oc;OH17=false}}}
+
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
