@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=75;
+const GF_VER=76;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3541,6 +3541,47 @@ function deco62(){if(!WIN62||!open)return;const mf=$('mf');if(!mf||mf.querySelec
 {const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w||w.querySelector('[data-a="sss63"]'))return;
  w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:#ffd166"><h3 style="color:#ffd166">⚜️ SSS-Prüfung</h3><p class="mut">${S.sssDay===gDay()?'Dein Versuch für heute ist verbraucht.':'Du kannst die SSS-Prüfung heute noch machen.'}</p><div class="btns"><button class="pri" data-a="sss63" ${S.sssDay===gDay()?'':'disabled'}>🔄 Meinen Versuch zurücksetzen</button></div></div>`)}}
 {const o_act=act;act=function(a,x,y){if(a==='sss63'){if(!isOwnerName())return;S.sssDay='';save();toast('SSS-Prüfung ist wieder frei');ownOpen();return}return o_act(a,x,y)}}
+
+/* ===== Update 64: Gildenkampf (Gilde gegen Gilde) ===== */
+let GV64={st:null,list:null,busy:false,seen:{},t:0};let GVGOT64=[];try{GVGOT64=JSON.parse(localStorage.getItem('gfGvgGot')||'[]')}catch(e){}
+const gvLeft64=s=>s&&s.ends?Math.max(0,Date.parse(s.ends)-Date.parse(s.now)+((s._at||Date.now())-Date.now())):0;
+const gvMine64=s=>s&&s.me===s.ga?{my:s.pa,op:s.pb,mn:s.na,on:s.nb,ot:s.tb,okk:s.kkb}:{my:s.pb,op:s.pa,mn:s.nb,on:s.na,ot:s.ta,okk:s.kka};
+async function gvLoad64(){if(!S||!S.gld||!dzOk())return;try{const s=await dzRpc('gf_gvg_state',{p_name:S.name,p_pin:S.pin});if(s){s._at=Date.now();s.now=new Date().toISOString();if(s.ends)s.ends=new Date(Date.parse(s.ends)).toISOString()}
+  const was=GV64.st;GV64.st=s;gvNotify64(was,s);if(S.tab==='hunter'&&S.hsub==='gilde'&&!F&&!DZ){const el=$('gv64');if(el)el.outerHTML=vGv64();else render()}}catch(e){}}
+async function gvList64(){try{GV64.list=(await dzRpc('gf_gvg_list',{p_name:S.name,p_pin:S.pin}))||[]}catch(e){GV64.list=[]}const el=$('gv64');if(el)el.outerHTML=vGv64()}
+function gvNotify64(was,s){if(!s||!s.id)return;const k=s.id+':'+s.status;if(GV64.seen[k])return;GV64.seen[k]=1;const m=gvMine64(s);
+ if(s.status==='invited'&&s.me===s.gb&&s.lead&&(!was||was.id!==s.id))sys('⚔️ GILDENKAMPF',`<p style="text-align:center">Die Gilde <b style="color:var(--gold)">${escH(s.na)} [${escH(s.ta)}]</b> fordert eure Gilde heraus!</p><p class="mut" style="text-align:center">15 Minuten: Jeder Sieg eurer Mitglieder bringt 100 Punkte. Wer am Ende mehr hat, gewinnt.</p>`,[['Annehmen','gv64a:'+s.id+':1'],['Ablehnen','gv64a:'+s.id+':0']],'alarm');
+ else if(s.status==='active'&&was&&was.id===s.id&&was.status==='invited')sys('⚔️ GILDENKAMPF GESTARTET',`<p style="text-align:center"><b>${escH(m.mn)}</b> gegen <b style="color:var(--red)">${escH(m.on)}</b></p><p class="mut" style="text-align:center">15 Minuten lang. Geh in die Gilde und tippe „Angreifen“. Jeder Sieg = 100 Punkte!</p>`,null,'alarm');
+ else if(s.status==='done'&&!GVGOT64.includes(s.id)){GVGOT64.push(s.id);try{localStorage.setItem('gfGvgGot',JSON.stringify(GVGOT64.slice(-50)))}catch(e){}
+  const win=s.winner&&s.winner===s.me,draw=!s.winner,g=win?Math.round(Math.max(30000,power()*25)):draw?Math.round(Math.max(10000,power()*8)):Math.round(Math.max(5000,power()*4)),mn=win?Math.round(Math.max(8000,power()*6)):0;
+  S.res.gold+=g;S.res.mana+=mn;if(win)S.inv.gsig=(S.inv.gsig||0)+1;save();
+  sys(win?'🏆 GILDENKAMPF GEWONNEN':draw?'⚔️ UNENTSCHIEDEN':'GILDENKAMPF VERLOREN',`<p style="text-align:center;font-size:20px"><b style="color:var(--gold)">${m.my}</b> : <b>${m.op}</b></p><p style="text-align:center">${escH(m.mn)} gegen ${escH(m.on)}</p><p style="text-align:center;color:var(--gold)"><b>+${fmt(g)} Gold${mn?' · +'+fmt(mn)+' Mana':''}${win?' · +1 Goldenes Siegel':''}</b></p>`,null,win?'win':'lvl')}}
+function vGv64(){const s=GV64.st;let body='';const idle=!s||!s.id||['declined','expired','done'].includes(s.status);
+ if(s&&s.id&&(s.status==='active'||s.status==='done')){const m=gvMine64(s),left=gvLeft64(s),tot=Math.max(1,m.my+m.op),act=s.status==='active'&&left>0;
+  body+=`${s.status==='done'?'<p class="mut">Letzter Gildenkampf:</p>':''}<div class="row"><b style="color:var(--acc)">${escH(m.mn)}</b><b style="color:var(--red)">${escH(m.on)}</b></div>
+  <div class="row" style="font:800 26px Oxanium,sans-serif"><span style="color:var(--acc)">${m.my}</span><span class="mut" style="font-size:14px">${act?'⏱ '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'):s.winner?(s.winner===s.me?'🏆 Sieg':'Niederlage'):'Unentschieden'}</span><span style="color:var(--red)">${m.op}</span></div>
+  <div class="bar" style="height:12px;display:flex;overflow:hidden;border-radius:8px"><i style="display:block;width:${m.my/tot*100}%;background:var(--acc)"></i><i style="display:block;width:${m.op/tot*100}%;background:var(--red)"></i></div>
+  ${act?`<div class="btns"><button class="pri" data-a="gv64f" style="width:100%;min-height:50px">⚔️ Angreifen · +100 Punkte</button></div>`:''}
+  ${(s.log||[]).length?`<p class="mut" style="margin-top:6px">${(s.log||[]).slice(0,5).map(e=>`${e.g===s.me?'🔵':'🔴'} ${escH(e.n)}`).join(' · ')}</p>`:''}`}
+ else if(s&&s.status==='invited'){body=s.me===s.ga?`<p>Warte auf Antwort von <b>${escH(s.nb)}</b> …</p>${s.lead?`<div class="btns"><button data-a="gv64a:${s.id}:0">Herausforderung zurückziehen</button></div>`:''}`:`<p><b style="color:var(--gold)">${escH(s.na)}</b> fordert euch heraus!</p>${s.lead?`<div class="btns"><button class="pri" data-a="gv64a:${s.id}:1">Annehmen</button><button data-a="gv64a:${s.id}:0">Ablehnen</button></div>`:'<p class="mut">Euer Anführer muss annehmen.</p>'}`}
+ if(idle){const lead=GINFO&&dzLow(GINFO.leader)===dzLow(S.name);
+  if(!lead)body+='<p class="mut">Euer Anführer kann eine andere Gilde zum Gildenkampf herausfordern.</p>';
+  else{if(!GV64.list){gvList64();body+='<p class="mut">Lade Gilden …</p>'}else body+=GV64.list.length?GV64.list.map(g=>`<div class="it"><div><b>${escH(g.name)} <span class="tagc">${escH(g.tag)}</span></b><p class="mut">${+g.n||0} Mitglieder</p></div><button class="pri" data-a="gv64c:${encodeURIComponent(g.key)}">Herausfordern</button></div>`).join(''):'<p class="mut">Es gibt noch keine andere Gilde.</p>'}}
+ return `<div class="card" id="gv64" style="border-color:#ff5a6e;box-shadow:0 0 16px rgba(255,90,110,.25)"><h3>⚔️ Gildenkampf</h3>${body}</div>`}
+{const o_v=vGM21;vGM21=function(){const h=o_v.apply(this,arguments);if(!(S.gld&&GINFO))return h;return vGv64()+h}}
+function gvFight64(){const s=GV64.st;if(!s||s.status!=='active'||F||DZ)return;const m=gvMine64(s),id=s.id;const rec=Math.round(Math.max(power()*.75,Math.min(power()*1.3,(+m.okk||power())*.9)));
+ battle({title:'⚔️ Gildenkampf',mon:'Champion von '+m.on,boss:1,col:'#ff5a6e',theme:'red',rec,fat:6,hpMul:.8,lines:[`Ayo stürmt in den Gildenkampf gegen ${m.on}!`,'Der gegnerische Champion stellt sich dir!'],
+  win(){addL(`<b>Sieg für ${escH(m.mn)}!</b>`,'color:var(--ok)');dzRpc('gf_gvg_hit',{p_name:S.name,p_pin:S.pin,p_id:id}).then(r=>{toast(r==='ok'?'+100 Punkte für deine Gilde!':r==='slow'?'Zu schnell – Punkte gibt es höchstens alle 12 Sekunden':r==='over'?'Der Gildenkampf ist schon vorbei':'Punkte konnten nicht gezählt werden');gvLoad64()}).catch(()=>toast('Keine Verbindung'));
+   loot(Math.round(needB()*.2),Math.round(GOLD[3]*.5));$('mf').innerHTML=`<button class="pri" data-a="gv64f2">⚔️ Weiter angreifen</button><button data-a="close">Beenden</button>`},
+  lose:'<b>Der Champion war zu stark.</b> Versuch es nochmal!'})}
+{const o_act=act;act=function(a,x,y){
+ if(a==='gv64c'){const t=decodeURIComponent(x);if(!confirm('Diese Gilde zum Gildenkampf herausfordern?'))return;dzRpc('gf_gvg_challenge',{p_name:S.name,p_pin:S.pin,p_target:t}).then(r=>{toast(r==='ok'?'Herausforderung gesendet!':r==='busy'?'Eine der Gilden ist schon in einem Gildenkampf':r==='leader'?'Nur der Anführer kann herausfordern':'Fehlgeschlagen: '+r);gvLoad64()}).catch(e=>toast(/PGRST|404/.test(String(e))?'gvg.sql fehlt noch in Supabase':'Keine Verbindung'));return}
+ if(a==='gv64a'){if(CURM&&/GILDENKAMPF/.test(CURM.t||''))nextM();dzRpc('gf_gvg_answer',{p_name:S.name,p_pin:S.pin,p_id:+x,p_yes:y==='1'}).then(r=>{toast(r==='ok'?(y==='1'?'Gildenkampf gestartet! ⚔️':'Abgelehnt'):r==='leader'?'Nur der Anführer kann das':r==='gone'?'Diese Herausforderung gibt es nicht mehr':'Fehlgeschlagen: '+r);gvLoad64()}).catch(()=>toast('Keine Verbindung'));return}
+ if(a==='gv64f'){gvFight64();return}
+ if(a==='gv64f2'){$('ov').hidden=true;open=false;CURM=null;gvFight64();if(!F)render();return}
+ return o_act(a,x,y)}}
+setTimeout(gvLoad64,6000);setInterval(()=>{if(document.hidden||!S||!S.gld)return;GV64.t++;const s=GV64.st,hot=s&&(s.status==='active'||s.status==='invited');const onTab=S.tab==='hunter'&&S.hsub==='gilde';if(hot&&onTab||GV64.t%(hot?2:6)===0)gvLoad64()},5000);
+setInterval(()=>{const s=GV64.st;if(!s||s.status!=='active'||F||DZ||!(S.tab==='hunter'&&S.hsub==='gilde'))return;const el=$('gv64');if(el)el.outerHTML=vGv64()},1000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
