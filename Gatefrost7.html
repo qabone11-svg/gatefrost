@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=58;
+const GF_VER=59;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3287,13 +3287,14 @@ function setHtml52(){const on=validPin(S.pin)&&S.sbOk;return `<div class="hd"><h
 function setOpen52(){let w=$('set52');if(!w){w=document.createElement('div');w.id='set52';document.body.appendChild(w)}w.innerHTML=setHtml52();
  w.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>{try{localStorage.setItem(r.dataset.v,r.value)}catch(e){}const l=$('v'+r.dataset.v);if(l)l.textContent=r.value+'%';ac();applyVol52()}))}
 function setClose52(){const w=$('set52');if(w)w.remove()}
-async function logout52(){if(F||DZ){toast('Beende zuerst den Kampf');return}
- if(!(validPin(S.pin)&&S.sbOk)){sys('Ausloggen nicht möglich','<p>Du hast noch kein Online-Konto. Ohne Konto wäre dein Fortschritt nach dem Ausloggen weg.</p><p class="mut">Erstelle zuerst im Tab „'+escH(PN())+'“ ein Online-Konto mit Name und PIN.</p>');return}
- if(!confirm('Wirklich ausloggen? Du kannst dich jederzeit mit Name + PIN wieder anmelden.'))return;
- toast('Speichere …');let ok=false;try{S.saved=Date.now();ok=await rpc('gf_save',{p_name:S.name,p_pin:S.pin,p_save:JSON.stringify(S),p_lvl:Math.min(S.lvl,2e9)|0,p_rank:RANKS[S.rank].n,p_reb:S.reb||0,p_vil:VN()})}catch(e){ok=false}
- if(!ok){toast('Speichern fehlgeschlagen – Ausloggen abgebrochen');return}
+async function logout52(){if(LO52)return;
+ const on=validPin(S.pin);
+ if(!on&&S.intro&&!confirm('Du hast kein Online-Konto (Name + PIN). Wenn du dich ausloggst, ist dein Fortschritt weg. Trotzdem ausloggen?'))return;
+ LO52=true;try{F=null}catch(e){}const w=$('set52');if(w)w.innerHTML='<div style="margin:40vh auto 0;text-align:center;font-size:18px">🚪 Abmelden …</div>';
+ if(on&&S.intro){try{S.saved=Date.now();await Promise.race([rpc('gf_save',{p_name:S.name,p_pin:S.pin,p_save:JSON.stringify(S),p_lvl:Math.min(S.lvl,2e9)|0,p_rank:RANKS[S.rank].n,p_reb:S.reb||0,p_vil:VN()}),new Promise(r=>setTimeout(r,3500))])}catch(e){}}
  try{localStorage.setItem('gfLoggedOut','1');localStorage.removeItem(KEY);localStorage.removeItem(BAK)}catch(e){}
  S=def();S.intro=false;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload()}
+let LO52=false;
 setInterval(()=>{try{if(S&&S.intro&&localStorage.getItem('gfLoggedOut'))localStorage.removeItem('gfLoggedOut')}catch(e){}},2000);
 {const o_act=act;act=function(a,x,y){
  if(a==='set52'){setOpen52();return}if(a==='set52x'){setClose52();return}if(a==='logout52'){logout52();return}
