@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=31"></script>
+<script src="frost.js?v=33"></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,6 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
+const GF_VER=33;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1074,13 +1075,13 @@ function blog(h){const b=$('blog');if(!b)return;h=nm(h);b.insertAdjacentHTML('be
 function rel(id){const a=$('arena').getBoundingClientRect(),r=$(id).getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height*.45,w:r.width,l:r.left-a.left,r:r.right-a.left}}
 function pop(t,who,c){const fx=$('fx');if(!fx)return;const p=rel(who==='foe'?'foeW':'ayoW'),e=document.createElement('div');e.className='dmg '+(c||'');e.textContent=t;e.style.left=(p.x-30+Math.random()*30)+'px';e.style.top=(p.y-40-Math.random()*20)+'px';fx.appendChild(e);setTimeout(()=>e.remove(),1000)}
 let PX=null;
-function ecoRaf(f){if(window.GF_ECO)setTimeout(()=>requestAnimationFrame(f),20);else requestAnimationFrame(f)}
-function pxInit(theme){const ar=$('arena');if(!ar)return;const c=document.createElement('canvas');c.id='pxc';ar.appendChild(c);const ctx=c.getContext('2d'),dpr=window.GF_ECO?1:Math.min(ar.classList.contains('gf3')?1.25:2,window.devicePixelRatio||1);
+function ecoRaf(f){requestAnimationFrame(f)}
+function pxInit(theme){const ar=$('arena');if(!ar)return;const c=document.createElement('canvas');c.id='pxc';ar.appendChild(c);const ctx=c.getContext('2d'),dpr=window.GF_ECO?Math.min(1.5,window.devicePixelRatio||1):Math.min(ar.classList.contains('gf3')?1.25:2,window.devicePixelRatio||1);
  const kind=theme==='red'||theme==='tower'||theme==='break'?'ember':theme==='story'?'mote':theme==='double'?'gold':'snow';
  const P={c,ctx,run:true,amb:[],bur:[],kind,w:0,h:0};
  P.rs=()=>{const w=ar.clientWidth,h=ar.clientHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);P.w=w;P.h=h};P.rs();
  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
- for(let i=0;i<(red?0:window.GF_ECO?18:46);i++)P.amb.push({x:Math.random()*P.w,y:Math.random()*P.h,r:.6+Math.random()*2.2,v:.2+Math.random()*.8,ph:Math.random()*6});
+ for(let i=0;i<(red?0:window.GF_ECO?30:46);i++)P.amb.push({x:Math.random()*P.w,y:Math.random()*P.h,r:.6+Math.random()*2.2,v:.2+Math.random()*.8,ph:Math.random()*6});
  const col={snow:'255,255,255',ember:'255,150,70',mote:'200,170,255',gold:'255,214,110'}[kind];
  let last=performance.now();
  const loop=t=>{if(!P.run)return;const dt=Math.min(50,t-last)/16.7;last=t;ctx.clearRect(0,0,P.w,P.h);
@@ -2492,7 +2493,7 @@ if(window.GF_ECO){document.documentElement.classList.add('eco29');const st=docum
 setInterval(()=>{if(!document.hidden)ecoPause29()},3000);setTimeout(ecoPause29,1500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){try{save()}catch(e){}}});
 addEventListener('pagehide',()=>{try{save()}catch(e){}});
-function vEco29(){const on=!!window.GF_ECO;return `<div class="card"><div class="row"><h3>🔋 Akku-Sparmodus</h3><b class="${on?'done':'mut'}">${on?'an':'aus'}</b></div><p class="mut">${on?'Weniger Hintergrund-Animationen und flüssige 30 Bilder pro Sekunde im Kampf. Dein Handy bleibt kühler und der Akku hält länger.':'Volle Grafik mit allen Effekten. Das Handy kann dabei warm werden.'}</p><div class="btns"><button data-a="eco29:${on?0:1}">${on?'Volle Grafik einschalten':'Sparmodus einschalten'}</button></div></div>`}
+function vEco29(){const on=!!window.GF_ECO;return `<div class="card"><div class="row"><h3>🔋 Akku-Sparmodus</h3><b class="${on?'done':'mut'}">${on?'an':'aus'}</b></div><p class="mut">${on?'Hintergrund-Animationen in den Menüs sind pausiert. Kämpfe laufen trotzdem flüssig und scharf. Dein Handy bleibt kühler und der Akku hält länger.':'Volle Grafik mit allen Effekten und höchster Schärfe. Das Handy kann dabei warm werden.'}</p><div class="btns"><button data-a="eco29:${on?0:1}">${on?'Volle Grafik einschalten':'Sparmodus einschalten'}</button></div></div>`}
 {const o_vh=vHome;vHome=function(){return o_vh.apply(this,arguments)+vEco29()}}
 {const o_act=act;act=function(a,x,y){if(a==='eco29'){try{localStorage.setItem('gfEco',x==='1'?'1':'0')}catch(e){}toast(x==='1'?'Akku-Sparmodus an':'Volle Grafik an');setTimeout(()=>location.reload(),600);return}return o_act(a,x,y)}}
 
@@ -2524,7 +2525,7 @@ function ohSnd30(){if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;tone(70
 const flyAway30=(id,idx)=>{try{window.GF_FLYI=idx;window.GF_FLY=performance.now()}catch(e){}const w=$(id);if(w){w.style.transition='transform 1.4s cubic-bezier(.15,.75,.3,1)';w.style.transform=`translate(${idx?70:-70}vw,-170vh) rotate(${idx?1080:-1080}deg) scale(.3)`}};
 async function ohBoom30(tgt,idx){const ar=$('arena');if(!ar)return;const f=rel(tgt);
  const wo=ovl('position:absolute;inset:0;background:#fff;opacity:1;transition:opacity .9s ease-out;z-index:6',1100);setTimeout(()=>wo&&(wo.style.opacity='0'),140);
- try{impact();shake();arenaC('slow2',1000);waveFx()}catch(e){}
+ try{impact();shake();arenaC('slow2',1000);arenaC('zoom',260);waveFx();setTimeout(()=>{try{shake()}catch(e){}},300)}catch(e){}
  [0,120,260].forEach((d,i)=>setTimeout(()=>{if($('arena'))ringFx(f.x,f.y,i?'#ffd166':'#ffffff',f.w*(2.2+i*.9),26+i*6)},d));
  try{burst2(f.x,f.y,f.w*2.4,'#ffd166')}catch(e){}
  emit(f.x,f.y,{n:90,k:'shard',c:'#fff3c0',spd:11,r:4,jx:f.w*.4,jy:f.w*.4});emit(f.x,f.y,{n:60,k:'flame',c:'#ffb84d',spd:6,r:12,g:-.05});emit(f.x,f.y+f.w*.4,{n:40,k:'smoke',c:'#d8cfc0',spd:4,r:14,g:-.03});
@@ -2607,6 +2608,17 @@ const SKV31={
 let SKVQ31=null;
 {const o_b=bAct;bAct=async function(x){if(F&&!F.busy&&SKV31[x]){const id=x;setTimeout(()=>{if(F&&$('fx'))try{SKV31[id]()}catch(e){}},ULT&&ULT[id]?900:280)}return o_b.apply(this,arguments)}}
 {const o_an=dzAnim;dzAnim=async function(e,r){if(e&&e.sk&&SKV31[e.sk]){const id=e.sk;setTimeout(()=>{if($('fx'))try{SKV31[id]()}catch(x){}},ULT&&ULT[id]?900:300)}return o_an.apply(this,arguments)}}
+
+/* ===== Update 32: Automatisch neue Versionen erkennen + Versionsnummer ===== */
+let UPD32=false;
+async function updCheck32(){if(UPD32)return;try{const r=await fetch('Gatefrost7.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const GF_VER=(\d+);/.exec(t);if(!m||+m[1]<=GF_VER)return;UPD32=true;
+ const go=()=>{try{save()}catch(e){}location.replace(location.pathname+'?v='+m[1])};
+ if(F||DZ){const iv=setInterval(()=>{if(!F&&!DZ){clearInterval(iv);sys('✨ Update bereit','<p style="text-align:center">Eine neue Version von Gatefrost ist da.</p>',[['Jetzt laden','upd32']],'lvl')}},2000)}
+ else sys('✨ Update bereit','<p style="text-align:center">Eine neue Version von Gatefrost ist da. Dein Spielstand bleibt gespeichert.</p>',[['Jetzt laden','upd32']],'lvl');
+ UPD32=go}catch(e){}}
+setTimeout(updCheck32,8000);setInterval(()=>{if(!document.hidden)updCheck32()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck32,1500)});
+{const o_act=act;act=function(a,x,y){if(a==='upd32'){if(typeof UPD32==='function')UPD32();else location.reload();return}return o_act(a,x,y)}}
+{const o_vh=vHome;vHome=function(){return o_vh.apply(this,arguments)+`<p class="mut" style="text-align:center;font-size:12px;margin:14px 0 4px">Gatefrost · Version ${GF_VER}</p>`}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
