@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=69;
+const GF_VER=70;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -683,7 +683,7 @@ const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
 const spPer=l=>5+Math.floor(l/20);
 const needB=()=>Math.floor(25*S.lvl**1.25);
-const need=()=>Math.floor(34*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1)*(S.lvl>=250?1+((S.lvl-249)/12)**1.6:1));
+const need=()=>Math.floor(34*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1)*(S.lvl>=250?1+((S.lvl-249)/25)**1.3:1));
 const stage=z=>Math.min(3,Math.floor(z.lv/10));
 const shP=x=>Math.round(x.bp*(1+.12*(x.lv-1))*(x.cmd?1+.3*stage(x):1)*jobF('sh'));
 const cmdBonus=()=>S.sh.filter(z=>z.cmd).reduce((a,z)=>a+.02+.01*stage(z),0);
