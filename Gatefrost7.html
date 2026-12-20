@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=50;
+const GF_VER=51;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3057,6 +3057,27 @@ const ad45snd={roar:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;t
  finally{AD45=false;window.GF_NOWPN=false;window.GF_PRESS=0;const w=$('ayoW');w&&w.classList.remove('nowpn');const fw=$('foeW');fw&&fw.classList.remove('ad45press')}}}
 {const o_vs=vSkills;vSkills=function(){const h=o_vs.apply(this,arguments);if(!isOwnerName())return h;
  return h.replace('</h2>','</h2>'+`<div class="card" style="border-color:#ffd166;box-shadow:0 0 18px rgba(255,59,78,.35)"><div class="row"><h3 style="color:#ffd166">👑 Aura-Druck</h3><span style="color:var(--gold)">OWNER</span></div><p>Ayo setzt seine ganze Kraft frei. Eine riesige dunkelrote Aura hüllt das Schlachtfeld ein, der Gegner wird zu Boden gedrückt, kann nicht mehr aufstehen und verliert <b style="color:#ff3b4e">25% HP pro Sekunde</b>.</p><p class="mut">0 MP · keine Abklingzeit · goldener Knopf im Kampf</p></div>`)}}
+
+/* ===== Update 46: Aura-Druck in der Arena ===== */
+{const o_db=dzBars;dzBars=function(){o_db.apply(this,arguments);if(!DZ)return;const r=DZ.r,a=$('acts');if(!a||r.status!=='active'||!isOwner4()||!OSEC4()||a.querySelector('[data-a="dzad"]'))return;
+ a.insertAdjacentHTML('beforeend',`<button class="pri ad45btn" data-a="dzad" style="grid-column:1/-1" ${DZ.anim||DZ.req?'disabled':''}>👑 Aura-Druck</button>`)}}
+{const o_an=dzAnim;dzAnim=async function(e,r){
+ if(!(e&&e.ad&&$('arena')))return o_an.apply(this,arguments);
+ const me=dzLow(e.by)===dzLow(S.name),src=me?'ayoW':'foeW',tgt=me?'foeW':'ayoW',ar=$('arena');
+ ad45snd.roar();await cutIn('Aura-Druck','#ff2440');if(!$('arena'))return;
+ const a=rel(src);for(let i=0;i<4;i++)setTimeout(()=>{if(!$('fx'))return;const g=document.createElement('div');g.className='ad45r';g.style.left=a.x+'px';g.style.top=a.y+'px';g.style.width=g.style.height=a.w+'px';$('fx').appendChild(g);setTimeout(()=>g.remove(),1200)},i*220);
+ const ov=document.createElement('div');ov.className='ad45';ov.style.setProperty('--ax',Math.round(a.x/(ar.clientWidth||400)*100)+'%');const vg=document.createElement('div');vg.className='ad45v';$('fx')&&($('fx').appendChild(ov),$('fx').appendChild(vg));setTimeout(()=>ov.style.opacity='1',30);
+ await wait(700);if(!$('arena'))return;
+ if(me)window.GF_PRESS=performance.now();const tw=$(tgt);if(tw){tw.style.transition='transform .35s cubic-bezier(.3,1.6,.5,1)';tw.style.transform='translateY(18%) scaleY(.62) rotate(4deg)'}
+ ad45snd.crush();try{shake();impact()}catch(x){}blog(`<b style="color:#ff3b4e">AURA-DRUCK!</b> ${dzN(me?dzOppName(r):S.name)} wird zu Boden gedrückt und kann nicht mehr aufstehen!`);
+ const per=Math.max(1,Math.ceil((+e.dmg||100)/4));
+ for(let i=0;i<4;i++){await wait(1000);if(!$('arena'))return;ad45snd.crush();try{const p=rel(tgt),el=document.createElement('div');el.className='dmg crit';el.textContent='-25% '+fmt(per);el.style.left=(p.x-30)+'px';el.style.top=(p.y-p.w*.5)+'px';$('fx').appendChild(el);setTimeout(()=>el.remove(),900);sparks(tgt,'#ff3b4e',14);shake();ringFx(p.x,p.y+p.w*.5,'#ff2440',p.w*1.6,18)}catch(x){}}
+ setTimeout(()=>{ov.style.opacity='0';vg.remove();setTimeout(()=>ov.remove(),700)},400);window.GF_PRESS=0}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='dzad'){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();
+  dzRpc('gf_duel_aurad',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:DZ.id}).then(r=>{r=dzRow(r);if(DZ){DZ.req=false;if(r&&r.id)dzSync(r)}})
+  .catch(e=>{if(DZ){DZ.req=false;dzBars()}toast(/owner/.test(String(e))?'Nur der Owner kann das (Owner-Panel einloggen)':/404|PGRST/.test(String(e))?'Arena-Update (arena5.sql) fehlt noch in Supabase':dzErr(e))});return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
