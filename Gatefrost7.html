@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=52"></script>
+<script src="frost.js?v=53"></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=61;
+const GF_VER=62;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1155,7 +1155,7 @@ function fight(title,lines,rec,done,o){o=o||{};if(open&&!$('ov').hidden){$('ov')
  <div class="cam" id="cam">${Array.from({length:sh},(_,i)=>`<div class="unit shW" id="sh${i}" style="left:${i*7}%;bottom:${22+i*5}%">${ayoSvg(shPal)}</div>`).join('')}
  ${teamH().map((h,i)=>`<div class="unit hW" id="hu${i}" style="left:${[-4,4,11][i]}%;bottom:${[20,26,15][i]}%">${hunterSvg(h)}</div>`).join('')}
  <div class="unit${auraOn()?'':' hidden'}" id="ayoW" style="left:18%">${auraSvg()}${ayoSvg()}</div><div class="unit${boss?' boss':''}" id="foeW">${boss?bossAura():''}${foeSvg(sprKind(mon),o.col||'#7fb8ff')}</div></div><div id="fx"></div></div>
- <div class="bt-bot"><div class="row"><span class="mut">Ayo · HP <b id="pht"></b></span><span class="mut">MP <b id="pmt"></b></span></div><div class="bar hp trl"><b id="phT"></b><i id="phb"></i></div><div class="bar mp"><i id="pmb"></i></div>
+ <div class="bt-bot"><div class="row"><span class="mut">${escH(PN())} · HP <b id="pht"></b></span><span class="mut">MP <b id="pmt"></b></span></div><div class="bar hp trl"><b id="phT"></b><i id="phb"></i></div><div class="bar mp"><i id="pmb"></i></div>
  <div id="blog"></div><div class="acts" id="acts"></div></div>`;
  lines.slice(0,2).forEach(blog);drawActs();if(localStorage.gfFlat!=='1')window.frost?.begin($('arena'),F.kind);pxInit(o.theme);setMusic(o.theme==='story'?'story':boss?'boss':'battle');
  const aw=$('ayoW'),fw=$('foeW'),fsv=fw.querySelector('svg');aw.style.transition=fw.style.transition='none';aw.style.transform='translateX(-130%)';fw.style.transform='translateX(130%)';cls('ayoW','run',true);fsv.classList.add('ewalk');
@@ -1684,7 +1684,7 @@ function start(d){let s=null,bk=null;try{s=JSON.parse(localStorage.getItem(KEY))
  if(!S.intro)onboard(0);else if(false)sys('Willkommen, Spieler',`<p>Du hast die verborgenen Bedingungen erfüllt.</p><p>Ab jetzt kannst du als Einziger <b>unbegrenzt leveln</b>.</p><p class="mut">Baue Siedlung 7 aus, räume Gates und werde vom schwächsten Hunter zum Frostmonarchen.</p>`,[['Akzeptieren','accept']]);
  save();backup();
  loadPlayers();evLoad();setTimeout(()=>{mailLoad();gLoad();rkLoad()},2500);setInterval(()=>{if(!document.hidden){sbSync();if(S.tab==='ayo')sbList()}},60000);setInterval(()=>{if(!document.hidden){evLoad();mailLoad();if(S.tab==='hunter')gLoad()}},180000);setTimeout(()=>sbSync(true),4000);
- let n=0;setInterval(()=>{const t=Date.now();if(!document.hidden)S.lastSeen=t;produce((t-S.last)/1000);S.last=t;checkDay();if(!F)loginBonus();checkSQ();if(!F)checkBreak();upd();if(F)btUpd();if(F||n%4===0)save();if(++n%30===0)backup();if(n%15===0)cloudSave()},1000);
+ let n=0;setInterval(()=>{const t=Date.now();if(!document.hidden)S.lastSeen=t;produce((t-S.last)/1000);S.last=t;checkDay();if(!F)loginBonus();checkSQ();if(!F)checkBreak();upd();if(F)btUpd();if(F?n%3===0:n%4===0)save();if(++n%30===0)backup();if(n%15===0)cloudSave()},1000);
  window.claude?.hot?.snapshot(()=>S);
  cloudInit()}
 /* ===== FX 2.0: Effekte, Licht, Finisher ===== */
@@ -1813,7 +1813,7 @@ async function dzDo(a,x){
 {const a1=checkSQ,a2=checkBreak,a3=loginBonus;checkSQ=(...a)=>DZ?undefined:a1(...a);checkBreak=(...a)=>DZ?undefined:a2(...a);loginBonus=(...a)=>DZ?undefined:a3(...a)}
 setInterval(()=>{if(document.hidden||!S||!S.intro||!dzOk())return;DZtick++;
  const fast=DZ||Date.now()-DZhot<130000||DZROWS.some(r=>r.status==='invited'),arena=S.tab==='gates';
- if(fast||(arena&&DZtick%2===0)||DZtick%8===0)dzPoll();if(DZ&&!DZ.anim)dzBars()},1600);
+ if(fast||(arena&&DZtick%2===0)||DZtick%10===0)dzPoll();if(DZ&&!DZ.anim)dzBars()},1600);
 
 /* ===== Update 3: Menü, Schatten-Verschmelzung, Sounds, Effekte ===== */
 /* --- Skills + Quest im Charakter-Menü --- */
@@ -3315,9 +3315,9 @@ try{if(localStorage.getItem('gfDelMsg')){localStorage.removeItem('gfDelMsg');set
  d.innerHTML='<b>🚫 Dein Account wurde vom Owner gelöscht.</b><br>Du wurdest abgemeldet. Du kannst einen neuen Spieler erstellen.';document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .6s';d.style.opacity='0';setTimeout(()=>d.remove(),700)},9000)},800)}}catch(e){}
 
 /* ===== Update 54: Grafik-Qualität (sparsamer) ===== */
-const GFX54={hoch:{dpr:2,px:19e5,fps:0,n:'Hoch',d:'Volle Schärfe, 60 Bilder/Sek. Das Handy wird schneller warm.'},mittel:{dpr:1.5,px:11e5,fps:0,n:'Mittel',d:'Scharf und flüssig, aber deutlich weniger Last. Empfohlen.'},spar:{dpr:1.2,px:6e5,fps:30,n:'Sparsam',d:'Etwas weicher, 30 Bilder/Sek. Kühlstes Handy, Akku hält am längsten.'}};
+const GFX54={hoch:{dpr:2,px:19e5,fps:0,idle:0,n:'Hoch',d:'Volle Schärfe, 60 Bilder/Sek. Das Handy wird schneller warm.'},mittel:{dpr:1.5,px:11e5,fps:0,idle:30,n:'Mittel',d:'Scharf und flüssig, aber deutlich weniger Last. Empfohlen.'},spar:{dpr:1.2,px:6e5,fps:30,idle:20,n:'Sparsam',d:'Etwas weicher, 30 Bilder/Sek. Kühlstes Handy, Akku hält am längsten.'}};
 const gfxGet54=()=>{let q='';try{q=localStorage.getItem('gfGfx')||''}catch(e){}return GFX54[q]?q:'mittel'};
-function gfxApply54(){const g=GFX54[gfxGet54()];window.GF_DPR=g.dpr;window.GF_PX=g.px;window.GF_FPS=g.fps}
+function gfxApply54(){const g=GFX54[gfxGet54()];window.GF_DPR=g.dpr;window.GF_PX=g.px;window.GF_FPS=g.fps;window.GF_IDLEFPS=g.idle}
 gfxApply54();
 {const o_sh=setHtml52;setHtml52=function(){const h=o_sh.apply(this,arguments),q=gfxGet54();
  const card=`<div class="card"><h3>🎮 Kampf-Grafik</h3><div class="btns">${Object.entries(GFX54).map(([k,g])=>`<button data-a="gfx54:${k}" class="${q===k?'pri':''}">${g.n}</button>`).join('')}</div><p class="mut">${GFX54[q].d}</p><p class="mut">Tipp: Musik aus spart zusätzlich Akku.</p></div>`;
@@ -3360,6 +3360,25 @@ gfxApply54();
   blog(`<b style="color:#ff2440">EIN-SCHLAG-TOD!</b> ${dzN(name)}s rote Blitzkugel schleudert ${me?'den Gegner':'dich'} in den Himmel!`);
   await wait(1500)}
  finally{if(me){window.GF_TP=null;window.GF_TPV=1;window.GF_NOWPN=false}else{window.GF_TPE=null;window.GF_TPEV=1}if(sw){sw.style.transform='';sw.style.opacity='1';sw.style.zIndex=''}try{cls(src,'cast',false)}catch(x){}}}}
+
+/* ===== Update 56: Updates sofort + Owner-Post live ===== */
+const safe56=()=>!F&&!DZ&&!open&&!$('chat48')&&!$('set52')&&!$('tut50')&&!$('lang51')&&(!$('ob')||$('ob').hidden)&&!(typeof OB!=='undefined'&&OB);
+let UPV56=0,UPT56=0;
+async function updCheck56(){if(UPV56)return;let v=0;try{const r=await fetch('version.json?u='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();v=+j.v||0}}catch(e){}
+ if(!v){try{const r=await fetch('Gatefrost7.html?u='+Date.now(),{cache:'no-store'});if(r.ok){const m=/const GF_VER=(\d+);/.exec(await r.text());v=m?+m[1]:0}}catch(e){}}
+ if(v>GF_VER){let t={};try{t=JSON.parse(localStorage.getItem('gfUpdTry')||'{}')}catch(e){}if(t.v===v&&t.n>=2&&Date.now()-t.t<10*60e3)return;
+  try{localStorage.setItem('gfUpdTry',JSON.stringify({v,n:t.v===v?(t.n||0)+1:1,t:Date.now()}))}catch(e){}UPV56=v;updGo56()}}
+function updGo56(){clearTimeout(UPT56);if(!UPV56)return;if(!safe56()){UPT56=setTimeout(updGo56,2000);return}
+ try{save();backup()}catch(e){}const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99999;padding:16px 22px;border-radius:14px;background:#0e1c34;border:2px solid #7fe6ff;color:#eaf6ff;font-weight:800;box-shadow:0 0 30px rgba(127,230,255,.5)';
+ d.textContent=(TR51&&TR51.on)?'✨ Përditësimi po ngarkohet …':'✨ Update wird geladen …';document.body.appendChild(d);setTimeout(()=>location.replace(location.pathname+'?v='+UPV56),900)}
+/* alter Update-Hinweis wird nicht mehr gebraucht */
+UPD32=true;
+setTimeout(updCheck56,5000);setInterval(()=>{if(!document.hidden)updCheck56()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(updCheck56,800);setTimeout(()=>{try{mailLoad();evLoad()}catch(e){}},1500)}});
+/* Owner-Post, Geschenke und Events ohne Neuladen */
+setInterval(()=>{if(document.hidden||!S||!S.intro||F||DZ)return;try{mailLoad()}catch(e){}},30000);
+setInterval(()=>{if(document.hidden||!S||!S.intro)return;try{evLoad()}catch(e){}},60000);
+{const o_ef=endF;endF=function(){const r=o_ef.apply(this,arguments);setTimeout(()=>{try{if(!F&&!DZ)mailLoad()}catch(e){}},2500);return r}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
