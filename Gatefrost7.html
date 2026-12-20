@@ -644,13 +644,13 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=46;
+const GF_VER=47;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
 const SKR25='skills-2026-12-20';const BRS28='bauten-2026-12-20';const RM26=[0,1,2,3,4,5,5,6,6,6,6,7,7,7,7,7];let SKR25_NEW=false;
 function curRid22(){const b=SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21;return SEAS22&&SEAS22.xr?b+'-x'+SEAS22.xr:b}
-const def=()=>({v:8,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+const def=()=>({v:8,v2:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
@@ -670,7 +670,7 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.intro&&o.resetId!==curRid22()){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&(m.og||m.x38))keep[k]=o.sk[k]}
   d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
   d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();
-  {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day','b','core','pend'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
+  {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day','b','core','pend','v2'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
  if(o.intro&&o.skReset!==SKR25){let back=0;for(const k in (d.sk||{})){if(k!=='frost')back+=Math.max(0,(+d.sk[k]||1)-1)}back+=Math.max(0,(+((d.sk||{}).frost)||1)-1);
   d.sk={frost:1};if('ske' in d)d.ske={};d.skp=(+d.skp||0)+back;SKR25_NEW=back>=0}
  if(o.intro&&o.bReset!==BRS28){const z=def();d.b=z.b;d.core=z.core;d.pend=z.pend;d.res.holz=Math.min(d.res.holz,150);d.res.erz=Math.min(d.res.erz,80);d.res.mana=Math.min(d.res.mana,20)}
@@ -690,8 +690,8 @@ const towerRec=f=>Math.round((100+40*f**1.15)*(f%10===0?1.4:1));
 const shPow=()=>S.sh.reduce((a,x)=>a+shP(x),0);
 const fgL=id=>(S.fg&&S.fg[id])||0;
 const fgKK=id=>{const g=GEAR[id];if(!g)return 0;const l=fgL(id);return Math.round((g.kk+25*l)*(1+.1*l))};
-const fgCost=id=>{const l=fgL(id),t=1+(GEAR[id]?.kk||0)/200;return{gold:Math.round(400*(l+1)**2*t),erz:Math.round(800*(l+1)*t)}};
-const fgChance=id=>{const l=fgL(id);return l<5?1:[.85,.7,.55,.4,.3][l-5]||0};
+const fgCost=id=>{const l=fgL(id),t=1+(GEAR[id]?.kk||0)/200;return{gold:Math.round(400*(l+1)**2*t*smM46()),erz:Math.round(800*(l+1)*t*smM46())}};
+const fgChance=id=>{const l=fgL(id);return l<5?1:Math.min(1,([.85,.7,.55,.4,.3][l-5]||0)+smC46())};
 const gearKK=()=>fgKK(S.eq.w)+fgKK(S.eq.a);
 const hP=h=>Math.round(H[h.id].bp*(1+.1*(h.lv-1))*(1+.25*(h.st-1)));
 const teamH=()=>S.team.map(id=>S.hun.find(h=>h.id===id)).filter(Boolean);
@@ -711,11 +711,11 @@ const skN=k=>(EVO[k.id]||[k.n])[ske(k.id)]||k.n;
 const evoM=id=>1+.5*ske(id);
 const skB=k=>(k.b+k.bl*((S.sk[k.id]||1)-1))*evoM(k.id);
 const maxMp=()=>Math.round((40+S.st.int*4)*jobF('mp'));
-const power=()=>{const s=S.st,base=s.str*4+s.agi*3+s.int*3+s.vit*3+s.per*2+S.lvl*10;return Math.round((base*(1+(S.sk.herz?skB(SKM.herz):0))*jobF('kk')+gearKK()+shPow()+teamPow())*(1+.25*(S.reb||0))*(1+gBon()))};
+const power=()=>{const s=S.st,base=s.str*4+s.agi*3+s.int*3+s.vit*3+s.per*2+S.lvl*10;return Math.round((base*(1+(S.sk.herz?skB(SKM.herz):0))*jobF('kk')+gearKK()+shPow()+teamPow())*(1+.25*(S.reb||0))*(1+gBon())*(1+kasB46()))};
 const wp=rec=>Math.max(.05,Math.min(.97,.5+(power()/rec-1)*1.2));
 const chance=(rec,b=0)=>Math.max(.03,Math.min(.99,wp(rec)+b+cmdBonus()+ab('chance')+tb('chance')-fatPen()));
-const prodR=k=>isOwnerName()&&localStorage.getItem('gfOwnProd')==='1'?1e13/60:prodR0(k);const prodR0=k=>BLD[k].rate*S.b[k]**1.25*(1+(S.core-1)*.15)*evMul('res');
-const cap=k=>Math.round(prodR(k)*7200);
+const prodR=k=>isOwnerName()&&localStorage.getItem('gfOwnProd')==='1'?1e13/60:prodR0(k);const prodR0=k=>BLD[k].rate*S.b[k]**1.25*(1+(S.core-1)*.15)*evMul('res')*v2Eff();
+const cap=k=>Math.round(prodR(k)*7200*capM46());
 const bCost=k=>{const l=S.b[k];return{holz:Math.round(60*1.45**(l-1)),erz:Math.round(40*1.45**(l-1)),mana:l>=3?Math.round(8*1.42**(l-1)):0}};
 const cCost=()=>{const l=S.core;return{holz:Math.round(200*1.6**(l-1)),erz:Math.round(150*1.6**(l-1)),mana:Math.round(30*1.6**(l-1))}};
 function colNeed22(k,n){if(S.res[k]<n&&S.pend&&S.pend[k]>=1){const v=Math.floor(S.pend[k]);S.res[k]+=v;S.pend[k]-=v}}
@@ -2851,6 +2851,99 @@ async function oPin42(){const el=$('opin42');if(!el)return;try{const L=(await dz
   dzRpc('gf_owner_setpin',{p_secret:OWN,p_name:n,p_pin:p.trim()}).then(r=>{if(r==='ok'){sys('🔑 PIN geändert',`<p style="text-align:center">Neue PIN für <b>${escH(n)}</b>:</p><p style="text-align:center;font-size:32px;letter-spacing:6px"><b style="color:var(--gold)">${escH(p.trim())}</b></p><p class="mut" style="text-align:center">Sag sie dem Spieler. Er meldet sich mit Name + neuer PIN an und behält alles.</p>`);oPin42()}else toast(r==='none'?'Spieler nicht gefunden':r==='bad'?'Die PIN muss aus 4 Zahlen bestehen':r==='unknown'?'PIN konnte nicht gesetzt werden – schick mir einen Screenshot':'Fehlgeschlagen: '+r)}).catch(e=>toast(/PGRST202|404/.test(String(e))?'pin.sql fehlt noch in Supabase':'Keine Verbindung'));return}
  if(a==='opind42'){dzRpc('gf_owner_pinreq_done',{p_secret:OWN,p_id:+x}).then(()=>oPin42()).catch(()=>{});return}
  return o_act(a,x,y)}}
+
+/* ===== Update 43: Lebendiges Dorf – Bewohner, Nahrung, Kälte, neue Gebäude, Bauzeiten ===== */
+const VB46={
+ huette:{n:'Wohnhütten',ic:'🏠',d:'Platz für Bewohner: 4 Betten pro Stufe.',base:{holz:80,erz:30,mana:0},max0:1},
+ jaeger:{n:'Jägerhütte',ic:'🏹',d:'Jäger bringen Nahrung für das Dorf.',base:{holz:70,erz:20,mana:0},max0:1},
+ kueche:{n:'Gemeinschaftsküche',ic:'🍲',d:'+15% Nahrung pro Stufe und bessere Laune.',base:{holz:120,erz:60,mana:10}},
+ lager:{n:'Lagerhaus',ic:'📦',d:'Lager fassen +25% pro Stufe, auch mehr Nahrung.',base:{holz:150,erz:100,mana:0}},
+ lazarett:{n:'Lazarett',ic:'⛑️',d:'Heilt kranke Bewohner schneller.',base:{holz:140,erz:90,mana:25}},
+ schmiede:{n:'Schmiede',ic:'⚒️',d:'Schmieden: +2% Erfolg und 3% billiger pro Stufe.',base:{holz:160,erz:160,mana:20}},
+ turm:{n:'Wachturm',ic:'🗼',d:'Dungeon-Breaks sind 5% schwächer pro Stufe.',base:{holz:200,erz:140,mana:30}},
+ kaserne:{n:'Kaserne',ic:'⚔️',d:'+2% Kampfkraft pro Stufe.',base:{holz:220,erz:180,mana:40}}};
+const v2=()=>{if(!S)return null;if(!S.v2||typeof S.v2!=='object')S.v2={b:{huette:1,jaeger:1,kueche:0,lager:0,lazarett:0,schmiede:0,turm:0,kaserne:0},pop:3,sick:0,food:40,mood:75,q:null,t:Date.now(),gt:0,st:0};
+ for(const k in VB46)if(S.v2.b[k]===undefined)S.v2.b[k]=0;return S.v2};
+const vl46=k=>{const V=S&&S.v2;return V&&V.b?(+V.b[k]||0):0};
+function capM46(){return 1+.25*vl46('lager')}
+function smM46(){return Math.max(.5,1-.03*vl46('schmiede'))}
+function smC46(){return .02*vl46('schmiede')}
+function kasB46(){return .02*vl46('kaserne')}
+const beds46=()=>2+4*vl46('huette');
+const foodCap46=()=>120+90*vl46('lager')+30*vl46('kueche');
+const night46=()=>{const h=new Date().getHours();return h>=21||h<6};
+const temp46=()=>tempC()-(night46()?8:0);
+const workNeed46=()=>2+(S.b.holz+S.b.erz+S.b.mana)/3;
+function v2Eff(){const V=S&&S.v2;if(!V)return 1;const w=Math.max(0,V.pop-V.sick);let e=Math.max(.3,Math.min(1,w/workNeed46()));if(V.food<=0)e*=.5;if(V.mood<30)e*=.75;else if(V.mood>=85)e*=1.1;return e}
+const foodRate46=()=>{const V=S.v2;const hunters=Math.min(Math.max(0,V.pop-V.sick),1+vl46('jaeger')*2);return (1.1*vl46('jaeger')+.25*hunters)*(1+.15*vl46('kueche'))};/* pro Minute */
+const eatRate46=()=>S.v2.pop*.22;/* pro Minute */
+const bTime46=(l,core)=>Math.round(Math.min(8*3600,15*1.42**(l-1))*(core?2:1));/* Sekunden für Stufe l */
+const vCost46=k=>{const l=vl46(k),B=VB46[k].base,f=1.5**l;return{holz:Math.round(B.holz*f),erz:Math.round(B.erz*f),mana:Math.round((B.mana||0)*f)}};
+const vMax46=k=>Math.max(VB46[k].max0||0,S.core*2);
+const tFmt46=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${m}m`:m?`${m}m ${x}s`:`${x}s`};
+const qName46=q=>q.kind==='core'?'Mana-Kern':q.kind==='old'?BLD[q.k].n:VB46[q.k].n;
+function v2Done46(q){if(q.kind==='core'){S.core=q.to;sys('Mana-Kern verstärkt',`<p style="text-align:center">Stufe ${S.core}. Das Dorf wird wärmer: ${tempC()}°C.</p><p class="mut" style="text-align:center">Gebäude können jetzt bis Stufe ${S.core*2} ausgebaut werden.</p>`,null,'lvl')}
+ else if(q.kind==='old')S.b[q.k]=q.to;else S.v2.b[q.k]=q.to;try{sfx('coin')}catch(e){}toast(`🔨 ${qName46(q)} ist fertig: Stufe ${q.to}`)}
+function v2Tick46(){const V=v2();if(!V||!S.intro)return;const now=Date.now();let dt=Math.min(12*3600,Math.max(0,(now-(V.t||now))/1000));V.t=now;if(!dt)return;const mn=dt/60;
+ if(V.q&&now>=V.q.end){const q=V.q;V.q=null;v2Done46(q)}
+ V.food=Math.max(0,Math.min(foodCap46(),V.food+(foodRate46()-eatRate46())*mn));
+ V.gt+=dt;const gEvery=V.food>0&&V.mood>=40?240:0;if(gEvery&&V.pop<beds46()){while(V.gt>=gEvery&&V.pop<beds46()){V.gt-=gEvery;V.pop++;if(dt<5)toast('🏠 Ein neuer Bewohner ist ins Dorf gezogen')}}else V.gt=Math.min(V.gt,240);
+ if(V.pop>beds46()+2)V.pop=beds46()+2;
+ V.st+=dt;const T=temp46();
+ while(V.st>=600){V.st-=600;if(T<-40&&V.sick<V.pop&&Math.random()<(T<-46?.5:.3))V.sick++;const heal=vl46('lazarett')?Math.min(V.sick,vl46('lazarett')):(V.sick&&Math.random()<.35?1:0);V.sick=Math.max(0,V.sick-heal)}
+ const target=Math.max(0,Math.min(100,60+(V.food>0?15:-35)+(T>-15?12:T<-38?-12:0)+3*vl46('kueche')+(V.sick>V.pop/3?-12:0)+(V.pop>beds46()?-10:0)));
+ V.mood+=(target-V.mood)*Math.min(1,mn/20)}
+setInterval(()=>{try{v2Tick46();const e=$('v2live');if(e&&S.tab==='home')e.innerHTML=v2Live46()}catch(e){}},1000);
+const moodIc46=m=>m>=85?'😄':m>=60?'🙂':m>=40?'😐':m>=25?'😟':'😡';
+function v2Live46(){const V=v2(),T=temp46(),w=Math.max(0,V.pop-V.sick),eff=Math.round(v2Eff()*100),fr=foodRate46()-eatRate46();
+ return `<div class="row"><span>👥 Bewohner <b>${V.pop}/${beds46()}</b>${V.sick?` · 🤒 <b style="color:var(--red)">${V.sick} krank</b>`:''}</span><span>${moodIc46(V.mood)} Laune <b>${Math.round(V.mood)}%</b></span></div>
+ <div class="row" style="margin-top:4px"><span>🌡️ <b style="color:${T<-40?'#7fe6ff':'var(--ink)'}">${T}°C</b> ${night46()?'🌙 Nacht':'☀️ Tag'}</span><span>⚙️ Arbeit <b style="color:${eff<80?'var(--red)':'var(--ok)'}">${eff}%</b></span></div>
+ <p class="mut" style="margin:6px 0 2px">🍖 Nahrung ${Math.floor(V.food)}/${foodCap46()} · ${fr>=0?'+':''}${fr.toFixed(1)}/Min</p><div class="bar"><i style="width:${Math.min(100,V.food/foodCap46()*100)}%;background:${V.food<=0?'var(--red)':'#ffb84d'}"></i></div>
+ ${V.food<=0?'<p style="color:var(--red);margin:4px 0 0">⚠️ Keine Nahrung! Die Bewohner hungern und arbeiten nur halb so schnell. Baue die Jägerhütte aus.</p>':''}
+ ${T<-40?'<p style="color:#7fe6ff;margin:4px 0 0">❄️ Es ist bitterkalt. Bewohner können krank werden. Verstärke den Mana-Kern oder baue ein Lazarett.</p>':''}
+ ${w<workNeed46()?`<p class="mut" style="margin:4px 0 0">Zu wenig Arbeiter für deine Gebäude (${w}/${Math.ceil(workNeed46())}). Mehr Wohnhütten = mehr Bewohner.</p>`:''}
+ ${V.q?`<div style="margin-top:8px;padding:8px;border:1px solid var(--gold);border-radius:10px"><b>🔨 Baumeister:</b> ${qName46(V.q)} → Stufe ${V.q.to} · noch <b>${tFmt46((V.q.end-Date.now())/1000)}</b><div class="bar" style="margin-top:4px"><i style="width:${Math.min(100,(1-(V.q.end-Date.now())/(V.q.end-V.q.start))*100)}%;background:var(--gold)"></i></div><div class="btns" style="margin-top:6px"><button data-a="v2fast" ${S.res.gold>=v2FastCost46()?'':'disabled'}>⚡ Sofort fertig · ${fmt(v2FastCost46())} Gold</button></div></div>`:'<p class="mut" style="margin:8px 0 0">🔨 Der Baumeister ist frei.</p>'}`}
+const v2FastCost46=()=>{const V=S.v2;return V&&V.q?Math.max(10,Math.ceil((V.q.end-Date.now())/60000)*40):0};
+function v2Cards46(){const V=v2();
+ return `<div class="card" style="border-color:#ffb84d"><h3>🏘️ Dorfleben · ${escH(VN())}</h3><div id="v2live">${v2Live46()}</div></div>
+ <h3 style="margin:14px 4px 6px">Weitere Gebäude</h3>`+Object.keys(VB46).map(k=>{const l=vl46(k),c=vCost46(k),mx=l>=vMax46(k),busy=!!V.q;
+  return `<div class="card"><div class="row"><h3>${VB46[k].ic} ${VB46[k].n}${l?' · Lv '+l:''}</h3>${l?'':'<span class="mut">noch nicht gebaut</span>'}</div><p class="mut">${VB46[k].d}</p>
+  <div class="btns"><button data-a="v2up:${k}" data-cost='${JSON.stringify(c)}' data-lock="${mx||busy?1:0}">${mx?'Kern zuerst verstärken':busy?'Baumeister beschäftigt':(l?'Ausbauen':'Bauen')+' · '+fmtC(c)+' · ⏱ '+tFmt46(bTime46(l+1))}</button></div></div>`}).join('')}
+{const o_vh=vHome;vHome=function(){v2();let h=o_vh.apply(this,arguments);const V=S.v2,cc=cCost();
+ h=h.replace(/(<button data-a="up:(holz|erz|mana)"[^>]*data-lock=")(\d)(">)([^<]*)(<\/button>)/g,(m,a,k,lk,b,txt,c)=>{const busy=!!V.q;const t=bTime46(S.b[k]+1);return a+(busy?'1':lk)+b+(busy&&lk==='0'?'Baumeister beschäftigt':txt+(lk==='0'?' · ⏱ '+tFmt46(t):''))+c});
+ h=h.replace('data-a="core" data-cost=',`data-a="core" ${V.q?'data-lock="1"':''} data-cost=`).replace('>Kern verstärken</button>',`>${V.q?'Baumeister beschäftigt':'Kern verstärken · ⏱ '+tFmt46(bTime46(S.core+1,1))}</button>`);
+ const i=h.indexOf('<div class="card"><div class="row"><div><h3>Mana-Kern');
+ const C=v2Cards46().split('<h3 style="margin:14px 4px 6px">');return (i>=0?h.slice(0,i)+C[0]+h.slice(i):h)+'<h3 style="margin:14px 4px 6px">'+C[1]}}
+function v2Start46(kind,k,to){const V=v2();if(V.q){toast('Der Baumeister arbeitet schon');return false}const sec=bTime46(to,kind==='core');V.q={kind,k,to,start:Date.now(),end:Date.now()+sec*1000};try{ev('up')}catch(e){}sfx('coin');toast(`🔨 Bau gestartet: ${qName46(V.q)} → Stufe ${to} (${tFmt46(sec)})`);save();render();return true}
+{const o_act=act;act=function(a,x,y){
+ if(a==='up'&&BLD[x]){const c=bCost(x);if(S.b[x]>=S.core*2||!afford(c)||v2().q)return;pay(c);v2Start46('old',x,S.b[x]+1);return}
+ if(a==='core'){const c=cCost();if(!afford(c)||v2().q)return;pay(c);v2Start46('core','core',S.core+1);return}
+ if(a==='v2up'){const k=x;if(!VB46[k])return;const l=vl46(k),c=vCost46(k);if(l>=vMax46(k)||!afford(c)||v2().q)return;pay(c);v2Start46('new',k,l+1);return}
+ if(a==='v2fast'){const V=v2(),g=v2FastCost46();if(!V.q||S.res.gold<g)return;S.res.gold-=g;V.q.end=Date.now();v2Tick46();save();render();return}
+ return o_act(a,x,y)}}
+/* Wachturm schwächt Dungeon-Breaks */
+{const o_rb=runBreak;runBreak=function(){const r0=S.brk.rec,f=Math.max(.5,1-.05*vl46('turm'));S.brk.rec=Math.round(r0*f);try{return o_rb.apply(this,arguments)}finally{if(S.brk.rec===Math.round(r0*f))S.brk.rec=r0}}}
+/* Lebendige Dorfszene */
+function v2Bld46(k,x,y,l){const s=.55+Math.min(.35,l*.03);const smoke=`<g class="v2smk"><circle cx="6" cy="-30" r="3" fill="#cfd8e3" opacity=".5"/><circle cx="9" cy="-37" r="4" fill="#cfd8e3" opacity=".35"/></g>`;
+ const roof=c=>`<path d="M-16 -14 0 -28 16 -14Z" fill="${c}"/><path d="M-16 -14 0 -28 16 -14 12 -14 0 -24 -12 -14Z" fill="#f2faff"/>`;
+ const body={huette:`<rect x="-13" y="-14" width="26" height="14" fill="#5a3a26"/>${roof('#6b4426')}<rect x="-4" y="-10" width="7" height="6" fill="#ffd27a" style="filter:drop-shadow(0 0 3px #ffb84d)"/><rect x="4" y="-30" width="4" height="8" fill="#3a2418"/>${smoke}`,
+  jaeger:`<rect x="-12" y="-13" width="24" height="13" fill="#6a4a2a"/>${roof('#4a6a3a')}<path d="M-6 -30 -9 -36M-6 -30 -3 -36M6 -30 3 -36M6 -30 9 -36M-6 -30H6" stroke="#e8dcc0" stroke-width="1.6"/>`,
+  kueche:`<rect x="-14" y="-14" width="28" height="14" fill="#7a4a2a"/>${roof('#8a3a2a')}<rect x="5" y="-32" width="5" height="10" fill="#4a2a1a"/>${smoke}<circle cx="0" cy="-6" r="3" fill="#ffb84d"/>`,
+  lager:`<rect x="-17" y="-16" width="34" height="16" fill="#6b4a30"/><path d="M-19 -16 0 -27 19 -16Z" fill="#8a5a36"/><path d="M-19 -16 0 -27 19 -16 15 -16 0 -24 -15 -16Z" fill="#f2faff"/><path d="M-6 0V-10H6V0M-6 -10 6 0M6 -10 -6 0" stroke="#3a2418" stroke-width="1.4" fill="#5a3a22"/>`,
+  lazarett:`<rect x="-14" y="-15" width="28" height="15" fill="#e8eef5"/>${roof('#9aa8b8')}<path d="M-2 -12h4v3h3v4h-3v3h-4v-3h-3v-4h3z" fill="#ff3b4e"/>`,
+  schmiede:`<rect x="-14" y="-13" width="28" height="13" fill="#4a4a52"/>${roof('#5a5a62')}<rect x="-6" y="-9" width="12" height="9" fill="#ff7a2a" class="glw" style="filter:drop-shadow(0 0 5px #ff7a2a)"/><rect x="5" y="-34" width="5" height="12" fill="#333"/>${smoke}`,
+  turm:`<rect x="-6" y="-46" width="12" height="46" fill="#6a5a4a"/><path d="M-10 -46 0 -58 10 -46Z" fill="#8a3a3a"/><path d="M-10 -46 0 -58 10 -46 7 -46 0 -54 -7 -46Z" fill="#f2faff"/><rect x="-2" y="-40" width="4" height="5" fill="#ffd27a" class="glw"/>`,
+  kaserne:`<rect x="-18" y="-15" width="36" height="15" fill="#5a4a3a"/>${roof('#3a4a6a')}<path d="M14 -28V-46" stroke="#ccc" stroke-width="1.2"/><path d="M14 -46 24 -42 14 -38Z" fill="#ff3b4e"/>`}[k];
+ return `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`}
+{const o_sc=scene;scene=function(){let h=o_sc.apply(this,arguments);const V=v2();if(!V)return h;
+ const pos={huette:[30,128],jaeger:[330,126],kueche:[78,122],lager:[285,122],lazarett:[118,116],schmiede:[245,116],turm:[16,118],kaserne:[200,112]};
+ let add='';Object.keys(pos).forEach(k=>{const l=vl46(k);if(!l)return;add+=v2Bld46(k,pos[k][0],pos[k][1],l);if(k==='huette'&&l>=3)add+=v2Bld46(k,52,132,l-2);if(k==='huette'&&l>=6)add+=v2Bld46(k,350,134,l-5)});
+ const n=Math.min(12,Math.max(0,V.pop-6));let ppl='';for(let i=0;i<n;i++)ppl+=`<g class="walker" style="animation-duration:${16+i*2.3}s;animation-delay:-${i*3.1}s"><g transform="translate(0 ${146+(i%4)*3})"><path d="M0 -12a3 3 0 1 0 .01 0z" fill="#e8c4a0"/><path d="M-3 -9h6l1 7h-8z" fill="${['#6a3a8a','#8a6a2a','#2a6a6a','#8a2a4a','#4a4a8a'][i%5]}"/><path d="M-2 -2v4M2 -2v4" stroke="#222" stroke-width="1.5"/></g></g>`;
+ const nt=night46()?'<rect x="0" y="0" width="360" height="190" fill="#020611" opacity=".38" pointer-events="none"/>':'';
+ const ico=`<text x="352" y="16" text-anchor="end" font-size="11" fill="#e8f4ff">${night46()?'🌙':'☀️'} ${temp46()}°C · 👥 ${V.pop}${V.sick?' · 🤒 '+V.sick:''}</text>`;
+ return h.replace('</svg>',add+ppl+nt+ico+'</svg>')}}
+{const st=document.createElement('style');st.textContent='@keyframes v2smk{0%{transform:translateY(0);opacity:.6}100%{transform:translateY(-10px);opacity:0}}.v2smk{animation:v2smk 3s ease-out infinite}';document.head.appendChild(st)}
+setTimeout(()=>{try{v2();v2Tick46()}catch(e){}},500);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
