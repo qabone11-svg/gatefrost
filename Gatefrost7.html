@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=83;
+const GF_VER=84;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3534,7 +3534,7 @@ function deco62(){if(!WIN62||!open)return;const mf=$('mf');if(!mf||mf.querySelec
 {const o=extract;extract=function(){const r=o.apply(this,arguments);deco62();return r}}
 {const o_act=act;act=function(a,x,y){
  if(a==='cont62'){const L=LAST62,c=cont62();if(!L||!c||!c.ok)return;WIN62=false;EX=null;$('ov').hidden=true;open=false;CURM=null;
-  if(L.k==='gate')runGate(L.i);else if(L.k==='dun')runDungeon(L.i);else runTower();if(!F&&!open)render();return}
+  if(L.k==='gate')runGate(L.i);else if(L.k==='dun')runDungeon(L.i);else if(L.k==='tw72')runTower72(L.n);else runTower();if(!F&&!open)render();return}
  if(a==='close')WIN62=false;
  return o_act(a,x,y)}}
 
@@ -3922,6 +3922,45 @@ Object.assign(PVP10,{"b_ozean":{"m":3.18,"c":50,"cd":4,"e":"stun"},"b_eisdrache"
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#view .skl').forEach(e=>{if(/🔵/.test(e.textContent))e.classList.add('b71')})}catch(e){}return x}}
 {const mark=()=>{const k=$('gs37k');if(k)k.querySelectorAll('option').forEach(o=>{const s=SKM[o.value];if(s&&s.x71&&!/\(blau\)/.test(o.textContent)){o.style.color='#2a8cff';o.textContent=s.n+' (blau)'}})};
  const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);mark()};const o_ol=oplLoad;oplLoad=async function(){await o_ol.apply(this,arguments);mark()}}
+
+/* ===== Update 72: Erz-Dämonenturm und Turm des Dämonenkönigs ===== */
+const TW72={
+ 2:{n:'Erz-Dämonenturm',col:'#ff3d2e',bc:'#ff1a1a',theme:'tower',k:'tower2',
+  TB:['Erz-Höllenhund Kerberos','Blutritter Malphas','Schattenkönigin Lilim','Erzschmied Vulkor','Kriegsfürst Azrak','Magmadrache Pyrrhos','Seelenkaiser Nyx','Knochenkönig Morthul','Ur-Erzdämon Belial','Erzdämonenfürst Abaddon'],
+  TM:['Erz-Wächter','Höllenreiter','Blutimps','Erzdämonen-Krieger','Lavawürmer','Schattenhexen'],rec:f=>Math.round(towerRec(f+100)*2.6*(f%10===0?1.3:1))},
+ 3:{n:'Turm des Dämonenkönigs',col:'#b026ff',bc:'#d43cff',theme:'red',k:'tower3',
+  TB:['Leibwächter Gharoth','Höllenkanzler Mammon','Die Dunkle Herzogin','Throngolem Ixar','Henker des Königs Raum','Urdrache Tiamat','Seelenrichter Asmodeus','Die vier Reiter','Rechte Hand Samael','Dämonenkönig Baal'],
+  TM:['Königliche Garde','Höllenpaladine','Throndämonen','Abgrund-Bestien','Seelenjäger','Dunkle Erzmagier'],rec:f=>Math.round(towerRec(f+200)*6.5*(f%10===0?1.35:1)*(f===100?3:1))}};
+const tw72F=n=>Math.max(1,S[TW72[n].k]||1);
+const tw72Open=n=>n===2?S.tower>100:n===3?S.tower>100&&tw72F(2)>100:false;
+Object.assign(TITLES,{erzturm:{n:'Erzdämonen-Jäger',t:'chance',v:.05,how:'Erz-Dämonenturm bezwingen',c:()=>tw72F(2)>100},
+ koenig:{n:'Bezwinger des Dämonenkönigs',t:'hp',v:.25,how:'Den Dämonenkönig besiegen',c:()=>tw72F(3)>100}});
+function runTower72(n){const T=TW72[n];if(!tw72Open(n))return;const f=tw72F(n);if(f>100)return;const boss=f%10===0,king=n===3&&f===100,rec=T.rec(f),nm=boss?T.TB[f/10-1]:T.TM[Math.floor(Math.random()*T.TM.length)];
+ const o={title:`${T.n} · Etage ${f}`,mon:king?'Dämonenkönig Baal':nm,boss,col:boss?T.bc:T.col,theme:T.theme,rec,fat:king?30:8,
+  lines:king?['Ayo betritt den Thronsaal auf der Spitze des Turms.','Der Boden ist aus schwarzem Obsidian, das Feuer brennt kalt.','<b style="color:#d43cff">Der Dämonenkönig erhebt sich von seinem Thron.</b>','„Ein Mensch? Hier? Dann zeig mir, ob du würdig bist, Hunter.“']
+   :[`Ayo steigt auf Etage ${f} des ${T.n}s.`,n===2?'Glühendes Erz tropft von den Wänden.':'Schwarze Flammen. Die Luft selbst will dich töten.',boss?`<b style="color:var(--red)">Etagenboss: ${nm}!</b>`:`${nm} versperren den Weg.`],
+  lose:king?'<b>Der Dämonenkönig lacht.</b> „Komm wieder, wenn du stärker bist.“ Ayo wird aus dem Thronsaal geschleudert.':'<b>Zurückgeschlagen.</b> Die Etage bleibt, versuch es erneut.',
+  win(){S[T.k]=f+1;ev('tower');const xm=n===2?60:140,gm=n===2?70:180;loot(Math.round(xm*f**1.2),gm*f);
+   if(boss){S.inv.el=(S.inv.el||0)+1;S.inv.kA=(S.inv.kA||0)+(n===2?1:2);if(n===3)S.inv.gsig=(S.inv.gsig||0)+1;S.res.gold+=n===2?50000*f/10:200000*f/10;addL(`Belohnungsbox: Erholungstrank, ${n===2?'1 A-Schlüssel':'2 A-Schlüssel, 1 Gilden-Siegel'} und Gold`,'color:var(--gold)')}
+   if(king){S.res.gold+=5e6;S.res.mana=(S.res.mana||0)+2e6;addL('<b style="color:#d43cff">👑 DER DÄMONENKÖNIG IST GEFALLEN!</b> +5 Mio Gold, +2 Mio Mana','');setTimeout(()=>sys('Dämonenkönig besiegt',`<p style="text-align:center;font-size:40px">👑</p><p style="text-align:center"><b style="color:#d43cff">Du hast den Dämonenkönig Baal besiegt.</b></p><p class="mut" style="text-align:center">Alle drei Türme sind bezwungen. Neuer Titel: „Bezwinger des Dämonenkönigs“.</p>`,null,'lvl'),900)}
+   else if(f===100)addL(`<b>Du hast den ${T.n} bezwungen!</b>`,'color:var(--gold)');
+   try{checkTitles()}catch(e){}
+   afterWin(king?'Dämonenkönig Baal':nm,Math.round(rec*(boss?.3:.12)),king?.12:boss?.5:.3,boss)}};
+ if(king)Object.assign(o,{noFlee:1,eMul:1.35,hpMul:1.6,p2:{mon:'Baal – Wahre Gestalt',col:'#ff1a5e',rec:Math.round(rec*1.4)}});
+ if(battle(o)&&F)LAST62={k:'tw72',n}}
+function vTower72(n){const T=TW72[n];
+ if(!tw72Open(n))return `<div class="card" style="opacity:.75;border-left:4px solid ${T.col}"><h3 style="color:${T.col}">🔒 ${T.n}</h3><p class="mut">${n===2?'Wird freigeschaltet, wenn du alle 100 Etagen des Dämonenturms bezwungen hast. Stärkere Gegner.':'Wird freigeschaltet, wenn du den Erz-Dämonenturm bezwungen hast. Auf Etage 100 wartet der Dämonenkönig.'}</p></div>`;
+ const f=tw72F(n);if(f>100)return `<h3 style="margin-top:16px;color:${T.col}">${T.n}</h3><div class="card"><p class="done">${n===3?'👑 Der Dämonenkönig ist besiegt. Alle 100 Etagen bezwungen.':'Alle 100 Etagen bezwungen.'}</p></div>`;
+ const boss=f%10===0,king=n===3&&f===100,rec=T.rec(f),nm=king?'Dämonenkönig Baal':boss?T.TB[f/10-1]:T.TM[(f*7)%T.TM.length];
+ return `<h3 style="margin-top:16px;color:${T.col}">${n===3?'👑 ':'🔥 '}${T.n}</h3><p class="mut">${n===2?'100 Etagen mit deutlich stärkeren Dämonen. Bessere Belohnungsboxen.':'Die stärksten Dämonen. Auf Etage 100 wartet der Dämonenkönig persönlich.'}</p>
+ <div class="card gate" style="border-left-color:${T.col}${king?';box-shadow:0 0 22px rgba(212,60,255,.5)':''}"><div class="pv">${foeSvg(sprKind(nm),boss?T.bc:T.col)}</div><div class="row"><h3 style="color:${T.col}">Etage ${f}${king?' · DÄMONENKÖNIG':boss?' · Boss':''}</h3><span class="mut">${f-1}/100</span></div><div class="bar"><i style="width:${f-1}%;background:${T.col}"></i></div>
+ <p class="mut">${boss?(king?'<b style="color:#d43cff">Dämonenkönig Baal</b> (2 Phasen, keine Flucht)':'Boss: '+nm)+' · ':''}Empfohlen ${fmt(rec)} KK · Siegchance <b style="color:var(--ink)">${Math.round(chance(rec)*100)}%</b></p>
+ <div class="btns"><button class="pri" data-a="tw72:${n}" data-fight="1" style="background:${T.col};border-color:${T.col}">${king?'👑 Den Dämonenkönig herausfordern':'Etage '+f+' angreifen'}</button></div></div>`}
+{const o_vt=vTower;vTower=function(){let h=o_vt.apply(this,arguments);try{if(S.tower<=100&&((S.tower2||1)>1||(S.tower3||1)>1)){S.tower2=1;S.tower3=1}h+=vTower72(2)+vTower72(3)}catch(e){}return h}}
+{const o_act=act;act=function(a,x,y){if(a==='tw72'){runTower72(+x);return}return o_act(a,x,y)}}
+{const o_c=cont62;cont62=function(){const L=LAST62;if(L&&L.k==='tw72'){const f=tw72F(L.n);return {t:L.n===3&&f===100?'👑 Zum Dämonenkönig':'⚔️ Nächste Etage ('+f+')',ok:tw72Open(L.n)&&f<=100,why:'Turm geschafft'}}return o_c.apply(this,arguments)}}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{if(S.tower>100&&!S.tw72a){S.tw72a=1;save();sys('Neuer Turm freigeschaltet',`<p style="text-align:center;font-size:38px">🔥</p><p style="text-align:center"><b style="color:#ff3d2e">Der Erz-Dämonenturm ist erwacht.</b></p><p class="mut" style="text-align:center">100 neue Etagen mit noch stärkeren Dämonen. Du findest ihn unter Gates.</p>`,null,'lvl')}
+ if(tw72F(2)>100&&S.tower>100&&!S.tw72b){S.tw72b=1;save();sys('Der letzte Turm',`<p style="text-align:center;font-size:38px">👑</p><p style="text-align:center"><b style="color:#d43cff">Der Turm des Dämonenkönigs öffnet sich.</b></p><p class="mut" style="text-align:center">Oben auf Etage 100 wartet der Dämonenkönig Baal.</p>`,null,'lvl')}}catch(e){}return x}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
