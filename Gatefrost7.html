@@ -636,7 +636,8 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const def=()=>({v:8,mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+const RESET21='gross-update-2026-12-20';let RESET21_NEW=false;
+const def=()=>({v:8,resetId:RESET21,mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
@@ -653,12 +654,16 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.gifts===undefined)d.gifts=[];
  if(o.intro&&o.protLeft===undefined)d.protLeft=0;
  if(o.intro&&!o.vil)d.vil='Fubukimura';
- d.v=8;return d}
+ if(o.intro&&o.resetId!==RESET21){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&(m.og||m.gift))keep[k]=o.sk[k]}
+  d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
+  d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();RESET21_NEW=true}
+ d.resetId=RESET21;d.v=8;return d}
 let S;
 const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
 const spPer=l=>5+Math.floor(l/20);
-const need=()=>Math.floor(25*S.lvl**1.25);
+const needB=()=>Math.floor(25*S.lvl**1.25);
+const need=()=>Math.floor(25*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1));
 const stage=z=>Math.min(3,Math.floor(z.lv/10));
 const shP=x=>Math.round(x.bp*(1+.12*(x.lv-1))*(x.cmd?1+.3*stage(x):1)*jobF('sh'));
 const cmdBonus=()=>S.sh.filter(z=>z.cmd).reduce((a,z)=>a+.02+.01*stage(z),0);
@@ -809,7 +814,7 @@ async function codeRestore(){const c=[CODE_SNAP];try{c.push(JSON.parse(localStor
  if(best&&prog(best)>prog(S)){const tab=S.tab;S=load(best);S.tab=tab;S.intro=true;S.last=Date.now();S.lastSeen=Date.now();forceBest=false;save();backup();cloudSave(true);render();$('imp').value='';sys('Code akzeptiert',`<p style="text-align:center">[ayokagame] Dein Fortschritt wurde wiederhergestellt.</p><p style="text-align:center"><b>Level ${S.lvl} · Rang ${RANKS[S.rank].n} · ${S.reb}× erwacht</b></p>`,null,'lvl')}
  else{$('imp').value='';toast('Code ok: Du hast bereits deinen besten Fortschritt')}}
 function backup(){try{let o=null;try{o=JSON.parse(localStorage.getItem(BAK))}catch(e){}if(!o||prog(S)>=prog(o)||forceBest)localStorage.setItem(BAK,JSON.stringify(S))}catch(e){}}
-const prog=x=>x&&x.intro?((x.reb||0)*1e6+(x.rank||0)*1e4+(x.lvl||1)+Math.min(.99,(x.wins||0)*1e-6)):0;
+const prog=x=>x&&x.intro&&x.resetId===RESET21?((x.reb||0)*1e6+(x.rank||0)*1e4+(x.lvl||1)+Math.min(.99,(x.wins||0)*1e-6)):0;
 let BEST=null,bestProg=0,forceBest=false;
 const rdSnap=sn=>{try{const c=sn&&sn.exists?sn.data():null;return c&&c.s?JSON.parse(c.s):null}catch(e){return null}};
 async function cloudSave(force){if(!cloudOk||!DOC||cloudBusy||(!dirty&&!force))return;cloudBusy=true;dirty=false;
@@ -891,7 +896,7 @@ function nextM(){const m=MQ.shift();CURM=m||null;if(!m){$('ov').hidden=true;open
 let tt;function toast(s){const t=$('toast');t.textContent=nm(s);t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
 
 function unlockSkills(){SK.forEach(k=>{if(!S.sk[k.id]&&(k.rb?(S.reb||0)>=k.rb:S.lvl>=k.lv)){S.sk[k.id]=1;sys('Neue Fähigkeit',`<p style="text-align:center"><b style="color:var(--acc)">${k.n}</b></p><p class="mut" style="text-align:center">${k.d}</p>`)}})}
-function gainXp(x){x=Math.round(x*evMul('xp'));S.xp+=x;let u=0;const was=S.lvl;let spg=0;while(S.xp>=need()){S.xp-=need();S.lvl++;const g=spPer(S.lvl);S.sp+=g;spg+=g;S.skp++;u++}
+function gainXp(x){x=Math.round(x*evMul('xp'));S.xp+=x;let u=0;const was=S.lvl;let spg=0;while(S.xp>=need()&&u<5){S.xp-=need();S.lvl++;const g=spPer(S.lvl);S.sp+=g;spg+=g;S.skp++;u++}if(u>=5&&S.xp>=need())S.xp=need()-1;
  if(u){S.mp=maxMp();sys('LEVEL UP!',`<p style="text-align:center">Level <b>${was}</b> → <b style="color:var(--gold)">${S.lvl}</b></p><p style="text-align:center">+${spg} Statuspunkte · +${u} Skillpunkte<br>MP aufgefüllt</p>`,null,'lvl');
   if(was<10&&S.lvl>=10)sys('Neue Fähigkeit',`<p style="text-align:center"><b style="color:var(--acc)">Aura-Kontrolle</b></p><p class="mut" style="text-align:center">Du kannst deine Aura jetzt verbergen oder zeigen. Einstellbar im Tab „Gates“ und im Kampf.</p>`);
   [40,70,100].forEach((l,i)=>{if(was<l&&S.lvl>=l&&S.job)sys('Versteckte Quest',`<p style="text-align:center"><b style="color:var(--gold)">${i+2}. Job-Wechsel</b> ist verfügbar.</p><p class="mut" style="text-align:center">Gehe zu „Ayo“, um deine Klasse weiterzuentwickeln.</p>`)});
@@ -1326,7 +1331,7 @@ function checkBreak(){const n=Date.now();if(!S.intro||S.lvl<5)return;if(S.brk.un
 function runBreak(){if(!S.brk.until)return;const rec=S.brk.rec;
  battle({title:'Dungeon Break',mon:'Monsterhorde',col:'#ff9f43',theme:'break',rec,fat:10,lines:['Alarmglocken läuten über Siedlung 7.','Die Bewohner fliehen zum Mana-Kern.','Eine Monsterwelle bricht durch den Schutzwall!','Ayo stellt sich allein vor das Tor.',...battleLines('das Schlachtfeld','Die Horde').slice(4)],
   lose:'<b>Die Verteidigung bricht ein!</b> Ruh dich kurz aus und versuch es erneut, solange die Zeit läuft.',
-  win(){endBreak();const c=S.core;S.res.holz+=200*c;S.res.erz+=150*c;addL(`Dorf gerettet! +${200*c} Holz · +${150*c} Eis-Erz`,'color:var(--ok)');loot(Math.round(need()*.3),100*c);afterWin('Monsterhorde',Math.round(rec*.1),.4)}})}
+  win(){endBreak();const c=S.core;S.res.holz+=200*c;S.res.erz+=150*c;addL(`Dorf gerettet! +${200*c} Holz · +${150*c} Eis-Erz`,'color:var(--ok)');loot(Math.round(needB()*.3),100*c);afterWin('Monsterhorde',Math.round(rec*.1),.4)}})}
 function runDungeon(i){const d=DUNG[i];if(S.rank<d.r||!S.inv[d.k])return;
  if(battle({title:d.n,mon:d.mon,col:d.el?'#b8f0ff':'#d8ecff',boss:d.el?1:0,hpMul:d.el?3:1,cap:d.el?.2:0,eMul:d.el?1.3:1,lines:['Ayo dreht den Schlüssel im Eis. Ein Gate öffnet sich nur für ihn.','In diesem Dungeon gibt es keine anderen Hunter.',...battleLines('den Instant Dungeon',d.mon).slice(1)],rec:d.el?Math.max(d.rec,Math.round(power()*.9)):d.rec,fat:d.el?12:5,
   win(){ev('dungeon');S.wins++;const k=d.el?Math.max(d.rec,power())/d.rec:1;loot(Math.round(d.xp*k),Math.round(d.g*k));afterWin(d.mon,Math.round(d.sp*(.8+Math.random()*.4)),.6)}}))S.inv[d.k]--}
@@ -1379,7 +1384,7 @@ function vHome(){const cc=cCost();
 
 function vAyo(){const r=RANKS[S.rank],nx=RANKS[S.rank+1];
  return `<h2>Status</h2><div class="card sysq"><div class="portrait">${S.lvl>=10&&S.aura==='show'?auraSvg().replace('class="aura"','class="aura on"'):''}${ayoSvg()}</div><div class="row"><div><h3 style="font-size:26px">Ayo</h3><p class="mut">Titel: „${S.title?TITLES[S.title].n:r.t}“</p></div><span class="rk">${r.n}</span></div>
- <p>Level <b>${S.lvl}</b> · Klasse <b>${jobName()}</b> · Kampfkraft <b style="color:var(--gold)">${fmt(power())}</b></p><div class="bar"><i style="width:${S.xp/need()*100}%"></i></div><p class="mut">${fmt(S.xp)} / ${fmt(need())} XP</p>
+ <p>Level <b>${S.lvl}</b> · Klasse <b>${jobName()}</b> · Kampfkraft <b style="color:var(--gold)">${fmt(power())}</b></p><div class="bar"><i style="width:${S.xp/needB()*100}%"></i></div><p class="mut">${fmt(S.xp)} / ${fmt(need())} XP</p>
  ${vitals()}<p class="mut">Schadensreduktion durch Rang: <b style="color:var(--ink)">${Math.round(rankDef()*100)}%</b></p></div>
  ${S.job?vJobUp():''}${S.job?'':`<div class="card" style="border-color:var(--gold)"><h3 style="color:var(--gold)">Versteckte Quest: Job-Wechsel</h3>${S.lvl>=15?`<p class="mut">Überlebe den Tempel aus schwarzem Eis (empfohlen ${520} KK, Siegchance ${Math.round(chance(520)*100)}%). Danach wählst du deine Klasse und kannst Schatten erwecken.</p><div class="btns"><button class="pri" data-a="jobq" data-fight="1">Quest annehmen</button></div>`:'<p class="mut">Wird ab Level 15 freigeschaltet.</p>'}</div>`}
  <div class="card"><div class="row"><h3>Werte</h3><span class="${S.sp?'done':'mut'}">${S.sp} Punkte frei</span></div>
@@ -1431,7 +1436,7 @@ function vForge(){const row=t=>{const id=S.eq[t];if(!id||!GEAR[id])return `<p cl
 function vSQ(){const q=S.sq;if(!q)return '';const pr=Math.min(q.m,sqProg());return `<div class="card" style="border:2px solid var(--gold);margin-top:14px"><h3 style="color:var(--gold)">[Plötzliche Quest]</h3><p>${q.t} <b>(${pr}/${q.m})</b></p><p class="mut">Noch <b id="sqt" style="color:var(--gold)"></b> · Belohnung: ${fmt(q.rw.gold)} Gold · ${ITEMS[q.rw.it].n} · halbes Level XP</p></div>`}
 function sqProg(){const q=S.sq;return q?(q.k==='tower'?S.tower-q.base:S.wins-q.base):0}
 function checkSQ(){const n=Date.now();if(!S.intro||S.lvl<5||F)return;
- if(S.sq){if(sqProg()>=S.sq.m){const r=S.sq.rw;S.res.gold+=Math.round((r.gold)*evMul('gold'));S.inv[r.it]=(S.inv[r.it]||0)+1;S.sq=null;S.sqNext=n+(15+Math.random()*15)*60e3;sys('Quest erfüllt!',`<p style="text-align:center">[Plötzliche Quest abgeschlossen]</p><p style="text-align:center"><b style="color:var(--gold)">+${fmt(r.gold)} Gold · ${ITEMS[r.it].n}</b></p>`,null,'lvl');gainXp(Math.round(need()*.5));render()}
+ if(S.sq){if(sqProg()>=S.sq.m){const r=S.sq.rw;S.res.gold+=Math.round((r.gold)*evMul('gold'));S.inv[r.it]=(S.inv[r.it]||0)+1;S.sq=null;S.sqNext=n+(15+Math.random()*15)*60e3;sys('Quest erfüllt!',`<p style="text-align:center">[Plötzliche Quest abgeschlossen]</p><p style="text-align:center"><b style="color:var(--gold)">+${fmt(r.gold)} Gold · ${ITEMS[r.it].n}</b></p>`,null,'lvl');gainXp(Math.round(needB()*.5));render()}
   else if(n>S.sq.until){S.sq=null;S.sqNext=n+(15+Math.random()*15)*60e3;S.fat=Math.min(100,S.fat+30);sys('Quest gescheitert',`<p style="text-align:center">Die Zeit ist abgelaufen. Das System ist enttäuscht.</p><p class="mut" style="text-align:center">+30 Müdigkeit</p>`,null,'lose');render()}}
  else if(n>=S.sqNext){const tw=S.tower<=97&&Math.random()<.4,m=tw?2:3+Math.floor(Math.random()*3),its=S.rank>=5?['gsig','skb','spb','kS']:S.rank>=2?['spb','skb','sig','kC']:['sig','spb','kE','el'];
   S.sq={k:tw?'tower':'wins',m,base:tw?S.tower:S.wins,until:n+(tw?15:12)*60e3,t:tw?`Besiege ${m} Etagen im Dämonenturm in ${15} Minuten.`:`Gewinne ${m} Kämpfe (Gates oder Dungeons) in 12 Minuten.`,rw:{gold:Math.round(1500*(1+S.rank*.8)),it:its[Math.floor(Math.random()*its.length)]}};
@@ -1581,7 +1586,7 @@ function act(a,x,y){switch(a){
  case'use':{if(!S.inv[x]||!USE.includes(x))return;
   if(x==='hp'||x==='hp2'){if(S.hp>=maxHp())return toast('HP sind schon voll');S.hp=Math.min(maxHp(),S.hp+maxHp()*(x==='hp'?.5:1))}else if(x==='mp')S.mp=maxMp();else if(x==='el')S.fat=0;
   else if(x==='spb')S.sp+=5;else if(x==='skb')S.skp++;else if(x==='manabox')S.res.mana+=300;else if(x==='resbox'){S.res.holz+=2000;S.res.erz+=1500}
-  S.inv[x]--;sfx(['xp','spb','skb'].includes(x)?'lvl':x.endsWith('box')?'coin':'drink');toast(ITEMS[x].n+' benutzt');if(x==='xp')gainXp(Math.round(need()*.5));render();break}
+  S.inv[x]--;sfx(['xp','spb','skb'].includes(x)?'lvl':x.endsWith('box')?'coin':'drink');toast(ITEMS[x].n+' benutzt');if(x==='xp')gainXp(Math.round(needB()*.5));render();break}
  case'ba':bAct(x);break;
  case'aura':if(S.lvl<10)return;S.aura=x==='show'?'show':'hide';sfx(x==='show'?'arise':'click');toast(x==='show'?'Aura gezeigt':'Aura verborgen');render();break;
  case'auto':S.set.auto=!S.set.auto;$('bauto')&&$('bauto').classList.toggle('pri',S.set.auto);toast(S.set.auto?'Auto-Kampf an':'Auto-Kampf aus');if(S.set.auto&&F&&!F.busy)autoAct();break;
@@ -1596,7 +1601,7 @@ function act(a,x,y){switch(a){
  case'claim':{const q=S.q;if(!q.tasks.every(t=>t.cur>=t.m))return;const w=q.rw;S.sp+=w.sp;S.skp+=w.skp;S.res.mana+=w.mana;S.res.gold+=Math.round((w.gold)*evMul('gold'));
   for(const k in w.it)S.inv[k]=(S.inv[k]||0)+w.it[k];S.day.done++;S.qn++;S.cnt.q++;
   sys(w.box?'Bonusbox geöffnet!':'Quest abgeschlossen',`<div style="text-align:center">${rwHtml(w)}</div><p class="mut" style="text-align:center;margin-top:8px">Dein Körper fühlt sich leichter an.</p>`,null,w.box?'lvl':'sys');
-  gainXp(Math.round(need()*w.xpf));S.q=genQuest(S.qn);checkTitles();sys('Neue Quest erhalten',`<p style="text-align:center"><b style="color:var(--acc)">[${S.q.title}]</b></p><p class="mut" style="text-align:center">${S.q.tasks.map(t=>t.n+' '+t.m).join(' · ')}</p><div style="text-align:center">${rwHtml(S.q.rw)}</div>`);break}
+  gainXp(Math.round(needB()*w.xpf));S.q=genQuest(S.qn);checkTitles();sys('Neue Quest erhalten',`<p style="text-align:center"><b style="color:var(--acc)">[${S.q.title}]</b></p><p class="mut" style="text-align:center">${S.q.tasks.map(t=>t.n+' '+t.m).join(' · ')}</p><div style="text-align:center">${rwHtml(S.q.rw)}</div>`);break}
  case'extract':extract();break;
  case'close':EX=null;nextM();break;
  case'accept':S.intro=true;startMusic();nextM();break;
@@ -2224,7 +2229,7 @@ async function raidGo21(){if(F||DZ||R21)return;if(!S.gld){toast('Du bist in kein
  const go=battle({title:`Gilden-Raid · ${r.mon}`,mon:r.mon,boss:1,col:'#ff6b3d',rec,fat:6,hpMul:7,cap:.12,noFlee:false,
   lines:[others.length?`Ayo kämpft zusammen mit ${others.map(p=>p.n).join(', ')}!`:'Ayo kämpft allein. Gildenmitglieder können jederzeit dazukommen.',`${r.mon} (Raid Lv ${+r.lvl}) brüllt!`],
   lose:'<b>Rückzug!</b> Dein Schaden zählt trotzdem für den Raid.',
-  win(){const g=Math.round(Math.max(8000,power()*15)),mn=Math.round(Math.max(3000,power()*6));S.res.mana+=mn;loot(Math.round(need()*.25),g);addL(`Gilden-Raid gewonnen! +${fmt(mn)} Mana`,'color:#ff9a6b');$('mf').innerHTML=`<button class="pri" data-a="close">Weiter</button>`},
+  win(){const g=Math.round(Math.max(8000,power()*15)),mn=Math.round(Math.max(3000,power()*6));S.res.mana+=mn;loot(Math.round(needB()*.25),g);addL(`Gilden-Raid gewonnen! +${fmt(mn)} Mana`,'color:#ff9a6b');$('mf').innerHTML=`<button class="pri" data-a="close">Weiter</button>`},
   onLose(){}});
  if(!go){dzRpc('gf_raid_leave',{p_name:S.name,p_pin:S.pin,p_id:r.id}).catch(()=>{});return}
  R21={id:r.id,seq:+r.seq||0,parts:{}};F.raid=r.id;F.eHp=Math.max(1,Math.round(F.eMax*r.hp));F._lh=F.eHp;btUpd();raidFig21(r);
@@ -2277,6 +2282,19 @@ let RSK21='';
 setInterval(()=>{if(document.hidden||!S||!S.gld||!dzOk()||R21)return;raidPoll21()},5000);
 setInterval(()=>{if(document.hidden||!S||S.gld||!dzOk()||F)return;gLoad21()},60000);
 setTimeout(()=>{try{gLoad21();raidPoll21()}catch(e){}},5000);
+
+/* ===== Update 22: Grosses Update – Neustart für alle ===== */
+function bigNote22(){if(document.getElementById('bn22'))return;const d=document.createElement('div');d.id='bn22';
+ d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:99999;padding:16px 18px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(14,28,52,.97),rgba(30,16,60,.97));border:2px solid #7fe6ff;box-shadow:0 0 28px rgba(127,230,255,.45);color:#eaf6ff;text-align:center;font-size:15px;line-height:1.45;transition:opacity .6s,transform .6s;opacity:0;transform:translateY(-20px)';
+ d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔥 Grosses Update!</div>
+ <div>Gatefrost hat ein grosses Update bekommen. Wegen ein paar Fehlern wurden <b>alle Spieler</b> auf <b>Level 1</b> und <b>Rang E</b> zurückgesetzt, auch Werte und Ressourcen.</div>
+ <div style="margin-top:6px">Leveln ist jetzt realistischer und fairer für alle.</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Spiel weiter so fleissig! 💪</div>
+ <div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';d.style.transform='';const b=document.getElementById('bn22b');if(b)b.style.width='0%'}));
+ try{sfx('alarm')}catch(e){}d.onclick=()=>{d.style.opacity='0';setTimeout(()=>d.remove(),600)};
+ setTimeout(()=>{d.style.opacity='0';d.style.transform='translateY(-20px)';setTimeout(()=>d.remove(),700)},10000)}
+setTimeout(()=>{try{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;S.resetId=RESET21;save();try{backup()}catch(e){}try{cloudSave(true)}catch(e){}try{sbSync(true)}catch(e){}render();bigNote22()}}catch(e){}},1500);
+setInterval(()=>{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;try{save();render()}catch(e){}bigNote22()}},4000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
