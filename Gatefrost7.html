@@ -646,9 +646,9 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
-const SKR25='skills-2026-12-20';let SKR25_NEW=false;
-function curRid22(){return SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21}
-const def=()=>({v:8,resetId:curRid22(),skReset:SKR25,mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+const SKR25='skills-2026-12-20';const RM26=[0,1,2,3,4,5,5,6,6,6,6,7,7,7,7,7];let SKR25_NEW=false;
+function curRid22(){const b=SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21;return SEAS22&&SEAS22.xr?b+'-x'+SEAS22.xr:b}
+const def=()=>({v:8,resetId:curRid22(),skReset:SKR25,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
@@ -671,13 +671,14 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
   {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
  if(o.intro&&o.skReset!==SKR25){let back=0;for(const k in (d.sk||{})){if(k!=='frost')back+=Math.max(0,(+d.sk[k]||1)-1)}back+=Math.max(0,(+((d.sk||{}).frost)||1)-1);
   d.sk={frost:1};if('ske' in d)d.ske={};d.skp=(+d.skp||0)+back;SKR25_NEW=back>=0}
- d.skReset=SKR25;d.resetId=curRid22();d.v=8;return d}
+ if(o.intro&&o.rv!==2)d.rank=RM26[Math.max(0,Math.min(15,(+o.rank)|0))];
+ d.rv=2;d.skReset=SKR25;d.resetId=curRid22();d.v=8;return d}
 let S;
 const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
 const spPer=l=>5+Math.floor(l/20);
 const needB=()=>Math.floor(25*S.lvl**1.25);
-const need=()=>Math.floor(25*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1));
+const need=()=>Math.floor(34*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1));
 const stage=z=>Math.min(3,Math.floor(z.lv/10));
 const shP=x=>Math.round(x.bp*(1+.12*(x.lv-1))*(x.cmd?1+.3*stage(x):1)*jobF('sh'));
 const cmdBonus=()=>S.sh.filter(z=>z.cmd).reduce((a,z)=>a+.02+.01*stage(z),0);
@@ -941,7 +942,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function shade(h,f){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))));return `rgb(${c})`}
 const BLADE={messer:{l:.75,c:'#c9a27a',g:''},dolch:{l:1,c:'#dff6ff',g:'#9fdcff'},kurz:{l:1.35,c:'#e6f7ff',g:'#7fe6ff'},wolf:{l:1.3,c:'#f3efe4',g:'#ffd9a8',cv:1},atem:{l:1.25,c:'#ffffff',g:'#bff4ff',str:1},urteil:{l:1.5,c:'#fff3c4',g:'#ffd166',str:1}};
 const ARM={none:{c1:'#1f3a58',c2:'#070d18',tr:'#5ce1ff'},jacke:{c1:'#6a4a32',c2:'#22140a',tr:'#e0b070'},weste:{c1:'#3b7fae',c2:'#0d2a40',fur:1,tr:'#bff4ff'},panzer:{c1:'#8d9aab',c2:'#252d38',pl:1,tr:'#dfe8f0'},mantel:{c1:'#26184a',c2:'#06030e',cape:1,gold:1,tr:'#ffd166'}};
-function ayoLook(){return{figur3:window.frost?.choice(),w:S.eq.w||'messer',a:S.eq.a||'none',job:S.job,face:S.rank>=5||(S.reb||0)>0||!!(S.look&&!S.look.hood),crown:S.rank>=10,reb:S.reb||0,look:S.look||null}}
+function ayoLook(){return{figur3:window.frost?.choice(),w:S.eq.w||'messer',a:S.eq.a||'none',job:S.job,face:S.rank>=5||(S.reb||0)>0||!!(S.look&&!S.look.hood),crown:S.rank>=6,reb:S.reb||0,look:S.look||null}}
 function ayoSvg(pal,lk){const u=++UID,L=pal?{w:pal.w||'dolch',a:'none',face:!!pal.face,hair:pal.hair,wk:pal.wk,skin:pal.skin}:(lk||ayoLook()),A=ARM[L.a]||ARM.none,B=BLADE[L.w]||BLADE.dolch;
  const WK=L.wk||'blade',orb=(pal&&pal.orb)||'#7fe6ff',
   staff=`<g transform="translate(92 84)"><rect x="-2" y="-56" width="4" height="84" rx="2" fill="#5a3d26"/><path d="M-6 -56 0 -70 6 -56 0 -50Z" fill="${orb}" style="filter:drop-shadow(0 0 7px ${orb})"/></g>`,
@@ -1175,7 +1176,7 @@ function btUpd(){if(!F||!$('acts'))return;
  $('acts').querySelectorAll('button').forEach(b=>{const id=b.dataset.sk;let d=F.busy;if(id){const k=SKM[id];d=d||S.mp<k.mp||F.cd[id]>0||(id==='tausch'&&!S.sh.length)}if(b.dataset.mp)d=d||S.mp<+b.dataset.mp;if(b.id==='bpot')d=d||!S.inv.hp||S.hp>=maxHp();if(b.dataset.lockf)d=true;b.disabled=d})}
 const bMul=()=>(1+2*(cmdBonus()+ab('chance')+tb('chance')))*(1-fatPen());
 function pDmg(m){const r=power()/F.rec;let d=F.eMax*.2*Math.pow(r,.8)*m*bMul()*(.85+Math.random()*.3);const c=Math.random()<Math.min(.35,.08+S.st.agi*.0015);if(c)d*=1.8;return [Math.max(1,Math.round(d)),c]}
-const rankDef=()=>Math.min(.45,S.rank*.03);
+const rankDef=()=>Math.min(.45,S.rank*.055);
 function eDmg(){const r=power()/F.rec;return Math.max(1,Math.round((1-rankDef())*maxHp()*.12*Math.pow(1/r,.9)*(.85+Math.random()*.3)*(F.boss?1.15:1)*(F.enr?1.3:1)*(F.charge?1.9:1)*(F.def?.4:1)*(1-F.fear)*F.eMul))}
 const SKX={og_sturm:[6,3,'cast'],og_phoenix:[5,3,'cast'],og_mond:[5.5,3,'cast'],og_donner:[6,3,'cast'],og_stern:[6.5,4,'cast'],og_blut:[5.5,3,'cast'],og_geist:[4.5,3,'cast'],og_drache:[6,3,'cast'],gnade:[8,3,'dash'],welt:[12,5,'cast'],absol:[1,6,'cast'],sysx:[5,5,'cast'],frost:[1.2,0,'dash'],klinge:[2,0,'dash'],riss:[2.3,0,'dash'],griff:[2.2,3,'cast'],tausch:[1.8,2,'dash'],domaene:[3.5,4,'cast']};
 function ghosts(dx){if($('arena')?.classList.contains('gf3'))return;const w=$('ayoW'),ar=$('arena');if(!w||!ar)return;const a=rel('ayoW');[.25,.5,.75].forEach((t,i)=>setTimeout(()=>{if(!$('arena'))return;const g=document.createElement('div');g.className='ghost';g.style.width=a.w+'px';g.style.left=(a.l+dx*t)+'px';g.innerHTML=w.querySelector('svg.sp').outerHTML;ar.appendChild(g);setTimeout(()=>g.remove(),360)},i*60))}
@@ -1277,7 +1278,8 @@ function loot(xp,gold,h,e){xp=Math.round(xp*(1+ab('xp')+tb('xp')));gold=Math.rou
  if(Math.random()<.25){S.inv.hp++;addL('Beute: Heiltrank','color:var(--gold)')}
  if(Math.random()<.08){const k=S.rank>=2?'kC':'kE';S.inv[k]++;addL('Beute: '+ITEMS[k].n,'color:var(--gold)')}
  shXp(Math.round(xp*.25));hXp(Math.round(xp*.25));gainXp(xp)}
-const gRec=g=>g.el?Math.max(g.rec,Math.round(power()*.9)):g.rec;
+const gRec=g=>g.el?Math.max(g.rec,Math.round(power()*.9)):Math.max(g.rec,Math.round(power()*.55));
+const dRec=d=>d.el?Math.max(d.rec,Math.round(power()*.9)):Math.max(d.rec,Math.round(power()*.65));
 const GOLD=[30,90,250,600,1800,2800,4200,6500,11000];
 function runGate(i,force){const g=GATES[i];colNeed22('mana',g.cost);if(S.rank<g.rank||S.res.mana<g.cost)return;
  if(!force&&S.lvl>=10&&Math.random()<.03){sfx('alarm');return sys('DOPPEL-DUNGEON!',`<p>Hinter dem Boss-Raum von ${g.c.replace('Gate','Gate')} öffnet sich eine zweite, versteckte Tür.</p><p>Uralte Statuen säumen einen Tempel. Das System warnt: <b style="color:var(--red)">Gefahrenstufe Rang S.</b> Gefährlicher als jedes rote Gate.</p><p class="mut">Wenn du eintrittst, gibt es kein Entkommen. Belohnung: riesige XP, Gold, 2 Goldene Siegel, ein S-Schlüssel und vielleicht ein mächtiger Kommandant.</p>`,[['Eintreten','dblgo:'+i],['Umkehren','close']],'alarm')}
@@ -1348,8 +1350,8 @@ function runBreak(){if(!S.brk.until)return;const rec=S.brk.rec;
   lose:'<b>Die Verteidigung bricht ein!</b> Ruh dich kurz aus und versuch es erneut, solange die Zeit läuft.',
   win(){endBreak();const c=S.core;S.res.holz+=200*c;S.res.erz+=150*c;addL(`Dorf gerettet! +${200*c} Holz · +${150*c} Eis-Erz`,'color:var(--ok)');loot(Math.round(needB()*.3),100*c);afterWin('Monsterhorde',Math.round(rec*.1),.4)}})}
 function runDungeon(i){const d=DUNG[i];if(S.rank<d.r||!S.inv[d.k])return;
- if(battle({title:d.n,mon:d.mon,col:d.el?'#b8f0ff':'#d8ecff',boss:d.el?1:0,hpMul:d.el?3:1,cap:d.el?.2:0,eMul:d.el?1.3:1,lines:['Ayo dreht den Schlüssel im Eis. Ein Gate öffnet sich nur für ihn.','In diesem Dungeon gibt es keine anderen Hunter.',...battleLines('den Instant Dungeon',d.mon).slice(1)],rec:d.el?Math.max(d.rec,Math.round(power()*.9)):d.rec,fat:d.el?12:5,
-  win(){ev('dungeon');S.wins++;const k=d.el?Math.max(d.rec,power())/d.rec:1;loot(Math.round(d.xp*k),Math.round(d.g*k));afterWin(d.mon,Math.round(d.sp*(.8+Math.random()*.4)),.6)}}))S.inv[d.k]--}
+ if(battle({title:d.n,mon:d.mon,col:d.el?'#b8f0ff':'#d8ecff',boss:d.el?1:0,hpMul:d.el?3:1,cap:d.el?.2:0,eMul:d.el?1.3:1,lines:['Ayo dreht den Schlüssel im Eis. Ein Gate öffnet sich nur für ihn.','In diesem Dungeon gibt es keine anderen Hunter.',...battleLines('den Instant Dungeon',d.mon).slice(1)],rec:dRec(d),fat:d.el?12:5,
+  win(){ev('dungeon');S.wins++;const k=d.el?Math.max(d.rec,power())/d.rec:Math.sqrt(dRec(d)/d.rec);loot(Math.round(d.xp*k),Math.round(d.g*k));afterWin(d.mon,Math.round(d.sp*(.8+Math.random()*.4)),.6)}}))S.inv[d.k]--}
 function runExam(){const r=RANKS[S.rank+1];if(!r||S.lvl<r.lv)return;const [b,rec]=r.boss;
  battle({title:'Rangprüfung: '+r.n,mon:b,boss:1,col:'#ffd166',lines:['Die Hunter-Vereinigung schickt Ayo in ein versiegeltes Gate.',`${b} erwacht aus dem Eis.`,'Der Boden bebt…',...battleLines('die Arena',b).slice(3)],rec,fat:15,
   lose:'<b>Prüfung gescheitert.</b> Trainiere weiter und versuch es erneut.',
@@ -1531,7 +1533,7 @@ function vAura(){if(S.lvl<10)return `<div class="card"><h3>Aura-Kontrolle</h3><p
  <p class="mut">${sh?'Gegner spüren deine wahre Stärke: Schwächere Gegner zittern und greifen schwächer an, viel schwächere fliehen sofort in Panik.':'Du wirkst wie ein schwacher Hunter: Gegner unterschätzen dich, dein erster Angriff wird ein doppelter kritischer Überraschungsangriff.'}</p><p>Aura-Druck (passiv, ab Rang S): <b style="color:var(--acc)">${auraPress()?Math.round(auraPress()*100)+'% der Gegner-HP pro Runde':'noch gesperrt'}</b>${auraPress()?` <span class="mut">(gezeigt doppelt so stark, Bosse halb)</span>`:''}</p>
  <div class="btns"><button class="${sh?'pri':''}" data-a="aura:show">Aura zeigen</button><button class="${sh?'':'pri'}" data-a="aura:hide">Aura verbergen</button></div></div>`}
 function vGates(){return `<h2>Gates</h2>${vEvent()}${S.protLeft>0?`<div class="card" style="border-color:var(--ok)"><b class="done">Anfängerschutz aktiv</b><p class="mut">In deinen nächsten ${S.protLeft} Kämpfen kannst du nicht sterben. Das System rettet dich mit 35% HP.</p></div>`:''}${vAura()}${S.inv.kDD?`<div class="card" style="border-color:#ffd166"><h3 style="color:#ffd166">Tempelschlüssel</h3><p class="mut">Öffnet den Doppel-Dungeon (Rang S, 2 Phasen, kein Entkommen). Der Schlüssel verschwindet nach dem Benutzen.${S.ddGift?'':' Beim ersten Sieg wartet eine legendäre System-Belohnung.'}</p><div class="btns"><button class="pri" data-a="dblgo:key" data-fight="1" style="background:#ffd166;border-color:#ffd166">Tempel betreten</button></div></div>`:''}<div class="card">${vitals()}<div class="btns"><button data-a="use:hp" ${S.inv.hp?'':'disabled'}>Heiltrank (${S.inv.hp})</button><button data-a="use:el" ${S.inv.el?'':'disabled'}>Erholungstrank (${S.inv.el})</button></div><p class="mut">Ab 50 Müdigkeit sinkt deine Siegchance. HP und Müdigkeit erholen sich mit der Zeit.</p></div>
- <h3 style="margin-top:16px">Instant Dungeons</h3><p class="mut">Nur du kannst hinein. Kostet einen Schlüssel, gibt viel XP und Gold.</p>`+DUNG.map((d,i)=>{const lock=S.rank<d.r;return `<div class="card gate" style="border-left-color:#e8f4ff">${lock?'':`<div class="pv">${foeSvg(sprKind(d.mon),'#d8ecff')}</div>`}<div class="row"><h3>${d.n}</h3><span class="mut">Schlüssel: ${S.inv[d.k]}</span></div><p class="mut">${d.mon} · Empfohlen ${fmt(d.rec)} KK${lock?' · ab Rang '+RANKS[d.r].n:` · Siegchance <b style="color:var(--ink)">${Math.round(chance(d.rec)*100)}%</b>`}</p><p class="mut">Beute: ${fmt(d.xp)} XP · ${fmt(d.g)} Gold</p><div class="btns"><button class="pri" data-a="dun:${i}" data-fight="1" data-lock="${lock||!S.inv[d.k]?1:0}">${lock?'Gesperrt':S.inv[d.k]?'Betreten':'Kein Schlüssel'}</button></div></div>`}).join('')+
+ <h3 style="margin-top:16px">Instant Dungeons</h3><p class="mut">Nur du kannst hinein. Kostet einen Schlüssel, gibt viel XP und Gold.</p>`+DUNG.map((d,i)=>{const lock=S.rank<d.r;return `<div class="card gate" style="border-left-color:#e8f4ff">${lock?'':`<div class="pv">${foeSvg(sprKind(d.mon),'#d8ecff')}</div>`}<div class="row"><h3>${d.n}</h3><span class="mut">Schlüssel: ${S.inv[d.k]}</span></div><p class="mut">${d.mon} · Empfohlen ${fmt(dRec(d))} KK${lock?' · ab Rang '+RANKS[d.r].n:` · Siegchance <b style="color:var(--ink)">${Math.round(chance(dRec(d))*100)}%</b>`}</p><p class="mut">Beute: ${fmt(d.xp)} XP · ${fmt(d.g)} Gold</p><div class="btns"><button class="pri" data-a="dun:${i}" data-fight="1" data-lock="${lock||!S.inv[d.k]?1:0}">${lock?'Gesperrt':S.inv[d.k]?'Betreten':'Kein Schlüssel'}</button></div></div>`}).join('')+
  vTower()+`<h3 style="margin-top:16px">Gates</h3><p class="mut">Selten (3%, ab Level 10) verbirgt sich hinter einem Gate ein Doppel-Dungeon auf Rang S. Jedes Gate kostet Mana. Kämpfe sind rundenbasiert: Angreifen, Skills, Abwehr, Tränke. Mit „Auto“ kämpft Ayo selbst.</p>`+GATES.map((g,i)=>{const lock=S.rank<g.rank;
  return `<div class="card gate" style="border-left-color:${g.col}">${lock?'':`<div class="pv">${foeSvg(sprKind(g.mon),g.col)}</div>`}<div class="row"><h3 style="color:${g.col}">${g.c}</h3><span class="mut">ab Rang ${RANKS[g.rank].n}</span></div>
  <p class="mut">Monster: ${g.mon} · Empfohlen ${fmt(gRec(g))} KK${lock?'':` · Siegchance ca. <b style="color:var(--ink)">${Math.round(chance(gRec(g))*100)}%</b>`}</p>${g.el?`<p style="color:var(--red);font-size:14px">Elite-Gate: Gegner wachsen mit deiner Stärke, haben 3× HP und fallen nicht mit einem Schlag · +${Math.round((g.dmg-1)*100)}% Gegnerschaden${g.storm?` · Eissturm: -${g.storm*100}% HP pro Runde`:''}</p>`:''}<p class="mut">Beute: ${fmt(Math.round(g.xp*gRec(g)/g.rec))} XP · ${fmt(Math.round(GOLD[i]*gRec(g)/g.rec))} Gold · ${fmt(g.h)} Holz · ${fmt(g.e)} Eis-Erz</p>
@@ -1952,7 +1954,7 @@ function blade8(A,x0,u){const B=A.bl,px=x0+B.px,py=B.py,R=Math.hypot(B.w,B.h)*1.
  return `<defs><linearGradient id="tg${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff4ff" stop-opacity="0"/><stop offset=".6" stop-color="#7fe6ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
  <path class="a-trail" d="${arc(-2.2,1.2)}" stroke="url(#tg${u})" stroke-width="26" stroke-linecap="round" fill="none" pathLength="400" stroke-dasharray="400" style="filter:drop-shadow(0 0 10px #5cd6ff)"/>
  <g class="a-blade" style="transform-origin:${px}px ${py}px"><image href="${B.src}" x="${x0+B.x}" y="${B.y}" width="${B.w}" height="${B.h}" style="filter:drop-shadow(0 0 6px #5cd6ff)"/></g>`}
-function heroArt8(lk){const u=++UID,WA=30,L=lookOf8(lk),A=ART[L&&L.sex==='f'?'f':'m'],VW=503,VH=A.h,x0=(VW-A.w)/2,crown=lk?lk.crown:(S&&S.rank>=10);
+function heroArt8(lk){const u=++UID,WA=30,L=lookOf8(lk),A=ART[L&&L.sex==='f'?'f':'m'],VW=503,VH=A.h,x0=(VW-A.w)/2,crown=lk?lk.crown:(S&&S.rank>=6);
  const hx=x0+A.w*A.head[0],hy=A.h*A.head[1];
  return `<svg class="sp ay art" viewBox="0 0 ${VW} ${VH}" aria-hidden="true"><ellipse cx="${VW/2}" cy="${VH-8}" rx="${A.w*.36}" ry="14" fill="#000" opacity=".4" stroke="none"/><defs>${wind8(VW,VH,u,.46,WA)}</defs><g class="a-body" style="transform-origin:${VW/2}px ${VH}px"><image href="${A.nb}" x="${x0}" y="0" width="${A.w}" height="${A.h}" mask="url(#mR${u})"/><image href="${A.nb}" x="${x0}" y="0" width="${A.w}" height="${A.h}" mask="url(#mL${u})" filter="url(#wd${u})"/>${blade8(A,x0,u)}${crown?`<path class="a-crown" d="M${hx-34} ${hy+8} ${hx-24} ${hy-22} ${hx-10} ${hy-2} ${hx} ${hy-30} ${hx+10} ${hy-2} ${hx+24} ${hy-22} ${hx+34} ${hy+8}Z" fill="#ffd166" stroke="#7a5a10" stroke-width="3" style="filter:drop-shadow(0 0 10px #ffd166)"/>`:''}</g></svg>`}
 function hueOf8(c){const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c||'');if(!m)return null;const [r,g,b]=[1,2,3].map(i=>parseInt(m[i],16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return null;
@@ -2301,8 +2303,9 @@ setTimeout(()=>{try{gLoad21();raidPoll21()}catch(e){}},5000);
 /* ===== Update 22: Grosses Update – Neustart für alle ===== */
 function bigNote22(){if(document.getElementById('bn22'))return;const d=document.createElement('div');d.id='bn22';
  d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:99999;padding:16px 18px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(14,28,52,.97),rgba(30,16,60,.97));border:2px solid #7fe6ff;box-shadow:0 0 28px rgba(127,230,255,.45);color:#eaf6ff;text-align:center;font-size:15px;line-height:1.45;transition:opacity .6s,transform .6s;opacity:0;transform:translateY(-20px)';
- const sea=SEAS22&&SEAS22.rid&&curRid22()!==RESET21;
- if(sea)d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">❄️ Neue Saison: ${escH(SEAS22.name||'')}</div><div>Alle Spieler starten neu bei <b>Level 1</b> und <b>Rang E</b>. Wer wird diesmal die Nummer 1?</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Viel Glück und spiel fleissig! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
+ const sea=!!(SEAS22&&SEAS22.rid&&!(SEAS22.xr&&Date.parse(SEAS22.xrat)>Date.parse(SEAS22.starts)));
+ if(!sea&&SEAS22&&SEAS22.xr)d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔄 Neustart!</div><div>Gatefrost wurde neu gestartet. <b>Alle Spieler</b> beginnen wieder bei <b>Level 1</b> und <b>Rang E</b>. Alle haben die gleiche Chance.</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Zeig, was du kannst! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
+ else if(sea)d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">❄️ Neue Saison: ${escH(SEAS22.name||'')}</div><div>Alle Spieler starten neu bei <b>Level 1</b> und <b>Rang E</b>. Wer wird diesmal die Nummer 1?</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Viel Glück und spiel fleissig! 💪</div><div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:10px;overflow:hidden"><i id="bn22b" style="display:block;height:100%;width:100%;background:#7fe6ff;transition:width 10s linear"></i></div>`;
  else d.innerHTML=`<div style="font-size:11px;letter-spacing:3px;color:#7fe6ff;font-weight:800">SYSTEM</div><div style="font-size:20px;font-weight:900;color:#ffd166;margin:4px 0 6px">🔥 Grosses Update!</div>
  <div>Gatefrost hat ein grosses Update bekommen. Wegen ein paar Fehlern wurden <b>alle Spieler</b> auf <b>Level 1</b> und <b>Rang E</b> zurückgesetzt, auch Werte und Ressourcen.</div>
  <div style="margin-top:6px">Leveln ist jetzt realistischer und fairer für alle.</div><div style="margin-top:8px;font-weight:800;color:#6ef0b0">Spiel weiter so fleissig! 💪</div>
@@ -2403,10 +2406,74 @@ function vPush24(){if(!pushOk24()&&!(isIOS24()&&!isApp24()))return '';
  if(a==='omail'&&OWN){const to=($('mto')&&$('mto').value.trim())||'',ti=($('mti')&&$('mti').value.trim())||'',bo=($('mbo')&&$('mbo').value.trim())||'';
   const r=o_act(a,x,y);if(ti)dzRpc('gf_push_owner',{p_secret:OWN,p_to:to||null,p_title:ti,p_body:bo}).then(v=>{if(v==='ok')pingPush24()}).catch(()=>{});return r}
  return o_act(a,x,y)}}
-setTimeout(seasonLoad24,3000);setInterval(()=>{if(!document.hidden)seasonLoad24()},5*60e3);
+setTimeout(seasonLoad24,3000);setInterval(()=>{if(!document.hidden)seasonLoad24()},60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonLoad24()});
 
 /* ===== Update 25: Alle Skills zurückgesetzt ===== */
 setTimeout(()=>{try{if(SKR25_NEW&&S&&S.intro){SKR25_NEW=false;try{SK.forEach(k=>{if(!S.sk[k.id]&&!k.og&&!k.gift&&(k.rb?(S.reb||0)>=k.rb:S.lvl>=k.lv))S.sk[k.id]=1})}catch(e){}save();render();if(!document.getElementById('bn22'))sys('Skills zurückgesetzt','<p style="text-align:center">Alle Skills wurden für alle Spieler zurückgesetzt.</p><p style="text-align:center">Deine ausgegebenen <b style="color:var(--gold)">Skillpunkte bekommst du zurück</b>. Verteile sie neu im Tab „Skills“.</p>',null,'lvl')}}catch(e){}},2500);
+
+/* ===== Update 26: Neue Ränge E bis SS + legendärer Rang SSS ===== */
+RANKS.splice(0,RANKS.length,
+ {n:'E',lv:1,t:'Ayo der Erfrorene'},
+ {n:'D',lv:10,t:'Wolfsjäger',boss:['Eiswolf-Alpha',260]},
+ {n:'C',lv:25,t:'Golembrecher',boss:['Frostgolem',750]},
+ {n:'B',lv:45,t:'Hexentöter',boss:['Eishexe Ylva',1600]},
+ {n:'A',lv:70,t:'Schwarzer Ritter',boss:['Ritter des Schwarzen Throns',3400]},
+ {n:'S',lv:100,t:'Drachenbezwinger',boss:['Gletscherdrache',6500]},
+ {n:'SS',lv:150,t:'Drachenherz',boss:['Kristalldrache Aurex',13000]},
+ {n:'SSS',lv:250,t:'Legende von Gatefrost',boss:['Der Weltenmonarch',90000],sss:1});
+const SSSREQ={lv:250,tower:80};
+REBREQ.rank=6;
+GATES.forEach(g=>{g.rank=RM26[g.rank]??g.rank});
+DUNG.forEach(d=>{d.r=RM26[d.r]??d.r});
+Object.values(ITEMS).forEach(o=>{if(typeof o.r==='number')o.r=RM26[o.r]??o.r});
+Object.values(GEAR).forEach(o=>{if(typeof o.r==='number')o.r=RM26[o.r]??o.r});
+STORY.forEach(c=>{if(c.req&&typeof c.req.rank==='number')c.req.rank=RM26[c.req.rank]??c.req.rank});
+const sssTry26=()=>S.sssDay===gDay();
+{const o_ex=runExam;runExam=function(){const r=RANKS[S.rank+1];if(!r||!r.sss)return o_ex.apply(this,arguments);
+ if(S.lvl<SSSREQ.lv){toast('Noch Level '+SSSREQ.lv+' nötig');return}if((S.tower||1)<=SSSREQ.tower){toast('Erst Etage '+SSSREQ.tower+' im Dämonenturm schaffen');return}if(sssTry26()){toast('Nur 1 Versuch pro Tag. Morgen wieder!');return}
+ const [b,rec]=r.boss;
+ const go=battle({title:'⚜️ Legendäre Prüfung: SSS',mon:b,boss:1,col:'#ffd166',theme:'story',noFlee:true,cap:.08,hpMul:2,eMul:1.6,storm:.03,rec,fat:30,
+  p2:{mon:'Der Weltenmonarch (Erwacht)',rec:Math.round(rec*1.4),col:'#ff3b4e'},
+  lines:['Das System schweigt. Dann öffnet sich ein goldenes Fenster:','[Legendäre Prüfung: Nur die Stärksten überleben.]','Der Weltenmonarch steigt von seinem Thron aus Eis herab.','„Viele kamen hierher. Keiner ging als Legende.“'],
+  lose:'<b>Die Legende muss warten.</b> Der Weltenmonarch war zu stark. Morgen darfst du es erneut versuchen.',
+  win(){S.rank=7;addL(`<b style="color:var(--gold)">LEGENDÄRER RANG SSS!</b><br>Titel erhalten: <b>„${r.t}“</b>`);S.res.mana+=5000;loot(rec*3,rec*5);sssAnnounce26();$('mf').innerHTML=`<button class="pri" data-a="close">Weiter</button>`}});
+ if(go){S.sssDay=gDay();save()}}}
+{const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{const r=RANKS[S.rank+1],b=document.querySelector('#view [data-a="exam"]');
+ if(r&&r.sss&&b){const ok1=S.lvl>=SSSREQ.lv,ok2=(S.tower||1)>SSSREQ.tower,ok3=!sssTry26();
+  if(!(ok1&&ok2&&ok3)){b.disabled=true;b.dataset.lock='1';b.textContent=!ok1?'Noch Level '+SSSREQ.lv+' nötig':!ok2?'Erst Turm-Etage '+SSSREQ.tower:'Morgen wieder versuchen'}else b.textContent='⚜️ Legendäre Prüfung starten';
+  b.closest('.card')&&b.closest('.card').insertAdjacentHTML('beforeend',`<div style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid #ffd166;background:rgba(255,209,102,.07)"><b style="color:#ffd166">⚜️ Rang SSS ist legendär</b><p class="mut" style="margin:4px 0 0">${ok1?'✅':'❌'} Level ${SSSREQ.lv} · ${ok2?'✅':'❌'} Dämonenturm Etage ${SSSREQ.tower} · ${ok3?'✅':'❌'} 1 Versuch pro Tag<br>Boss mit 2 Phasen, keine Flucht. Wer es schafft, wird allen Spielern verkündet.</p></div>`)}}catch(e){}return x}}
+
+/* --- Verkündung an alle --- */
+let SSSL26=null;
+async function sssAnnounce26(){if(S.sssAnn||!dzOk())return;try{try{await sbSync(true)}catch(e){}const r=await dzRpc('gf_sss_reach',{p_name:S.name,p_pin:S.pin});if(r&&r.pos){S.sssAnn=true;save();pingPush24();sssLoad26()}}catch(e){setTimeout(sssAnnounce26,60000)}}
+function sssBanner26(n,pos,me){const d=document.createElement('div');d.className='sss26';
+ d.style.cssText='position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:rgba(5,6,12,.82);opacity:0;transition:opacity .6s;padding:18px';
+ const line=pos<=1?`${me?'Du bist':escH(n)+' ist'} der <b>erste SSS-Hunter</b> in der Geschichte von Gatefrost!`:`${me?'Du gehörst':escH(n)+' gehört'} jetzt zu den <b>${pos} stärksten Spielern</b> auf Gatefrost!`;
+ d.innerHTML=`<div style="max-width:420px;width:100%;text-align:center;padding:26px 18px;border-radius:20px;border:2px solid #ffd166;background:radial-gradient(circle at 50% 0%,rgba(255,209,102,.25),rgba(20,14,40,.96) 60%);box-shadow:0 0 40px rgba(255,209,102,.5);color:#fff7e0">
+ <div style="font-size:11px;letter-spacing:4px;color:#ffd166;font-weight:800">SYSTEM · WELTWEITE MELDUNG</div>
+ <div style="font-size:54px;font-weight:900;margin:8px 0;background:linear-gradient(180deg,#fff3b0,#ffb84d);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(255,209,102,.5)">SSS</div>
+ <div style="font-size:20px;font-weight:900">👑 ${me?'Du hast':escH(n)+' hat'} den legendären Rang SSS erreicht!</div>
+ <p style="margin:10px 0 0;font-size:15px;line-height:1.5">${line}</p>
+ <div style="height:4px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:16px;overflow:hidden"><i class="b" style="display:block;height:100%;width:100%;background:#ffd166;transition:width 10s linear"></i></div></div>`;
+ document.body.appendChild(d);try{sfx('arise')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1';const b=d.querySelector('.b');if(b)b.style.width='0%'}));
+ const close=()=>{d.style.opacity='0';setTimeout(()=>d.remove(),700)};d.onclick=close;setTimeout(close,10000)}
+async function sssLoad26(){try{const L=(await dzRpc('gf_sss_list',{}))||[];SSSL26=L;let seen=null;try{seen=JSON.parse(localStorage.getItem('gfSssSeen')||'null')}catch(e){}
+ if(!Array.isArray(seen)){seen=L.filter(x=>Date.now()-Date.parse(x.at)>864e5).map(x=>dzLow(x.name))}
+ const nw=L.filter(x=>!seen.includes(dzLow(x.name)));nw.forEach(x=>seen.push(dzLow(x.name)));localStorage.setItem('gfSssSeen',JSON.stringify(seen));
+ nw.forEach((x,i)=>setTimeout(()=>sssBanner26(x.name,+x.pos,dzLow(x.name)===dzLow(S.name)),i*11000))}catch(e){}}
+setTimeout(sssLoad26,6000);setInterval(()=>{if(!document.hidden)sssLoad26()},120000);
+setInterval(()=>{try{if(S&&S.intro&&S.rank>=7&&!S.sssAnn)sssAnnounce26()}catch(e){}},30000);
+/* SSS-Spieler in Ranglisten golden markieren */
+{const o_rl=vRkList;vRkList=function(){let h=o_rl.apply(this,arguments);try{(SSSL26||[]).forEach(x=>{h=h.split('<b>'+escH(x.name)+'</b>').join('<b style="color:#ffd166">'+escH(x.name)+' 👑</b>')})}catch(e){}return h}}
+
+/* ===== Update 27: Owner kann alle Spieler sofort zurücksetzen ===== */
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:var(--red)"><h3 style="color:var(--red)">🔄 Alle sofort zurücksetzen</h3><p class="mut">Alle Spieler (auch du) starten neu bei Level 1 und Rang E. Werte, Ressourcen, Schatten, Hunter, Ausrüstung, Klasse, Titel und Skills gehen zurück. Ranglisten und deine Spielerliste werden <b>sofort</b> zurückgesetzt. Wer gerade spielt, wird innerhalb von 1 Minute zurückgesetzt, alle anderen beim nächsten Öffnen.</p><div class="btns"><button data-a="oreset27" style="background:var(--red);border-color:var(--red);color:#fff">Jetzt alle zurücksetzen</button></div></div>`)}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='oreset27'){if(!confirm('Wirklich ALLE Spieler auf Level 1 zurücksetzen?'))return;if(!confirm('Sicher? Das kann man nicht rückgängig machen.'))return;
+  dzRpc('gf_owner_reset',{p_secret:OWN}).then(r=>{if(r==='ok'){toast('Alle Spieler werden zurückgesetzt');pingPush24();seasonLoad24();OPL=null;ownOpen()}else toast(r==='owner'?'Owner-Passwort stimmt nicht':'Fehlgeschlagen: '+r)}).catch(e=>toast(/PGRST202|404/.test(String(e))?'rang.sql fehlt noch in Supabase':'Keine Verbindung'));return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
