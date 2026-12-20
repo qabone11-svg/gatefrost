@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=76;
+const GF_VER=77;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3461,7 +3461,7 @@ function lk3d59(L){if(!L||typeof L!=='object')L={sex:'m',art:'art'};const hx=v=>
  const f=L.sex==='f',o={t:f?6:0,r:L.race||'mensch',hg:+L.hgt||1,wd:+L.wid||1};if(L.art!=='vec'){Object.assign(o,{c:0xe8eef6,h:0x15171d,l:0x5cc8ff,y:0x5cc8ff});const u=hx(L.skin);if(u!=null&&!isNaN(u))o.u=u;return o}
  Object.assign(o,{c:hx(L.hair),l:hx(L.scarf),h:hx(L.coat),u:hx(L.skin),y:hx(L.eye)});for(const k of ['c','l','h','u','y'])if(o[k]==null||isNaN(o[k]))delete o[k];return o}
 function myLk59(){try{const lk=ayoLook();return lk3d59(lk&&lk.look)}catch(e){return lk3d59(S.look)}}
-(function(){const hook=()=>{const fr=window.frost;if(!fr||fr.__lk59)return!!fr;fr.__lk59=1;const ob=fr.begin;fr.begin=function(a,t){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?lk3d59(fl.look):null}}catch(e){}window.GF_LKQ=[myLk59(),foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
+(function(){const hook=()=>{const fr=window.frost;if(!fr||fr.__lk59)return!!fr;fr.__lk59=1;const ob=fr.begin;fr.begin=function(a,t){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?lk3d59(fl.look):null}}catch(e){}if(!foe&&window.GW65F)foe=window.GW65F;window.GF_LKQ=[myLk59(),foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
 
 /* ===== Update 60: Owner-Skill Blitz-Tanz (ersetzt Aura-Druck) ===== */
 (function(){const st=document.createElement('style');st.textContent=`.bz60btn{background:linear-gradient(90deg,#fff3a0,#ffd23d 45%,#ff9a1f)!important;color:#1a1200!important;font-weight:900!important;border-color:#ffe14d!important;box-shadow:0 0 18px #ffd23d,inset 0 0 10px rgba(255,255,255,.5)!important}`;document.head.appendChild(st)})();
@@ -3550,8 +3550,8 @@ async function gvLoad64(){if(!S||!S.gld||!dzOk())return;try{const s=await dzRpc(
   const was=GV64.st;GV64.st=s;gvNotify64(was,s);if(S.tab==='hunter'&&S.hsub==='gilde'&&!F&&!DZ){const el=$('gv64');if(el)el.outerHTML=vGv64();else render()}}catch(e){}}
 async function gvList64(){try{GV64.list=(await dzRpc('gf_gvg_list',{p_name:S.name,p_pin:S.pin}))||[]}catch(e){GV64.list=[]}const el=$('gv64');if(el)el.outerHTML=vGv64()}
 function gvNotify64(was,s){if(!s||!s.id)return;const k=s.id+':'+s.status;if(GV64.seen[k])return;GV64.seen[k]=1;const m=gvMine64(s);
- if(s.status==='invited'&&s.me===s.gb&&s.lead&&(!was||was.id!==s.id))sys('⚔️ GILDENKAMPF',`<p style="text-align:center">Die Gilde <b style="color:var(--gold)">${escH(s.na)} [${escH(s.ta)}]</b> fordert eure Gilde heraus!</p><p class="mut" style="text-align:center">15 Minuten: Jeder Sieg eurer Mitglieder bringt 100 Punkte. Wer am Ende mehr hat, gewinnt.</p>`,[['Annehmen','gv64a:'+s.id+':1'],['Ablehnen','gv64a:'+s.id+':0']],'alarm');
- else if(s.status==='active'&&was&&was.id===s.id&&was.status==='invited')sys('⚔️ GILDENKAMPF GESTARTET',`<p style="text-align:center"><b>${escH(m.mn)}</b> gegen <b style="color:var(--red)">${escH(m.on)}</b></p><p class="mut" style="text-align:center">15 Minuten lang. Geh in die Gilde und tippe „Angreifen“. Jeder Sieg = 100 Punkte!</p>`,null,'alarm');
+ if(s.status==='invited'&&s.me===s.gb&&s.lead&&(!was||was.id!==s.id))sys('⚔️ GILDENKAMPF',`<p style="text-align:center">Die Gilde <b style="color:var(--gold)">${escH(s.na)} [${escH(s.ta)}]</b> fordert eure Gilde heraus!</p><p class="mut" style="text-align:center">Live wie in der Arena: Eure Mitglieder kämpfen 10 Minuten gegen ihre Mitglieder. Welches Team am Ende mehr HP übrig hat oder alle Gegner besiegt, gewinnt.</p>`,[['Annehmen','gv64a:'+s.id+':1'],['Ablehnen','gv64a:'+s.id+':0']],'alarm');
+ else if(s.status==='active'&&was&&was.id===s.id&&was.status==='invited')sys('⚔️ GILDENKAMPF GESTARTET',`<p style="text-align:center"><b>${escH(m.mn)}</b> gegen <b style="color:var(--red)">${escH(m.on)}</b></p><p class="mut" style="text-align:center">10 Minuten live. Geh in die Gilde und tippe „Live beitreten“!</p>`,null,'alarm');
  else if(s.status==='done'&&!GVGOT64.includes(s.id)){GVGOT64.push(s.id);try{localStorage.setItem('gfGvgGot',JSON.stringify(GVGOT64.slice(-50)))}catch(e){}
   const win=s.winner&&s.winner===s.me,draw=!s.winner,g=win?Math.round(Math.max(30000,power()*25)):draw?Math.round(Math.max(10000,power()*8)):Math.round(Math.max(5000,power()*4)),mn=win?Math.round(Math.max(8000,power()*6)):0;
   S.res.gold+=g;S.res.mana+=mn;if(win)S.inv.gsig=(S.inv.gsig||0)+1;save();
@@ -3582,6 +3582,71 @@ function gvFight64(){const s=GV64.st;if(!s||s.status!=='active'||F||DZ)return;co
  return o_act(a,x,y)}}
 setTimeout(gvLoad64,6000);setInterval(()=>{if(document.hidden||!S||!S.gld)return;GV64.t++;const s=GV64.st,hot=s&&(s.status==='active'||s.status==='invited');const onTab=S.tab==='hunter'&&S.hsub==='gilde';if(hot&&onTab||GV64.t%(hot?2:6)===0)gvLoad64()},5000);
 setInterval(()=>{const s=GV64.st;if(!s||s.status!=='active'||F||DZ||!(S.tab==='hunter'&&S.hsub==='gilde'))return;const el=$('gv64');if(el)el.outerHTML=vGv64()},1000);
+
+/* ===== Update 65: Gildenkampf live – Gilde gegen Gilde wie in der Arena ===== */
+let GW65=null;window.GW65F=null;
+(function(){const st=document.createElement('style');st.textContent=`
+#gw65t{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;-webkit-overflow-scrolling:touch}
+#gw65t .gc,#gw65m .gc{flex:0 0 auto;min-width:86px;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:#0f2033;font-size:12px;text-align:left}
+#gw65t .gc.sel{border-color:#ff5a6e;box-shadow:0 0 10px #ff5a6e}#gw65t .gc.ko,#gw65m .gc.ko{opacity:.35}
+.gc i{display:block;height:4px;border-radius:3px;background:#ff5a6e;margin-top:3px}#gw65m .gc i{background:var(--acc)}
+#gw65m{display:flex;gap:6px;overflow-x:auto;margin:4px 0}`;document.head.appendChild(st)})();
+const gwMe65=()=>GW65&&GW65.st&&GW65.st.parts?GW65.st.parts[GW65.st.me]:null;
+const gwTeam65=t=>Object.entries((GW65&&GW65.st&&GW65.st.parts)||{}).filter(([k,v])=>v.t===t).map(([k,v])=>({k,...v}));
+function gwPickTarget65(){const me=gwMe65();if(!me)return null;const en=gwTeam65(me.t==='a'?'b':'a').filter(p=>p.hp>0);
+ if(GW65.target&&en.some(p=>p.k===GW65.target))return GW65.target;return en.length?en.sort((a,b)=>a.hp-b.hp)[0].k:null}
+function gwArena65(){const st=GW65.st,tk=GW65.target,tp=tk&&st.parts[tk];const ar=$('arena');if(!ar)return;
+ window.GW65F=tp?lk3d59(tp.look&&tp.look.look):null;
+ ar.innerHTML=`${backdrop('red')}<div class="cam" id="cam"><div class="unit" id="ayoW" style="left:12%">${auraSvg()}${ayoSvg()}</div><div class="unit pvp" id="foeW">${tp?dzSvg(tp.look):''}</div></div><div id="fx"></div>`;
+ if(localStorage.gfFlat!=='1'&&tp)window.frost?.begin(ar,[0,1,2,3,4,5,6,7,8,9].includes(tp.look&&tp.look.figur3)?tp.look.figur3:1);GW65.shownT=tk}
+function gwOpen65(){if(F||DZ||GW65)return;const s=GV64.st;if(!s||s.status!=='active')return;
+ dzRpc('gf_gw_join',{p_name:S.name,p_pin:S.pin,p_id:s.id,p_kk:Math.min(power(),9e15),p_look:ayoLook()}).then(st=>{if(!st||!st.parts)return toast('Beitreten fehlgeschlagen');
+  GW65={id:s.id,st,shown:+st.seq||0,target:null,hold:false,req:false,hT:0,end:false};const bt=$('bt');bt.hidden=false;
+  bt.innerHTML=`<div class="bt-top"><div class="row"><b class="ox" style="font-size:17px">⚔️ ${escH(st.na)} vs ${escH(st.nb)}</b><span id="gw65c" class="mut"></span></div><div id="gw65t"></div></div>
+  <div class="arena" id="arena" style="background:${THEME.red?THEME.red[0]:'#1a0610'};--rim:#ff5a6e"></div>
+  <div class="bt-bot"><div class="row"><span class="mut">${escH(PN())} · HP <b id="pht"></b></span><span class="mut">MP <b id="gwmp"></b></span></div><div class="bar hp trl"><b id="phT"></b><i id="phb"></i></div><div id="gw65m"></div><div id="blog"></div><div class="acts" id="acts"></div></div>`;
+  GW65.target=gwPickTarget65();gwArena65();pxInit('red');setMusic('boss');banner2('GILDENKAMPF · LIVE',`${escH(st.na)} vs ${escH(st.nb)}`,'#ff3b4e',1600);
+  blog('Der Gildenkampf läuft! Tippe oben einen Gegner an, um ihn anzugreifen.');gwDraw65();GW65.poll=setInterval(gwPoll65,750)}).catch(e=>{const m=String(e&&e.message||e);toast(/over/.test(m)?'Der Gildenkampf ist schon vorbei':/PGRST|404/.test(m)?'gvg2.sql fehlt noch in Supabase':'Keine Verbindung')})}
+function gwDraw65(){if(!GW65)return;const st=GW65.st,me=gwMe65();if(!me)return;const et=me.t==='a'?'b':'a';
+ const chip=(p,sel)=>`<button class="gc${sel?' sel':''}${p.hp<=0?' ko':''}" data-a="gwt:${encodeURIComponent(p.k)}"><b>${escH(p.n)}</b>${p.hp<=0?' 💀':''}<i style="width:${Math.max(0,p.hp)/10}%"></i></button>`;
+ const t=$('gw65t');if(t)t.innerHTML=gwTeam65(et).map(p=>chip(p,p.k===GW65.target)).join('')||'<span class="mut">Noch kein Gegner beigetreten …</span>';
+ const mt=$('gw65m');if(mt)mt.innerHTML=gwTeam65(me.t).filter(p=>p.k!==st.me).map(p=>`<div class="gc${p.hp<=0?' ko':''}"><b>${escH(p.n)}</b><i style="width:${Math.max(0,p.hp)/10}%"></i></div>`).join('');
+ $('pht')&&($('pht').textContent=`${Math.max(0,me.hp)}/1000`);$('phb')&&($('phb').style.width=Math.max(0,me.hp)/10+'%');$('phT')&&($('phT').style.width=Math.max(0,me.hp)/10+'%');$('gwmp')&&($('gwmp').textContent=(me.mp||0)+'/100');
+ const left=st.ends?Math.max(0,Date.parse(st.ends)-Date.parse(st.now)):0;const c=$('gw65c');if(c)c.textContent=st.status==='active'?'⏱ '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0'):'';
+ const dead=me.hp<=0,stu=(me.stu||0)*1000>Date.now(),w=dead||GW65.req||!GW65.target||stu,cd=me.cd||{};
+ const own=SK.filter(k=>!k.pas&&S.sk[k.id]&&PVP10[k.id]);
+ const a=$('acts');if(a)a.innerHTML=dead?'<p class="mut" style="grid-column:1/-1;text-align:center">💀 Du bist besiegt. Deine Gilde kämpft weiter – schau zu!</p>':
+  `<button class="pri" data-a="gwact:atk" ${w||GW65.hold?'disabled':''}>Angriff</button><button data-a="gwhold" class="${GW65.hold?'hold57':''}">🛡️ ${GW65.hold?'Schild AN':'Abwehr'}<small style="display:block;font-size:10px;opacity:.8">${GW65.hold?'tippen = aus':'tippen = Schild'}</small></button><button data-a="gwact:heal" ${w||GW65.hold||(me.he||0)<=0||me.hp>=1000?'disabled':''}>Heilen (${me.he||0})</button>`
+  +(own.length?`<div class="skr" style="grid-column:1/-1">${own.map(k=>{const p=PVP10[k.id],c=+(cd[k.id]||0);return `<button class="skb" data-a="gwact:sk:${k.id}" ${w||GW65.hold||(me.mp||0)<p.c||c>0?'disabled':''}>${skName10(k.id)}<small>${p.c} MP${c>0?' · in '+c:''}</small></button>`}).join('')}</div>`:'')
+ if(a)a.insertAdjacentHTML('beforeend','<button data-a="gwquit" style="grid-column:1/-1;min-height:34px;opacity:.75">Kampf verlassen</button>')}
+async function gwPoll65(){if(!GW65||GW65.pb||document.hidden)return;GW65.pb=1;try{const st=await dzRpc('gf_gw_get',{p_name:S.name,p_pin:S.pin,p_id:GW65.id});if(GW65&&st)gwSync65(st)}catch(e){}if(GW65)GW65.pb=0}
+function gwSync65(st){if(!GW65)return;const old=GW65.st;GW65.st=st;const me=st.me;
+ for(const e of (st.log||[]).filter(e=>+e.s>GW65.shown)){GW65.shown=Math.max(GW65.shown,+e.s);gwFx65(e,me)}
+ const nt=gwPickTarget65();if(nt!==GW65.target){GW65.target=nt}if(GW65.target!==GW65.shownT)gwArena65();
+ gwDraw65();if(st.status!=='active'&&!GW65.end){GW65.end=true;setTimeout(()=>gwClose65(true),1800)}}
+function gwFx65(e,me){try{const tgtIsMe=e.to===me,byMe=e.by===me,nm=x=>escH(x||'?');
+ if(e.act==='heal'){blog(`${nm(e.bn)} heilt sich: +${e.heal}`);return}
+ const sk=e.sk?skName10(e.sk):null,txt=`${nm(e.bn)} ${sk?'<b style="color:var(--gold)">'+sk+'</b> →':'greift'} ${nm(e.tn)} ${sk?'':'an'}: ${e.blocked?'<b style="color:#a68bff">geblockt</b>':'<b style="color:var(--red)">'+e.dmg+'</b>'}${e.brk?' · <b style="color:#ff6b78">Schild gebrochen!</b>':''}${e.ko?' · <b>💀 K.O.!</b>':''}`;blog(txt);
+ if(byMe&&e.to===GW65.target){window.frost?.act(e.act==='sk'?'cast':'atk',0,270);cls('foeW','ehit');pop(e.blocked?'GEBLOCKT':(e.crit?'KRIT ':'')+e.dmg,'foe',e.blocked?'miss':e.crit?'crit':'');sparks('foeW','#bff4ff',e.crit?14:8);sfx('hit');if(e.crit)shake()}
+ if(tgtIsMe){if(e.by===GW65.target)window.frost?.act(e.act==='sk'?'cast':'blade',1,270,e.blocked);cls('ayoW','hurt');pop(e.blocked?'GEBLOCKT':'-'+e.dmg,'ayo',e.blocked?'miss':'hurt');sparks('ayoW','#ff6b78',8);if(!e.blocked){sfx('hit');shake()}else sfx('shield');
+  if(e.brk&&GW65.hold){GW65.hold=false;clearInterval(GW65.hT);SHD57&&SHD57.remove();SHD57=null}}}catch(x){}}
+function gwShield65(on){if(!GW65)return;GW65.hold=!!on;clearInterval(GW65.hT);const send=x=>dzRpc('gf_gw_act',{p_name:S.name,p_pin:S.pin,p_id:GW65.id,p_act:x,p_to:null}).then(st=>{if(GW65&&st)gwSync65(st)}).catch(()=>{});
+ if(on){send('blk_on');GW65.hT=setInterval(()=>{if(GW65&&GW65.hold)send('blk_on')},700);if(!SHD57||!SHD57.isConnected){SHD57=document.createElement('div');SHD57.className='shd57';$('fx')&&$('fx').appendChild(SHD57)}const A=rel('ayoW');Object.assign(SHD57.style,{left:(A.l-14)+'px',top:(A.y-A.w*.8)+'px',width:(A.w+28)+'px',height:(A.w*1.6)+'px'});try{window.frost?.act('def')}catch(e){}}
+ else{send('blk_off');SHD57&&SHD57.remove();SHD57=null}gwDraw65()}
+function gwClose65(fin){if(!GW65)return;clearInterval(GW65.poll);clearInterval(GW65.hT);GW65=null;window.GW65F=null;if(PX){PX.run=false;PX=null}homeMusic();$('bt').hidden=true;$('bt').innerHTML='';SHD57&&SHD57.remove();SHD57=null;render();setTimeout(()=>{try{gvLoad64()}catch(e){}},400)}
+{const o_act=act;act=function(a,x,y){
+ if(a==='gv64f'||a==='gv64f2'){if(a==='gv64f2'){$('ov').hidden=true;open=false;CURM=null}gwOpen65();return}
+ if(a==='gwt'){if(!GW65)return;const k=decodeURIComponent(x),p=GW65.st.parts[k];if(p&&p.hp>0){GW65.target=k;gwArena65();gwDraw65()}return}
+ if(a==='gwhold'){if(!GW65)return;const me=gwMe65();if(!me||me.hp<=0)return;gwShield65(!GW65.hold);return}
+ if(a==='gwquit'){if(!GW65)return;if(!confirm('Kampf verlassen? Deine Gilde kämpft ohne dich weiter.'))return;gwClose65();return}
+ if(a==='gwact'){if(!GW65||GW65.req)return;const pa=x==='sk'&&y?'sk:'+y:x;if(GW65.hold)gwShield65(false);GW65.req=true;gwDraw65();
+  dzRpc('gf_gw_act',{p_name:S.name,p_pin:S.pin,p_id:GW65.id,p_act:pa,p_to:GW65.target}).then(st=>{if(!GW65)return;GW65.req=false;if(st)gwSync65(st);else gwDraw65()})
+  .catch(e=>{if(!GW65)return;GW65.req=false;gwDraw65();const m=String(e&&e.message||e);if(/slow/.test(m))return;toast(/stunned/.test(m)?'Du bist betäubt!':/dead/.test(m)?'Du bist besiegt':/over/.test(m)?'Der Gildenkampf ist vorbei':/cooldown/.test(m)?'Der Skill lädt noch auf.':/mana/.test(m)?'Zu wenig MP.':/noskill/.test(m)?'Diesen Skill hast du online noch nicht gespeichert.':/notarget/.test(m)?'Kein Gegner da':'Keine Verbindung')});return}
+ return o_act(a,x,y)}}
+/* Gildenkampf-Karte: Beitreten statt Champion */
+{const o_v=vGv64;vGv64=function(){return o_v.apply(this,arguments).replace('⚔️ Angreifen · +100 Punkte','⚔️ Live beitreten').replace(/<span style="color:var\(--acc\)">\d+<\/span>/,m=>m).replace('Jeder Sieg eurer Mitglieder bringt 100 Punkte','Ihr kämpft live gegeneinander')}}
+/* Andere Kämpfe blockieren, solange der Gildenkampf offen ist */
+{const o_bat=battle;battle=function(o){if(GW65){toast('Du bist gerade im Gildenkampf');return false}return o_bat(o)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
