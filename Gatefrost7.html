@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=79;
+const GF_VER=81;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3694,6 +3694,75 @@ function fastNear67(){try{if(!S||S.tab!=='home'||F)return;const V=S.v2;const old
  b.insertAdjacentHTML('afterend',`<div id="fn67" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px solid var(--gold);border-radius:10px">${html}</div>`)}catch(e){}}
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);fastNear67();return x}}
 setInterval(()=>{if(!document.hidden)fastNear67()},1000);
+
+/* ===== Update 68: Eigene, epische Animationen für Scharlachrote Nacht, Blutregen, Krone des roten Königs ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+@keyframes r68sky{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes r68moon{0%{transform:translateY(60px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes r68bat{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@keyframes r68fang{0%{transform:scale(.2) rotate(-20deg);opacity:0}40%{transform:scale(1.15) rotate(0);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes r68chain{0%{clip-path:inset(0 100% 0 0);opacity:1}60%{clip-path:inset(0 0 0 0);opacity:1}100%{opacity:0}}
+@keyframes r68cloud{0%{transform:scaleX(.3);opacity:0}25%{transform:scaleX(1);opacity:.95}85%{opacity:.95}100%{opacity:0}}
+@keyframes r68drop{0%{transform:translateY(0) scaleY(1.6);opacity:1}90%{opacity:1}100%{transform:translateY(var(--fall)) scaleY(.6);opacity:0}}
+@keyframes r68splash{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes r68pool{0%{transform:scale(0);opacity:0}30%{opacity:.85}100%{transform:scale(1);opacity:0}}
+@keyframes r68crown{0%{transform:translateY(-180px) rotate(-12deg) scale(1.4);opacity:0}45%{transform:translateY(0) rotate(0) scale(1);opacity:1}55%{transform:translateY(-8px) scale(1.08)}65%{transform:translateY(0) scale(1)}100%{transform:translateY(0) scale(1);opacity:0}}
+@keyframes r68pillar{0%{transform:scaleY(0);opacity:0}30%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(1);opacity:0}}
+@keyframes r68rise{0%,100%{transform:translateY(0)}40%,70%{transform:translateY(-22px)}}
+@keyframes r68txt{0%{transform:scale(2.4);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{opacity:0}}
+.r68rise{animation:r68rise 1.6s ease-in-out}`;document.head.appendChild(st)})();
+const r68snd={night:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;tone(55,t,1.6,'sawtooth',.18,FX,40,400);for(let i=0;i<6;i++)noise(t+.2+i*.12,.08,.25,FX,'highpass',5000+Math.random()*3000);tone(880,t+.9,.4,'square',.08,FX,220,1500)},
+ drop:i=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;tone(1200-i*90,t,.12,'sine',.12,FX,300);noise(t,.1,.3,FX,'bandpass',900,300)},
+ crown:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;[261,329,392,523,659].forEach((f,i)=>tone(f,t+i*.09,.9,'square',.07,FX));tone(65,t+.45,1.2,'sine',.5,FX,40);noise(t+.45,.6,.4,FX,'lowpass',1500,200)}};
+/* 1. Scharlachrote Nacht: Blutmond, Fledermäuse, Teleport hinter den Gegner, Biss, rote Ketten, Lebensstrom */
+SKV31.r_scharlach=async()=>{const f=fp31(),a=fp31('ayoW'),ar=$('arena');if(!ar)return;const W=ar.clientWidth||400;r68snd.night();
+ v31('inset:0;background:linear-gradient(180deg,rgba(40,0,10,.92),rgba(110,0,20,.55) 60%,rgba(20,0,5,.85));animation:r68sky 3.2s forwards',3200);
+ v31(`left:${W*.62}px;top:8%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#ff8a8a,#d4001e 55%,#5a0010);box-shadow:0 0 50px 18px rgba(255,20,50,.6);animation:r68moon 1.2s ease-out forwards`,3000);
+ for(let i=0;i<14;i++)v31(`left:${a.x}px;top:${a.y-a.w*.4}px;font-size:${18+Math.random()*14}px;--dx:${(f.x-a.x)+(Math.random()-.5)*160}px;--dy:${-80-Math.random()*140}px;animation:r68bat ${.9+Math.random()*.6}s ease-out ${i*.06}s forwards;opacity:0`,2200,'🦇');
+ await wait(500);if(!$('arena'))return;
+ const aw=$('ayoW');emit(a.x,a.y,{n:40,k:'smoke',c:'#6a0012',spd:3,r:12,g:-.03});window.GF_TPV=0;aw&&(aw.style.opacity='0');await wait(260);if(!$('arena'))return;
+ window.GF_TP='back';window.GF_TPV=1;if(aw){aw.style.transition='none';aw.style.transform=`translateX(${f.x+f.w*.15-a.l}px) scaleX(-1)`;aw.style.opacity='1'}emit(f.x+f.w*.4,f.y,{n:30,k:'smoke',c:'#6a0012',spd:3,r:10,g:-.03});
+ await wait(200);if(!$('arena'))return;
+ v31(`left:${f.x-60}px;top:${f.y-f.w*.7}px;font-size:110px;line-height:1;color:#ff1e3c;text-shadow:0 0 20px #ff0030;animation:r68fang .7s ease-out forwards`,750,'🩸');
+ v31(`left:${f.x-f.w*.7}px;top:${f.y-f.w*.6}px;width:${f.w*1.4}px;height:${f.w*1.2}px;border-radius:50%;border:6px solid transparent;border-top-color:#ff2a3a;border-bottom-color:#ff2a3a;transform:rotate(25deg);filter:drop-shadow(0 0 10px #ff0030);animation:r68fang .6s ease-out forwards`,650);
+ try{shake();cls('foeW','ehit');sparks('foeW','#ff2a3a',26)}catch(e){}
+ await wait(350);if(!$('arena'))return;
+ for(let i=0;i<3;i++)v31(`left:${f.x-f.w*.9}px;top:${f.y-f.w*.3+i*f.w*.3}px;width:${f.w*1.8}px;height:8px;background:repeating-linear-gradient(90deg,#8a0014 0 10px,#ff3b4e 10px 18px);box-shadow:0 0 12px #ff0030;transform:rotate(${(i-1)*18}deg);animation:r68chain .9s ease-out ${i*.1}s forwards`,1300);
+ for(let i=0;i<5;i++)setTimeout(()=>{try{const A=fp31('ayoW'),Fp=fp31();emit(Fp.x,Fp.y,{n:6,k:'flame',c:'#ff2a3a',spd:4,r:6,ang:Math.atan2(A.y-Fp.y,A.x-Fp.x),spread:.4,life:30})}catch(e){}},i*120);
+ await wait(800);if(!$('arena'))return;
+ window.GF_TP=null;if(aw){aw.style.transform='';aw.style.opacity='1'}emit(a.x,a.y,{n:24,k:'smoke',c:'#6a0012',spd:2,r:10,g:-.03});try{ringFx(a.x,a.y,'#ff2a3a',a.w*1.4,22)}catch(e){}};
+/* 2. Blutregen: Ayo springt, rote Wolken, 7 Blutkristalle fallen nacheinander, Spritzer und Blutlache */
+SKV31.r_blutregen=async()=>{const f=fp31(),a=fp31('ayoW'),ar=$('arena');if(!ar)return;const aw=$('ayoW');
+ aw&&aw.classList.add('r68rise');setTimeout(()=>aw&&aw.classList.remove('r68rise'),1700);try{window.frost?.act('cast',0,1400)}catch(e){}
+ v31('inset:0;background:radial-gradient(ellipse at 70% 10%,rgba(120,0,20,.55),transparent 60%);animation:r68sky 2.8s forwards',2800);
+ for(let i=0;i<3;i++)v31(`left:${f.x-f.w*1.1+i*f.w*.55}px;top:${Math.max(4,f.y-f.w*1.9)}px;width:${f.w*1.1}px;height:${f.w*.45}px;border-radius:50%;background:radial-gradient(ellipse,#5a0010,#2a0008 70%,transparent 72%);filter:blur(2px);animation:r68cloud 2.6s ease-out forwards`,2600);
+ await wait(450);if(!$('arena'))return;const top=Math.max(4,f.y-f.w*1.7),fall=f.y-top;
+ for(let i=0;i<7;i++){setTimeout(()=>{if(!$('arena'))return;const x=f.x+(Math.random()-.5)*f.w*.9;r68snd.drop(i);
+  v31(`left:${x-7}px;top:${top}px;width:14px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:linear-gradient(180deg,#ff8a9a,#d4001e 60%,#6a0010);box-shadow:0 0 10px #ff2040;--fall:${fall}px;animation:r68drop .32s ease-in forwards`,340);
+  setTimeout(()=>{if(!$('arena'))return;v31(`left:${x-24}px;top:${f.y-24}px;width:48px;height:48px;border-radius:50%;border:3px solid #ff2a3a;animation:r68splash .45s ease-out forwards`,460);try{emit(x,f.y,{n:10,k:'sq',c:'#d4001e',spd:3,r:2.5,g:.15,ang:-1.57,spread:2.4});cls('foeW','ehit');pop('-'+(i+1),'foe','crit')}catch(e){}},300)},i*170)}
+ setTimeout(()=>{if(!$('arena'))return;v31(`left:${f.x-f.w*.8}px;top:${f.y+f.w*.45}px;width:${f.w*1.6}px;height:${f.w*.35}px;border-radius:50%;background:radial-gradient(ellipse,#a0001a,#4a0008 70%,transparent 72%);animation:r68pool 1.6s ease-out forwards`,1600);try{shake()}catch(e){}},1350)};
+/* 3. Krone des roten Königs: Krone fällt auf Ayo, rote Königssäulen, Schockwelle, Ayo schwebt, KÖNIGSMACHT x3 */
+SKV31.r_rotekrone=async()=>{const a=fp31('ayoW'),ar=$('arena');if(!ar)return;const aw=$('ayoW');r68snd.crown();
+ v31('inset:0;background:radial-gradient(circle at '+(a.x/(ar.clientWidth||400)*100)+'% 60%,rgba(255,40,60,.35),rgba(60,0,10,.6) 70%);animation:r68sky 2.6s forwards',2600);
+ for(let i=0;i<4;i++){const dx=(i-1.5)*a.w*.75;v31(`left:${a.x+dx-10}px;top:0;width:20px;height:${a.y+a.w*.5}px;transform-origin:bottom;background:linear-gradient(180deg,transparent,#ff2a3a 40%,#ffd166);box-shadow:0 0 22px #ff2a3a;animation:r68pillar 1.8s ease-out ${i*.08}s forwards;opacity:0`,2100)}
+ v31(`left:${a.x-48}px;top:${a.y-a.w*1.15}px;font-size:96px;line-height:1;filter:drop-shadow(0 0 14px #ff2a3a) drop-shadow(0 0 30px #ffd166);animation:r68crown 2.3s ease-out forwards`,2300,'👑');
+ aw&&aw.classList.add('r68rise');setTimeout(()=>aw&&aw.classList.remove('r68rise'),1700);try{window.frost?.act('cast',0,1600)}catch(e){}
+ await wait(1000);if(!$('arena'))return;
+ try{ringFx(a.x,a.y+a.w*.4,'#ffd166',a.w*2.6,30);ringFx(a.x,a.y,'#ff2a3a',a.w*3.4,34);shake();impact();emit(a.x,a.y,{n:50,k:'spark',c:'#ffd166',spd:6,r:2.5});emit(a.x,a.y+a.w*.4,{n:30,k:'sq',c:'#6ef0b0',spd:1.6,r:3,g:-.12,ang:-1.57,spread:1.2})}catch(e){}
+ v31(`left:0;right:0;top:30%;text-align:center;font:900 30px Oxanium,sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 0 16px #ff2a3a,0 0 36px #ffd166;animation:r68txt 1.6s ease-out forwards`,1600,'👑 KÖNIGSMACHT ×3')};
+
+/* ===== Update 69: Alle Spezial-Skills in Arena + Gildenkampf, Owner-Skills im Gildenkampf ===== */
+Object.assign(PVP10,{"x_stern":{"m":2.3,"c":30,"cd":3,"e":"crit"},"x_kette":{"m":1.86,"c":28,"cd":2},"x_sarg":{"m":1.86,"c":32,"cd":4,"e":"stun"},"x_gift":{"m":1.77,"c":24,"cd":3},"x_vamp":{"m":1.86,"c":26,"cd":3,"e":"heal","h":160},"x_zeit":{"m":1.53,"c":40,"cd":5,"e":"stun"},"x_meteor":{"m":2.74,"c":45,"cd":4},"x_klon":{"m":1.69,"c":30,"cd":3},"x_schild":{"m":1.42,"c":25,"cd":4,"e":"heal","h":300},"x_wirbel":{"m":1.6,"c":28,"cd":2},"x_ernte":{"m":1.86,"c":35,"cd":4},"x_zorn":{"m":2.06,"c":34,"cd":3},"x_mond":{"m":2.08,"c":22,"cd":2,"e":"crit"},"x_beben":{"m":2.08,"c":33,"cd":3},"x_phantom":{"m":1.86,"c":24,"cd":2,"e":"dodge"},"x_kristall":{"m":1.5,"c":30,"cd":2},"x_fluch":{"m":1.63,"c":26,"cd":4},"x_licht":{"m":2.3,"c":36,"cd":3,"e":"mp"},"x_opfer":{"m":2.96,"c":10,"cd":4},"x_nova":{"m":2.2,"c":34,"cd":3,"e":"stun"},"x_faust":{"m":2.08,"c":30,"cd":3,"e":"stun"},"x_loch":{"m":2.52,"c":50,"cd":5},"x_engel":{"m":1.31,"c":30,"cd":5,"e":"heal","h":400},"x_rudel":{"m":1.73,"c":28,"cd":3},"x_flamme":{"m":1.75,"c":32,"cd":4},"r_blutmond":{"m":3.18,"c":45,"cd":4,"e":"crit"},"r_hoellentor":{"m":2.92,"c":50,"cd":4},"r_karmesin":{"m":1.79,"c":42,"cd":3},"r_todeskuss":{"m":2.3,"c":40,"cd":5},"r_drachenseele":{"m":3.6,"c":55,"cd":5},"r_blutsiegel":{"m":2.08,"c":35,"cd":5,"e":"stun"},"r_inferno":{"m":2.92,"c":38,"cd":3,"e":"crit"},"r_racheengel":{"m":2.52,"c":48,"cd":5,"e":"crit"},"r_scharlach":{"m":1.86,"c":46,"cd":5,"e":"stun"},"r_vulkan":{"m":3.6,"c":52,"cd":5},"r_daemonenhand":{"m":2.3,"c":40,"cd":4,"e":"stun"},"r_blutregen":{"m":1.63,"c":36,"cd":3},"r_phoenixzorn":{"m":2.74,"c":50,"cd":5,"e":"heal","h":300},"r_schattenrot":{"m":1.86,"c":34,"cd":3,"e":"dodge"},"r_zerstoerer":{"m":3.6,"c":60,"cd":6},"r_blutpakt":{"m":3.6,"c":15,"cd":5,"e":"crit"},"r_kettenhoelle":{"m":2.02,"c":44,"cd":4,"e":"stun"},"r_herzbrecher":{"m":2.74,"c":42,"cd":4,"e":"crit"},"r_feuerwand":{"m":2.06,"c":38,"cd":4},"r_rubinlanze":{"m":2.63,"c":32,"cd":3,"e":"crit"},"r_zeitblut":{"m":1.86,"c":55,"cd":6,"e":"stun"},"r_wolfsblut":{"m":1.93,"c":40,"cd":3,"e":"heal","h":120},"r_magmafaust":{"m":2.77,"c":36,"cd":3,"e":"stun"},"r_rotekrone":{"m":2.3,"c":45,"cd":5,"e":"heal","h":200},"r_apokalypse":{"m":3.6,"c":70,"cd":7,"e":"stun"},"sss":{"m":3.6,"c":80,"cd":5,"e":"stun"}});
+{const o_d=gwDraw65;gwDraw65=function(){o_d.apply(this,arguments);if(!GW65||!isOwnerName()||!OSEC4())return;const a=$('acts'),me=gwMe65();if(!a||!me||me.hp<=0)return;
+ a.insertAdjacentHTML('beforeend',`<button class="pri" data-a="gwo:oh" style="grid-column:1/-1;background:linear-gradient(90deg,#ffd166,#ff6b3d);color:#1a0d00;font-weight:900" ${GW65.req?'disabled':''}>⚡ Ein-Schlag-Tod</button><button class="bz60btn" data-a="gwo:bz" style="grid-column:1/-1" ${GW65.req?'disabled':''}>⚡ Blitz-Tanz</button>`)}}
+{const o_fx=gwFx65;gwFx65=function(e,me){if(!e||!(e.oh||e.bz))return o_fx.apply(this,arguments);const byMe=e.by===me,tgtMe=e.to===me;
+ blog(`<b style="color:#ffd23d">${e.oh?'⚡ EIN-SCHLAG-TOD':'⚡ BLITZ-TANZ'}!</b> ${escH(e.bn)} → ${escH(e.tn)}: <b>${e.dmg}</b>${e.ko?' · 💀 K.O.!':''}`);
+ (async()=>{try{if(e.bz){if(byMe&&e.to===GW65.target)await blitzAnim60('ayoW','foeW',true,'-50% '+e.dmg);else if(tgtMe)await blitzAnim60('foeW','ayoW',false,'-50% '+e.dmg)}
+  else if(byMe||tgtMe){await cutIn('Ein-Schlag-Tod',byMe?'#ffd166':'#ff3b4e');if($('arena'))await ohBoom30(byMe?'foeW':'ayoW',byMe?1:0)}}catch(x){}finally{window.GF_TP=null;window.GF_TPV=1;window.GF_TPE=null;window.GF_TPEV=1;['ayoW','foeW'].forEach(id=>{const w=$(id);if(w){w.style.opacity='1';w.style.transform=''}})}})()}}
+{const o_act=act;act=function(a,x,y){if(a==='gwo'){if(!GW65||GW65.req)return;GW65.req=true;gwDraw65();
+  dzRpc('gf_gw_owner',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:GW65.id,p_act:x,p_to:GW65.target}).then(st=>{if(!GW65)return;GW65.req=false;if(st)gwSync65(st);else gwDraw65()})
+  .catch(e=>{if(!GW65)return;GW65.req=false;gwDraw65();const m=String(e&&e.message||e);toast(/owner/.test(m)?'Nur der Owner kann das (Owner-Panel einloggen)':/PGRST|404/.test(m)?'skills2.sql fehlt noch in Supabase':/over/.test(m)?'Der Gildenkampf ist vorbei':'Keine Verbindung')});return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
