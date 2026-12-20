@@ -2104,6 +2104,16 @@ let OH17=false;
   await o_b.call(this,'atk')}
  finally{pDmg=op;if(F&&F.cap===1e12)F.cap=oc;OH17=false}}}
 
+/* ===== Update 18: Ein-Schlag-Tod in der Arena ===== */
+{const o_db=dzBars;dzBars=function(){o_db();if(!DZ)return;const r=DZ.r,a=$('acts');if(!a||r.status!=='active'||!isOwner4()||!OSEC4()||a.querySelector('[data-a="dzoh"]'))return;
+ a.insertAdjacentHTML('beforeend',`<button class="pri" data-a="dzoh" style="grid-column:1/-1;background:linear-gradient(90deg,#ffd166,#ff6b3d);color:#1a0d00;font-weight:900;box-shadow:0 0 18px #ffb84d" ${DZ.anim||DZ.req?'disabled':''}>⚡ Ein-Schlag-Tod</button>`)}}
+{const o_an=dzAnim;dzAnim=async function(e,r){if(e&&e.oh&&$('arena')){await cutIn('Ein-Schlag-Tod',dzLow(e.by)===dzLow(S.name)?'#ffd166':'#ff3b4e');if(!$('arena'))return;flashFx('#ffd166')}return o_an.apply(this,arguments)}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='dzoh'){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();
+  dzRpc('gf_duel_onehit',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:DZ.id}).then(r=>{r=dzRow(r);if(DZ){DZ.req=false;if(r&&r.id)dzSync(r)}})
+  .catch(e=>{if(DZ){DZ.req=false;dzBars()}toast(/owner/.test(String(e))?'Nur der Owner kann das (Owner-Panel einloggen)':/404|PGRST/.test(String(e))?'Arena-Update (arena4.sql) fehlt noch in Supabase':dzErr(e))});return}
+ return o_act(a,x,y)}}
+
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
