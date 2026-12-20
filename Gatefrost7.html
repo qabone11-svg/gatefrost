@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=43"></script>
+<script src="frost.js?v=44"></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=43;
+const GF_VER=44;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -957,7 +957,7 @@ function ayoSvg(pal,lk){const u=++UID,L=pal?{w:pal.w||'dolch',a:'none',face:!!pa
  const CO=LK&&L.a==='none'?LK.coat:null;
  const P=pal||{c1:CO?CO[0]:A.c1,c2:CO?CO[1]:A.c2,sc1:LK?LK.scarf[0]:'#8ff0ff',sc2:LK?LK.scarf[1]:'#1e9fd0',eye,bl:B.g||'#9fdcff',dk:'#0a1422',arm:A.c1};
  const TR=pal?P.sc1:CO?CO[2]:A.tr,HC=L.hair||(L.reb?'#e8edf5':LK?LK.hair:'#0e1220'),TIP=pal?HC:(L.reb?'#ffffff':LK?(LK.tip==='same'?HC:LK.tip):'#b8d4ea'),SK0=L.skin||(LK&&LK.skin)||'#efcfae',SK1=shade(SK0.length===7?SK0:'#efcfae',.82);
- const bl=(x,y,rot,mir)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${mir?-B.l:B.l} ${B.l})">${B.cv?'<path d="M0 -2Q14 -14 27 -6Q14 -8 2 4Z"':'<path d="M0 -2 22 -14 27 -12 3 4Z"'} fill="url(#ab${u})" ${B.g?`style="filter:drop-shadow(0 0 ${B.str?6:3}px ${B.g})"`:''}/><path d="M2 -1 23 -12.5" stroke="#fff" stroke-width=".8" opacity=".9"/><path d="M-4 -4 4 4" stroke="#2a1d12" stroke-width="3.2" stroke-linecap="round"/><circle cx="-4" cy="-4" r="1.6" fill="${TR}" stroke="none"/></g>`;
+ const bl=(x,y,rot,mir)=>`<g class="v-wpn" transform="translate(${x} ${y}) rotate(${rot}) scale(${mir?-B.l:B.l} ${B.l})">${B.cv?'<path d="M0 -2Q14 -14 27 -6Q14 -8 2 4Z"':'<path d="M0 -2 22 -14 27 -12 3 4Z"'} fill="url(#ab${u})" ${B.g?`style="filter:drop-shadow(0 0 ${B.str?6:3}px ${B.g})"`:''}/><path d="M2 -1 23 -12.5" stroke="#fff" stroke-width=".8" opacity=".9"/><path d="M-4 -4 4 4" stroke="#2a1d12" stroke-width="3.2" stroke-linecap="round"/><circle cx="-4" cy="-4" r="1.6" fill="${TR}" stroke="none"/></g>`;
  const face=`<path d="M58 44h8l1 10h-10z" fill="${SK1}"/>
   <path d="M51 29Q51 17 63 16Q75 17 75 29Q75 39 67 46Q61 48 56 43Q51 37 51 29Z" fill="${SK0}"/>
   <path d="M51 29Q51 37 56 43Q59 45 61 46Q56 38 56 29Z" fill="${SK1}" opacity=".85"/>
@@ -2797,7 +2797,7 @@ function tpFx39(id,col){if(!$(id))return;const p=rel(id);try{emit(p.x,p.y,{n:26,
   try{cls('foeW','ehit')}catch(e){}await wait(520);if(!F)return;
   /* 3. Wieder weg und direkt vor dem Gegner */
   snd39.tp();window.GF_TPV=0;setAyo(null,'0');await wait(220);if(!F)return;
-  window.GF_TP='front';window.GF_TPV=1;aw&&(aw.style.zIndex='');setAyo(`translateX(${Math.max(0,f.l-a.r-a.w*.05)}px)`,'1');tpFx39('ayoW');await wait(240);if(!F)return;
+  window.GF_TP='front';window.GF_TPV=1;aw&&(aw.style.zIndex='');setAyo(`translateX(${Math.max(0,(f.l-a.r)*.25)}px)`,'1');tpFx39('ayoW');await wait(240);if(!F)return;
   /* 4. Hand ausstrecken, rote Blitzkugel laden */
   window.frost?.act('cast',0,900);try{cls('ayoW','cast')}catch(e){}snd39.charge();
   const A=rel('ayoW'),hx=A.r-A.w*.05,hy=A.y-A.w*.15,fx=$('fx'),orb=document.createElement('div');orb.className='x39orb';
@@ -2816,6 +2816,20 @@ function tpFx39(id,col){if(!$(id))return;const p=rel(id);try{emit(p.x,p.y,{n:26,
   window.GF_TP=null;setAyo('','1');try{cls('ayoW','cast',false)}catch(e){}
   after()}
  finally{OH17=false;if(!F){window.GF_TP=null;window.GF_TPV=1}}}}
+
+/* ===== Update 40: Beim Zaubern keine Waffe in der Hand ===== */
+{const st=document.createElement('style');st.textContent='#ayoW.nowpn .a-blade,#ayoW.nowpn .a-trail,#ayoW.nowpn .v-wpn{opacity:0!important;transition:opacity .08s}';document.head.appendChild(st)}
+const isMagic40=x=>x==='onehit'||(SKX[x]&&SKX[x][2]==='cast');
+{const o_b=bAct;bAct=async function(x){const mg=F&&!F.busy&&isMagic40(x)&&(x==='onehit'||S.sk[x]);
+ if(mg){window.GF_NOWPN=true;const w=$('ayoW');w&&w.classList.add('nowpn')}
+ try{return await o_b.apply(this,arguments)}finally{if(mg)setTimeout(()=>{window.GF_NOWPN=false;const w=$('ayoW');w&&w.classList.remove('nowpn')},350)}}}
+
+/* ===== Update 41: Zaubern = Hand ausstrecken statt Schwerthiebe ===== */
+choreo13=function(kind){const w=$('ayoW'),mv=w&&w.querySelector('.mv8');if(!mv||!$('foeW')||RM2||!mv.animate)return;const now=Date.now();if(now-CHO13<500)return;CHO13=now;
+ w.classList.add('nowpn');setTimeout(()=>{if(!window.GF_NOWPN){const e=$('ayoW');e&&e.classList.remove('nowpn')}},1100);
+ mv.animate([{transform:'none'},{transform:'translate(-10px,4px) scale(1.03,.96)',offset:.15},{transform:'translate(-4px,-10px) rotate(-4deg)',offset:.35},{transform:'translate(6px,-4px) rotate(5deg) scale(1.04)',offset:.6},{transform:'translate(2px,0) rotate(2deg)',offset:.8},{transform:'none'}],{duration:950,easing:'cubic-bezier(.35,.1,.3,1)'});
+ const a=rel('ayoW'),hx=a.r-a.w*.08,hy=a.y-a.w*.1,col=kind||'#7fe6ff';
+ [180,380,560].forEach((t,i)=>setTimeout(()=>{if(!$('ayoW'))return;try{ringFx(hx,hy,col,a.w*(.25+i*.12),14);emit(hx,hy,{n:10,k:'spark',c:col,spd:3,r:1.6,ang:0,spread:.9,life:26})}catch(e){}},t))};
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
