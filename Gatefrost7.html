@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=45;
+const GF_VER=46;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2830,6 +2830,27 @@ choreo13=function(kind){const w=$('ayoW'),mv=w&&w.querySelector('.mv8');if(!mv||
  mv.animate([{transform:'none'},{transform:'translate(-10px,4px) scale(1.03,.96)',offset:.15},{transform:'translate(-4px,-10px) rotate(-4deg)',offset:.35},{transform:'translate(6px,-4px) rotate(5deg) scale(1.04)',offset:.6},{transform:'translate(2px,0) rotate(2deg)',offset:.8},{transform:'none'}],{duration:950,easing:'cubic-bezier(.35,.1,.3,1)'});
  const a=rel('ayoW'),hx=a.r-a.w*.08,hy=a.y-a.w*.1,col=kind||'#7fe6ff';
  [180,380,560].forEach((t,i)=>setTimeout(()=>{if(!$('ayoW'))return;try{ringFx(hx,hy,col,a.w*(.25+i*.12),14);emit(hx,hy,{n:10,k:'spark',c:col,spd:3,r:1.6,ang:0,spread:.9,life:26})}catch(e){}},t))};
+
+/* ===== Update 42: PIN vergessen -> Owner kontaktieren, Owner setzt neue PIN ===== */
+function pinHelp42(name,anchor){if(!anchor)return;const box=anchor.closest('.card,.obw')||anchor.parentElement;if(!box||box.querySelector('.pinh42'))return;
+ box.insertAdjacentHTML('beforeend',`<div class="pinh42" style="margin-top:10px;padding:10px;border:1px solid var(--gold);border-radius:10px;background:rgba(255,209,102,.06)"><p style="margin:0 0 6px">PIN vergessen? Der Owner kann dir eine neue geben.</p>
+ <textarea id="pinm42" maxlength="200" class="tin" style="width:100%;min-height:54px" placeholder="Nachricht an den Owner (z. B. wer du bist)"></textarea>
+ <div class="btns"><button class="pri" data-a="pinreq42:${encodeURIComponent(name)}">📩 Owner kontaktieren für neue PIN</button></div></div>`)}
+{const o_sl=sbLoad;sbLoad=async function(name,pin){const ok=await o_sl.apply(this,arguments);if(!ok&&String(name||'').trim()&&validPin(pin)){const a=$('obc')&&!$('ob').hidden?$('obcp'):$('ldp');pinHelp42(String(name).trim(),a)}return ok}}
+async function oPin42(){const el=$('opin42');if(!el)return;try{const L=(await dzRpc('gf_owner_pinreqs',{p_secret:OWN}))||[];
+ el.innerHTML=L.length?L.map(r=>`<div class="it" style="align-items:flex-start"><div style="flex:1"><b>${escH(r.name)}</b><p class="mut" style="white-space:pre-wrap">${escH(r.msg||'(keine Nachricht)')}</p><p class="mut" style="font-size:12px">${new Date(r.at).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</p></div><div class="btns" style="margin:0;flex-direction:column"><button class="pri" data-a="opin42:${encodeURIComponent(r.name)}">🔑 Neue PIN</button><button data-a="opind42:${r.id}">Erledigt</button></div></div>`).join(''):'<p class="mut">Keine offenen Anfragen.</p>'}catch(e){el.innerHTML='<p class="mut">'+(/PGRST202|404/.test(String(e))?'pin.sql fehlt noch in Supabase':'Keine Verbindung')+'</p>'}}
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;
+ const pl=(Array.isArray(OPL)?OPL:[]).filter(x=>dzLow(x.name)!=='ayo');
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:var(--gold)"><h3>🔑 PIN zurücksetzen</h3><h3 style="font-size:15px;margin-top:4px">Anfragen</h3><div id="opin42"><p class="mut">Lade …</p></div>
+ <h3 style="font-size:15px;margin-top:10px">Selbst eine PIN setzen</h3><select id="op42n" class="tin" style="width:100%"><option value="">— Spieler wählen —</option>${pl.map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('')}</select>
+ <div class="btns"><button class="pri" data-a="opin42:">🔑 Neue PIN setzen</button></div><p class="mut" style="font-size:12px">Sag dem Spieler die neue PIN danach selbst (z. B. per WhatsApp). Sein Fortschritt bleibt erhalten.</p></div>`);oPin42()}}
+{const o_ol=oplLoad;oplLoad=async function(){await o_ol.apply(this,arguments);const s=$('op42n');if(!s||!Array.isArray(OPL))return;const cur=s.value;s.innerHTML='<option value="">— Spieler wählen —</option>'+OPL.filter(x=>dzLow(x.name)!=='ayo').map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('');s.value=cur}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='pinreq42'){const n=decodeURIComponent(x||''),m=($('pinm42')&&$('pinm42').value.trim())||'';rpc('gf_pin_request',{p_name:n,p_msg:m}).then(r=>{if(r==='ok'){toast('Anfrage gesendet! Der Owner meldet sich mit deiner neuen PIN.');const b=document.querySelector('.pinh42');b&&(b.innerHTML='<p class="done" style="margin:0">✅ Anfrage an den Owner gesendet. Er gibt dir bald eine neue PIN.</p>')}else toast(r==='none'?'Diesen Spielernamen gibt es nicht':r==='wait'?'Anfrage schon gesendet. Bitte etwas warten.':'Fehlgeschlagen')}).catch(()=>toast('Keine Verbindung'));return}
+ if(a==='opin42'){const n=x?decodeURIComponent(x):($('op42n')?$('op42n').value:'');if(!n){toast('Bitte einen Spieler wählen');return}const p=prompt(`Neue 4-stellige PIN für ${n}:`,String(Math.floor(1000+Math.random()*9000)));if(p===null)return;if(!/^[0-9]{4}$/.test(p.trim())){toast('Die PIN muss aus 4 Zahlen bestehen');return}
+  dzRpc('gf_owner_setpin',{p_secret:OWN,p_name:n,p_pin:p.trim()}).then(r=>{if(r==='ok'){sys('🔑 PIN geändert',`<p style="text-align:center">Neue PIN für <b>${escH(n)}</b>:</p><p style="text-align:center;font-size:32px;letter-spacing:6px"><b style="color:var(--gold)">${escH(p.trim())}</b></p><p class="mut" style="text-align:center">Sag sie dem Spieler. Er meldet sich mit Name + neuer PIN an und behält alles.</p>`);oPin42()}else toast(r==='none'?'Spieler nicht gefunden':r==='bad'?'Die PIN muss aus 4 Zahlen bestehen':r==='unknown'?'PIN konnte nicht gesetzt werden – schick mir einen Screenshot':'Fehlgeschlagen: '+r)}).catch(e=>toast(/PGRST202|404/.test(String(e))?'pin.sql fehlt noch in Supabase':'Keine Verbindung'));return}
+ if(a==='opind42'){dzRpc('gf_owner_pinreq_done',{p_secret:OWN,p_id:+x}).then(()=>oPin42()).catch(()=>{});return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
