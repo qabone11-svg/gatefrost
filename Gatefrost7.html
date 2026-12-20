@@ -2402,7 +2402,7 @@ function vPush24(){if(!pushOk24()&&!(isIOS24()&&!isApp24()))return '';
  if(a==='push24'){x==='1'?pushEnable24():pushDisable24();return}
  if(a==='oseason24'){const n=($('sn24').value||'').trim(),dd=+$('sd24').value,rs=$('sr24').checked;if(n.length<2){toast('Bitte einen Namen eingeben');return}
   if(!confirm(`Saison „${n}“ für ${dd} Tage starten?${rs?'\nALLE Spieler werden auf Level 1 zurückgesetzt!':''}\nDie Top 3 der alten Saison bekommen ihre Preise.`))return;
-  dzRpc('gf_season_start',{p_secret:OWN,p_name:n,p_days:dd,p_reset:rs}).then(r=>{if(r==='ok'){toast('Neue Saison gestartet!');pingPush24();seasonLoad24().then(()=>ownOpen())}else toast(r==='owner'?'Owner-Passwort stimmt nicht':'Fehlgeschlagen: '+r)}).catch(e=>toast(/PGRST202|404/.test(String(e))?'app.sql fehlt noch in Supabase':'Keine Verbindung'));return}
+  dzRpc('gf_season_start',{p_secret:OWN,p_name:n,p_days:dd,p_reset:rs}).then(r=>{if(r==='ok'){toast('Neue Saison gestartet!');pingPush24();seasonLoad24().then(()=>ownOpen())}else toast(r==='owner'?'Owner-Passwort stimmt nicht':'Fehlgeschlagen: '+r)}).catch(e=>{const m=String(e&&e.message||e);toast(/PGRST202|404/.test(m)?'app.sql fehlt noch in Supabase':/HTTP/.test(m)?'Fehler: '+((m.match(/"message":"([^"]+)"/)||[])[1]||m).slice(0,90):'Keine Verbindung')});return}
  if(a==='omail'&&OWN){const to=($('mto')&&$('mto').value.trim())||'',ti=($('mti')&&$('mti').value.trim())||'',bo=($('mbo')&&$('mbo').value.trim())||'';
   const r=o_act(a,x,y);if(ti)dzRpc('gf_push_owner',{p_secret:OWN,p_to:to||null,p_title:ti,p_body:bo}).then(v=>{if(v==='ok')pingPush24()}).catch(()=>{});return r}
  return o_act(a,x,y)}}
@@ -2472,7 +2472,7 @@ setInterval(()=>{try{if(S&&S.intro&&S.rank>=7&&!S.sssAnn)sssAnnounce26()}catch(e
  w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:var(--red)"><h3 style="color:var(--red)">🔄 Alle sofort zurücksetzen</h3><p class="mut">Alle Spieler (auch du) starten neu bei Level 1 und Rang E. Werte, Ressourcen, Schatten, Hunter, Ausrüstung, Klasse, Titel und Skills gehen zurück. Ranglisten und deine Spielerliste werden <b>sofort</b> zurückgesetzt. Wer gerade spielt, wird innerhalb von 1 Minute zurückgesetzt, alle anderen beim nächsten Öffnen.</p><div class="btns"><button data-a="oreset27" style="background:var(--red);border-color:var(--red);color:#fff">Jetzt alle zurücksetzen</button></div></div>`)}}
 {const o_act=act;act=function(a,x,y){
  if(a==='oreset27'){if(!confirm('Wirklich ALLE Spieler auf Level 1 zurücksetzen?'))return;if(!confirm('Sicher? Das kann man nicht rückgängig machen.'))return;
-  dzRpc('gf_owner_reset',{p_secret:OWN}).then(r=>{if(r==='ok'){toast('Alle Spieler werden zurückgesetzt');pingPush24();seasonLoad24();OPL=null;ownOpen()}else toast(r==='owner'?'Owner-Passwort stimmt nicht':'Fehlgeschlagen: '+r)}).catch(e=>toast(/PGRST202|404/.test(String(e))?'rang.sql fehlt noch in Supabase':'Keine Verbindung'));return}
+  dzRpc('gf_owner_reset',{p_secret:OWN}).then(r=>{if(r==='ok'){toast('Alle Spieler werden zurückgesetzt');pingPush24();seasonLoad24();OPL=null;ownOpen()}else toast(r==='owner'?'Owner-Passwort stimmt nicht':'Fehlgeschlagen: '+r)}).catch(e=>{const m=String(e&&e.message||e);toast(/PGRST202|404/.test(m)?'rang.sql fehlt noch in Supabase':/HTTP/.test(m)?'Fehler: '+((m.match(/"message":"([^"]+)"/)||[])[1]||m).slice(0,90):'Keine Verbindung')});return}
  return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

@@ -52,11 +52,11 @@ declare c text;
 begin
   foreach c in array array['lvl','rank','reb','kk','tower'] loop
     if exists(select 1 from information_schema.columns where table_schema = 'public' and table_name = 'gf_players' and column_name = c) then
-      execute format('update public.gf_players set %I = %s', c,
+      execute format('update public.gf_players set %I = %s where true', c,
         case c when 'lvl' then '1' when 'rank' then quote_literal('E') when 'reb' then '0' when 'kk' then '0' else '1' end);
     end if;
   end loop;
-  delete from gf_sss;
+  delete from gf_sss where true;
 end $f$;
 revoke all on function public.gf_rows_reset() from public, anon, authenticated;
 
