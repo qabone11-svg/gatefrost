@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=56;
+const GF_VER=57;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3299,6 +3299,19 @@ setInterval(()=>{try{if(S&&S.intro&&localStorage.getItem('gfLoggedOut'))localSto
  if(a==='set52'){setOpen52();return}if(a==='set52x'){setClose52();return}if(a==='logout52'){logout52();return}
  if(a==='set52t'){ac();try{sfx('coin')}catch(e){}return}
  const r=o_act(a,x,y);if((a==='mu'||a==='fx'||a==='lang51')&&$('set52'))setTimeout(()=>{if($('set52')){setOpen52();applyVol52()}},50);return r}}
+
+/* ===== Update 53: Gelöschte Accounts werden automatisch abgemeldet ===== */
+let KICK53=false;
+async function delCheck53(){if(KICK53||!S||!S.intro||!validPin(S.pin)||!S.sbOk||isOwnerName())return;
+ try{const at=+(await rpc('gf_acc_deleted',{p_name:S.name}))||0;if(!at||(S.joined||0)>=at)return;KICK53=true;
+  const n=S.name;try{F=null}catch(e){}
+  try{localStorage.setItem('gfLoggedOut','1');localStorage.setItem('gfDelMsg','1');localStorage.removeItem(KEY);localStorage.removeItem(BAK);try{localStorage.removeItem(pkey(n))}catch(e){}}catch(e){}
+  S=def();S.intro=false;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload()}catch(e){}}
+setTimeout(delCheck53,3000);setInterval(()=>{if(!document.hidden)delCheck53()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(delCheck53,1000)});
+try{if(localStorage.getItem('gfDelMsg')){localStorage.removeItem('gfDelMsg');setTimeout(()=>{const d=document.createElement('div');
+ d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:99999;padding:14px 16px;border-radius:14px;background:linear-gradient(160deg,rgba(52,14,20,.97),rgba(40,10,30,.97));border:2px solid #ff5a6e;color:#ffeef0;text-align:center;font-size:15px;line-height:1.45;box-shadow:0 0 24px rgba(255,90,110,.4)';
+ d.innerHTML='<b>🚫 Dein Account wurde vom Owner gelöscht.</b><br>Du wurdest abgemeldet. Du kannst einen neuen Spieler erstellen.';document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .6s';d.style.opacity='0';setTimeout(()=>d.remove(),700)},9000)},800)}}catch(e){}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
