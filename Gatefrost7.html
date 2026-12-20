@@ -700,8 +700,9 @@ const prodR=k=>isOwnerName()?1e13/60:prodR0(k);const prodR0=k=>BLD[k].rate*S.b[k
 const cap=k=>Math.round(prodR(k)*7200);
 const bCost=k=>{const l=S.b[k];return{holz:Math.round(60*1.45**(l-1)),erz:Math.round(40*1.45**(l-1)),mana:l>=3?Math.round(8*1.42**(l-1)):0}};
 const cCost=()=>{const l=S.core;return{holz:Math.round(200*1.6**(l-1)),erz:Math.round(150*1.6**(l-1)),mana:Math.round(30*1.6**(l-1))}};
-const afford=c=>Object.keys(c).every(k=>S.res[k]>=c[k]);
-const pay=c=>Object.keys(c).forEach(k=>S.res[k]-=c[k]);
+function colNeed22(k,n){if(S.res[k]<n&&S.pend&&S.pend[k]>=1){const v=Math.floor(S.pend[k]);S.res[k]+=v;S.pend[k]-=v}}
+const afford=c=>Object.keys(c).every(k=>S.res[k]+Math.floor((S.pend&&S.pend[k])||0)>=c[k]);
+const pay=c=>Object.keys(c).forEach(k=>{colNeed22(k,c[k]);S.res[k]-=c[k]});
 const fmtC=c=>Object.keys(c).filter(k=>c[k]>0).map(k=>`${fmt(c[k])} ${RN[k]}`).join(' · ');
 const grade=p=>p<40?'Soldat':p<120?'Elite':p<350?'Ritter':p<1000?'Kommandant':'Marschall';
 
@@ -1265,7 +1266,7 @@ function loot(xp,gold,h,e){xp=Math.round(xp*(1+ab('xp')+tb('xp')));gold=Math.rou
  shXp(Math.round(xp*.25));hXp(Math.round(xp*.25));gainXp(xp)}
 const gRec=g=>g.el?Math.max(g.rec,Math.round(power()*.9)):g.rec;
 const GOLD=[30,90,250,600,1800,2800,4200,6500,11000];
-function runGate(i,force){const g=GATES[i];if(S.rank<g.rank||S.res.mana<g.cost)return;
+function runGate(i,force){const g=GATES[i];colNeed22('mana',g.cost);if(S.rank<g.rank||S.res.mana<g.cost)return;
  if(!force&&S.lvl>=10&&Math.random()<.03){sfx('alarm');return sys('DOPPEL-DUNGEON!',`<p>Hinter dem Boss-Raum von ${g.c.replace('Gate','Gate')} öffnet sich eine zweite, versteckte Tür.</p><p>Uralte Statuen säumen einen Tempel. Das System warnt: <b style="color:var(--red)">Gefahrenstufe Rang S.</b> Gefährlicher als jedes rote Gate.</p><p class="mut">Wenn du eintrittst, gibt es kein Entkommen. Belohnung: riesige XP, Gold, 2 Goldene Siegel, ein S-Schlüssel und vielleicht ein mächtiger Kommandant.</p>`,[['Eintreten','dblgo:'+i],['Umkehren','close']],'alarm')}
  const red=S.lvl>=5&&Math.random()<.12,wh='ein '+g.c.split(' ')[0].toLowerCase()+' Gate';
  const o=red?{title:'ROTES GATE!',mon:'Blutfrost-Wächter',boss:1,col:'#ff3b4e',theme:'red',rec:Math.round(g.rec*1.5),fat:14,
@@ -1275,7 +1276,7 @@ function runGate(i,force){const g=GATES[i];if(S.rank<g.rank||S.res.mana<g.cost)r
    win(){ev('gates');S.wins++;S.cnt.red++;addL('<b>Das rote Gate zerbricht!</b> Dreifache Belohnung.','color:var(--red)');loot(g.xp*3,GOLD[i]*3,g.h*2,g.e*2);afterWin('Blutfrost-Wächter',Math.round(g.sp*3),.65,true)}}
   :{title:g.c,mon:g.mon,col:g.col,boss:g.el?1:0,hpMul:g.el?3:1,cap:g.el?.2:0,eMul:g.dmg||1,storm:g.storm||0,theme:g.storm?'red':undefined,lines:battleLines(wh,g.mon),rec:gRec(g),fat:g.el?14:8,win(){ev('gates');S.wins++;const k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[i]*k),g.h,g.e);afterWin(g.mon,Math.round(g.sp*(.8+Math.random()*.4)),.55)}};
  if(battle(o)){S.res.mana-=g.cost;if(red)sfx('alarm')}}
-function runDouble(i){const key=i==='key',g=key?null:GATES[i];if(key?!S.inv.kDD:S.res.mana<g.cost)return;
+function runDouble(i){const key=i==='key',g=key?null:GATES[i];if(g)colNeed22('mana',g.cost);if(key?!S.inv.kDD:S.res.mana<g.cost)return;
  if(battle({title:'DOPPEL-DUNGEON · Rang S',mon:'Steinerne Wächterstatue',boss:1,col:'#c9b48a',theme:'double',rec:4200,fat:30,noFlee:1,p2:{mon:'Die lächelnde Gottheit',col:'#e8d9a8',rec:5200},
   lines:['Die Tür schliesst sich. Der Ausgang verschwindet.','<b style="color:var(--red)">Die Statuen öffnen die Augen.</b>'],
   lose:'<b>Ayo bricht zusammen.</b> Mit letzter Kraft schleppt er sich aus dem Tempel. Du verlierst 20% deines Golds und bist völlig erschöpft.',
@@ -2296,6 +2297,16 @@ function bigNote22(){if(document.getElementById('bn22'))return;const d=document.
  setTimeout(()=>{d.style.opacity='0';d.style.transform='translateY(-20px)';setTimeout(()=>d.remove(),700)},10000)}
 setTimeout(()=>{try{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;S.resetId=RESET21;save();try{backup()}catch(e){}try{cloudSave(true)}catch(e){}try{sbSync(true)}catch(e){}render();bigNote22()}}catch(e){}},1500);
 setInterval(()=>{if(RESET21_NEW&&S&&S.intro){RESET21_NEW=false;try{save();render()}catch(e){}bigNote22()}},4000);
+
+/* ===== Update 23: Grund anzeigen, wenn ein Knopf gesperrt ist ===== */
+{const o_r=render;render=function(){const r=o_r.apply(this,arguments);try{
+ document.querySelectorAll('#view .miss23').forEach(e=>e.remove());
+ const RNN={mana:'Mana',gold:'Gold',holz:'Holz',erz:'Eis-Erz'};
+ document.querySelectorAll('#view button[data-cost]').forEach(b=>{if(!b.disabled||b.dataset.lock==='1')return;let c;try{c=JSON.parse(b.dataset.cost)}catch(e){return}
+  const m=Object.keys(c).filter(k=>S.res[k]+Math.floor((S.pend&&S.pend[k])||0)<c[k]).map(k=>`${fmt(c[k]-S.res[k]-Math.floor((S.pend&&S.pend[k])||0))} ${RNN[k]||k}`);
+  if(m.length)b.parentElement.insertAdjacentHTML('afterend',`<p class="mut miss23" style="color:#ff9a6b;margin-top:2px">Es fehlen noch ${m.join(' · ')}${c.mana?' – Mana bekommst du in „Basis“ von der Mana-Quelle':''}</p>`)});
+ if(!canFight()){const why=S.fat>=100?'Zu müde – ruh dich aus oder trink einen Erholungstrank':'Zu wenig HP – warte kurz oder trink einen Heiltrank';const b=document.querySelector('#view button[data-fight][disabled]:not([data-lock="1"])');
+  if(b)b.parentElement.insertAdjacentHTML('afterend',`<p class="mut miss23" style="color:#ff9a6b;margin-top:2px">${why}</p>`)}}catch(e){}return r}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
