@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=66;
+const GF_VER=67;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3465,6 +3465,59 @@ function lk3d59(L){if(!L||typeof L!=='object')L={sex:'m',art:'art'};const hx=v=>
  Object.assign(o,{c:hx(L.hair),l:hx(L.scarf),h:hx(L.coat),u:hx(L.skin),y:hx(L.eye)});for(const k of ['c','l','h','u','y'])if(o[k]==null||isNaN(o[k]))delete o[k];return o}
 function myLk59(){try{const lk=ayoLook();return lk3d59(lk&&lk.look)}catch(e){return lk3d59(S.look)}}
 (function(){const hook=()=>{const fr=window.frost;if(!fr||fr.__lk59)return!!fr;fr.__lk59=1;const ob=fr.begin;fr.begin=function(a,t){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?lk3d59(fl.look):null}}catch(e){}window.GF_LKQ=[myLk59(),foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
+
+/* ===== Update 60: Owner-Skill Blitz-Tanz (ersetzt Aura-Druck) ===== */
+(function(){const st=document.createElement('style');st.textContent=`.bz60btn{background:linear-gradient(90deg,#fff3a0,#ffd23d 45%,#ff9a1f)!important;color:#1a1200!important;font-weight:900!important;border-color:#ffe14d!important;box-shadow:0 0 18px #ffd23d,inset 0 0 10px rgba(255,255,255,.5)!important}`;document.head.appendChild(st)})();
+const bzSnd60={zap:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;noise(t,.12,.55,FX,'highpass',4000);tone(2600,t,.09,'square',.07,FX,900)},
+ hit:()=>{if(!S||!S.set.fx||!ac())return;const t=AC.currentTime;noise(t,.08,.9,FX,'highpass',2500);tone(1400,t,.18,'sawtooth',.16,FX,180,2500);tone(90,t,.6,'sine',.6,FX,35);noise(t+.05,.5,.5,FX,'lowpass',2000,200)}};
+function bolt60(x1,y1,x2,y2){const ar=$('arena');if(!ar)return;let d=`M${x1} ${y1}`;const n=6;for(let i=1;i<n;i++){const t=i/n;d+=` L${x1+(x2-x1)*t+(Math.random()-.5)*26} ${y1+(y2-y1)*t+(Math.random()-.5)*26}`}d+=` L${x2} ${y2}`;
+ v31('inset:0',170,`<svg style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><path d="${d}" stroke="#fff8c0" stroke-width="5" fill="none" style="filter:drop-shadow(0 0 6px #ffe14d) drop-shadow(0 0 14px #ffb31a)"/><path d="${d}" stroke="#ffffff" stroke-width="2" fill="none"/></svg>`)}
+async function blitzAnim60(src,tgt,me,dmgTxt){const ar=$('arena');if(!ar)return;const sw=$(src);
+ const setW=(tf,op)=>{if(!sw)return;sw.style.transition='none';if(tf!=null)sw.style.transform=tf;if(op!=null)sw.style.opacity=op};
+ await cutIn('Blitz-Tanz','#ffe14d');if(!$('arena'))return;
+ const a=rel(src),t=rel(tgt),W=ar.clientWidth||400,H=ar.clientHeight||300;
+ /* 1. Verschwinden in einem Blitz */
+ bzSnd60.zap();if(me)window.GF_TPV=0;else window.GF_TPEV=0;setW(null,'0');try{emit(a.x,a.y,{n:24,k:'spark',c:'#ffe14d',spd:6,r:2})}catch(e){}
+ /* 2. Zickzack quer über das Schlachtfeld, kaum sichtbar */
+ let px=a.x,py=a.y;for(let i=0;i<6;i++){const nx=W*(.12+Math.random()*.76),ny=H*(.2+Math.random()*.5);bolt60(px,py,nx,ny);if(i%2===0)bzSnd60.zap();try{emit(nx,ny,{n:8,k:'spark',c:'#fff3a0',spd:3,r:1.6})}catch(e){}px=nx;py=ny;await wait(55);if(!$('arena'))return}
+ /* 3. Über dem Kopf des Gegners auftauchen und zuschlagen */
+ const hx=t.x,hy=t.y-t.w*.75;bolt60(px,py,hx,hy);
+ if(me){window.GF_TP='back';window.GF_TPV=1;window.GF_NOWPN=false;window.frost?.act('blade',0,180)}else{window.GF_TPE='back';window.GF_TPEV=1;window.frost?.act('blade',1,180)}
+ setW(`translateX(${(me?t.x+t.w*.1-a.l:t.l-a.w*.9-a.l)}px) translateY(-34%) ${me?'scaleX(-1)':''}`,'1');try{cls(src,'slash')}catch(e){}
+ await wait(90);if(!$('arena'))return;
+ bzSnd60.hit();try{slashFx('#fff3a0',0,tgt);slashFx('#ffffff',1,tgt)}catch(e){}
+ v31('inset:0;background:#fff8d0;mix-blend-mode:screen;animation:v31fade .35s forwards',380);
+ try{shake();impact();hitLight(tgt,'#ffe14d');cls(tgt,me?'ehit':'hurt');sparks(tgt,'#ffe14d',26);emit(hx,hy,{n:40,k:'spark',c:'#fff3a0',spd:7,r:2});ringFx(hx,hy,'#ffe14d',t.w*1.4,20)}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([60,30,120])}catch(e){}
+ pop(dmgTxt,me?'foe':'ayo','crit');
+ await wait(420);if(!$('arena'))return;
+ /* 4. Blitzschnell zurück */
+ bzSnd60.zap();bolt60(hx,hy,a.x,a.y);if(me){window.GF_TP=null}else{window.GF_TPE=null}setW('','1');try{emit(a.x,a.y,{n:16,k:'spark',c:'#ffe14d',spd:4,r:2})}catch(e){}
+ await wait(200)}
+/* Monster-Kampf: Button ersetzen */
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);const el=$('acts');if(!el||!F)return;const old=el.querySelector('[data-a="ba:aurad"]');if(old)old.remove();
+ if(isOwnerName()&&!el.querySelector('[data-a="ba:blitz"]'))el.insertAdjacentHTML('beforeend','<button class="bz60btn" data-a="ba:blitz" style="grid-column:1/-1">⚡ Blitz-Tanz</button>')}}
+{const o_b=bAct;bAct=async function(x){if(x!=='blitz')return o_b.apply(this,arguments);
+ if(!F||F.busy||OH17||!isOwnerName()||F.eHp<=0)return;OH17=true;F.busy=true;btUpd();
+ try{const d=Math.max(1,Math.ceil(F.eHp/2));await blitzAnim60('ayoW','foeW',true,'-50% '+fmt(d));if(!F)return;
+  F.eHp=Math.max(0,F.eHp-d);blog(`<b style="color:#ffd23d">⚡ BLITZ-TANZ!</b> ${escH(PN())} trifft ${F.mon} blitzschnell am Kopf: <b>${fmt(d)}</b> Schaden (die Hälfte der HP)!`);btUpd();
+  await wait(150);if(!F)return;after()}
+ finally{OH17=false;window.GF_TP=null;window.GF_TPV=1;const aw=$('ayoW');if(aw){aw.style.opacity='1'}}}}
+{const o_bu=btUpd;btUpd=function(){o_bu.apply(this,arguments);const b=document.querySelector('#acts [data-a="ba:blitz"]');if(b&&F)b.disabled=!!(F.busy||F.ebusy||OH17)}}
+/* Arena: Button ersetzen */
+{const o_db=dzBars;dzBars=function(){o_db.apply(this,arguments);if(!DZ)return;const a=$('acts');if(!a)return;const old=a.querySelector('[data-a="dzad"]');if(old)old.remove();
+ if(DZ.r.status==='active'&&isOwner4()&&OSEC4()&&!a.querySelector('[data-a="dzblitz"]'))a.insertAdjacentHTML('beforeend',`<button class="bz60btn" data-a="dzblitz" style="grid-column:1/-1" ${DZ.anim||DZ.req?'disabled':''}>⚡ Blitz-Tanz</button>`)}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='dzblitz'){if(!DZ||DZ.anim||DZ.req)return;DZ.req=true;dzBars();
+  dzRpc('gf_duel_blitz',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:DZ.id}).then(r=>{r=dzRow(r);if(DZ){DZ.req=false;if(r&&r.id)dzSync(r);else dzBars()}})
+  .catch(e=>{if(DZ){DZ.req=false;dzBars()}toast(/owner/.test(String(e))?'Nur der Owner kann das (Owner-Panel einloggen)':/404|PGRST/.test(String(e))?'Arena-Update (arena7.sql) fehlt noch in Supabase':dzErr(e))});return}
+ return o_act(a,x,y)}}
+{const o_an=dzAnim;dzAnim=async function(e,r){if(!(e&&e.bz&&$('arena')))return o_an.apply(this,arguments);
+ const me=dzLow(e.by)===dzLow(S.name);try{await blitzAnim60(me?'ayoW':'foeW',me?'foeW':'ayoW',me,'-50% '+fmt(+e.dmg||0))}finally{if(me){window.GF_TP=null;window.GF_TPV=1}else{window.GF_TPE=null;window.GF_TPEV=1}const w=$(me?'ayoW':'foeW');if(w){w.style.opacity='1';w.style.transform=''}}
+ blog(`<b style="color:#ffd23d">⚡ BLITZ-TANZ!</b> ${dzN(me?S.name:dzOppName(r))} trifft blitzschnell am Kopf: <b>${+e.dmg||0}</b> Schaden (die Hälfte der HP)!`)}}
+/* Skill-Liste: Aura-Druck-Karte durch Blitz-Tanz ersetzen */
+{const o_vs=vSkills;vSkills=function(){let h=o_vs.apply(this,arguments);if(!isOwnerName())return h;
+ return h.replace(/<div class="card"[^>]*>(?:(?!<div class="card")[\s\S])*?Aura-Druck[\s\S]*?<\/div><\/div>/,`<div class="card" style="border-color:#ffd23d;box-shadow:0 0 18px rgba(255,210,61,.35)"><div class="row"><h3>⚡ Blitz-Tanz</h3><span style="color:var(--gold)">OWNER</span></div><p>Ayo bewegt sich so schnell wie ein Blitz, dass man ihn kaum sieht, und trifft den Gegner mit dem Schwert am Kopf. Der Gegner verliert <b style="color:#ffd23d">immer die Hälfte seiner aktuellen HP</b>, egal wie viel er hat.</p><p class="mut">0 MP · goldener Knopf im Kampf · auch in der Arena</p></div>`)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
