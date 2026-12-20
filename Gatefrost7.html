@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=45"></script>
+<script src="frost.js?v=48"></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,13 +644,13 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=47;
+const GF_VER=48;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
 const SKR25='skills-2026-12-20';const BRS28='bauten-2026-12-20';const RM26=[0,1,2,3,4,5,5,6,6,6,6,7,7,7,7,7];let SKR25_NEW=false;
 function curRid22(){const b=SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21;return SEAS22&&SEAS22.xr?b+'-x'+SEAS22.xr:b}
-const def=()=>({v:8,v2:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+const def=()=>({v:8,v2:null,wear:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
@@ -2944,6 +2944,74 @@ function v2Bld46(k,x,y,l){const s=.55+Math.min(.35,l*.03);const smoke=`<g class=
  return h.replace('</svg>',add+ppl+nt+ico+'</svg>')}}
 {const st=document.createElement('style');st.textContent='@keyframes v2smk{0%{transform:translateY(0);opacity:.6}100%{transform:translateY(-10px);opacity:0}}.v2smk{animation:v2smk 3s ease-out infinite}';document.head.appendChild(st)}
 setTimeout(()=>{try{v2();v2Tick46()}catch(e){}},500);
+
+/* ===== Update 44: Seltene Outfits – Mäntel, Schals, Auren ===== */
+const RAR44={c:{n:'Gewöhnlich',col:'#9fb3c8',p:.08},r:{n:'Selten',col:'#5cd6ff',p:.035},e:{n:'Episch',col:'#b48cff',p:.012},l:{n:'Legendär',col:'#ffd166',p:.004}};
+const OUT44=[
+ {id:'m_frost',t:'coat',n:'Frostwächter-Mantel',r:'c',h:'#2a4a6a',l:'#7fe6ff'},
+ {id:'m_wald',t:'coat',n:'Smaragd-Waldläufer',r:'r',h:'#0f3a2a',l:'#4dffa0'},
+ {id:'m_blut',t:'coat',n:'Blutmond-Mantel',r:'r',h:'#4a0a14',l:'#ff3b4e'},
+ {id:'m_sturm',t:'coat',n:'Sturmrufer-Mantel',r:'e',h:'#1a2a3a',l:'#ffe14d'},
+ {id:'m_schatten',t:'coat',n:'Schattenmonarch-Mantel',r:'e',h:'#120a24',l:'#9a6bff'},
+ {id:'m_sonne',t:'coat',n:'Sonnenkaiser-Mantel',r:'l',h:'#5a3a0a',l:'#ffd166'},
+ {id:'s_eis',t:'scarf',n:'Eisschal',r:'c',s:['#8ff0ff','#1e9fd0']},
+ {id:'s_rose',t:'scarf',n:'Rosenschal',r:'r',s:['#ff9ccf','#c43a7a']},
+ {id:'s_feuer',t:'scarf',n:'Feuerschal',r:'r',s:['#ffb26a','#d8421a']},
+ {id:'s_nacht',t:'scarf',n:'Nachtschal',r:'e',s:['#b8a2ff','#4a2ab8']},
+ {id:'s_gold',t:'scarf',n:'Schal des Königs',r:'l',s:['#fff0a8','#c99a2a']},
+ {id:'a_frost',t:'aura',n:'Frostaura',r:'c',c:'#9ff0ff',k:'sq'},
+ {id:'a_sturm',t:'aura',n:'Sturmaura',r:'r',c:'#ffe14d',k:'spark'},
+ {id:'a_flamme',t:'aura',n:'Höllenflamme',r:'e',c:'#ff5a2a',k:'flame'},
+ {id:'a_leere',t:'aura',n:'Aura der Leere',r:'e',c:'#8a4dff',k:'smoke'},
+ {id:'a_bluete',t:'aura',n:'Kirschblütenaura',r:'l',c:'#ff9ccf',k:'petal'},
+ {id:'a_licht',t:'aura',n:'Göttliches Licht',r:'l',c:'#fff3b0',k:'ray'}];
+const OUTM44=Object.fromEntries(OUT44.map(o=>[o.id,o]));
+const wear44=()=>{if(!S)return null;if(!S.wear||typeof S.wear!=='object')S.wear={own:[],coat:null,scarf:null,aura:null};return S.wear};
+const hex44=c=>parseInt(String(c).replace('#',''),16);
+function outSync44(){const W=wear44();if(!W)return;const co=OUTM44[W.coat],sc=OUTM44[W.scarf];window.GF_OUT=(co||sc)?{h:co?hex44(co.h):null,l:sc?hex44(sc.s[0]):co?hex44(co.l):null}:null}
+/* 2D-Vektorfigur: Farben übernehmen */
+{const o_al=ayoLook;ayoLook=function(){const L=o_al.apply(this,arguments);try{const W=wear44(),co=OUTM44[W&&W.coat],sc=OUTM44[W&&W.scarf];if((co||sc)&&L){const lk=Object.assign({},L.look||{});if(co)lk.coat=[co.h,'#06080c',co.l];if(sc)lk.scarf=sc.s;L.look=lk}}catch(e){}return L}}
+/* Artwork-Figur: Mantel einfärben (unterhalb vom Kopf) */
+{const o_ha=heroArt8;heroArt8=function(lk){let h=o_ha.apply(this,arguments);try{if(lk)return h;const W=wear44(),co=OUTM44[W&&W.coat],sc=OUTM44[W&&W.scarf];if(!co&&!sc)return h;
+ const m=/<image href="([^"]+)" x="([-\d.]+)" y="0" width="([\d.]+)" height="([\d.]+)"/.exec(h);if(!m)return h;const u='t'+(++UID),col=co?co.l:sc.s[0],y0=(+m[4])*.22;
+ const ov=`<defs><filter id="${u}"><feFlood flood-color="${col}"/><feComposite in2="SourceAlpha" operator="in"/></filter><clipPath id="c${u}"><rect x="0" y="${y0}" width="9999" height="9999"/></clipPath></defs><image href="${m[1]}" x="${m[2]}" y="0" width="${m[3]}" height="${m[4]}" filter="url(#${u})" clip-path="url(#c${u})" style="mix-blend-mode:color;opacity:.55"/>`;
+ return h.replace(/(<image href="[^"]+" x="[-\d.]+" y="0" width="[\d.]+" height="[\d.]+" mask="url\(#mL[^"]*\)"[^>]*\/>)/,'$1'+ov)}catch(e){return h}}}
+/* Auren im Kampf */
+let AUR44=null;
+function auraTick44(){const W=wear44(),A=OUTM44[W&&W.aura];if(!A||!F||!$('ayoW')||!PX||document.hidden)return;const p=rel('ayoW');
+ try{if(A.k==='petal')emit(p.x+(Math.random()-.5)*p.w,p.y-p.w*.5,{n:2,k:'sq',c:A.c,spd:.8,r:3,g:.04,ang:1.4,spread:1.2,life:60});
+  else if(A.k==='ray')emit(p.x,p.y+p.w*.5,{n:3,k:'spark',c:A.c,spd:3,r:1.6,g:-.05,ang:-1.57,spread:.5,jx:p.w*.8,life:40});
+  else if(A.k==='smoke')emit(p.x,p.y+p.w*.45,{n:2,k:'smoke',c:A.c,spd:.8,r:8,g:-.03,ang:-1.57,spread:1,jx:p.w*.7,life:50});
+  else if(A.k==='flame')emit(p.x,p.y+p.w*.5,{n:3,k:'flame',c:A.c,spd:1.4,r:6,g:-.06,ang:-1.57,spread:.6,jx:p.w*.7,life:34});
+  else emit(p.x,p.y+p.w*.4,{n:2,k:A.k,c:A.c,spd:1.6,r:2,g:-.06,ang:-1.57,spread:1,jx:p.w*.9,life:44})}catch(e){}}
+setInterval(auraTick44,140);
+/* Porträt mit Aura */
+{const st=document.createElement('style');st.textContent=`.aur44{position:absolute;inset:-8% -12%;border-radius:50%;pointer-events:none;z-index:0;filter:blur(10px);animation:aur44p 2.6s ease-in-out infinite}.portrait{position:relative}.portrait>*{position:relative;z-index:1}@keyframes aur44p{0%,100%{opacity:.45;transform:scale(.95)}50%{opacity:.85;transform:scale(1.05)}}
+.oc44{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.oi44{border:2px solid var(--c);border-radius:12px;padding:8px 6px;text-align:center;background:rgba(255,255,255,.03);font-size:12px;line-height:1.25}.oi44.on{box-shadow:0 0 14px var(--c);background:rgba(255,255,255,.08)}.oi44 .sw{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;box-shadow:0 0 10px var(--c)}.oi44.lock{opacity:.5;border-style:dashed}`;document.head.appendChild(st)}
+{const o_va=vAyo;vAyo=function(){let h=o_va.apply(this,arguments);try{const W=wear44(),A=OUTM44[W.aura];if(A)h=h.replace('<div class="portrait">',`<div class="portrait"><div class="aur44" style="background:radial-gradient(circle,${A.c}aa,transparent 65%)"></div>`);h=h.replace('<h2>Status</h2>','<h2>Status</h2>')+vOut44()}catch(e){}return h}}
+function vOut44(){const W=wear44();const sw=o=>o.t==='coat'?`background:linear-gradient(135deg,${o.h} 50%,${o.l} 50%)`:o.t==='scarf'?`background:linear-gradient(135deg,${o.s[0]},${o.s[1]})`:`background:radial-gradient(circle,${o.c},transparent 70%)`;
+ const sec=(t,lab)=>{const L=OUT44.filter(o=>o.t===t);return `<h3 style="margin:12px 0 6px;font-size:15px">${lab}</h3><div class="oc44">${L.map(o=>{const own=W.own.includes(o.id),on=W[t]===o.id,R=RAR44[o.r];
+  return own?`<button class="oi44 ${on?'on':''}" style="--c:${R.col}" data-a="wear44:${t}:${on?'':o.id}"><div class="sw" style="${sw(o)}"></div><b>${escH(o.n)}</b><br><span style="color:${R.col}">${R.n}</span>${on?'<br>✅ an':''}</button>`
+  :`<div class="oi44 lock" style="--c:${R.col}"><div class="sw" style="background:#1a2433"></div><b>???</b><br><span style="color:${R.col}">${R.n}</span></div>`}).join('')}</div>`};
+ const n=W.own.length;return `<div class="card" style="border-color:#b48cff"><div class="row"><h3>👕 Outfits</h3><span class="mut">${n}/${OUT44.length} gefunden</span></div><p class="mut">Seltene Outfits findest du nur bei <b>Bossen</b> (Story, Rangprüfungen, Turm-Bosse, Dungeons, Raids). Man kann sie nicht kaufen.</p>${sec('coat','🧥 Mäntel')}${sec('scarf','🧣 Schals')}${sec('aura','✨ Auren')}</div>`}
+/* Fund bei Boss-Siegen */
+function outRoll44(){const W=wear44(),miss=OUT44.filter(o=>!W.own.includes(o.id));if(!miss.length)return null;
+ for(const r of ['l','e','r','c']){if(Math.random()<RAR44[r].p){const L=miss.filter(o=>o.r===r);if(L.length)return L[Math.floor(Math.random()*L.length)]}}return null}
+function outGive44(o,src){const W=wear44();if(!o||W.own.includes(o.id))return;W.own.push(o.id);save();const R=RAR44[o.r];try{sfx('arise')}catch(e){}
+ setTimeout(()=>sys('✨ Seltenes Outfit gefunden!',`<p style="text-align:center">${src||'Der Boss hat etwas fallen gelassen…'}</p><p style="text-align:center;font-size:20px"><b style="color:${R.col}">${escH(o.n)}</b></p><p style="text-align:center;color:${R.col}">${R.n} · ${o.t==='coat'?'Mantel':o.t==='scarf'?'Schal':'Aura'}</p><p class="mut" style="text-align:center">Anziehen im Tab „Ayo“ unter „Outfits“.</p>`,[['Jetzt anziehen','wear44:'+o.t+':'+o.id],['Später','close']],'lvl'),400)}
+{const o_ef=endF;endF=function(win,flee){const f=F;const r=o_ef.apply(this,arguments);try{if(win&&f&&f.boss&&!f.raid0){const o=outRoll44();if(o)outGive44(o)}}catch(e){}return r}}
+/* Owner kann Outfits verschenken */
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w)return;const pl=(Array.isArray(OPL)?OPL:[]).filter(x=>dzLow(x.name)!=='ayo');
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" style="border-color:#b48cff"><h3>👕 Outfit schenken</h3><select id="go44p" class="tin" style="width:100%"><option value="">— Spieler wählen —</option>${pl.map(x=>`<option value="${escH(x.name)}">${escH(x.name)}</option>`).join('')}<option value="*">📢 Alle Spieler</option></select>
+ <select id="go44o" class="tin" style="width:100%;margin-top:6px">${OUT44.map(o=>`<option value="${o.id}">${escH(o.n)} (${RAR44[o.r].n})</option>`).join('')}</select><div class="btns"><button class="pri" data-a="go44" style="background:#b48cff;border-color:#b48cff">👕 Schenken</button></div></div>`)}}
+{const o_nm=nextM;nextM=function(){const m=MQ[0];if(m&&m.mid&&m.gift&&m.gift.outfit&&OUTM44[m.gift.outfit]&&!m._o44){m._o44=1;const o=OUTM44[m.gift.outfit],R=RAR44[o.r];m.t='🎁 Geschenk vom Owner';m.body=`<p style="text-align:center">[Du hast ein Outfit bekommen!]</p><p style="text-align:center;font-size:20px"><b style="color:${R.col}">${escH(o.n)}</b></p><p style="text-align:center;color:${R.col}">${R.n}</p>`;m.btns=[['Annehmen','mailc:'+m.mid]];m.snd='arise'}return o_nm.apply(this,arguments)}}
+{const o_mc=mailClaim;mailClaim=function(id){const m=CURM,done=S.mailGot.includes(+id);o_mc.apply(this,arguments);if(done||!m||!m.gift||!m.gift.outfit)return;const o=OUTM44[m.gift.outfit];if(!o)return;const W=wear44();if(!W.own.includes(o.id)){W.own.push(o.id);save();toast('Neues Outfit: '+o.n)}}}
+{const o_act=act;act=function(a,x,y){
+ if(a==='wear44'){if(open&&CURM&&/Outfit/.test(CURM.t||''))nextM();const W=wear44();if(y&&!W.own.includes(y))return;W[x]=y||null;outSync44();save();render();toast(y?OUTM44[y].n+' angezogen':'Ausgezogen');return}
+ if(a==='go44'){const to=$('go44p').value,id=$('go44o').value,o=OUTM44[id];if(!to||!o){toast('Bitte Spieler und Outfit wählen');return}if(!confirm(`${o.n} an ${to==='*'?'ALLE':to} schenken?`))return;
+  dzRpc('gf_owner_mail',{p_secret:OWN,p_to:to==='*'?null:to,p_title:'Geschenk: '+o.n,p_body:'Der Owner schenkt dir ein seltenes Outfit.',p_gift:{outfit:id}}).then(ok=>toast(ok?'Outfit verschickt':'Spieler nicht gefunden')).catch(()=>toast('Keine Verbindung'));return}
+ return o_act(a,x,y)}}
+setTimeout(outSync44,300);setInterval(outSync44,5000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
