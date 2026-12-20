@@ -79,3 +79,6 @@ end $function$;
 grant execute on function public.gf_guild_join(text,text,text) to anon, authenticated;
 grant execute on function public.gf_guild_admin(text,text) to anon, authenticated;
 grant execute on function public.gf_guild_manage(text,text,text,text) to anon, authenticated;
+
+-- Supabase sofort Bescheid geben, dass es neue Funktionen gibt
+notify pgrst, 'reload schema';
