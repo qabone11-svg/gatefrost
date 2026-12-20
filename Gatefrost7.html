@@ -646,8 +646,9 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
+const SKR25='skills-2026-12-20';let SKR25_NEW=false;
 function curRid22(){return SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21}
-const def=()=>({v:8,resetId:curRid22(),mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+const def=()=>({v:8,resetId:curRid22(),skReset:SKR25,mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
@@ -668,7 +669,9 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
   d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
   d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();
   {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
- d.resetId=curRid22();d.v=8;return d}
+ if(o.intro&&o.skReset!==SKR25){let back=0;for(const k in (d.sk||{})){if(k!=='frost')back+=Math.max(0,(+d.sk[k]||1)-1)}back+=Math.max(0,(+((d.sk||{}).frost)||1)-1);
+  d.sk={frost:1};if('ske' in d)d.ske={};d.skp=(+d.skp||0)+back;SKR25_NEW=back>=0}
+ d.skReset=SKR25;d.resetId=curRid22();d.v=8;return d}
 let S;
 const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
@@ -2401,6 +2404,9 @@ function vPush24(){if(!pushOk24()&&!(isIOS24()&&!isApp24()))return '';
   const r=o_act(a,x,y);if(ti)dzRpc('gf_push_owner',{p_secret:OWN,p_to:to||null,p_title:ti,p_body:bo}).then(v=>{if(v==='ok')pingPush24()}).catch(()=>{});return r}
  return o_act(a,x,y)}}
 setTimeout(seasonLoad24,3000);setInterval(()=>{if(!document.hidden)seasonLoad24()},5*60e3);
+
+/* ===== Update 25: Alle Skills zurückgesetzt ===== */
+setTimeout(()=>{try{if(SKR25_NEW&&S&&S.intro){SKR25_NEW=false;try{SK.forEach(k=>{if(!S.sk[k.id]&&!k.og&&!k.gift&&(k.rb?(S.reb||0)>=k.rb:S.lvl>=k.lv))S.sk[k.id]=1})}catch(e){}save();render();if(!document.getElementById('bn22'))sys('Skills zurückgesetzt','<p style="text-align:center">Alle Skills wurden für alle Spieler zurückgesetzt.</p><p style="text-align:center">Deine ausgegebenen <b style="color:var(--gold)">Skillpunkte bekommst du zurück</b>. Verteile sie neu im Tab „Skills“.</p>',null,'lvl')}}catch(e){}},2500);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
