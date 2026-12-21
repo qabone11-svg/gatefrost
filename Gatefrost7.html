@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=54"></script>
+<script src="frost.js?v=55" defer></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=86;
+const GF_VER=87;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1076,7 +1076,7 @@ function blog(h){const b=$('blog');if(!b)return;h=nm(h);b.insertAdjacentHTML('be
 function rel(id){const a=$('arena').getBoundingClientRect(),r=$(id).getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height*.45,w:r.width,l:r.left-a.left,r:r.right-a.left}}
 function pop(t,who,c){const fx=$('fx');if(!fx)return;const p=rel(who==='foe'?'foeW':'ayoW'),e=document.createElement('div');e.className='dmg '+(c||'');e.textContent=t;e.style.left=(p.x-30+Math.random()*30)+'px';e.style.top=(p.y-40-Math.random()*20)+'px';fx.appendChild(e);setTimeout(()=>e.remove(),1000)}
 let PX=null;
-function ecoRaf(f){requestAnimationFrame(f)}
+function ecoRaf(f){requestAnimationFrame(function st(t){const fps=window.GF_FPS||60;if(t-(ecoRaf.l||0)<1000/fps-3){requestAnimationFrame(st);return}ecoRaf.l=t;f(t)})}
 function pxInit(theme){const ar=$('arena');if(!ar)return;const c=document.createElement('canvas');c.id='pxc';ar.appendChild(c);const ctx=c.getContext('2d'),dpr=window.GF_ECO?Math.min(1.5,window.devicePixelRatio||1):Math.min(ar.classList.contains('gf3')?1.25:2,window.devicePixelRatio||1);
  const kind=theme==='red'||theme==='tower'||theme==='break'?'ember':theme==='story'?'mote':theme==='double'?'gold':'snow';
  const P={c,ctx,run:true,amb:[],bur:[],kind,w:0,h:0};
@@ -1088,14 +1088,14 @@ function pxInit(theme){const ar=$('arena');if(!ar)return;const c=document.create
  const loop=t=>{if(!P.run)return;const dt=Math.min(50,t-last)/16.7;last=t;ctx.clearRect(0,0,P.w,P.h);
   for(const p of P.amb){p.ph+=.03*dt;if(kind==='snow'){p.y+=p.v*dt;p.x+=Math.sin(p.ph)*.4*dt-.15*dt}else{p.y-=p.v*.8*dt;p.x+=Math.sin(p.ph)*.5*dt}
    if(p.y>P.h+5){p.y=-5;p.x=Math.random()*P.w}if(p.y<-5){p.y=P.h+5;p.x=Math.random()*P.w}
-   ctx.globalAlpha=kind==='snow'?.75:.5+.4*Math.sin(p.ph*2);ctx.fillStyle=`rgb(${col})`;if(kind!=='snow'){ctx.shadowBlur=6;ctx.shadowColor=`rgb(${col})`}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();ctx.shadowBlur=0}
+   ctx.globalAlpha=kind==='snow'?.75:.5+.4*Math.sin(p.ph*2);ctx.fillStyle=`rgb(${col})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();if(kind!=='snow'){ctx.globalAlpha*=.22;ctx.beginPath();ctx.arc(p.x,p.y,p.r*3,0,6.283);ctx.fill()}}
   P.bur=P.bur.filter(b=>b.l>0);for(const b of P.bur){if(b.dl>0){b.dl-=dt;continue}ctx.globalCompositeOperation=b.k==='smoke'?'source-over':'lighter';b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=(b.g??.12)*dt;b.vx*=b.fr??.97;b.vy*=b.fr??1;b.l-=dt/b.m;const al=Math.max(0,b.l);ctx.globalAlpha=al;
-   if(b.k==='ring'){ctx.strokeStyle=b.c;ctx.lineWidth=4*al+.5;ctx.shadowBlur=14;ctx.shadowColor=b.c;ctx.beginPath();ctx.arc(b.x,b.y,b.R*(1-al)+2,0,6.283);ctx.stroke()}
+   if(b.k==='ring'){ctx.strokeStyle=b.c;const rr=b.R*(1-al)+2;ctx.lineWidth=4*al+.5;ctx.beginPath();ctx.arc(b.x,b.y,rr,0,6.283);ctx.stroke();ctx.globalAlpha=al*.25;ctx.lineWidth=(4*al+.5)*4;ctx.stroke()}
    else if(b.k==='smoke'){ctx.globalAlpha=al*.35;ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(1+(1-al)*2.5),0,6.283);ctx.fill()}
-   else if(b.k==='shard'){b.rot=(b.rot||0)+(b.vr||.2)*dt;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);ctx.fillStyle=b.c;ctx.shadowBlur=8;ctx.shadowColor=b.c;ctx.beginPath();ctx.moveTo(0,-b.r*1.6);ctx.lineTo(b.r*.7,b.r);ctx.lineTo(-b.r*.7,b.r);ctx.closePath();ctx.fill();ctx.restore()}
-   else if(b.k==='sq'){ctx.fillStyle=b.c;ctx.shadowBlur=6;ctx.shadowColor=b.c;ctx.fillRect(b.x,b.y,b.r,b.r)}
+   else if(b.k==='shard'){b.rot=(b.rot||0)+(b.vr||.2)*dt;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);ctx.fillStyle=b.c;ctx.beginPath();ctx.moveTo(0,-b.r*1.6);ctx.lineTo(b.r*.7,b.r);ctx.lineTo(-b.r*.7,b.r);ctx.closePath();ctx.fill();ctx.restore()}
+   else if(b.k==='sq'){ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.r,b.r);ctx.globalAlpha=al*.25;ctx.fillRect(b.x-b.r,b.y-b.r,b.r*3,b.r*3)}
    else if(b.k==='flame'){ctx.globalAlpha=al*.8;const gr=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r*(1+(1-al)));gr.addColorStop(0,'#fff6c8');gr.addColorStop(.4,b.c);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(b.x,b.y,b.r*(1+(1-al)),0,6.283);ctx.fill()}
-   else{ctx.strokeStyle=b.c;ctx.lineWidth=b.r;ctx.shadowBlur=8;ctx.shadowColor=b.c;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*2.2,b.y-b.vy*2.2);ctx.stroke()}ctx.shadowBlur=0}
+   else{ctx.strokeStyle=b.c;ctx.lineWidth=b.r;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx*2.2,b.y-b.vy*2.2);ctx.stroke();ctx.globalAlpha=al*.25;ctx.lineWidth=b.r*3.5;ctx.stroke()}}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ecoRaf(loop)};requestAnimationFrame(loop);PX=P}
 addEventListener('resize',()=>PX&&PX.rs());
 function sparks(who,col,n){if(PX&&$(who)){const p=rel(who);for(let i=0;i<n*1.6;i++){const a=Math.random()*6.283,v=2+Math.random()*5;PX.bur.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,c:col,r:1.2+Math.random()*1.8,l:1,m:18+Math.random()*14})}return}const fx=$('fx');if(!fx)return;const p=rel(who);for(let i=0;i<n;i++){const e=document.createElement('i');e.className='spk';const a=Math.random()*6.28,r=30+Math.random()*50;e.style.cssText=`left:${p.x}px;top:${p.y}px;background:${col};box-shadow:0 0 6px ${col};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;fx.appendChild(e);setTimeout(()=>e.remove(),600)}}
@@ -3317,9 +3317,9 @@ try{if(localStorage.getItem('gfDelMsg')){localStorage.removeItem('gfDelMsg');set
  d.innerHTML='<b>🚫 Dein Account wurde vom Owner gelöscht.</b><br>Du wurdest abgemeldet. Du kannst einen neuen Spieler erstellen.';document.body.appendChild(d);setTimeout(()=>{d.style.transition='opacity .6s';d.style.opacity='0';setTimeout(()=>d.remove(),700)},9000)},800)}}catch(e){}
 
 /* ===== Update 54: Grafik-Qualität (sparsamer) ===== */
-const GFX54={hoch:{dpr:2,px:19e5,fps:0,idle:0,n:'Hoch',d:'Volle Schärfe, 60 Bilder/Sek. Das Handy wird schneller warm.'},mittel:{dpr:1.5,px:11e5,fps:0,idle:30,n:'Mittel',d:'Scharf und flüssig, aber deutlich weniger Last. Empfohlen.'},spar:{dpr:1.2,px:6e5,fps:30,idle:20,n:'Sparsam',d:'Etwas weicher, 30 Bilder/Sek. Kühlstes Handy, Akku hält am längsten.'}};
+const GFX54={hoch:{dpr:2,px:19e5,fps:60,idle:0,aa:1,n:'Hoch',d:'Volle Schärfe, 60 Bilder/Sek. Das Handy wird schneller warm.'},mittel:{dpr:1.5,px:11e5,fps:60,idle:30,n:'Mittel',d:'Scharf und flüssig, aber deutlich weniger Last. Empfohlen.'},spar:{dpr:1.2,px:6e5,fps:30,idle:20,n:'Sparsam',d:'Etwas weicher, 30 Bilder/Sek. Kühlstes Handy, Akku hält am längsten.'}};
 const gfxGet54=()=>{let q='';try{q=localStorage.getItem('gfGfx')||''}catch(e){}return GFX54[q]?q:'mittel'};
-function gfxApply54(){const g=GFX54[gfxGet54()];window.GF_DPR=g.dpr;window.GF_PX=g.px;window.GF_FPS=g.fps;window.GF_IDLEFPS=g.idle}
+function gfxApply54(){const g=GFX54[gfxGet54()];window.GF_NOAA=!g.aa;window.GF_DPR=g.dpr;window.GF_PX=g.px;window.GF_FPS=g.fps;window.GF_IDLEFPS=g.idle}
 gfxApply54();
 {const o_sh=setHtml52;setHtml52=function(){const h=o_sh.apply(this,arguments),q=gfxGet54();
  const card=`<div class="card"><h3>🎮 Kampf-Grafik</h3><div class="btns">${Object.entries(GFX54).map(([k,g])=>`<button data-a="gfx54:${k}" class="${q===k?'pri':''}">${g.n}</button>`).join('')}</div><p class="mut">${GFX54[q].d}</p><p class="mut">Tipp: Musik aus spart zusätzlich Akku.</p></div>`;
@@ -4073,6 +4073,17 @@ let DML73=null;
  return o_act(a,x,y)}}
 /* Freigegebene Fähigkeit beim Spieler wieder entfernen */
 setInterval(async()=>{try{if(!S||!S.dmSk||S.dmSk==='none'||document.hidden||F)return;const r=await rpc('gf_demon_mine',{p_name:S.name,p_pin:S.pin});if(r&&r.ok&&r.skill!==S.dmSk){delete S.sk[S.dmSk];S.dmSk=null;save();render()}}catch(e){}},120000);
+
+/* ===== Update 74: Sparsamer – Server-Abfragen drosseln, wenn niemand spielt ===== */
+{const st=document.createElement('style');st.textContent='.eco29 header,.eco29 nav,.eco29 #ov,.eco29 #toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.eco29 header{background:rgba(7,18,32,.97)!important}.eco29 nav{background:rgba(6,16,29,.98)!important}';document.head.appendChild(st)}
+let ACT74=Date.now();['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,()=>{ACT74=Date.now()},{passive:true,capture:true}));
+const POLL74={gf_mail_get:90,gf_guild_invites:120,gf_season_get:300,gf_my_reset:180,gf_chat_head:120,gf_sss_list:300,gf_duel_poll:45,gf_event_get:180,gf_my_guild:180,gf_ranking:300,gf_acc_deleted:180,gf_demon_mine:600,gf_gvg_state:60};
+const C74={};
+function thr74(orig){return async function(fn,args){const gap=POLL74[fn];if(!gap)return orig.apply(this,arguments);
+ const key=fn+JSON.stringify(args||{}),c=C74[key],now=Date.now(),idle=now-ACT74>90e3;
+ if(c&&(document.hidden||(idle&&now-c.t<gap*1000)))return c.v;
+ const v=await orig.apply(this,arguments);C74[key]={t:Date.now(),v};return v}}
+rpc=thr74(rpc);dzRpc=thr74(dzRpc);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
