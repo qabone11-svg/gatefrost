@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=116;
+const GF_VER=117;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5015,6 +5015,50 @@ setInterval(()=>{try{if(typeof DZ==='undefined'||!DZ||!DZ.r||DZ.r.status!=='acti
   let c=$('sp90c');if(!c){const top=document.querySelector('#bt .bt-top');if(top){top.insertAdjacentHTML('beforeend','<div id="sp90c"></div>');c=$('sp90c')}}
   if(c)c.innerHTML=+i.vn>0?`👁 <b>${+i.vn}</b> Zuschauer · 👏 Fans: du <b>${+i['v'+m]||0}</b> · Gegner <b>${+i['v'+o]||0}</b>`:'👁 Noch keine Zuschauer';
   (i.rx||[]).forEach(r=>{if(+r.id>(d.rx90||0)){d.rx90=+r.id;rxFloat90(r.e,r.n)}})}).catch(()=>{d.spb90=0})}catch(e){}},2500);
+
+/* ===== Update 91: Persönliche Signatur-Skills – jeder Spieler bekommt 5 einzigartige Skills (2 stark, 3 sehr stark) ===== */
+const h91=(s,salt)=>{let h=2166136261^(salt||0);for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h>>>0};
+const P91={
+ str:{n:['Mondsichelhieb','Drachenschnitt','Himmelsklinge','Kreuzgericht','Frostbrecher','Sturmschnitt','Wolfshieb','Gletscherklinge','Kaiserschnitt','Donnerhieb','Polarklinge','Eisenwirbel'],st:'dash',mv:['crescent','jump','cross','thrust','rising','spin'],v:['wave','🗡️'],s:['sweepDown',500,'sawtooth']},
+ int:{n:['Sternenflut','Frostnova','Seelenfeuer','Himmelsblitz','Eiskrone','Leerenschlund','Meteorregen','Polarlicht','Mondfluch','Sonnenlanze','Nordlichtsturm','Kristallregen'],st:'cast',vk:[['meteor','☄️','boom',90],['nova','🌟','chime',1400],['bolt','⚡','zap',1400],['ice','🧊','chime',1600],['hole','🕳️','sweepDown',300],['fire','🔥','crackle',800],['rain','🌠','arpUp',1200]]},
+ agi:{n:['Tausendschritt','Wirbeltanz','Schattensprung','Klingenwind','Blitzfolge','Sturmreigen','Phantomtanz','Schneesturmtanz'],st:'dash',mv:['multi','spin'],v:['omni','⚔️'],s:['crackle',900,'square']},
+ vit:{n:['Lebensquell','Eisenherz','Vampirkuss','Wächterschild','Phönixatem','Heilige Glut','Blutpakt','Herz des Winters'],st:'cast',vk:[['wings','✨','choir',440],['shield','🛡️','choir',300],['bite','🦇','sweepDown',900]]},
+ per:{n:['Adlerauge','Todesurteil','Präzisionsstich','Jägerblick','Schicksalsschnitt','Seelenblick','Henkersblick','Nadelstich'],st:'dash',mv:['thrust','behead'],v:['thrust','🎯'],s:['zap',1200,'sawtooth']}};
+const COL91=['#7fe6ff','#ff6b78','#6ef0b0','#c77dff','#ffb84d','#5aa8ff','#ff7ad9','#e8f0ff','#9aff6a','#ffd166'];
+function gen91(){const nm=String(S.name||'Hunter').trim(),key=nm.toLowerCase(),st=S.st||{},job=S.job;
+ const w={str:(+st.str||0)*1.0,int:(+st.int||0)*1.0,agi:(+st.agi||0)*1.0,vit:(+st.vit||0)*1.0,per:(+st.per||0)*1.0};
+ if(job==='klinge')w.str*=1.4;if(job==='magier')w.int*=1.4;if(job==='necro'){w.vit*=1.2;w.int*=1.2}
+ const ord=Object.keys(w).sort((a,b)=>w[b]-w[a]||h91(key,a.length)%3-1);
+ const cats=[ord[0],ord[1],ord[0],ord[2],ord[3]],strong=[1,1,1,0,0];
+ let col=COL91[h91(key,7)%COL91.length];try{const c=S.look&&(S.look.coat||S.look.hair);if(typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))col=c}catch(e){}
+ const gen=nm.match(/[sxzß]$/i)?nm+'’':nm+'s',used={},out=[];
+ cats.forEach((c,i)=>{const P=P91[c];let k=h91(key,11+i*7)%P.n.length;while(used[c+k])k=(k+1)%P.n.length;used[c+k]=1;const r=h91(key,101+i*13),sg=strong[i];
+  const id='p91_'+h91(key,1).toString(36)+'_'+i,base=P.n[k];
+  let d={id,n:gen+' '+base,mp:sg?60+r%16:28+r%13,cd:sg?5:3,st:P.st,c:col,strong:sg,psk:1,hit:500,gap:110};
+  if(c==='str'){d.mv=P.mv[r%P.mv.length];d.mvo={};d.v=P.v;d.s=P.s;d.m=sg?24+r%7:7+r%4;d.fx=sg?(r%2?{crit:1}:{stun:2}):{};d.hit=d.mv==='jump'?740:600}
+  else if(c==='agi'){d.mv=P.mv[r%2];const n=sg?10+r%4:4+r%2;d.mvo={n,gap:90};d.gap=90;d.hit=260;d.v=P.v;d.s=P.s;d.m=+((sg?27+r%6:8+r%3)/n).toFixed(2);d.fx=sg?{hits:n,dodge:1}:{hits:n}}
+  else if(c==='per'){d.mv=sg?'behead':'thrust';d.mvo={};d.v=P.v;d.s=P.s;d.m=sg?25+r%6:8+r%3;d.fx=sg?{crit:1,exec:.4}:{crit:1};d.hit=sg?700:520}
+  else{const vk=P.vk[r%P.vk.length];d.v=[vk[0],vk[1]];d.s=[vk[2],vk[3],'sawtooth'];d.hit=450;
+   if(c==='int'){d.m=sg?26+r%6:8+r%3;d.fx=sg?(vk[0]==='bolt'||vk[0]==='rain'?{hits:3,crit:1}:{stun:1,dot:.08,dotN:3}):{dot:.05,dotN:3};if(d.fx.hits)d.m=+(d.m/3).toFixed(2)}
+   else{d.m=sg?20+r%5:6+r%3;d.fx=sg?{heal:.4,steal:.3}:{steal:.3}}}
+  const t=c==='str'?'Schwert':c==='int'?'Magie':c==='agi'?'Tempo':c==='vit'?'Lebenskraft':'Präzision';
+  d.d=`Signatur-Skill von ${nm} (${t}, ${sg?'sehr stark':'stark'}). Nur ${nm} besitzt diese Technik – angepasst an ${job&&JOBS[job]?JOBS[job].n+' und ':''}deine stärksten Werte.`;out.push(d)});
+ return out}
+let REG91=false;
+function reg91(){if(REG91||!S||!S.name)return;try{if(!Array.isArray(S.psk91)||!S.psk91.length)S.psk91=gen91();
+ const key=String(S.name).trim().toLowerCase();if(S.psk91[0]&&S.psk91[0].id.indexOf('p91_'+h91(key,1).toString(36))!==0){S.psk91=gen91();S.ann91=0}
+ REG91=true;S.psk91.forEach(x=>{if(X38M[x.id])return;const d=Object.assign({},x);X38.push(d);X38M[d.id]=d;
+  SK.push({id:d.id,n:(d.strong?'🌟 ':'✨ ')+d.n,lv:99996,gift:0,x38:1,psk91:1,mp:d.mp,b:.4,bl:.03,d:d.d});SKM[d.id]=SK[SK.length-1];SKX[d.id]=[d.m,d.cd,d.st];ULT[d.id]=d.c;
+  try{const ref=X38.find(y=>/^x_/.test(y.id)&&y.s&&y.s[0]===d.s[0]);if(ref&&SKS30[ref.id])SKS30[d.id]=SKS30[ref.id]}catch(e){}
+  SKV31[d.id]=()=>{try{d.mv?sw82(d):vis38(d)}catch(e){}try{const f=fp31();v31(`inset:0;background:radial-gradient(circle at 65% 50%,${d.c}55,transparent 70%);animation:v31fade .9s forwards`,950);setTimeout(()=>{try{ringFx(f.x,f.y,d.c,f.w*(d.strong?3:2),d.strong?28:18);emit(f.x,f.y,{n:d.strong?36:16,k:'spark',c:d.c,spd:5,r:3})}catch(e){}},d.hit||450);
+   if(d.strong)v31(`left:50%;top:9%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:20px;color:#fff;text-shadow:0 0 10px ${d.c},0 0 22px ${d.c};z-index:9;animation:g86ban 1.6s ease-out forwards`,1650,'🌟 '+escH(d.n))}catch(e){}}});
+ let ch=false;S.psk91.forEach(x=>{if(!S.sk[x.id]){S.sk[x.id]=1;ch=true}});
+ if(ch){try{let L=load81();S.psk91.filter(x=>x.strong).forEach(x=>{if(L.length<LOMAX81&&!L.includes(x.id))L.push(x.id)});S.lo=L}catch(e){}save()}}catch(e){REG91=false}}
+{const o=render;render=function(){try{reg91()}catch(e){}const r=o.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#lo81 [data-a^="lo81:p91_"]').forEach(b=>{const x=X38M[b.dataset.a.slice(5)];if(x){b.style.borderColor=x.c;b.style.boxShadow=`0 0 10px ${x.c}66`}})}catch(e){}return r}}
+{const o=drawActs;drawActs=function(){o.apply(this,arguments);try{document.querySelectorAll('#acts [data-sk^="p91_"]').forEach(b=>{const x=X38M[b.dataset.sk];if(!x)return;b.classList.remove('s82d','s82l');b.style.borderColor=x.c;b.style.boxShadow=`0 0 ${x.strong?14:8}px ${x.c}${x.strong?'aa':'66'}`;if(x.strong)b.style.background=`linear-gradient(160deg,${x.c}33,#0b1a2b)`})}catch(e){}}}
+setTimeout(function ann91(){try{if(!S||!S.name)return setTimeout(ann91,3000);reg91();if(S.ann91)return;if(!$('ov').hidden||F||(typeof DZ!=='undefined'&&DZ))return setTimeout(ann91,3000);
+ S.ann91=1;save();const L=(S.psk91||[]).map(x=>`<p style="margin:4px 0">${x.strong?'🌟':'✨'} <b style="color:${x.c}">${escH(x.n)}</b> <span class="mut">· ${x.strong?'sehr stark':'stark'} · ${x.mp} MP</span></p>`).join('');
+ sys('Hallo ihr Hunter!',`<p style="text-align:center"><b>Für eure Mühen bekommt ihr einzigartige Skills, die nur ihr habt – angepasst an euch.</b></p>${L}<p class="mut" style="text-align:center">Die sehr starken Skills sind schon in deinen Kampf-Skills, falls dort Platz war. Unter Ayo → Skills kannst du sie auswählen.</p>`,[['Danke!','close']],'arise')}catch(e){}},6500);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
