@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=114;
+const GF_VER=115;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4698,6 +4698,224 @@ setInterval(()=>{try{as88upd()}catch(e){}},250);
 {const o_fx=gwFx65;gwFx65=function(e,me){if(!e||!e.as)return o_fx.apply(this,arguments);const byMe=e.by===me,tgtMe=e.to===me;
  blog(`<b style="color:#7fe6ff">❄ ABSOLUTE SOVEREIGNTY!</b> ${escH(e.bn)} → ${escH(e.tn)}: <b>${e.dmg}</b>${e.ko?' · 💀 K.O.!':''}`);
  try{if(tgtMe)as88fx('ayoW',false,'end',e.dmg);else if(byMe&&e.to===GW65.target)as88fx('foeW',true,'end',e.dmg)}catch(x){}}}
+
+/* ===== Update 89: 10 neue Features (Perfekter Block, Wisch-Ausweichen, Gruppen, Elemente, Boss-Phasen, Weltboss, Tagesbonus + Saison-Pass, Freunde einladen, Erfolge, Tutorial) ===== */
+/* Alle neuen Werte werden nur ergänzt – bestehende Spielstände bleiben unverändert. */
+const cnt89=(k,n)=>{try{if(!S.cnt)S.cnt={};S.cnt[k]=(+S.cnt[k]||0)+(n==null?1:n)}catch(e){}};
+const u89=()=>{if(!S.u89||typeof S.u89!=='object')S.u89={};const u=S.u89;if(!u.daily)u.daily={last:'',streak:0};if(!u.pass)u.pass={sid:'',xp:0,cl:[]};if(!Array.isArray(u.pass.cl))u.pass.cl=[];return u};
+const day89=(d)=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+function give89(rw){const t=[];try{if(rw.gold){S.res.gold+=rw.gold;t.push(fmt(rw.gold)+' Gold')}if(rw.mana){S.res.mana+=rw.mana;t.push(fmt(rw.mana)+' Mana')}if(rw.holz){S.res.holz+=rw.holz;t.push(fmt(rw.holz)+' Holz')}if(rw.erz){S.res.erz+=rw.erz;t.push(fmt(rw.erz)+' Eis-Erz')}
+ for(const [k,n] of [['hp','Heiltrank'],['hp2','Grosser Heiltrank'],['mp','Manatrank'],['el','Erholungstrank'],['gsig','Goldenes Siegel'],['kS','S-Schlüssel'],['kA','A-Schlüssel']])if(rw[k]){S.inv[k]=(+S.inv[k]||0)+rw[k];t.push(rw[k]+'× '+n)}}catch(e){}return t.join(' · ')}
+(function(){const st=document.createElement('style');st.textContent=`
+@keyframes p89pop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-70%) scale(1);opacity:0}}
+@keyframes t89p{0%,100%{box-shadow:0 0 0 0 rgba(127,230,255,.9)}50%{box-shadow:0 0 0 8px rgba(127,230,255,0)}}
+@keyframes tg89{0%,100%{opacity:.35;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes ex89{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.p89{position:absolute;pointer-events:none;z-index:9;font-weight:900;white-space:nowrap;animation:p89pop 1s ease-out forwards;text-shadow:0 0 10px currentColor,0 2px 0 #000}
+.tut89hl{animation:t89p 1.1s ease-out infinite!important;outline:2px solid #7fe6ff!important;outline-offset:2px;position:relative;z-index:2}
+#tut89{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,680px);z-index:40;background:linear-gradient(160deg,#0b1a2b,#071220);border:2px solid #7fe6ff;border-radius:14px;padding:10px 12px;box-shadow:0 0 24px rgba(127,230,255,.4);color:#e8fbff;font-size:14px}
+#tut89 .row{gap:8px}#tut89 button{min-height:34px;padding:4px 10px;font-size:13px}
+.el89{font-size:12px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.08);margin-left:6px;white-space:nowrap}
+#acts .eff89{box-shadow:0 0 0 2px #6ef0b0,0 0 14px rgba(110,240,176,.7)!important}
+#acts .eico89{position:absolute;top:1px;left:3px;font-size:10px;line-height:1;pointer-events:none;opacity:.9}
+.pass89{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.pass89 div{border:1px solid var(--line);border-radius:8px;padding:4px 2px;text-align:center;font-size:11px;line-height:1.2}
+.pass89 .ok{border-color:#6ef0b0;background:rgba(110,240,176,.12)}.pass89 .got{opacity:.45}.pass89 .big{border-color:var(--gold)}
+.wbbar{height:14px;border-radius:7px;background:#1a0a12;overflow:hidden;border:1px solid #ff3b4e}.wbbar i{display:block;height:100%;background:linear-gradient(90deg,#ff3b4e,#ff9a3d)}`;document.head.appendChild(st)})();
+function txt89(t,x,y,c,sz){try{const fx=$('fx');if(!fx)return;const e=document.createElement('div');e.className='p89';e.style.cssText=`left:${x}px;top:${y}px;color:${c};font-size:${sz||22}px`;e.textContent=t;fx.appendChild(e);setTimeout(()=>e.remove(),1050)}catch(e){}}
+
+/* ---------- 1 Perfekter Block ---------- */
+{const o=shieldOn57;shieldOn57=function(on){try{if(on&&F&&!F.hold)F.blkAt89=Date.now()}catch(e){}return o.apply(this,arguments)}}
+{const o=eDmg;eDmg=function(){try{if(F&&!DZ&&F.hold&&F.blkAt89&&Date.now()-F.blkAt89<450&&!(F.as87)){F.blkAt89=0;const f0=F;cnt89('perf');
+  const a=fp31('ayoW');txt89('PERFEKT!',a.x,a.y-a.w*.7,'#a68bff',24);try{ringFx(a.x,a.y,'#a68bff',a.w*1.8,26);emit(a.x,a.y,{n:24,k:'spark',c:'#d8c8ff',spd:5,r:2});sfx('click')}catch(e){}
+  setTimeout(()=>{if(F!==f0||!F||F.eHp<=0)return;const d=Math.min(pDmg(2)[0],Math.max(1,Math.round(F.eMax*F.cap*1.2)));F.eHp-=d;const f=fp31();txt89('KONTER '+fmt(d),f.x,f.y-f.w*.5,'#ffd166',22);try{slashFx('#d8c8ff',1);cls('foeW','ehit');sparks('foeW','#d8c8ff',12);sfx('hit')}catch(e){}
+   blog(`<b style="color:#a68bff">Perfekter Block!</b> Ayo kontert: <b>${fmt(d)}</b> Schaden`);btUpd();if(F.eHp<=0&&!F.busy)after()},380);return 0}}catch(e){}return o.apply(this,arguments)}}
+
+/* ---------- 2 Ausweichen per Wischen + Warnungen ---------- */
+let SW89=null;
+document.addEventListener('pointerdown',e=>{try{if(!F||!$('arena')||e.target.closest('button,input,select'))return;if(!e.target.closest('#bt'))return;SW89={x:e.clientX,y:e.clientY,t:Date.now()}}catch(x){}},{passive:true});
+document.addEventListener('pointerup',e=>{try{const s=SW89;SW89=null;if(!s||!F)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dx)>45&&Math.abs(dy)<70&&Date.now()-s.t<500)dodge89()}catch(x){}},{passive:true});
+function dodge89(){if(!F||DZ||F.eHp<=0)return;const now=Date.now();if(F.dgCd89&&F.dgCd89>now){const a=fp31('ayoW');txt89('Noch '+Math.ceil((F.dgCd89-now)/1000)+' s',a.x,a.y-a.w*.6,'#8fb8d8',14);return}
+ F.dgCd89=now+2500;F.dodge=true;F.dg89=now;const a=fp31('ayoW'),w=$('ayoW');
+ try{emit(a.x,a.y,{n:18,k:'smoke',c:'#dff6ff',spd:2,r:7,g:-.02});if(w){w.style.transition='transform .12s';w.style.transform='translateX(-22%)';setTimeout(()=>{if(w){w.style.transform='';setTimeout(()=>{w.style.transition=''},150)}},260)}sfx('click')}catch(e){}
+ txt89('AUSWEICHEN',a.x,a.y-a.w*.7,'#dff6ff',18);const f0=F;setTimeout(()=>{if(F===f0&&F.dg89===now&&F.dodge)F.dodge=false},800)}
+{const o=foeTurn;foeTurn=async function(){const f0=F;let had=false;try{if(F&&!DZ&&!(typeof as87act==='function'&&as87act())){had=!!(F.dodge&&F.dg89);const f=fp31();txt89('!',f.x,f.y-f.w*.9,F.charge?'#ff3b4e':'#ffd166',F.charge?40:30)}}catch(e){}
+ const r=await o.apply(this,arguments);try{if(had&&F===f0&&F&&!F.dodge){cnt89('dodge');checkTitles()}}catch(e){}return r}}
+setInterval(()=>{try{const t=$('tg89');if(F&&!DZ&&F.charge&&$('arena')){if(!t){const a=fp31('ayoW');const e=document.createElement('div');e.id='tg89';e.className='v31';e.style.cssText=`left:${a.x}px;top:${a.y+a.w*.5}px;width:${a.w*2.4}px;height:${a.w*.8}px;border-radius:50%;border:3px solid #ff3b4e;background:radial-gradient(ellipse,rgba(255,59,78,.35),transparent 70%);box-shadow:0 0 20px #ff3b4e;animation:tg89 .5s ease-in-out infinite;z-index:3`;e.innerHTML='<div style="position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;color:#ff6b78;font-weight:900;font-size:13px;text-shadow:0 0 8px #ff3b4e">WISCHEN oder BLOCKEN!</div>';$('fx')&&$('fx').appendChild(e)}}else if(t)t.remove()}catch(e){}},150);
+
+/* ---------- 4 Elemente ---------- */
+const EL89={eis:['❄️','Eis'],feuer:['🔥','Feuer'],blitz:['⚡','Blitz'],schatten:['🌑','Schatten'],licht:['☀️','Licht']};
+const WK89={eis:'feuer',feuer:'eis',blitz:'schatten',schatten:'licht',licht:'blitz'};
+function elOf89(n){n=String(n||'').toLowerCase();
+ if(/blitz|donner|sturm|gewitter|zyklon|tornado|wirbel|zap/.test(n))return 'blitz';
+ if(/feuer|flamm|lava|blut|phönix|phoenix|meteor|zorn|inferno|höll|glut|brand|scharlach|ignar/.test(n))return 'feuer';
+ if(/schatten|abgrund|lich\b|lich-|leere|nacht|geist|fluch|gift|vamp|dämon|daemon|loch|nox|tod|sense|ernte/.test(n))return 'schatten';
+ if(/licht|engel|heilig|sonne|gold|stern|himmel|krone|kaiser|urteil|gott|weltenende|nova/.test(n))return 'licht';
+ if(/eis|frost|kristall|gletscher|schnee|sarg|kälte|kaelte|azur|ozean|yeti|golem/.test(n))return 'eis';return null}
+function monEl89(n){const e=elOf89(n);if(e)return e;let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))>>>0;return Object.keys(EL89)[h%5]}
+const skEl89=id=>{if(!id||id==='atk'||id==='def'||id==='pot'||id==='flee')return null;const k=SKM[id],x=X38M[id];return elOf89(id+' '+(k?k.n:'')+' '+(x?x.n:''))};
+let CUR89=null,WKT89=0;
+{const o=bAct;bAct=async function(x){const prev=CUR89;CUR89=x;try{return await o.apply(this,arguments)}finally{CUR89=prev}}}
+{const o=pDmg;pDmg=function(m){const r=o.apply(this,arguments);try{if(F&&!DZ&&F.el89&&CUR89&&skEl89(CUR89)===WK89[F.el89]){if(Date.now()-WKT89>700){WKT89=Date.now();cnt89('weak');const f=fp31();txt89('SCHWÄCHE! ×2',f.x,f.y-f.w*.75,'#6ef0b0',20)}return [r[0]*2,r[1]]}}catch(e){}return r}}
+function elTag89(){try{if(!F||DZ)return;const em=$('emon');if(!em)return;const e=F.el89,w=WK89[e];let t=em.querySelector('.el89');const h=`${EL89[e][0]} ${EL89[e][1]} · schwach gegen ${EL89[w][0]}${F.grp89?` · 👹 ${F.grp89.k}/${F.grp89.n}`:''}${F.ph89?' · <b style="color:#ff3b4e">Phase 2</b>':''}`;
+ if(!t){em.insertAdjacentHTML('beforeend',`<span class="el89">${h}</span>`)}else if(t.innerHTML!==h)t.innerHTML=h}catch(e){}}
+{const o=drawActs;drawActs=function(){o.apply(this,arguments);try{if(!F||DZ)return;const w=WK89[F.el89];document.querySelectorAll('#acts [data-sk]').forEach(b=>{const el=skEl89(b.dataset.sk);if(!el)return;b.style.position='relative';if(!b.querySelector('.eico89'))b.insertAdjacentHTML('beforeend',`<span class="eico89">${EL89[el][0]}</span>`);b.classList.toggle('eff89',el===w)});elTag89()}catch(e){}}}
+
+/* ---------- 3 Gegnergruppen + 5 Boss-Phasen (bei jedem Kampfstart) ---------- */
+let GRP89=null;
+{const o=runGate;runGate=function(i,force){GRP89=null;try{const g=GATES[i];if(g&&!g.el&&S.lvl>=5&&Math.random()<.25)GRP89={i,c:g.c}}catch(e){}try{return o.apply(this,arguments)}finally{GRP89=null}}}
+{const o=fight;fight=function(title){const r=o.apply(this,arguments);try{if(F&&!DZ){F.el89=monEl89(F.mon);
+  if(GRP89&&title===GRP89.c&&!F.boss){const each=Math.max(50,Math.round(F.eMax*.6));F.eMax=each;F.eHp=each;F.grp89={n:3,k:1,back:[each,each],i:GRP89.i};blog('<b style="color:#ffd166">Monster-Gruppe!</b> Drei Gegner greifen nacheinander an. Flächen-Skills treffen alle. Doppelte Beute!')}
+  setTimeout(()=>{elTag89();try{drawActs()}catch(e){}},50)}}catch(e){}return r}}
+{const o=after;after=function(){try{if(F&&F.grp89&&F.eHp<=0&&F.grp89.back.length){const g=F.grp89;g.k++;F.eHp=g.back.shift();F.enr=false;F.charge=false;F.stun=0;
+  try{const f=fp31();sparks('foeW','#ffffff',16);emit(f.x,f.y,{n:30,k:'shard',c:F.col||'#bff4ff',spd:5,r:3});shake();const fw=$('foeW');if(fw){fw.style.transition='none';fw.style.transform='translateX(130%)';requestAnimationFrame(()=>requestAnimationFrame(()=>{fw.style.transition='transform .45s ease-out';fw.style.transform=''}))}}catch(e){}
+  blog(`<b>Monster ${g.k-1} besiegt!</b> Das nächste Monster (${g.k}/${g.n}) springt nach vorne!`);elTag89();btUpd();F.busy=false;drawActs();if(typeof RT57!=='undefined'&&RT57)return rtPD57();return setTimeout(foeTurn,450)}}catch(e){}return o.apply(this,arguments)}}
+const AOE89=x=>{const X=X38M[x];return !!X&&(((X.fx||{}).hits||0)>=3||/meteor|nova|beben|tornado|wirbel|regen|sturm|loch|klingenheer|zyklon|ozean|welle/.test(x))};
+{const o=bAct;bAct=async function(x){if(!F||!F.grp89||!AOE89(x))return o.apply(this,arguments);const f0=F,k0=F.grp89.k,h0=F.eHp;const r=await o.apply(this,arguments);
+ try{if(F===f0&&F.grp89&&F.grp89.k===k0&&F.grp89.back.length){const dealt=h0-Math.max(0,F.eHp);if(dealt>0){const sp=Math.round(dealt*.5);F.grp89.back=F.grp89.back.map(h=>Math.max(1,h-sp));const f=fp31();txt89('FLÄCHE −'+fmt(sp)+' an alle',f.x,f.y+f.w*.2,'#ffd166',16);blog(`Flächenschaden: Die anderen Monster verlieren je <b>${fmt(sp)}</b> HP.`)}}}catch(e){}return r}}
+{const o=as87boom;as87boom=function(f0,A){try{if(F===f0&&F&&F.grp89&&!F.boss)F.grp89.back=[]}catch(e){}return o.apply(this,arguments)}}
+/* Boss-Phase 2 ab 50% HP */
+function ph89(){try{if(!F||DZ||!F.boss||F.ph89||F.eHp<=0||F.eHp>F.eMax*.5)return;F.ph89=1;F.eMul=(F.eMul||1)*1.35;const fw=$('foeW'),sv=fw&&fw.querySelector('svg');if(sv)sv.style.filter='hue-rotate(-35deg) saturate(1.7) drop-shadow(0 0 14px #ff3b4e)';if(fw)fw.style.scale='1.12';
+ const f=fp31();v31('inset:0;background:radial-gradient(circle,rgba(255,59,78,.55),rgba(60,0,10,.7));animation:b71fade 1s forwards',1000);ringFx(f.x,f.y,'#ff3b4e',f.w*4,34);emit(f.x,f.y,{n:50,k:'flame',c:'#ff3b4e',spd:5,r:9,g:-.08});shake();sfx('alarm');
+ txt89('PHASE 2',f.x,f.y-f.w*.8,'#ff3b4e',30);blog(`<b style="color:#ff3b4e">${escH(F.mon)} verwandelt sich! Phase 2:</b> stärkere Angriffe und eine Flammenwelle bei jedem 3. Angriff.`);elTag89()}catch(e){}}
+{const o=btUpd;btUpd=function(){o.apply(this,arguments);ph89()}}
+{const o=foeTurn;foeTurn=async function(){const f0=F;const r=await o.apply(this,arguments);try{if(F===f0&&F&&F.ph89&&!DZ&&F.eHp>0&&S.hp>0&&F.turn%3===0&&!(typeof as87act==='function'&&as87act())){const d=Math.max(1,Math.round(maxHp()*.05*(1-rankDef())));S.hp=Math.max(1,S.hp-d);const a=fp31('ayoW');emit(a.x,a.y,{n:26,k:'flame',c:'#ff3b4e',spd:3,r:8,g:-.06});pop('-'+fmt(d),'ayo','hurt');blog(`Flammenwelle von ${escH(F.mon)}: ${fmt(d)}`);btUpd()}}catch(e){}return r}}
+/* Kampfende: Zähler, Gruppen-Bonus, Pass-XP */
+{const o=endF;endF=function(win,flee){try{if(F&&win&&!DZ&&!F.c89){F.c89=1;const f=F;
+  if(f.grp89&&!f.grp89.back.length){cnt89('grp');try{const g=GATES[f.grp89.i],k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[f.grp89.i]*k),g.h,g.e);addL('<b style="color:#ffd166">Monster-Gruppe besiegt:</b> doppelte Beute!','color:var(--gold)')}catch(e){}}
+  if(f.ph89)cnt89('ph2k');if(/Göttliches SSS-Gate/.test(f.title||''))cnt89('sss2');
+  passXp89(f.boss?3:1)}}catch(e){}const r=o.apply(this,arguments);try{checkTitles()}catch(e){}return r}}
+
+/* ---------- 7 Tagesbonus + Saison-Pass ---------- */
+const DAILY89=[{gold:2000},{mana:300,hp:3},{gold:8000},{mp:3,el:2},{gold:20000,gsig:1},{hp2:3,kA:1},{gold:50000,gsig:2,kS:1}];
+const dScale89=rw=>{const m=1+Math.min(30,(S.lvl||1)/10),o={};for(const k in rw)o[k]=(k==='gold'||k==='mana')?Math.round(rw[k]*m):rw[k];return o};
+function dailyCan89(){return u89().daily.last!==day89()}
+function dailyClaim89(){const d=u89().daily;if(!dailyCan89())return;const y=new Date();y.setDate(y.getDate()-1);d.streak=d.last===day89(y)?(d.streak||0)+1:1;d.last=day89();
+ const rw=dScale89(DAILY89[(d.streak-1)%7]),t=give89(rw);passXp89(3);save();checkTitles();sfx('win');
+ sys('Tagesbonus',`<p style="text-align:center">Tag <b>${d.streak}</b> in Folge</p><p style="text-align:center;color:var(--gold)"><b>${t}</b></p><p class="mut" style="text-align:center">Komm morgen wieder – Tag 7 gibt die grösste Belohnung!</p>`,[['Super','close']],'lvl');try{render()}catch(e){}}
+function vDaily89(){const d=u89().daily,can=dailyCan89(),y=new Date();y.setDate(y.getDate()-1);const cur=can?(d.last===day89(y)?(d.streak||0)+1:1):(d.streak||1);const idx=(cur-1)%7;
+ return `<div class="card" id="dl89" style="border-color:#ffd166"><div class="row"><h3 style="margin:0;color:#ffd166">🎁 Tagesbonus</h3><span class="mut">${d.streak||0} Tage in Folge</span></div>
+ <div class="pass89" style="grid-template-columns:repeat(7,1fr);margin:8px 0">${DAILY89.map((r,i)=>`<div class="${i<idx||(!can&&i===idx)?'got':''} ${i===idx&&can?'ok':''} ${i===6?'big':''}">T${i+1}<br>${r.gsig?'🏅':r.kS?'🗝️':r.gold?'💰':r.mana?'💧':'🧪'}</div>`).join('')}</div>
+ <div class="btns"><button class="pri" data-a="dl89" ${can?'':'disabled'}>${can?'Abholen':'Morgen wieder'}</button></div></div>`}
+const passSid89=()=>{try{if(SEAS22&&SEAS22.id)return 's'+SEAS22.id}catch(e){}const n=new Date();return 'm'+n.getFullYear()+'-'+(n.getMonth()+1)};
+function passSync89(){const p=u89().pass,sid=passSid89();if(p.sid!==sid){p.sid=sid;p.xp=0;p.cl=[]}return p}
+function passXp89(n){try{const p=passSync89();p.xp=Math.min(300,(+p.xp||0)+n)}catch(e){}}
+const passRw89=t=>t===30?{gold:300000,gsig:5,kS:3}:t%10===0?{gold:60000*t/10,gsig:3,kS:1}:t%5===0?{gold:25000,gsig:2}:t%2===0?{gold:4000*t,mana:200+t*40}:{hp:2+Math.floor(t/5),mp:2,gold:2500*t};
+function passClaim89(){const p=passSync89(),tier=Math.floor(p.xp/10);const got=[];for(let t=1;t<=Math.min(30,tier);t++)if(!p.cl.includes(t)){p.cl.push(t);got.push(give89(passRw89(t)))}
+ if(!got.length)return;if(p.cl.includes(30)&&!S.titles.includes('pass89'))grantTitle('pass89');save();sfx('win');toast(got.length+' Pass-Stufe'+(got.length>1?'n':'')+' abgeholt!');try{render()}catch(e){}}
+function vPass89(){const p=passSync89(),tier=Math.min(30,Math.floor(p.xp/10)),open=[...Array(tier)].map((_,i)=>i+1).filter(t=>!p.cl.includes(t)).length;
+ return `<div class="card" id="ps89" style="border-color:#7fe6ff"><div class="row"><h3 style="margin:0;color:#7fe6ff">🏆 Saison-Pass</h3><b style="color:var(--gold)">Stufe ${tier}/30</b></div>
+ <div class="bar" style="margin:6px 0"><i style="width:${tier>=30?100:(p.xp%10)*10}%"></i></div><p class="mut" style="font-size:13px">${tier>=30?'Maximal!':`${p.xp%10}/10 Pass-XP bis Stufe ${tier+1}`} · Sieg +1 · Boss +3 · Tagesbonus +3 · Quest +5. Stufe 30 gibt den Titel <b style="color:var(--gold)">Saison-Champion</b>. Wird bei einer neuen Saison zurückgesetzt.</p>
+ <div class="pass89">${[...Array(30)].map((_,i)=>{const t=i+1,r=passRw89(t);return `<div class="${p.cl.includes(t)?'got':t<=tier?'ok':''} ${t%5===0?'big':''}">${t}<br>${t===30?'👑':r.kS?'🗝️':r.gsig?'🏅':r.mana?'💧':'💰'}</div>`}).join('')}</div>
+ <div class="btns" style="margin-top:8px"><button class="pri" data-a="ps89" ${open?'':'disabled'}>${open?open+' Belohnung'+(open>1?'en':'')+' abholen':'Weiter kämpfen'}</button></div></div>`}
+/* Quest-Abschluss gibt Pass-XP */
+let Q89=null;setInterval(()=>{try{if(!S||!S.cnt)return;const q=+S.cnt.q||0;if(Q89!=null&&q>Q89)passXp89(5*(q-Q89));Q89=q}catch(e){}},2000);
+
+/* ---------- 9 Erfolge (neue Titel) ---------- */
+Object.assign(TITLES,{
+ perf89:{n:'Meister des Konters',t:'chance',v:.05,how:'25 perfekte Blocks',c:()=>(+S.cnt.perf||0)>=25},
+ dodge89:{n:'Unberührbar',t:'hp',v:.1,how:'30-mal per Wischen ausweichen',c:()=>(+S.cnt.dodge||0)>=30},
+ weak89:{n:'Elementarmeister',t:'xp',v:.08,how:'100 Treffer auf Schwächen',c:()=>(+S.cnt.weak||0)>=100},
+ grp89:{n:'Hordenbrecher',t:'gold',v:.12,how:'20 Monster-Gruppen besiegen',c:()=>(+S.cnt.grp||0)>=20},
+ ph89:{n:'Phasenbrecher',t:'chance',v:.06,how:'10 verwandelte Bosse besiegen',c:()=>(+S.cnt.ph2k||0)>=10},
+ wb89:{n:'Weltenretter',t:'gold',v:.2,how:'Beim Sieg über einen Weltboss dabei sein',c:()=>(+S.cnt.wb||0)>=1},
+ treu89:{n:'Treue Seele',t:'xp',v:.1,how:'7 Tage in Folge einloggen',c:()=>((S.u89&&S.u89.daily&&S.u89.daily.streak)||0)>=7},
+ ref89:{n:'Freundeskreis',t:'gold',v:.1,how:'3 eingeladene Freunde erreichen Level 10',c:()=>(+S.cnt.ref||0)>=3},
+ sss89:{n:'Gate-Legende',t:'chance',v:.1,how:'Das Göttliche SSS-Gate bezwingen',c:()=>(+S.cnt.sss2||0)>=1},
+ lv89:{n:'Zenit',t:'xp',v:.05,how:'Level 100 erreichen',c:()=>(S.lvl||0)>=100},
+ pass89:{n:'Saison-Champion',t:'gold',v:.15,how:'Saison-Pass Stufe 30'}});
+function vAch89(){const L=Object.entries(TITLES).filter(([k,t])=>t.how);const have=L.filter(([k])=>S.titles.includes(k)).length;
+ return `<div class="card" id="ac89"><div class="row"><h3 style="margin:0">🏅 Erfolge</h3><b style="color:var(--gold)">${have}/${L.length}</b></div><p class="mut" style="font-size:13px">Jeder Erfolg gibt einen Titel mit Bonus. Wähle deinen aktiven Titel unter ${escH(PN())}.</p>
+ <div style="display:grid;gap:4px">${L.map(([k,t])=>{const ok=S.titles.includes(k);return `<div style="font-size:13px;opacity:${ok?1:.6};padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)">${ok?'✅':'⬜'} <b>${escH(t.n)}</b><div class="mut" style="font-size:12px;margin-left:22px">${escH(t.how)}</div></div>`}).join('')}</div></div>`}
+
+/* ---------- 6 Weltboss (Server: wb89.sql) ---------- */
+const WBN89=['Jörmungand, die Eisschlange','Ymir der Frostriese','Nidhogg der Weltenfresser','Fenrir der Mondwolf','Surtr, Herr der Flammen','Hel, Königin der Toten'];
+let WB89=null,WBL89=0;
+const wbName89=wk=>{let h=0;for(const c of String(wk||''))h=(h*31+c.charCodeAt(0))>>>0;return WBN89[h%WBN89.length]};
+function wbLoad89(force){if(!S.sbOk||!validPin(S.pin))return Promise.resolve(null);if(!force&&Date.now()-WBL89<20000)return Promise.resolve(WB89);WBL89=Date.now();
+ return rpc('gf_wb_get',{p_name:S.name,p_pin:S.pin}).then(r=>{WB89=r||null;const c=$('wb89');if(c)c.outerHTML=vWB89();return WB89}).catch(()=>{WB89=WB89||{err:1};const c=$('wb89');if(c)c.outerHTML=vWB89();return null})}
+function vWB89(){if(!S.sbOk||!validPin(S.pin))return `<div class="card" id="wb89" style="border-color:#ff3b4e"><h3 style="color:#ff6b78">🌍 Weltboss</h3><p class="mut">Erstelle zuerst ein Online-Konto (PIN) unter ${escH(PN())}, um gegen den Weltboss zu kämpfen.</p></div>`;
+ const w=WB89;if(!w)return `<div class="card" id="wb89" style="border-color:#ff3b4e"><h3 style="color:#ff6b78">🌍 Weltboss</h3><p class="mut">Lade …</p></div>`;
+ if(w.err)return `<div class="card" id="wb89" style="border-color:#ff3b4e"><h3 style="color:#ff6b78">🌍 Weltboss</h3><p class="mut">Weltboss nicht erreichbar (wb89.sql in Supabase ausführen oder Verbindung prüfen).</p><div class="btns"><button data-a="wb89r">Neu laden</button></div></div>`;
+ const dead=+w.hp<=0,nm=wbName89(w.wk),top=(w.top||[]).slice(0,5);
+ return `<div class="card" id="wb89" style="border-color:#ff3b4e;box-shadow:0 0 18px rgba(255,59,78,.25)"><div class="row"><h3 style="margin:0;color:#ff6b78">🌍 Weltboss</h3><span class="mut">Woche ${escH(String(w.wk||''))}</span></div>
+ <p style="margin:6px 0"><b>${escH(nm)}</b> ${dead?'<b style="color:var(--ok)">· BESIEGT!</b>':''}</p><div class="wbbar"><i style="width:${Math.max(0,Math.min(100,(+w.hp)/(+w.mx||1)*100))}%"></i></div>
+ <p class="mut" style="font-size:13px">${fmt(Math.max(0,+w.hp))} / ${fmt(+w.mx)} HP · ${+w.players||0} Spieler kämpfen mit. Alle Spieler greifen denselben Boss an – 3 Angriffe pro Tag. Belohnung nach dem Sieg je nach Platz.</p>
+ <p style="font-size:13px">Dein Schaden: <b style="color:var(--acc)">${fmt(+w.my||0)}</b>${w.rank?` · Platz <b>${+w.rank}</b>`:''}</p>
+ ${top.length?`<div style="font-size:13px;margin:4px 0">${top.map((t,i)=>`<div class="row"><span>${['🥇','🥈','🥉','4.','5.'][i]} ${escH(t.n)}</span><b>${fmt(+t.pts)}</b></div>`).join('')}</div>`:''}
+ <div class="btns">${dead?(w.my>0&&!w.claimed?'<button class="pri" data-a="wb89c">Belohnung abholen</button>':w.claimed?'<button disabled>Belohnung abgeholt</button>':'<button disabled>Nächste Woche wieder</button>'):`<button class="pri" data-a="wb89f" data-fight="1" ${+w.left>0?'':'disabled'}>Angreifen (${+w.left||0}/3 heute)</button>`}<button data-a="wb89r">↻</button></div></div>`}
+function wbFight89(){const w=WB89;if(!w||+w.hp<=0||+w.left<=0)return;const nm=wbName89(w.wk),rec=Math.max(500,Math.round(power()*1.3));
+ const go=battle({title:'🌍 Weltboss',mon:nm,boss:1,col:'#ff3b4e',theme:'red',rec,fat:10,hpMul:5,cap:.12,lines:battleLines('das Weltboss-Gate',nm),
+  win(){ev('gates');S.wins++;wbHit89(true)},onLose(){wbHit89(false)},lose:'<b>Der Weltboss schleudert Ayo zurück!</b> Dein Schaden wird trotzdem gezählt.'});
+ if(go){WB89.left=Math.max(0,+w.left-1)}}
+function wbHit89(win){const f=LASTF;const pts=win?100:Math.max(0,Math.min(99,Math.round(100*(1-(f?Math.max(0,f.eHp)/f.eMax:1)))));
+ rpc('gf_wb_hit',{p_name:S.name,p_pin:S.pin,p_pts:pts}).then(r=>{if(r)WB89=r;addL(`🌍 Weltboss: <b>${pts}</b> Schaden gezählt.`,'color:#ff6b78');const c=$('wb89');if(c)c.outerHTML=vWB89();if(r&&+r.hp<=0)sys('Weltboss besiegt!','<p style="text-align:center">Alle Spieler haben den Weltboss gemeinsam besiegt! Hole dir deine Belohnung bei den Gates ab.</p>',[['OK','close']],'win')}).catch(()=>addL('Keine Verbindung: Weltboss-Schaden konnte nicht gemeldet werden.','color:var(--red)'))}
+function wbClaim89(){rpc('gf_wb_claim',{p_name:S.name,p_pin:S.pin}).then(r=>{if(!r||!r.rank){toast('Keine Belohnung verfügbar');return}const k=+r.rank;
+ const rw=k===1?{gold:500000,gsig:5,kS:2}:k<=3?{gold:250000,gsig:3,kS:1}:k<=10?{gold:100000,gsig:2}:{gold:30000,gsig:1};const t=give89(rw);cnt89('wb');save();checkTitles();
+ sys('Weltboss-Belohnung',`<p style="text-align:center">Du warst Platz <b>${k}</b> von ${+r.of||k}.</p><p style="text-align:center;color:var(--gold)"><b>${t}</b></p>`,[['Super','close']],'win');wbLoad89(true)}).catch(e=>toast(/claimed/.test(String(e&&e.message||e))?'Schon abgeholt':'Keine Verbindung'))}
+
+/* ---------- 8 Freunde einladen (Server: wb89.sql) ---------- */
+try{const q=new URLSearchParams(location.search).get('ref');if(q&&q.length<=24&&!localStorage.getItem('gfRef89'))localStorage.setItem('gfRef89',q)}catch(e){}
+setInterval(()=>{try{if(!S||S.ref89||!S.sbOk||!validPin(S.pin))return;const r=localStorage.getItem('gfRef89');if(!r){return}
+ if(r.trim().toLowerCase()===String(S.name||'').trim().toLowerCase()){S.ref89=1;save();return}
+ rpc('gf_ref_set',{p_name:S.name,p_pin:S.pin,p_ref:r}).then(()=>{S.ref89=1;save();toast('Du wurdest von '+r+' eingeladen – willkommen!')}).catch(e=>{if(/exists|self|nouser|old/.test(String(e&&e.message||e))){S.ref89=1;save()}})}catch(e){}},8000);
+let REF89=null;
+function refLoad89(){if(!S.sbOk||!validPin(S.pin))return;rpc('gf_ref_info',{p_name:S.name,p_pin:S.pin}).then(r=>{REF89=r||{};const c=$('rf89');if(c)c.outerHTML=vRef89()}).catch(()=>{REF89={err:1};const c=$('rf89');if(c)c.outerHTML=vRef89()})}
+const refLink89=()=>{const u=location.href.split('?')[0].split('#')[0];return u+'?ref='+encodeURIComponent(S.name||'')};
+function vRef89(){const r=REF89||{},ok=S.sbOk&&validPin(S.pin);
+ return `<div class="card" id="rf89" style="border-color:#6ef0b0"><h3 style="margin:0 0 4px;color:#6ef0b0">🤝 Freunde einladen</h3><p class="mut" style="font-size:13px">Teile deinen Link. Sobald ein Freund damit startet und <b>Level 10</b> erreicht, bekommst du <b style="color:var(--gold)">20'000 Gold, 2 Goldene Siegel und 1 S-Schlüssel</b>.</p>
+ ${ok?`<p style="font-size:13px">Eingeladen: <b>${+r.total||0}</b> · Level 10 erreicht: <b>${+r.ready||0}</b> · abgeholt: <b>${+r.done||0}</b></p>`:'<p class="mut">Erstelle zuerst ein Online-Konto (PIN).</p>'}
+ <div class="btns"><button class="pri" data-a="rf89s" ${ok?'':'disabled'}>Link teilen</button>${ok&&(+r.ready||0)>(+r.done||0)?'<button class="pri" data-a="rf89c">Belohnung abholen</button>':''}</div></div>`}
+function refShare89(){const url=refLink89(),text='Spiel mit mir Gatefrost – ein Anime-Hunter-Spiel im ewigen Eis! ❄️⚔️';
+ if(navigator.share)navigator.share({title:'Gatefrost',text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+' '+url);toast('Link kopiert!')}catch(e){prompt('Dein Link:',url)}}}
+function refClaim89(){rpc('gf_ref_claim',{p_name:S.name,p_pin:S.pin}).then(r=>{const n=+(r&&r.new)||0;if(!n){toast('Noch keine neue Belohnung');return}
+ const t=give89({gold:20000*n,gsig:2*n,kS:n});cnt89('ref',n);save();checkTitles();sys('Freunde-Belohnung',`<p style="text-align:center">${n} Freund${n>1?'e haben':' hat'} Level 10 erreicht!</p><p style="text-align:center;color:var(--gold)"><b>${t}</b></p>`,[['Super','close']],'win');refLoad89()}).catch(()=>toast('Keine Verbindung'))}
+
+/* ---------- Karten in die Menüs einfügen ---------- */
+{const o=render;render=function(){const r=o.apply(this,arguments);try{const v=$('view');if(!v)return r;
+ if(S.tab==='home'&&!$('dl89')){const an=[...v.children].find(e=>/3D-Training/.test(e.textContent))||v.firstElementChild;if(an)an.insertAdjacentHTML('afterend',vDaily89()+vPass89()+vRef89());else v.insertAdjacentHTML('afterbegin',vDaily89()+vPass89()+vRef89());if(!REF89)refLoad89()}
+ const h=v.querySelector('h2');if(!h)return r;
+ if(S.tab==='gates'&&!$('wb89')){h.insertAdjacentHTML('afterend',vWB89());wbLoad89()}
+ if(S.tab==='ayo'&&S.sub==='quest'&&!$('ps89')){h.insertAdjacentHTML('beforebegin',vPass89())}
+ if(S.tab==='ayo'&&S.sub!=='skills'&&S.sub!=='quest'&&!$('ac89')){v.insertAdjacentHTML('beforeend',vAch89())}}catch(e){}return r}}
+{const o=act;act=function(a,x,y){
+ if(a==='dl89')return dailyClaim89();if(a==='ps89')return passClaim89();
+ if(a==='wb89f')return wbFight89();if(a==='wb89c')return wbClaim89();if(a==='wb89r'){WB89=null;const c=$('wb89');if(c)c.outerHTML=vWB89();return wbLoad89(true)}
+ if(a==='rf89s')return refShare89();if(a==='rf89c')return refClaim89();
+ if(a==='tut89x'){S.tut89=99;save();tutDraw89();return}if(a==='tut89n'){S.tut89=(S.tut89||0)+1;save();tutDraw89();return}
+ return o(a,x,y)}}
+
+/* ---------- 10 Tutorial für neue Spieler ---------- */
+const TUT89=[
+ {t:'Willkommen in Gatefrost! Vor zehn Jahren öffneten sich Gates und brachten ewigen Winter. Du bist ein Hunter – und das System hat dich ausgewählt.',btn:'Los geht\'s'},
+ {t:'Tippe unten auf <b>Gates</b>. Dort kämpfst du gegen Monster und wirst stärker.',hl:'[data-a="tab:gates"]',done:()=>S.tab==='gates'},
+ {t:'Betritt das <b>Blaue Gate</b>. Es ist das leichteste.',hl:'[data-a="gate:0"]',done:()=>!!F},
+ {t:'Tippe <b>Angriff</b> oder einen Skill. Drück <b>Abwehr</b> kurz bevor der Gegner trifft = <b style="color:#a68bff">perfekter Block mit Konter</b>. <b>Wische</b> über das Kampfbild, um auszuweichen!',hl:'#acts [data-a="ba:atk"]',done:()=>!F&&(S.wins||0)>=1,fight:1},
+ {t:'Stark! Unter <b>Ayo → Skills</b> wählst du deine Kampf-Skills. Stärkere Skills bekommst du mit jedem Level.',hl:'[data-a="tab:ayo"]',done:()=>S.tab==='ayo'},
+ {t:'Unter <b>Basis</b> findest du dein Dorf, den <b>Tagesbonus</b> und den <b>Saison-Pass</b>. Hol dir jeden Tag deine Belohnung!',hl:'[data-a="tab:home"]',done:()=>S.tab==='home'},
+ {t:'Das war\'s! Erreiche Rang SSS, tritt einer Gilde bei und kämpfe mit allen gegen den <b>Weltboss</b>. Viel Glück, Hunter! (+1000 Gold)',btn:'Fertig',end:1}];
+function tutDraw89(){try{document.querySelectorAll('.tut89hl').forEach(e=>e.classList.remove('tut89hl'));let b=$('tut89');const st=S.tut89;
+ if(st==null||st>=TUT89.length||st>=99||(F&&!TUT89[st].fight)||(!$('ov').hidden&&!F)){if(b)b.remove();return}
+ const T=TUT89[st];if(!b){b=document.createElement('div');b.id='tut89';document.body.appendChild(b)}
+ const h=`<div class="row" style="align-items:flex-start"><div style="flex:1">💡 ${T.t}</div></div><div class="btns" style="margin-top:6px;justify-content:space-between"><button data-a="tut89x">Überspringen</button>${T.btn?`<button class="pri" data-a="tut89n">${T.btn}</button>`:`<span class="mut" style="font-size:12px">${st}/${TUT89.length-1}</span>`}</div>`;
+ if(b.dataset.s!==String(st)){b.innerHTML=h;b.dataset.s=String(st);b.dataset.sc='0'}if(F&&T.fight)b.style.bottom='auto',b.style.top='70px';else b.style.bottom='',b.style.top='';
+ if(T.hl){const e=document.querySelector(T.hl);if(e){e.classList.add('tut89hl');if(b.dataset.sc!=='1'&&!/tab:/.test(T.hl)){b.dataset.sc='1';try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}}}}catch(e){}}
+setInterval(()=>{try{if(!S||!S.name)return;if(S.tut89==null){S.tut89=((S.lvl||1)<=2&&(S.wins||0)<1)?0:99;save()}
+ const st=S.tut89;if(st<TUT89.length&&TUT89[st].done&&TUT89[st].done()){S.tut89=st+1;if(TUT89[S.tut89]&&TUT89[S.tut89].end){S.res.gold+=1000}save()}
+ tutDraw89()}catch(e){}},500);
+{const o=act;act=function(a,x,y){if(a==='tut89n'&&S.tut89!=null&&TUT89[S.tut89]&&TUT89[S.tut89].end){S.tut89=99;save();tutDraw89();return}return o(a,x,y)}}
+
+/* ---------- Update-Mitteilung an alle Spieler (einmal) ---------- */
+setTimeout(function ann89(){try{if(!S||!S.name||S.ann89)return;if(S.tut89!=null&&S.tut89<99){S.ann89=1;save();return}if(!$('ov').hidden||F||S.tut89===0){return setTimeout(ann89,3000)}S.ann89=1;save();
+ sys('🔥 Grosses Update!',`<p style="text-align:center"><b>Gatefrost hat neue Features!</b></p>
+ <p>🌍 <b>Weltboss</b> – alle Spieler kämpfen zusammen gegen einen riesigen Boss (bei Gates). Belohnung je nach Platz!</p>
+ <p>🛡️ <b>Perfekter Block</b> – Abwehr kurz vor dem Treffer = 0 Schaden + Konter</p>
+ <p>💨 <b>Ausweichen</b> – wische über das Kampfbild</p>
+ <p>🔥 <b>Elemente</b> – jeder Gegner hat eine Schwäche: doppelter Schaden!</p>
+ <p>👹 <b>Monster-Gruppen</b> und 😈 <b>Boss-Phase 2</b> ab 50% HP</p>
+ <p>🎁 <b>Tagesbonus</b> + 🏆 <b>Saison-Pass</b> mit 30 Stufen (bei Basis)</p>
+ <p>🤝 <b>Freunde einladen</b> – riesige Belohnung, wenn sie Level 10 erreichen</p>
+ <p>🏅 <b>11 neue Erfolge</b> mit Titeln und Boni</p>
+ <p class="mut" style="text-align:center">Dein Fortschritt ist vollständig gespeichert. Viel Spass!</p>`,[['Los geht\'s!','close']],'lvl')}catch(e){}},5000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
