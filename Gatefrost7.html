@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=106;
+const GF_VER=107;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -803,6 +803,7 @@ function ownOpen(){OWN=localStorage.getItem(OKEY)||'';const ob=$('ob');ob.hidden
   <input id="mti" maxlength="60" class="tin" style="width:100%;margin-top:6px" placeholder="Titel"><textarea id="mbo" maxlength="500" class="tin" style="width:100%;margin-top:6px;min-height:70px" placeholder="Nachricht"></textarea>
   <p class="mut">Geschenk (optional):</p><div class="ogr">${Object.entries(GIFTN).map(([k,n])=>`<label>${n}<input id="mg_${k}" inputmode="numeric" class="tin" placeholder="0"></label>`).join('')}</div>
   <div class="btns"><button class="pri" data-a="omail">Senden</button></div></div>
+ <div class="card"><h3>Meine Werte setzen</h3><p class="mut">Nur für dich als Owner (Ayo). Setzt Stärke, Agilität, Intelligenz, Vitalität und Wahrnehmung auf denselben Wert.</p><div class="btns"><input id="ostv" inputmode="numeric" class="tin" style="flex:1;min-width:0" value="55000"><button class="pri" data-a="ostat">Setzen</button></div></div>
  <div class="card"><div class="row"><h3>Alle Spieler</h3><button data-a="oplr">↻</button></div><div id="opl">${vOPL()}</div></div>
  <div class="btns" style="justify-content:space-between"><button data-a="ologout">Abmelden</button><button class="pri" data-a="obclose">Schliessen</button></div></div>`;if(OPL===null)oplLoad()}
 function vOPL(){if(OPL===null)return '<p class="mut">Lade …</p>';if(!OPL.length)return '<p class="mut">Keine Spieler.</p>';const d=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
@@ -1637,6 +1638,7 @@ function act(a,x,y){switch(a){
  case'owner':OPL=null;ownOpen();break;
  case'ologin':{const pw=$('opw').value;if(!pw)break;rpc('gf_owner_check',{p_secret:pw}).then(ok=>{if(ok===true){localStorage.setItem(OKEY,pw);OPL=null;ownOpen();toast('Willkommen, Owner')}else toast('Falsches Owner-Passwort')}).catch(()=>toast('Keine Verbindung'));break}
  case'ologout':localStorage.removeItem(OKEY);OWN='';$('ob').hidden=true;$('ob').innerHTML='';break;
+ case'ostat':{if(!OWN||!isOwnerName()){toast('Nur für den Owner');break}const v=Math.floor(+String(($('ostv')&&$('ostv').value)||'').replace(/[^0-9]/g,''));if(!(v>0)||v>1e7){toast('Ungültiger Wert');break}['str','agi','int','vit','per'].forEach(k=>{if(S.st[k]!==undefined)S.st[k]=v});save();render();toast('Alle Werte auf '+fmt(v)+' gesetzt');break}
  case'oplr':OPL=null;$('opl').innerHTML=vOPL();oplLoad();break;
  case'oevt':{const t=$('et').value.trim()||'Owner-Event';rpc('gf_owner_event',{p_secret:OWN,p_kind:$('ek').value,p_mult:+$('em').value,p_title:t,p_hours:+$('eh').value}).then(ok=>{if(ok){toast('Event gestartet!');S.evSeen=null;evLoad().then(ownOpen)}else toast('Fehlgeschlagen')}).catch(()=>toast('Keine Verbindung'));break}
  case'oevtx':rpc('gf_owner_event',{p_secret:OWN,p_kind:'none',p_mult:1,p_title:'',p_hours:0}).then(ok=>{toast(ok?'Event beendet':'Fehlgeschlagen');EVT=null;ownOpen();render()}).catch(()=>toast('Keine Verbindung'));break;
