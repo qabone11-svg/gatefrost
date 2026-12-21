@@ -1,4 +1,5 @@
 -- Gatefrost: Bauplan der Datenbank auslesen (liest nur, verändert nichts)
+-- Ergebnis: eine Zeile pro Befehl. Danach oben rechts: Export -> Download CSV, und die Datei an Claude schicken.
 create or replace function pg_temp.gf_rows() returns text language plpgsql as $f$
 declare t text; r text; outp text := '';
 begin
@@ -60,7 +61,10 @@ tgr as (
   select 11 o, c.relname k, format('revoke all on table public.%I from anon, authenticated;', c.relname) s
   from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
     and not has_table_privilege('anon', c.oid, 'select'))
-select '-- Gatefrost Test-Server: Bauplan vom ' || now()::date || E'\nset check_function_bodies = off;\n\n'
-  || string_agg(s, E'\n\n' order by o, k) || E'\n\n-- Owner-Einstellungen\n' || coalesce(pg_temp.gf_rows(), '') || E'\n\nnotify pgrst, ''reload schema'';' as bauplan
-from (select * from seqs union all select * from tabs union all select * from cons union all select * from idx union all select * from uidx
-      union all select * from funcs union all select * from fgr union all select * from trg union all select * from rls union all select * from pol union all select * from tgr) x;
+select s as bauplan from (
+  select 0 o, '' k, 'set check_function_bodies = off;' s
+  union all select * from seqs union all select * from tabs union all select * from cons union all select * from idx union all select * from uidx
+  union all select * from funcs union all select * from fgr union all select * from trg union all select * from rls union all select * from pol union all select * from tgr
+  union all select 98, '', coalesce(pg_temp.gf_rows(), '')
+  union all select 99, '', 'notify pgrst, ''reload schema'';'
+) x order by o, k;
