@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=128;
+const GF_VER=130;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4524,7 +4524,7 @@ function clean87(root){try{(root||document).querySelectorAll(OLD87.join(',')).fo
 /* ===== Update 87: Absolute Sovereignty – Owner Exclusive (Rang Beyond EX) ===== */
 const AS87={id:'owner_absolute_sovereignty',n:'Absolute Sovereignty',dur:10000,max:100,
  evo:[[1,'Frozen Sovereign'],[25,'Eternal Monarch'],[50,'Void Emperor'],[75,'Reality Breaker'],[100,'The Absolute One']],
- unl:{25:'Heilt dich während des Skills um 3% deiner max. HP pro Sekunde',50:'Leere-Klingen: Eisklingen durchbrechen die doppelte Treffer-Grenze',75:'Abklingzeit sinkt von 30 auf 20 Sekunden',100:'Permanente exklusive Aura in jedem Kampf und +50% Klingenschaden'}};
+ unl:{25:'Heilt dich beim Einsatz um 15% deiner max. HP',50:'Leere-Kreis: violetter Runenkreis und Leere-Aura',75:'Abklingzeit sinkt von 30 auf 20 Sekunden',100:'Permanente exklusive Aura in jedem Kampf'}};
 let AS87OK=null,AS87CHK=null;
 const as87st=()=>{if(!S.as87||typeof S.as87!=='object')S.as87={lv:1,xp:0,cd:0};const a=S.as87;a.lv=Math.max(1,Math.min(AS87.max,a.lv|0||1));a.xp=Math.max(0,+a.xp||0);a.cd=+a.cd||0;return a};
 const as87need=lv=>Math.round(3+lv*.6);
@@ -4591,7 +4591,7 @@ function as87blades(lv){const ar=$('arena');if(!ar)return;const f=fp31(),W=ar.cl
  for(let i=0;i<n;i++){const sx=Math.random()<.5?-30:W+30,sy=Math.random()*H*.8,tx=f.x+(Math.random()-.5)*f.w*.6,ty=f.y+(Math.random()-.5)*f.w*.6,ang=Math.atan2(ty-sy,tx-sx)*180/Math.PI;
   as87el(`left:${sx}px;top:${sy}px;width:46px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,${c} 40%,#fff);box-shadow:0 0 10px ${c};transform:rotate(${ang}deg);--dx:${tx-sx}px;--dy:${ty-sy}px;animation:b71fall ${.22+Math.random()*.2}s ease-in ${Math.random()*.5}s both`,800)}
  setTimeout(()=>{try{const g=fp31();emit(g.x,g.y,{n:low?6:18,k:'shard',c,spd:4,r:3});if(!low&&void50)emit(g.x,g.y,{n:8,k:'smoke',c:'#120420',spd:1.5,r:8,g:-.02})}catch(e){}},450)}
-function as87warn(){const W=($('arena')||{}).clientWidth||400;as87el(`left:4%;top:24%;width:92%;text-align:center;z-index:9;transform-origin:50% 50%;font-family:inherit;animation:as87warn 1.5s ease-out forwards`,1550,
+function as87warn(){const W=($('arena')||{}).clientWidth||400;as87el(`left:4%;top:24%;width:92%;text-align:center;z-index:9;transform-origin:50% 50%;font-family:inherit;animation:as87warn 1.25s ease-out forwards`,1300,
  `<div style="display:inline-block;padding:10px 14px;border:2px solid #ff3b4e;background:rgba(10,0,4,.82);box-shadow:0 0 24px rgba(255,59,78,.6)"><div style="color:#ff3b4e;font-weight:900;letter-spacing:3px;font-size:${Math.min(15,W/26)}px">[SYSTEM WARNING]</div><div style="color:#dff6ff;font-weight:800;font-size:${Math.min(14,W/28)}px;margin-top:6px;text-shadow:0 0 8px #7fe6ff">THE ABSOLUTE SOVEREIGN HAS AWAKENED.</div><div style="color:#9fc8e8;font-size:${Math.min(12,W/32)}px;margin-top:3px">ALL LAWS OF THIS WORLD ARE NOW UNDER HIS COMMAND.</div></div>`)}
 function as87permAura(){try{if(!F||as87rank()||!isOwnerName()||as87st().lv<100||$('as87perm'))return;const a=fp31('ayoW');const e=as87el(`left:${a.x}px;top:${a.y}px;width:${a.w*2}px;height:${a.w*2.8}px;transform:translate(-50%,-50%)`,0,'','as87aura as87perm');if(e)e.id='as87perm'}catch(e){}}
 setInterval(()=>{try{if(!F)return;const e=$('as87perm');if(e&&F){const a=fp31('ayoW');e.style.left=a.x+'px';e.style.top=a.y+'px'}else if(F&&!e)as87permAura()}catch(e){}},500);
@@ -4622,16 +4622,9 @@ async function as87go(){const st=as87st(),now=Date.now();
   blog('<b style="color:#7fe6ff">Alle Gegner sind eingefroren. Ayo ist unverwundbar – 10-facher Schaden!</b>');
   if(!low)as87cracks(low)});
  /* Systemnachricht */
- T(1900,()=>as87warn());
- /* Kampf freigeben, Klingen + Timer */
- T(low?2300:2900,()=>{if(cam){cam.style.transition='transform .8s ease-out';cam.style.transform=''}A.els.slice(1,3).forEach(e=>e&&!low&&e.remove());
-  A.until=Date.now()+AS87.dur;A.hp=Math.max(A.hp,S.hp);F.busy=false;drawActs();btUpd();
-  const tick=()=>{if(F!==f0||F.as87!==A)return;if(Date.now()>=A.until)return as87boom(f0,A);
-   if(F.eHp>0){as87blades(lv);as87snd('blade');A.T.push(setTimeout(()=>{if(F!==f0||F.as87!==A||F.eHp<=0)return;
-    const m=(1.2+lv*.03)*(lv>=100?1.5:1),cap=F.cap*(lv>=50?2:1);let d=pDmg(m)[0];d=Math.min(d,Math.max(1,Math.round(F.eMax*cap)));F.eHp-=d;pop(fmt(d),'foe','crit');btUpd();
-    if(F.eHp<=0&&!F.busy){as87end(f0,A,true);after()}},640))}
-   if(lv>=25&&S.hp<maxHp()){const h=Math.round(maxHp()*.03);S.hp=Math.min(maxHp(),S.hp+h);A.hp=Math.max(A.hp,S.hp);btUpd()}
-   A.T.push(setTimeout(tick,low?1500:1000))};tick()})}
+ T(1150,()=>as87warn());
+ /* Update 100: nach der Aktivierung 6 Eiszapfen, dann sofort der Schwerthieb */
+ T(low?2300:2550,()=>{A.els.slice(1,3).forEach(e=>e&&!low&&e.remove());volleyStart100(f0,A,lv)})}
 function as87boom(f0,A){if(F!==f0||F.as87!==A)return;const f=fp31(),low=as87low(),lv=A.lv;as87snd('boom');
  try{v31('inset:0;background:radial-gradient(circle,#ffffff,#bff4ff 30%,rgba(42,108,255,.6) 60%,transparent 85%);animation:b71fade .7s forwards',720);ringFx(f.x,f.y,'#dff6ff',f.w*5,40);ringFx(f.x,f.y,lv>=50?'#9a6cff':'#2a6cff',f.w*7,30);emit(f.x,f.y,{n:low?20:70,k:'shard',c:'#dff6ff',spd:8,r:4});if(!low){emit(f.x,f.y,{n:30,k:'smoke',c:'#0a1430',spd:3,r:12,g:-.02});shake();impact()}}catch(e){}
  if(F.eHp>0){const d=F.boss?Math.min(F.eHp,Math.round(F.eMax*.5)):F.eHp;F.eHp-=d;pop(fmt(d),'foe','crit');blog(F.boss?`<b style="color:#7fe6ff">Eisexplosion! ${escH(F.mon)} verliert 50% seiner max. HP.</b>`:`<b style="color:#7fe6ff">Eisexplosion! ${escH(F.mon)} wird vernichtet.</b>`)}
@@ -4657,7 +4650,7 @@ setInterval(()=>{try{const b=$('as87b');if(b&&F){b.innerHTML=as87btnHtml();b.cla
 function vAS87(){const st=as87st(),e=as87evo(st.lv),nd=as87need(st.lv),cdl=Math.max(0,st.cd-Date.now()),nx=AS87.evo.find(v=>v[0]>st.lv);
  return `<div class="card as87card" id="as87c"><div class="row" style="gap:10px;justify-content:flex-start"><div class="as87ico big"></div><div style="flex:1"><h3 style="margin:0;color:#bff4ff">Absolute Sovereignty</h3><p class="mut" style="margin:2px 0">Rang <b style="color:#ff6b78">Beyond EX</b> · Unique / Owner Exclusive · Primordial Ice &amp; Void</p></div></div>
  <p><b style="color:#7fe6ff">Lv ${st.lv}/${AS87.max}</b> · ${e[1]}</p>${st.lv<AS87.max?`<div class="bar"><i style="width:${Math.min(100,st.xp/nd*100)}%"></i></div><p class="mut">${st.xp} / ${nd} Skill-Erfahrung · +1 pro besiegtem Monster, +4 pro Boss</p>`:'<p style="color:var(--gold)">Höchste Stufe erreicht – permanente Aura aktiv.</p>'}
- <p class="mut">0 MP · ${as87cdMs(st.lv)/1000} s Abklingzeit${cdl?` (noch ${Math.ceil(cdl/1000)} s)`:''} · ${AS87.dur/1000} s Dauer. Friert alle Gegner ein, du bist unverwundbar und machst 10-fachen Schaden. Tausende Eisklingen greifen an, am Ende vernichtet eine Eisexplosion normale Monster und nimmt Bossen 50% ihrer max. HP. <b>Arena:</b> Gegner 10 s eingefroren, Eisklingen, am Ende −500 HP. <b>Gildenkampf:</b> Eisexplosion nimmt allen Gegnern die Hälfte ihrer HP.</p>
+ <p class="mut">0 MP · ${as87cdMs(st.lv)/1000} s Abklingzeit${cdl?` (noch ${Math.ceil(cdl/1000)} s)`:''}. Friert den Gegner ein und macht dich unverwundbar. Ayo feuert 6 Eiszapfen in schneller Folge ab – zusammen nehmen sie die Hälfte der HP und bleiben im Gegner stecken. Dann teleportiert er sich hinter ihn und zerteilt ihn mit einem Schwerthieb: normale Monster fallen sofort, Bosse verlieren 50% ihrer max. HP. <b>Arena:</b> Gegner 10 s eingefroren, Eisklingen, am Ende −500 HP. <b>Gildenkampf:</b> Eisexplosion nimmt allen Gegnern die Hälfte ihrer HP.</p>
  <p class="mut" style="font-size:13px">${AS87.evo.map(v=>`<span style="color:${st.lv>=v[0]?'#7fe6ff':'#5b6b80'}">Lv ${v[0]} ${v[1]}${AS87.unl[v[0]]?': '+AS87.unl[v[0]]:''}</span>`).join('<br>')}</p>${nx?`<p class="mut">Nächste Evolution: Lv ${nx[0]} ${nx[1]}</p>`:''}
  <div class="btns"><button class="${as87low()?'pri':''}" data-a="as87low">${as87low()?'Reduzierte Effekte: AN':'Reduzierte Effekte: AUS'}</button></div></div>`}
 {const o_r=render;render=function(){const r=o_r.apply(this,arguments);try{if(isOwnerName()&&S.tab==='ayo'&&S.sub==='skills'&&!$('as87c')){const v=$('view'),h=v&&v.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',vAS87())}}catch(e){}return r}}
@@ -4685,9 +4678,9 @@ setInterval(()=>{try{as88upd()}catch(e){}},250);
 {const o_act=act;act=function(a,x,y){
  if(a==='as88'){if(!DZ||(AS88&&(AS88.req||AS88.until>Date.now())))return;const st=as87st();if(st.cd>Date.now())return;const id=DZ.id,d0=DZ;AS88={req:true,until:0,id};as88upd();
   const call=ph=>dzRpc('gf_duel_as',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:id,p_ph:ph}).then(r=>{r=dzRow(r);if(DZ===d0&&r&&r.id)dzSync(r);return r});
-  call('start').then(r=>{if(!r)throw 0;st.cd=Date.now()+30000;save();AS88={req:false,until:Date.now()+10000,id};as88upd();
-   for(let i=1;i<=8;i++)setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('blade').catch(()=>{})},i*1050);
-   setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('end').catch(()=>{setTimeout(()=>{if(DZ===d0)call('end').catch(()=>{})},400)})},10300)})
+  call('start').then(r=>{if(!r)throw 0;st.cd=Date.now()+30000;save();AS88={req:false,until:Date.now()+2800,id};as88upd();
+   for(let i=0;i<6;i++)setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('blade').catch(()=>{})},1250+i*130);
+   setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('end').catch(()=>{setTimeout(()=>{if(DZ===d0)call('end').catch(()=>{})},400)})},2750)})
   .catch(e=>{AS88=null;as88upd();toast(as88err(e))});return}
  if(a==='gwas'){if(!GW65||GW65.req)return;const st=as87st();if(st.cd>Date.now())return;GW65.req=true;gwDraw65();
   dzRpc('gf_gw_as',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:GW65.id}).then(r=>{if(!GW65)return;GW65.req=false;st.cd=Date.now()+30000;save();if(r)gwSync65(r);else gwDraw65()})
@@ -5221,11 +5214,43 @@ function tele99(){try{const ar=$('arena');if(!ar||!DZ)return;const a=fp31('ayoW'
  try{if(S.set.fx&&ac()){const t=AC.currentTime;tone(880,t,.12,'square',.08,FX);tone(880,t+.18,.12,'square',.08,FX);tone(1320,t+.36,.2,'square',.09,FX)}}catch(e){}}catch(e){}}
 function pb99(tgt){try{const T=fp31(tgt);ringFx(T.x,T.y,'#a68bff',T.w*2.2,26);emit(T.x,T.y,{n:26,k:'spark',c:'#d8c8ff',spd:5,r:2});txt89('PERFEKTER BLOCK!',T.x,T.y-T.w*.8,'#a68bff',20)}catch(e){}}
 {const o=dzAnim;dzAnim=async function(e,r){if(e&&e.act==='as'){const me=dzLow(e.by)===dzLow(S.name);
-  if(e.ph==='start'&&!me){const d0=DZ;setTimeout(()=>{if(DZ&&DZ===d0&&DZ.r&&DZ.r.status==='active')tele99()},9250)}
+  if(e.ph==='start'&&!me){const d0=DZ;setTimeout(()=>{if(DZ&&DZ===d0&&DZ.r&&DZ.r.status==='active')tele99()},2050)}
   const res=await o.apply(this,arguments);
   if(e.ph==='end'&&e.pb){pb99(me?'foeW':'ayoW');blog(`<b style="color:#a68bff">Perfekter Block!</b> ${me?dzN(dzOppName(r)):'Du'} ${me?'schwächt':'schwächst'} den Schwerthieb ab – nur <b>${+e.dmg||0}</b> statt 500 Schaden.`)}
   return res}return o.apply(this,arguments)}}
 {const o=spAnim90;spAnim90=async function(e,st){const res=await o.apply(this,arguments);try{if(e&&e.act==='as'&&e.ph==='end'&&e.pb){const A=e.by===st.a;pb99(A?'foeW':'ayoW');blog(`<b style="color:#a68bff">Perfekter Block!</b> Der Schwerthieb wird abgeschwächt.`)}}catch(x){}return res}}
+
+/* ===== Update 100: Absolute Sovereignty – 6 Eiszapfen (zusammen 50% HP), bleiben stecken, dann sofort der Schwerthieb ===== */
+let STK98=[];
+function shoot98(a,f,i,n,delay,onHit){const fx=$('fx');if(!fx)return 0;const low=(typeof as87low==='function'&&as87low());
+ const L=Math.max(56,Math.min(110,f.w*.95)),T=L*.2,sp=n>1?(i/(n-1))-.5:0,sx=a.x+a.w*(.3+Math.random()*.12),sy=a.y-a.w*.25+sp*a.w*.5;
+ const tx=f.x-f.w*.18+Math.random()*f.w*.16,ty=f.y-f.w*.25+sp*f.w*.5+(Math.random()-.5)*6,ang=Math.atan2(ty-sy,tx-sx)*180/Math.PI,t=260;
+ const e=document.createElement('div');e.className='ice98';e.style.cssText=`left:${sx-L*.85}px;top:${sy-T/2}px;width:${L}px;height:${T}px;--a:${ang}deg;--hx:0px;--hy:0px;--dx:${tx-sx}px;--dy:${ty-sy}px;--t:${t}ms;--d:${delay}ms`;e.innerHTML=ICE98();fx.appendChild(e);
+ setTimeout(()=>{try{emit(sx,sy,{n:low?2:5,k:'spark',c:'#dff6ff',spd:1.6,r:1.6,g:-.02})}catch(x){}},delay+30);
+ setTimeout(()=>{let k=null;try{e.remove();if(!$('arena'))return;const ca=Math.cos(ang*Math.PI/180),sa=Math.sin(ang*Math.PI/180),pen=L*.24;
+  k=document.createElement('div');k.className='v31 stk100';k.style.cssText=`left:${tx+ca*pen-L*.85}px;top:${ty+sa*pen-T/2}px;width:${L}px;height:${T}px;transform-origin:85% 50%;transform:rotate(${ang}deg);clip-path:inset(0 30% 0 0);z-index:6;filter:drop-shadow(0 0 5px rgba(127,230,255,.85))`;k.innerHTML=ICE98();
+  k.insertAdjacentHTML('beforeend',`<div style="position:absolute;left:${L*.62}px;top:${-T*.4}px;width:${T*1.8}px;height:${T*1.8}px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(127,230,255,.5) 40%,transparent 70%)"></div>`);
+  $('fx')&&$('fx').appendChild(k);STK98.push(k);
+  emit(tx,ty,{n:low?5:12,k:'shard',c:i%2?'#dff6ff':'#8fd8ff',spd:4.5,r:2.4,g:.16});ringFx(tx,ty,'#bff4ff',22,10);try{cls('foeW','ehit')}catch(x){}
+  try{if(S.set.fx&&ac()){const t0=AC.currentTime;noise(t0,.06,.35,FX,'highpass',2500,5000);tone(160,t0,.1,'sine',.2,FX,70)}}catch(x){}}catch(x){}try{onHit&&onHit(k)}catch(x){}},delay+t);
+ return delay+t}
+function shatter98(){const list=STK98;STK98=[];list.forEach(el=>{try{const ar=$('arena');if(ar&&el.isConnected){const r=el.getBoundingClientRect(),ab=ar.getBoundingClientRect();emit(r.left-ab.left+r.width*.5,r.top-ab.top+r.height*.5,{n:10,k:'shard',c:'#ffffff',spd:5,r:2.6,g:.18})}el.remove()}catch(e){}})}
+function volley98(n,onHit){const f=p98('foeW'),a=p98('ayoW');let end=0;for(let i=0;i<n;i++)end=Math.max(end,shoot98(a,f,i,n,i*110,k=>onHit(i,k)));return end}
+/* PvE: neuer Ablauf nach der Aktivierung */
+function volleyStart100(f0,A,lv){if(F!==f0||F.as87!==A)return;f0.noPh98=Date.now()+6000;const cam=$('cam');if(cam){cam.style.transition='transform .6s ease-out';cam.style.transform=''}
+ A.until=Date.now()+9000;A.hp=Math.max(A.hp,S.hp);F.busy=true;drawActs();btUpd();
+ if(lv>=25){const h=Math.round(maxHp()*.15);S.hp=Math.min(maxHp(),S.hp+h);A.hp=Math.max(A.hp,S.hp);btUpd()}
+ const share=Math.max(1,Math.round(Math.max(0,F.eHp)*.5/6));as87snd('blade');
+ const t=volley98(6,(i,k)=>{if(F!==f0||F.as87!==A)return;if(F.eHp>1){const d=Math.min(share,F.eHp-1);F.eHp-=d;pop(fmt(d),'foe','crit');btUpd()}});
+ A.T.push(setTimeout(()=>{if(F!==f0||F.as87!==A)return;F.busy=false;as87boom(f0,A)},t+280))}
+/* Schwerthieb lässt die steckenden Zapfen zerspringen */
+{const o=as87boom;as87boom=function(f0,A){const r=o.apply(this,arguments);try{setTimeout(()=>shatter98(),(window.GF_3D&&$('arena')&&$('arena').querySelector('canvas'))?1000:640)}catch(e){}return r}}
+{const o=as87end;as87end=function(){try{setTimeout(()=>{if(!F||!F.as87)shatter98()},1200)}catch(e){}return o.apply(this,arguments)}}
+{const o=endF;endF=function(){try{shatter98()}catch(e){}return o.apply(this,arguments)}}
+/* Arena: ein Zapfen pro Treffer, bleibt stecken bis zum Schwerthieb */
+{const o=as88fx;as88fx=function(tgt,me,ph,dmg){try{if(!$('arena'))return;
+ if(ph==='blade'){const f=p98(tgt),a=p98(tgt==='foeW'?'ayoW':'foeW');shoot98(a,f,Math.floor(Math.random()*6),6,0,()=>{try{pop('-'+dmg,tgt==='foeW'?'foe':'ayo',tgt==='foeW'?'crit':'hurt')}catch(e){}});return}
+ if(ph==='end'){setTimeout(()=>shatter98(),80)}}catch(e){}return o.apply(this,arguments)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
