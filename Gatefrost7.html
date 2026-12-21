@@ -1533,7 +1533,7 @@ async function obFinish(){const n=($('obn').value||'').trim().replace(/[<>"&']/g
   try{const ok=await rpc('gf_register',{p_name:n,p_pin:pin,p_vil:OB.vil});if(ok!==true){btn&&(btn.disabled=false,btn.textContent='Los geht’s!');toast('Dieser Name ist schon vergeben');$('obn').focus();return}reg=true}catch(e){reg=false}
   btn&&(btn.disabled=false);S.pin=pin;S.sbOk=reg}
  if(OB.edit&&S.sbOk&&n.toLowerCase()!==String(S.name).toLowerCase()){toast('Online-Namen kann man nicht ändern');return}
- const edit=OB.edit;S.name=n;S.vil=OB.vil||VN();S.look={hair:OB.hair,tip:OB.tip,coat:OB.coat,scarf:OB.scarf,eye:OB.eye,skin:OB.skin,hood:!!OB.hood,sex:OB.sex==="f"?"f":"m",art:OB.art==="vec"?"vec":"art",race:OB.race||"mensch",hgt:+OB.hgt||1,wid:+OB.wid||1};OB=null;$('ob').hidden=true;$('ob').innerHTML='';
+ const edit=OB.edit;S.name=n;S.vil=OB.vil||VN();S.look={hair:OB.hair,tip:OB.tip,coat:OB.coat,scarf:OB.scarf,eye:OB.eye,skin:OB.skin,hood:!!OB.hood,sex:OB.sex==="f"?"f":"m",art:OB.art==="vec"?"vec":"art",race:OB.race||"mensch",hgt:+OB.hgt||1,wid:+OB.wid||1,vrmc:1};OB=null;$('ob').hidden=true;$('ob').innerHTML='';
  if(!edit){S.intro=true;S.joined=Date.now();startMusic();setTimeout(ogGrant,50);sys('Willkommen, '+n,`<p style="text-align:center">[Spieler <b>${n}</b> registriert.]</p><p style="text-align:center">Willkommen in deinem Dorf <b style="color:var(--acc)">${S.vil}</b>.</p><p style="text-align:center">Dein Backup-Code: Name <b class="done">${n}</b> + deine PIN.<br><span class="mut">Merk dir beides gut! Damit lädst du deinen Spielstand auf jedem Handy.</span>${reg?'':'<br><span class="mut">(Gerade keine Verbindung, ich registriere dich automatisch, sobald du online bist.)</span>'}</p><p class="mut" style="text-align:center">Tipp: Sammle zuerst in der Basis Ressourcen ein und betritt dann im Tab „Gates“ das blaue Gate.</p>`,null,'lvl')}else toast('Aussehen gespeichert');save();render()}
 function vAura(){if(S.lvl<10)return `<div class="card"><h3>Aura-Kontrolle</h3><p class="mut">Wird ab Level 10 freigeschaltet.</p></div>`;const sh=S.aura==='show';
  return `<div class="card" style="border-color:var(--acc)"><div class="row"><h3>Aura-Kontrolle</h3><b style="color:${sh?'var(--acc)':'var(--mut)'}">${sh?'Aura gezeigt':'Aura verborgen'}</b></div>
@@ -4332,6 +4332,11 @@ function vLoad81(){const O=own81(),L=load81();
 window.GF_VRMOFF=(()=>{try{return localStorage.getItem('gfVrm')==='0'}catch(e){return false}})();
 {const o_h=setHtml52;setHtml52=function(){const on=!window.GF_VRMOFF;return o_h.apply(this,arguments)+`<div class="card" style="margin-top:12px"><h3>🧍 Anime-3D-Figuren</h3><p class="mut">Echte 3D-Figuren mit Skelett und Haar-Physik im Kampf. Ausschalten, falls dein Handy zu langsam ist.</p><div class="btns"><button class="${on?'pri':''}" data-a="vrm80:1">An</button><button class="${on?'':'pri'}" data-a="vrm80:0">Aus</button></div></div>`}}
 {const o_act=act;act=function(a,x,y){if(a==='vrm80'){try{localStorage.setItem('gfVrm',x)}catch(e){}window.GF_VRMOFF=x==='0';toast(x==='0'?'Alte Figuren aktiv':'Anime-3D-Figuren aktiv');try{setOpen52()}catch(e){}return}return o_act(a,x,y)}}
+
+/* Update 82: Avatar-Editor (Haare, Augen, Mantel, Grösse, Breite) wirkt auf die 3D-Figuren */
+function vrmRaw82(L){if(!L||typeof L!=='object')return null;const hx=v=>{try{return v?hex44(Array.isArray(v)?v[0]:v):null}catch(e){return null}};return {vrmc:!!L.vrmc,hair:hx(L.hair),eye:hx(L.eye),coat:hx(L.coat),hg:+L.hgt||1,wd:+L.wid||1,sex:L.sex}}
+(function(){const hook=()=>{const fr=window.frost;if(!fr||!fr.__lk59||fr.__raw82)return!!(fr&&fr.__raw82);fr.__raw82=1;const ob=fr.begin;fr.begin=function(){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?vrmRaw82(fl.look):null}}catch(e){}
+ let me=null;try{const lk=ayoLook();me=vrmRaw82(lk&&lk.look)}catch(e){me=vrmRaw82(S.look)}window.GF_VRMRAW=[me,foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
