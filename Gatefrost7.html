@@ -563,8 +563,8 @@ const GATES=[
  {c:'Rotes Gate',col:'#ff5d6c',rank:3,rec:1100,cost:100,xp:2200,h:900,e:600,mon:'Eisritter',sp:280},
  {c:'Violettes Gate',col:'#c77dff',rank:6,rec:4300,cost:350,xp:11000,h:4000,e:2800,mon:'Frostriese',sp:1100,dmg:1.15,el:1},
  {c:'Abgrund-Gate',col:'#7b4dff',rank:10,rec:12000,cost:1200,xp:40000,h:15000,e:10000,mon:'Abgrund-Dämon',sp:3200,dmg:1.6,el:1,storm:.05},
- {c:'Kaiserliches SSS-Gate',col:'#ff4fd8',rank:11,rec:60000,cost:3000,xp:300000,h:150000,e:100000,mon:'Eiskaiser-Lich',sp:15000,dmg:3,el:1,storm:.08,pw:1.6,hpm:8,cap:.1,xcap:.7,bon:{gsig:3,kS:1}},
- {c:'Göttliches SSS-Gate',col:'#ff2a2a',rank:11,lv:300,rec:150000,cost:6000,xp:1500000,h:600000,e:400000,mon:'Weltenende-Drache',sp:60000,dmg:6,el:1,storm:.12,pw:3.5,hpm:20,cap:.05,xcap:1.5,bon:{gsig:10,kS:3}}];
+ {c:'Kaiserliches SSS-Gate',col:'#ff4fd8',rank:11,rec:60000,cost:3000,xp:300000,h:150000,e:100000,mon:'Eiskaiser-Lich',sp:15000,dmg:3,el:1,storm:.08,pw:1.6,hpm:8,cap:.1,hcap:.3,xcap:.7,bon:{gsig:3,kS:1}},
+ {c:'Göttliches SSS-Gate',col:'#ff2a2a',rank:11,lv:300,rec:150000,cost:6000,xp:1500000,h:600000,e:400000,mon:'Weltenende-Drache',sp:60000,dmg:6,el:1,storm:.12,pw:3.5,hpm:20,cap:.05,hcap:.45,xcap:1.5,bon:{gsig:10,kS:3}}];
 const SK=[
  {id:'frost',n:'Frostschritt',lv:1,mp:10,b:.06,bl:.01,d:'Ayo verschwindet im Schneesturm und weicht aus.'},
  {id:'klinge',n:'Eisklinge',lv:5,mp:18,b:.1,bl:.012,d:'Ein Schnitt aus purem Eis zerreisst die Luft.'},
@@ -645,7 +645,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=110;
+const GF_VER=111;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1150,7 +1150,7 @@ function cls(id,c,on){const e=$(id);if(!e)return;if(on===undefined){e.classList.
 function shake(){cls('arena','shake')}
 const auraOn=()=>S.lvl>=10&&S.aura==='show';
 function fight(title,lines,rec,done,o){o=o||{};if(open&&!$('ov').hidden){$('ov').hidden=true;open=false}const mon=o.mon||'Gegner',boss=!!o.boss;
- F={col:o.col||'#bff4ff',kind:sprKind(mon),noFlee:!!o.noFlee,p2:o.p2||null,eMul:o.eMul||1,storm:o.storm||0,cap:o.cap||(boss?.3:1),title,rec,done,mon,boss,eMax:Math.max(50,Math.round(rec*3*(o.hpMul||1))),turn:0,busy:true,dodge:false,stun:0,cd:{},def:false,charge:false,enr:false,fear:0,ambush:false};F.eHp=F.eMax;
+ F={col:o.col||'#bff4ff',kind:sprKind(mon),noFlee:!!o.noFlee,p2:o.p2||null,eMul:o.eMul||1,hcap:o.hcap||0,storm:o.storm||0,cap:o.cap||(boss?.3:1),title,rec,done,mon,boss,eMax:Math.max(50,Math.round(rec*3*(o.hpMul||1))),turn:0,busy:true,dodge:false,stun:0,cd:{},def:false,charge:false,enr:false,fear:0,ambush:false};F.eHp=F.eMax;
  const sh=Math.min(3,S.sh.length),bt=$('bt');bt.hidden=false;
  bt.innerHTML=`<div class="bt-top"><div class="row"><b class="ox" style="font-size:18px">${title}</b><button id="bauto" data-a="auto" class="${S.set.auto?'pri':''}" style="min-height:36px;padding:4px 12px">Auto</button></div>
  <div class="row" style="margin-top:6px"><span id="emon">${boss?'<b style="color:var(--red)">BOSS</b> ':''}${mon}</span><span class="mut" id="eht"></span></div><div class="bar hp trl" style="height:12px"><b id="ehT" style="width:100%"></b><i id="ehb" style="width:100%"></i></div></div>
@@ -1247,7 +1247,7 @@ async function foeTurn(){if(!F)return;F.turn++;for(const k in F.cd)if(F.cd[k]>0)
  else if(K==='dragon'){const hx=f.l+f.w*.08,hy=f.y-f.w*.2;sfx('skill');for(let i=0;i<8;i++){emit(hx,hy,{n:8,k:'flame',c:F.charge?'#ffd166':'#ff6a1a',spd:9,r:9,g:0,fr:.96,ang:Math.atan2(a.y-hy,a.x-hx),spread:.35,life:26});await wait(45);if(!F)return}}
  else await wait(170);if(!F)return;
  if(F.dodge){F.dodge=false;blog('<b style="color:var(--acc)">Frostschritt!</b> Ayo weicht dem Angriff aus.');pop('AUSGEWICHEN','ayo','miss');emit(a.x,a.y,{n:14,k:'smoke',c:'#dff6ff',spd:1,r:7,g:-.02});$('ayoW').style.transform='translateY(-40px)';await wait(250);$('ayoW').style.transform='';fw.style.transform='';$('cam')&&($('cam').style.transform='');await wait(250);return nextTurn()}
- const d=eDmg(),wc=F.charge,wd=F.def;F.charge=false;S.hp=Math.max(0,S.hp-d);pop('-'+fmt(d),'ayo','hurt');cls('ayoW','hurt');hitLight('ayoW','#ff3b4e');if(wc||d>maxHp()*.2)shake();sfx('hit');
+ const wc=F.charge,wd=F.def;let d=eDmg();if(F.hcap)d=Math.min(d,Math.round(maxHp()*F.hcap*(wc?1.75:1)));F.charge=false;S.hp=Math.max(0,S.hp-d);pop('-'+fmt(d),'ayo','hurt');cls('ayoW','hurt');hitLight('ayoW','#ff3b4e');if(wc||d>maxHp()*.2)shake();sfx('hit');
  {const A=rel('ayoW');if(K==='beast'||K==='spider'){const fx=$('fx');for(let i=0;i<3;i++){const e=document.createElement('i');e.className='claw';e.style.cssText+=`left:${A.x-14+i*12}px;top:${A.y-40}px;transform:rotate(${18+i*4}deg);animation-delay:${i*40}ms`;fx&&fx.appendChild(e);setTimeout(()=>e.remove(),520)}if(K==='spider')emit(A.x,A.y,{n:20,k:'smoke',c:'#7cff4a',spd:1.5,r:7,g:-.02})}
   else if(K==='brute'){ringFx(A.x,A.y+A.w*.5,'#e0c89a',A.w*1.4,24);emit(A.x,A.y+A.w*.45,{n:26,k:'smoke',c:'#8a7a66',spd:3,r:7,g:-.01,ang:-1.57,spread:3})}
   else if(K==='knight')slashFx('#ff6b78',0,'ayoW');
@@ -1259,7 +1259,7 @@ async function foeTurn(){if(!F)return;F.turn++;for(const k in F.cd)if(F.cd[k]>0)
  if(F.storm&&S.hp>0){const sd=Math.round(maxHp()*F.storm*(1-rankDef()));S.hp=Math.max(0,S.hp-sd);pop('-'+fmt(sd),'ayo','hurt');blog(`Der Eissturm des Gates zehrt an Ayo: ${fmt(sd)}`);btUpd()}
  if(S.hp<=0&&S.protLeft>0){S.hp=Math.round(maxHp()*.35);pop('GESCHÜTZT','ayo','heal');emit(rel('ayoW').x,rel('ayoW').y,{n:24,k:'flame',c:'#6ef0b0',spd:2,r:8,g:-.06});blog(`<b style="color:var(--ok)">Anfängerschutz!</b> Das System rettet dich (noch ${S.protLeft} Gate${S.protLeft>1?'s':''}).`);btUpd()}
  if(S.hp<=0&&S.sk.ewig&&!F.rev){F.rev=1;S.hp=Math.round(maxHp()*.4);pop('WIEDERKEHR','ayo','heal');sparks('ayoW','#c77dff',24);waveFx();sfx('arise');blog('<b style="color:#c77dff">Ewige Wiederkehr!</b> Ayo steht wieder auf.');btUpd()}
- if(S.hp<=0){S.hp=1;F.busy=true;const as=$('ayoW');as.style.transform='rotate(-80deg) translateY(30px)';as.style.opacity='.4';return setTimeout(()=>endF(false),800)}nextTurn()}
+ if(S.hp<=0){S.hp=0;['phb','phT','phb2'].forEach(k=>{const e=$(k);if(e){e.style.transition='none';e.style.width='0%'}});$('pht')&&($('pht').textContent='0/'+maxHp());$('ph2')&&($('ph2').textContent='0/'+fmt(maxHp()));blog('<b style="color:var(--red)">Ayo bricht zusammen!</b>');S.hp=1;F.busy=true;const as=$('ayoW');as.style.transform='rotate(-80deg) translateY(30px)';as.style.opacity='.4';return setTimeout(()=>endF(false),2000)}nextTurn()}
 function autoAct(){if(!F||F.busy||!S.set.auto)return;
  if(S.hp<maxHp()*.3&&S.inv.hp)return bAct('pot');if(F.charge)return bAct('def');
  const a=SK.filter(k=>!k.pas&&S.sk[k.id]&&S.mp>=k.mp&&!(F.cd[k.id]>0)&&!(k.id==='tausch'&&!S.sh.length)).sort((x,y)=>y.mp-x.mp);
@@ -1281,7 +1281,7 @@ function battle(o){if(!canFight()&&!(S.protLeft>0)){toast(S.fat>=100?'Zu müde! 
   if(win){const hl=ab('heal');if(hl){S.hp=Math.min(maxHp(),S.hp+maxHp()*hl);addL(`Deine Heiler stellen ${Math.round(hl*100)}% HP wieder her.`,'color:var(--ok)')}sfx('win');o.win();checkTitles()}
   else{S.hp=Math.max(1,S.hp);sfx('lose');addL(o.lose||'<b>Rückzug!</b> Ayo entkommt schwer verletzt.','color:var(--red)');o.onLose&&o.onLose();$('mf').innerHTML=`<button class="pri" data-a="close">Weiter</button>`}
   if(S.protLeft>0){S.protLeft--;if(S.protLeft===0)sys('Anfängerschutz beendet','<p style="text-align:center">Du hast den Dreh raus! Ab jetzt kannst du im Kampf ganz normal verlieren.</p>')}
-  save()},{mon:o.mon,boss:o.boss,col:o.col,theme:o.theme,noFlee:o.noFlee,p2:o.p2,eMul:o.eMul,storm:o.storm,hpMul:o.hpMul,cap:o.cap});return true}
+  save()},{mon:o.mon,boss:o.boss,col:o.col,theme:o.theme,noFlee:o.noFlee,p2:o.p2,eMul:o.eMul,storm:o.storm,hpMul:o.hpMul,cap:o.cap,hcap:o.hcap});return true}
 function hXp(x){const t=[];teamH().forEach(h=>{h.xp+=x;while(h.lv<50&&h.xp>=40*h.lv**1.5){h.xp-=40*h.lv**1.5;h.lv++;t.push(H[h.id].n+' → Lv '+h.lv)}});if(t.length)addL('Hunter steigen auf: '+t.join(', '),'color:var(--acc)')}
 function loot(xp,gold,h,e,xc){xp=Math.round(xp*(1+ab('xp')+tb('xp')));xp=Math.max(1,Math.min(xp,Math.round(need()*(xc||.4))));gold=Math.round(gold*(1+ab('gold')+tb('gold')));S.res.gold+=Math.round((gold)*evMul('gold'));if(h)S.res.holz+=h;if(e)S.res.erz+=e;
  addL(`<b>Sieg!</b> +${fmt(xp)} XP · +${fmt(gold)} Gold${h?` · +${h} Holz · +${e} Eis-Erz`:''}`,'color:var(--ok)');
@@ -1299,7 +1299,7 @@ function runGate(i,force){const g=GATES[i];colNeed22('mana',g.cost);if(S.rank<g.
    lose:'<b>Gefangen im roten Gate!</b> Ayo kämpft sich mit letzter Kraft hinaus und verliert 10% seines Golds.',
    onLose(){S.hp=1;S.res.gold=Math.floor(S.res.gold*.9)},
    win(){ev('gates');S.wins++;S.cnt.red++;addL('<b>Das rote Gate zerbricht!</b> Dreifache Belohnung.','color:var(--red)');loot(g.xp*3,GOLD[i]*3,g.h*2,g.e*2);afterWin('Blutfrost-Wächter',Math.round(g.sp*3),.65,true)}}
-  :{title:g.c,mon:g.mon,col:g.col,boss:g.el?1:0,hpMul:g.hpm||(g.el?3:1),cap:g.el?(g.cap||.2):0,eMul:g.dmg||1,storm:g.storm||0,theme:g.storm?'red':undefined,lines:battleLines(wh,g.mon),rec:gRec(g),fat:g.el?14:8,win(){ev('gates');S.wins++;const k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[i]*k),g.h,g.e,g.xcap);if(g.bon){S.inv.gsig=(S.inv.gsig||0)+(g.bon.gsig||0);S.inv.kS=(S.inv.kS||0)+(g.bon.kS||0);addL('SSS-Beute: '+[g.bon.gsig&&g.bon.gsig+' Goldene Siegel',g.bon.kS&&g.bon.kS+' S-Schlüssel'].filter(Boolean).join(' · '),'color:var(--gold)')}afterWin(g.mon,Math.round(g.sp*(.8+Math.random()*.4)),.55)}};
+  :{title:g.c,mon:g.mon,col:g.col,boss:g.el?1:0,hpMul:g.hpm||(g.el?3:1),hcap:g.hcap||0,cap:g.el?(g.cap||.2):0,eMul:g.dmg||1,storm:g.storm||0,theme:g.storm?'red':undefined,lines:battleLines(wh,g.mon),rec:gRec(g),fat:g.el?14:8,win(){ev('gates');S.wins++;const k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[i]*k),g.h,g.e,g.xcap);if(g.bon){S.inv.gsig=(S.inv.gsig||0)+(g.bon.gsig||0);S.inv.kS=(S.inv.kS||0)+(g.bon.kS||0);addL('SSS-Beute: '+[g.bon.gsig&&g.bon.gsig+' Goldene Siegel',g.bon.kS&&g.bon.kS+' S-Schlüssel'].filter(Boolean).join(' · '),'color:var(--gold)')}afterWin(g.mon,Math.round(g.sp*(.8+Math.random()*.4)),.55)}};
  if(battle(o)){S.res.mana-=g.cost;if(red)sfx('alarm')}}
 function runDouble(i){const key=i==='key',g=key?null:GATES[i];if(g)colNeed22('mana',g.cost);if(key?!S.inv.kDD:S.res.mana<g.cost)return;
  if(battle({title:'DOPPEL-DUNGEON · Rang S',mon:'Steinerne Wächterstatue',boss:1,col:'#c9b48a',theme:'double',rec:4200,fat:30,noFlee:1,p2:{mon:'Die lächelnde Gottheit',col:'#e8d9a8',rec:5200},
