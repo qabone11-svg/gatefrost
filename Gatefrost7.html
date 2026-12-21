@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=137;
+const GF_VER=138;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5305,6 +5305,32 @@ const hpS107=(r,side,v)=>Math.round((+v||0)/1000*mx107(r,side).h);
   e=Object.assign({},e);if(+e.dmg)e.dmg=Math.round(e.dmg/1000*mh(tg));if(+e.heal)e.heal=Math.round(e.heal/1000*mh(by))}}catch(x){}return o.call(this,e,st)}}
 {const o=spUpd90;spUpd90=function(st){o.apply(this,arguments);try{['a','b'].forEach(k=>{const L=st[k+'_look']||{},H=+L.mhp||1000,M=+L.mmp||100,el=$('sp90t'+k);
   if(el)el.textContent=`HP ${fmt(Math.round(Math.max(0,+st[k+'_hp']||0)/1000*H))} · MP ${fmt(Math.round((+st[k+'_mp']||0)/100*M))}`})}catch(e){}}}
+
+/* ===== Update 108: Owner stärkt einen Spieler per Post (Level, Werte, sehr starke einzigartige Skills) ===== */
+function genX108(n){const real=S.name,key=String(real).trim().toLowerCase(),gen=g=>String(g).match(/[sxzß]$/i)?g+'’':g+'s';
+ const have=new Set((S.psk91||[]).map(x=>String(x.n).replace(gen(real),'').trim())),out=[];let ex=(S.psk91||[]).filter(x=>x.x108).length;
+ for(let sd=1;sd<40&&out.length<n;sd++){let g=[];const tmp=real+'~'+sd;try{S.name=tmp;g=gen91()}catch(e){}finally{S.name=real}
+  for(const d of g){if(out.length>=n)break;if(!d.strong)continue;const base=String(d.n).slice(gen(tmp).length).trim();if(have.has(base))continue;have.add(base);
+   d.n=gen(real)+' '+base;d.d=String(d.d||'').split(tmp).join(real).replace('(','(Geschenk vom Owner, ');d.id='p91_'+h91(key,1).toString(36)+'_'+(5+ex);d.x108=1;ex++;out.push(d)}}
+ return out}
+{const o=mailClaim;mailClaim=function(id){const m=CURM,done=S.mailGot.includes(+id);o.apply(this,arguments);if(done||!m||!m.gift||!m.gift.boost)return;
+ try{const b=m.gift.boost,lv=Math.max(1,Math.min(5000,Math.floor(+b.lvl||0))),v=Math.max(0,Math.min(1e7,Math.floor(+b.st||0))),n=Math.max(0,Math.min(5,Math.floor(+b.psk||0)));
+  if(lv){S.lvl=lv;S.xp=0}if(v)['str','agi','int','vit','per'].forEach(k=>{S.st[k]=v});
+  let neu=[];if(n){reg91();neu=genX108(Math.max(0,Math.min(n,5-(S.psk91||[]).filter(x=>x.x108).length)));if(neu.length){S.psk91=(S.psk91||[]).concat(neu);REG91=false;reg91();
+   try{let L=load81();neu.forEach(x=>{if(L.length<LOMAX81&&!L.includes(x.id))L.push(x.id)});S.lo=L}catch(e){}}}
+  S.mp=maxMp();S.hp=maxHp();save();try{sbSync(true)}catch(e){}try{sfx('arise')}catch(e){}
+  sys('GESCHENK VOM OWNER',`<p style="text-align:center">${lv?`Level <b style="color:var(--gold)">${lv}</b><br>`:''}${v?`Alle Werte <b style="color:var(--gold)">${fmt(v)}</b><br>`:''}</p>${neu.map(x=>`<p style="text-align:center;margin:4px 0">🌟 <b style="color:${x.c}">${escH(x.n)}</b> <span class="mut">· sehr stark · nur du</span></p>`).join('')}`,null,'arise');render()}catch(e){}}}
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w||$('bo108'))return;
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" id="bo108" style="border-color:#ffd166"><h3 style="color:#ffd166">⚡ Spieler stärken</h3><p class="mut">Der Spieler bekommt es per Post, sobald er das Spiel öffnet.</p>
+  <input id="bo108n" class="tin" style="width:100%" placeholder="Spielername, z. B. Mejisbest">
+  <div class="ogr"><label>Level<input id="bo108l" inputmode="numeric" class="tin" value="450"></label><label>Alle Werte<input id="bo108v" inputmode="numeric" class="tin" value="2500"></label><label>Sehr starke Skills (0–5)<input id="bo108k" inputmode="numeric" class="tin" value="3"></label></div>
+  <div class="btns"><button class="pri" data-a="bo108">Senden</button></div></div>`)}}
+{const o_act=act;act=function(a,x,y){if(a==='bo108'){const to=($('bo108n').value||'').trim(),num=i=>Math.floor(+String(($(i)&&$(i).value)||'').replace(/[^0-9]/g,''))||0;
+  const lv=num('bo108l'),v=num('bo108v'),k=Math.min(5,num('bo108k'));if(!to){toast('Bitte einen Spielernamen eingeben');return}if(!OWN)return;
+  if(!confirm(`${to} stärken?\nLevel ${lv||'—'} · alle Werte ${v?fmt(v):'—'} · ${k} sehr starke Skills`))return;
+  dzRpc('gf_owner_mail',{p_secret:OWN,p_to:to,p_title:'⚡ Geschenk vom Owner',p_body:`Der Owner macht dich stärker${lv?': Level '+lv:''}${v?', alle Werte '+v:''}${k?', '+k+' einzigartige sehr starke Skills nur für dich':''}.`,p_gift:{boost:{lvl:lv,st:v,psk:k}}})
+   .then(ok=>{if(ok){toast('Gesendet an '+to);try{dzRpc('gf_push_owner',{p_secret:OWN,p_to:to,p_title:'Geschenk vom Owner ⚡',p_body:'Öffne Gatefrost und hol dir dein Geschenk!'}).then(()=>pingPush24()).catch(()=>{})}catch(e){}}else toast('Spieler nicht gefunden')}).catch(()=>toast('Keine Verbindung'));return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

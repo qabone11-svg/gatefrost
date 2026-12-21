@@ -146,7 +146,7 @@ declare
   nBlkA timestamptz; nBlkB timestamptz; nStuA timestamptz; nStuB timestamptz;
 begin
   perform public.gf_duel_auth(p_name, p_pin);
-  if p_sk is null or p_sk !~ '^p91_[a-z0-9]+_[0-4]$' then raise exception 'act'; end if;
+  if p_sk is null or p_sk !~ '^p91_[a-z0-9]+_[0-9]$' then raise exception 'act'; end if;
   -- Skill aus dem eigenen Spielstand lesen
   t := public.gf_load(p_name, p_pin)::text;
   begin
