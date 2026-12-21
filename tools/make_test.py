@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Baut die Testversion von Gatefrost in den Ordner test/ (komplette Kopie aller Spiel-Dateien).
+
+Die Testversion
+  * hat einen eigenen Speicher im Browser (stört den echten Spielstand nicht),
+  * speichert online nur Konten, deren Name mit "Test" beginnt,
+  * kann keine Owner-Post/Events an echte Spieler schicken,
+  * zeigt oben ein deutliches TESTVERSION-Band.
+
+Aufruf (im Repo-Ordner):  python3 tools/make_test.py
+"""
+import os, re, shutil, json
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DST = os.path.join(ROOT, 'test')
+FILES = ['Gatefrost7.html', 'frost.js', 'vrm.js', 'sq.js', 'ayo.vrm', 'frau.vrm', 'sw.js',
+         'manifest.json', 'version.json', 'START.html', 'Three-LICENSE.txt']
+
+GUARD = r"""<script>/* ===== TESTVERSION – Schutz für das echte Spiel ===== */
+(function(){window.GF_TEST=true;var P='gfT_';
+ /* 1) eigener Browser-Speicher (beim ersten Start einmal den echten Spielstand hineinkopieren) */
+ try{var L0=window.localStorage;if(L0.getItem(P+'gatefrost_v1')===null&&L0.getItem(P+'__copied')===null){var ks=[];for(var j=0;j<L0.length;j++){var x=L0.key(j);if(x&&x.indexOf(P)!==0)ks.push(x)}ks.forEach(function(x){try{L0.setItem(P+x,L0.getItem(x))}catch(e){}});L0.setItem(P+'__copied','1')}}catch(e){}
+ try{var L=window.localStorage,api={getItem:function(k){return L.getItem(P+k)},setItem:function(k,v){return L.setItem(P+k,v)},removeItem:function(k){return L.removeItem(P+k)},
+  key:function(i){var ks=[];for(var j=0;j<L.length;j++){var x=L.key(j);if(x&&x.indexOf(P)===0)ks.push(x.slice(P.length))}return ks[i]||null},clear:function(){for(var j=L.length-1;j>=0;j--){var x=L.key(j);if(x&&x.indexOf(P)===0)L.removeItem(x)}}};
+  var px=new Proxy(api,{get:function(t,k){if(k in t)return t[k];if(k==='length'){var n=0;for(var j=0;j<L.length;j++){var x=L.key(j);if(x&&x.indexOf(P)===0)n++}return n}var v=L.getItem(P+String(k));return v===null?undefined:v},
+   set:function(t,k,v){L.setItem(P+String(k),String(v));return true},deleteProperty:function(t,k){L.removeItem(P+String(k));return true}});
+  Object.defineProperty(window,'localStorage',{value:px,configurable:true})}catch(e){}
+ /* 2) Server-Schutz: echte Spieler und echte Spielstände bleiben unberührt */
+ var isTest=function(n){return /^test/i.test(String(n||'').trim())};
+ var READ=/(_get|_list|_info|_load|_poll|_live|_check|_players|ranking|_mine|_invites|_search)$/;
+ var of=window.fetch;window.fetch=function(u,o){try{var s=String(u&&u.url||u),m=/\/rest\/v1\/rpc\/([a-z0-9_]+)/i.exec(s);
+  if(m){var fn=m[1],b={};try{b=JSON.parse(o&&o.body||'{}')||{}}catch(e){}var block=false;
+   if(/^gf_owner_(mail|event)|^gf_push_owner/.test(fn))block=!isTest(b.p_to);
+   else if(!READ.test(fn)&&b.p_name!==undefined&&!isTest(b.p_name))block=true;
+   if(block){if(/^gf_(save|stats|register)$/.test(fn))return Promise.resolve(new Response('false',{status:200,headers:{'Content-Type':'application/json'}}));
+    return Promise.resolve(new Response(JSON.stringify({message:'testblock: In der Testversion nur mit einem Konto, dessen Name mit "Test" beginnt'}),{status:400,headers:{'Content-Type':'application/json'}}))}}}catch(e){}
+  return of.apply(this,arguments)};
+ /* 3) Kennzeichnung */
+ document.addEventListener('DOMContentLoaded',function(){try{document.title='TEST · '+document.title;var d=document.createElement('div');
+  d.textContent='🧪 TESTVERSION · Online nur mit Namen „Test…“';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:repeating-linear-gradient(45deg,#ff9f1c,#ff9f1c 10px,#e07b00 10px,#e07b00 20px);color:#1a0d00;font:800 11px system-ui;text-align:center;padding:2px 0;pointer-events:none;opacity:.92';document.body.appendChild(d)}catch(e){}})})();
+</script>
+"""
+
+def main():
+    if os.path.isdir(DST):
+        shutil.rmtree(DST)
+    os.makedirs(DST)
+    for f in FILES:
+        src = os.path.join(ROOT, f)
+        if os.path.exists(src):
+            shutil.copy2(src, os.path.join(DST, f))
+    shutil.copytree(os.path.join(ROOT, 'img'), os.path.join(DST, 'img'))
+    p = os.path.join(DST, 'Gatefrost7.html')
+    s = open(p, encoding='utf-8').read()
+    i = s.find('<meta charset="utf-8">')
+    assert i > 0
+    i += len('<meta charset="utf-8">')
+    s = s[:i] + '\n' + GUARD + s[i:]
+    open(p, 'w', encoding='utf-8').write(s)
+    m = os.path.join(DST, 'manifest.json')
+    j = json.load(open(m, encoding='utf-8'))
+    j['name'] = 'Gatefrost TEST'; j['short_name'] = 'GF Test'
+    json.dump(j, open(m, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    sw = os.path.join(DST, 'sw.js')
+    t = open(sw, encoding='utf-8').read().replace("const CACHE = 'gatefrost-v2'", "const CACHE = 'gatefrost-test-v1'")
+    open(sw, 'w', encoding='utf-8').write(t)
+    print('Testversion gebaut in', DST)
+
+if __name__ == '__main__':
+    main()
