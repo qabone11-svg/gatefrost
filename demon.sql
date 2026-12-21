@@ -80,11 +80,11 @@ begin
   end if;
   if tk is null then raise exception 'notarget'; end if;
   tg := r.parts -> tk;
-  d := case when p_act = 'oh' then (tg->>'hp')::int else ceil((tg->>'hp')::int / 2.0) end;
+  d := case when p_act = 'oh' then (tg->>'hp')::int when p_act = 'ia' then greatest(1, ceil((tg->>'hp')::int * 0.95)) else ceil((tg->>'hp')::int / 2.0) end;
   tg := jsonb_set(tg, '{hp}', to_jsonb(greatest(0, (tg->>'hp')::int - d)));
   r.parts := jsonb_set(r.parts, array[tk], tg);
   ev := jsonb_build_object('s', r.seq + 1, 'by', k, 'bn', me->>'n', 'bt', me->>'t', 'to', tk, 'tn', tg->>'n', 'act', 'atk',
-        case when p_act = 'oh' then 'oh' else 'bz' end, true, 'dmg', d, 'crit', true, 'blocked', false, 'brk', false, 'ko', (tg->>'hp')::int <= 0);
+        case when p_act = 'oh' then 'oh' when p_act = 'ia' then 'ia' else 'bz' end, true, 'dmg', d, 'crit', true, 'blocked', false, 'brk', false, 'ko', (tg->>'hp')::int <= 0);
   select count(*) into alive from jsonb_each(r.parts) e(x, v) where v->>'t' <> me->>'t' and (v->>'hp')::int > 0;
   update gf_gvg set parts = r.parts, seq = r.seq + 1,
      pa = pa + case when me->>'t' = 'a' and (tg->>'hp')::int <= 0 then 1 else 0 end,
