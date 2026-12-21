@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=103;
+const GF_VER=104;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4318,13 +4318,13 @@ function unfuse81(){try{if(!S||!S.fus)return;let ch=false;for(const id in S.fus)
  for(const k in S.sk)if(/^f_/.test(k)){delete S.sk[k];ch=true}delete S.fus;S.fusUsed=[];if(Array.isArray(S.lo))S.lo=S.lo.filter(x=>!/^f_/.test(x));save();if(ch){try{render()}catch(e){}toast('Fusionen aufgelöst – deine alten Skills sind zurück')}}catch(e){}}
 setTimeout(unfuse81,400);
 const LOMAX81=10;
-const own81=()=>SK.filter(k=>!k.pas&&S.sk[k.id]&&S.sk[k.id]!==-1&&!/^f_/.test(k.id));
+const own81=()=>SK.filter(k=>!k.pas&&S.sk[k.id]&&S.sk[k.id]!==-1&&!/^f_/.test(k.id)&&k.id!=='s_iaido');
 function load81(){const O=own81(),ids=O.map(k=>k.id);if(Array.isArray(S.lo)){const L=S.lo.filter(x=>ids.includes(x)).slice(0,LOMAX81);if(L.length)return L}
  return O.slice().sort((a,b)=>((SKX[b.id]||[0])[0]||0)-((SKX[a.id]||[0])[0]||0)).slice(0,LOMAX81).map(k=>k.id)}
-const inLoad81=id=>{try{return load81().includes(id)}catch(e){return true}};
+const inLoad81=id=>{if(id==='s_iaido')return isOwnerName()&&!!S.sk[id];try{return load81().includes(id)}catch(e){return true}};
 function vLoad81(){const O=own81(),L=load81();
  return `<div class="card" id="lo81" style="border-color:#7fe6ff"><div class="row"><h3 style="color:#7fe6ff;margin:0">⚔️ Kampf-Skills</h3><b style="color:${L.length>=LOMAX81?'var(--gold)':'var(--acc)'}">${L.length}/${LOMAX81}</b></div>
- <p class="mut">Wähle bis zu ${LOMAX81} Fähigkeiten, die du in den Kampf mitnimmst. Tippe zum An- und Abwählen.${isOwnerName()?' Als Owner hast du zusätzlich <b style="color:var(--gold)">Ein-Schlag-Tod</b> und <b style="color:var(--gold)">Blitz-Tanz</b> immer dabei (${LOMAX81+2} Plätze).':''}</p>
+ <p class="mut">Wähle bis zu ${LOMAX81} Fähigkeiten, die du in den Kampf mitnimmst. Tippe zum An- und Abwählen.${isOwnerName()?' Als Owner hast du zusätzlich <b style="color:var(--gold)">Ein-Schlag-Tod</b>, <b style="color:var(--gold)">Blitz-Tanz</b> und deine persönliche Technik <b style="color:#b07bff">Iaidō – Augenblick</b> immer dabei.':''}</p>
  <div style="display:flex;flex-wrap:wrap;gap:6px">${O.map(k=>{const on=L.includes(k.id);return `<button data-a="lo81:${k.id}" style="flex:1 1 46%;text-align:left;${on?'border-color:#7fe6ff;background:rgba(127,230,255,.14);color:#e8fbff':'opacity:.7'}">${on?'✅':'⬜'} ${escH(skN(k))}<small style="display:block" class="mut">${k.mp} MP</small></button>`}).join('')}</div></div>`}
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{const f=$('fu76');if(f)f.remove();if(S.tab==='ayo'&&S.sub==='skills'){const v=$('view'),h=v&&v.querySelector('h2');if(h&&!$('lo81'))h.insertAdjacentHTML('afterend',vLoad81())}}catch(e){}return x}}
 {const o_act=act;act=function(a,x,y){if(a==='lo81'){let L=load81();if(L.includes(x))L=L.filter(i=>i!==x);else{if(L.length>=LOMAX81){toast(`Maximal ${LOMAX81} Kampf-Skills – wähle zuerst einen ab`);return}L.push(x)}S.lo=L;save();const c=$('lo81');if(c)c.outerHTML=vLoad81();return}return o_act(a,x,y)}}
@@ -4378,6 +4378,19 @@ function sw82(x){const ar=$('arena');if(!ar)return;window.GF_CUTKEEP=false;
    else{const px=F2.x+(Math.random()-.5)*F2.w*.9,sx=px+W*.12;v31(`left:${sx-22}px;top:-50px;font-size:46px;filter:drop-shadow(0 0 8px ${cG});--dx:${px-sx}px;--dy:${F2.y+20}px;transform:rotate(${150+Math.random()*20}deg);animation:b71fall .3s ease-in forwards`,310,GLY77.svg('🗡️',cG))}};
   setTimeout(run,t0+i*gap-(ph?200:300))}}
 }
+
+/* ===== Update 84: Iaidō – Augenblick = Ayos persönliche, einzigartige Technik (nur Owner) ===== */
+const IAI84='s_iaido';
+(function(){const k=SKM[IAI84],x=X38M[IAI84];if(!k||!x)return;
+ Object.assign(x,{m:60,fx:{crit:1,exec:.6},mp:50,cd:4,strong:1,d:'Ayos persönliche Technik. Er verschwindet, erscheint hinter dem Gegner und zieht in einem einzigen Augenblick – erst danach fällt der Schnitt durch den Hals. Immer kritisch, normale Gegner unter 60% HP fallen sofort. Nur der Owner besitzt diese Technik.'});
+ SKX[IAI84]=[x.m,x.cd,x.st];Object.assign(k,{n:'🟣 Iaidō – Augenblick',lv:99998,gift:0,x82:0,uniq:1,mp:50,d:x.d});ULT[IAI84]='#7a2cff';PVP10[IAI84]={m:3.6,c:50,cd:4,e:'crit'};
+ const st=document.createElement('style');st.textContent=`.skr .skb.iai84,.skl.iai84,#acts .iai84{border:2px solid #5b1aa8!important;box-shadow:0 0 16px rgba(122,44,255,.6),inset 0 0 12px rgba(122,44,255,.25)!important}
+ #acts .iai84,.skr .skb.iai84{color:#f1e6ff!important;background:linear-gradient(160deg,#2a0a4e,#0b0216)!important;font-weight:800}
+ #acts .row84{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}#acts .row84>button{grid-column:auto!important;margin:0}`;document.head.appendChild(st)})();
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);try{const el=$('acts');if(!el)return;const ib=el.querySelector(`[data-sk="${IAI84}"]`);if(ib)ib.classList.add('iai84');
+ const oh=el.querySelector('[data-a="ba:onehit"]');if(ib&&oh&&!oh.parentElement.classList.contains('row84')){const row=document.createElement('div');row.className='row84';oh.before(row);row.appendChild(oh);row.appendChild(ib)}}catch(e){}}}
+{const o_r=render;render=function(){try{if(S&&S.sk&&S.sk[IAI84]&&!isOwnerName()){delete S.sk[IAI84];if(Array.isArray(S.lo))S.lo=S.lo.filter(i=>i!==IAI84);save()}}catch(e){}
+ const x=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#view .skl').forEach(e=>{if(/Iaidō/.test(e.textContent))e.classList.add('iai84')})}catch(e){}return x}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
