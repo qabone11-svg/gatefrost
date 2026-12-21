@@ -28,6 +28,10 @@ button.pri{background:var(--acc);color:#04121f;border-color:var(--acc)}
 .mut{color:var(--mut);font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Update 94: flüssigeres Menü */
+.pv svg,.pv svg *{animation:none!important}
+#view>.card{content-visibility:auto;contain-intrinsic-size:auto 220px}
 </style>
 </head>
 <body>
@@ -644,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=121;
+const GF_VER=122;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -730,6 +734,7 @@ const grade=p=>p<40?'Soldat':p<120?'Elite':p<350?'Ritter':p<1000?'Kommandant':'M
 let CS='lokal gespeichert',DOC=null,cloudOk=false,cloudBusy=false,cloudAt=0,dirty=true;
 const pkey=n=>'gatefrost_p_'+String(n||'').trim().toLowerCase();
 const SVP94={};
+let RS94=0;function renderSoon94(){if(RS94)return;RS94=setTimeout(()=>{RS94=0;try{render()}catch(e){}},120)}
 function save(){S.saved=Date.now();dirty=true;try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(S.intro&&S.name){const pk=pkey(S.name),cur=localStorage.getItem(pk),c=SVP94[pk];let op;if(c&&cur===c.js)op=c.p;else{let o=null;try{o=JSON.parse(cur)}catch(e){}op=o?prog(o):-Infinity}const np=prog(S);if(np>=op||forceBest){localStorage.setItem(pk,js);SVP94[pk]={js,p:np}}else SVP94[pk]={js:cur,p:op}}}catch(e){}}
 let REG=null,PLC=null,PLIST=null,CLIST=null,OLIST=null,SBST='';
 const SB_URL='https://udnppolhnzombmdjkayp.supabase.co',SB_KEY='sb_publishable_1drTHpLlSp2-QtkjXOQ_3Q_JpZSs99v';
@@ -755,7 +760,7 @@ function mailClaim(id){id=+id;if(S.mailGot.includes(id))return;const m=CURM;S.ma
 /* ===== Gilden ===== */
 async function gLoad(){if(!S.sbOk||!validPin(S.pin))return;try{const k=await rpc('gf_my_guild',{p_name:S.name,p_pin:S.pin});
  if(!k){S.gld=null;GINFO=null;GLIST=(await rpc('gf_guild_list'))||[]}else{const r=await rpc('gf_guild_info',{p_gkey:k});GINFO=r&&r[0]||null;if(GINFO){S.gld={key:k,name:GINFO.name,tag:GINFO.tag,n:(GINFO.members||[]).length};gbRewards(k,GINFO.boss_kills)}else S.gld=null}
- save();if(S.tab==='hunter')render()}catch(e){}}
+ save();if(S.tab==='hunter')renderSoon94()}catch(e){}}
 function gbRewards(k,kills){const had=S.gbK[k];if(had===undefined){S.gbK[k]=kills;return}if(kills>had){const n=kills-had;S.gbK[k]=kills;const g=Math.round(Math.max(5000,power()*20)*n),mn=Math.round(Math.max(2000,power()*8)*n);S.res.gold+=g;S.res.mana+=mn;
  sys('Gildenboss besiegt!',`<p style="text-align:center">Deine Gilde hat den Gildenboss ${n>1?n+'-mal ':''}besiegt!</p><p style="text-align:center;color:var(--gold)"><b>+${fmt(g)} Gold<br>+${fmt(mn)} Mana</b></p>`,null,'lvl')}}
 const gDay=()=>new Date().toISOString().slice(0,10);
@@ -1918,7 +1923,7 @@ function fem5(h){if(typeof h!=='string'||!S||!S.look||S.look.sex!=='f')return h;
 /* ===== Update 7: Grafik-Upgrade ===== */
 /* Menü: Animation beim Tab-Wechsel */
 let VKEY7='';
-{const o_r=render;render=function(){const x=o_r();const k=S.tab+'|'+(S.sub||'');const v=$('view');if(v&&k!==VKEY7){VKEY7=k;v.classList.remove('vin2');void v.offsetWidth;v.classList.add('vin2')}return x}}
+{const o_r=render;render=function(){const x=o_r();const k=S.tab+'|'+(S.sub||'');const v=$('view');if(v&&k!==VKEY7){VKEY7=k;v.classList.remove('vin2');try{v.animate([{opacity:0,transform:'translateX(10px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'})}catch(e){}}return x}}
 /* Kampf: Bloom-Ebene + Parallax */
 {const o_px=pxInit;pxInit=function(theme){o_px(theme);const ar=$('arena');if(!ar||!PX||RM2||ar.classList.contains('gf3'))return;
  if(window.GF_ECO)return;const P=PX,g=document.createElement('canvas');g.id='pxg';ar.appendChild(g);const gx=g.getContext('2d');
@@ -2034,7 +2039,7 @@ let GADM=null,GSEEN11=new Set();
 const isLeader11=()=>!!(GINFO&&S.gld&&String(GINFO.leader||'').toLowerCase()===String(S.name||'').toLowerCase());
 {const o_gl=gLoad;gLoad=async function(){await o_gl();if(!isLeader11()){GADM=null;return}
  try{GADM=await rpc('gf_guild_admin',{p_name:S.name,p_pin:S.pin});const nw=(GADM&&GADM.reqs||[]).filter(q=>!GSEEN11.has(q.n));nw.forEach(q=>GSEEN11.add(q.n));if(nw.length&&!F&&!DZ)toast(`Neue Gilden-Anfrage von ${nw.map(q=>q.n).join(', ')}`)}catch(e){GADM=null}
- if(S.tab==='hunter')render()}}
+ if(S.tab==='hunter')renderSoon94()}}
 function vGAdm11(){if(!isLeader11())return '';if(!GADM)return `<div class="card" style="border-color:var(--gold)"><h3>👑 Gilden-Verwaltung</h3><p class="mut">Lädt … (oder das Gilden-Update gilde.sql fehlt noch in Supabase)</p></div>`;
  const R=GADM.reqs||[];
  return `<div class="card" style="border-color:var(--gold)"><h3>👑 Gilden-Verwaltung</h3>
@@ -2108,7 +2113,7 @@ let GADMERR=null;
 const gErr16=e=>{const m=String(e&&e.message||e||'');if(/abort/i.test(m))return 'Server antwortet nicht (Supabase pausiert?)';if(/Failed to fetch|Load failed|NetworkError/i.test(m))return 'Keine Internetverbindung';if(/PGRST202|Could not find the function|404/.test(m))return 'gilde.sql fehlt in Supabase';const j=m.match(/"message":"([^"]+)"/);return (j?j[1]:m).slice(0,120)};
 {const o_gl=gLoad;gLoad=async function(){await o_gl();if(!isLeader11()){GADMERR=null;return}
  try{const r=await dzRpc('gf_guild_admin',{p_name:S.name,p_pin:S.pin});GADMERR=r?null:'Server sagt: du bist nicht Anführer dieser Gilde';if(r)GADM=r}catch(e){GADMERR=gErr16(e)}
- if(S.tab==='hunter')render()}}
+ if(S.tab==='hunter')renderSoon94()}}
 {const o_v=vGAdm11;vGAdm11=function(){
  if(S.gld&&GINFO&&!isLeader11())return `<div class="card"><h3>👑 Gilden-Verwaltung</h3><p class="mut">Nur der Anführer <b>${escH(GINFO.leader||'?')}</b> kann Anfragen annehmen, Mitglieder rauswerfen und die Gilde öffnen/schliessen.</p></div>`;
  if(isLeader11()&&!GADM&&GADMERR)return `<div class="card" style="border-color:var(--bad)"><h3>👑 Gilden-Verwaltung</h3><p>⚠️ ${escH(GADMERR)}</p><div class="btns"><button class="pri" data-a="gadm16">🔄 Nochmal laden</button></div></div>`;
@@ -2189,7 +2194,7 @@ async function gLoad21(){if(!dzOk())return;
   if(nw.length&&!F&&!DZ){const i=nw[0];sys('📨 Gilden-Einladung',`<p style="text-align:center"><b>${escH(i.by||'Jemand')}</b> lädt dich in die Gilde ein:</p><p style="text-align:center;font-size:20px"><b style="color:var(--gold)">${escH(i.name)} [${escH(i.tag)}]</b></p><p class="mut" style="text-align:center">${+i.members}/20 Mitglieder</p>`,[['Beitreten','ginv21:'+encodeURIComponent(i.key)+':1'],['Ablehnen','ginv21:'+encodeURIComponent(i.key)+':0']],'lvl')}}catch(e){}
  if(S.gld&&GINFO){try{G21.descr=(await dzRpc('gf_guild_descr',{p_gkey:S.gld.key}))||''}catch(e){}}
  if(isLeader11()){try{G21.adm=await dzRpc('gf_guild_admin2',{p_name:S.name,p_pin:S.pin});G21.admErr=G21.adm?null:'Server sagt: du bist nicht Anführer'}catch(e){G21.adm=null;G21.admErr=gE21(e)}}else{G21.adm=null;G21.admErr=null}
- if(S.tab==='hunter'&&!F)render()}
+ if(S.tab==='hunter'&&!F)renderSoon94()}
 {const o_gl=gLoad;gLoad=async function(){await o_gl.apply(this,arguments);await gLoad21()}}
 
 /* --- Hunter-Tab: Unter-Menü Hunter | Gilde --- */
@@ -4834,7 +4839,7 @@ const WBN89=['Jörmungand, die Eisschlange','Ymir der Frostriese','Nidhogg der W
 let WB89=null,WBL89=0;
 const wbName89=wk=>{let h=0;for(const c of String(wk||''))h=(h*31+c.charCodeAt(0))>>>0;return WBN89[h%WBN89.length]};
 function wbLoad89(force){if(!S.sbOk||!validPin(S.pin))return Promise.resolve(null);if(!force&&Date.now()-WBL89<20000)return Promise.resolve(WB89);WBL89=Date.now();
- return rpc('gf_wb_get',{p_name:S.name,p_pin:S.pin}).then(r=>{WB89=r||null;const c=$('wb89');if(c)c.outerHTML=vWB89();return WB89}).catch(()=>{WB89=WB89||{err:1};const c=$('wb89');if(c)c.outerHTML=vWB89();return null})}
+ return rpc('gf_wb_get',{p_name:S.name,p_pin:S.pin}).then(r=>{const ch=JSON.stringify(r)!==JSON.stringify(WB89);WB89=r||null;const c=$('wb89');if(c&&ch)c.outerHTML=vWB89();return WB89}).catch(()=>{WB89=WB89||{err:1};const c=$('wb89');if(c)c.outerHTML=vWB89();return null})}
 function vWB89(){if(!S.sbOk||!validPin(S.pin))return `<div class="card" id="wb89" style="border-color:#ff3b4e"><h3 style="color:#ff6b78">🌍 Weltboss</h3><p class="mut">Erstelle zuerst ein Online-Konto (PIN) unter ${escH(PN())}, um gegen den Weltboss zu kämpfen.</p></div>`;
  const w=WB89;if(!w)return `<div class="card" id="wb89" style="border-color:#ff3b4e"><h3 style="color:#ff6b78">🌍 Weltboss</h3><p class="mut">Lade …</p></div>`;
  if(w.err)return `<div class="card" id="wb89" style="border-color:#ff3b4e"><h3 style="color:#ff6b78">🌍 Weltboss</h3><p class="mut">Weltboss nicht erreichbar (wb89.sql in Supabase ausführen oder Verbindung prüfen).</p><div class="btns"><button data-a="wb89r">Neu laden</button></div></div>`;
@@ -4920,7 +4925,7 @@ setTimeout(function ann89(){try{if(!S||!S.name||S.ann89)return;if(S.tut89!=null&
  <p class="mut" style="text-align:center">Dein Fortschritt ist vollständig gespeichert. Viel Spass!</p>`,[['Los geht\'s!','close']],'lvl')}catch(e){}},5000);
 
 /* ===== Update 90: Zuschauer-Modus für Live-Duelle (Server: sp90.sql) ===== */
-let SP90=null,LV90=null,LVT90=0;
+let SP90=null,LV90=null,LVT90=0,LVJ94='';
 const RX90=['🔥','😱','👏','😂','💀','❤️','⚡','👑'];
 (function(){const st=document.createElement('style');st.textContent=`
 .sp90h{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:6px}
@@ -4938,7 +4943,7 @@ const RX90=['🔥','😱','👏','😂','💀','❤️','⚡','👑'];
 const spOk90=()=>!!(S&&S.sbOk&&validPin(S.pin));
 /* --- Übersicht bei den Gates --- */
 function lvLoad90(force){if(!spOk90())return;if(!force&&Date.now()-LVT90<5000)return;LVT90=Date.now();
- rpc('gf_duel_live',{p_name:S.name,p_pin:S.pin}).then(r=>{LV90=Array.isArray(r)?r:[];const c=$('lv90');if(c)c.outerHTML=vLive90()}).catch(()=>{LV90={err:1};const c=$('lv90');if(c)c.outerHTML=vLive90()})}
+ rpc('gf_duel_live',{p_name:S.name,p_pin:S.pin}).then(r=>{const nj=JSON.stringify(r||[]);if(nj===LVJ94&&LV90&&!LV90.err)return;LVJ94=nj;LV90=Array.isArray(r)?r:[];const c=$('lv90');if(c)c.outerHTML=vLive90()}).catch(()=>{LV90={err:1};const c=$('lv90');if(c)c.outerHTML=vLive90()})}
 function vLive90(){const me=String(S.name||'').toLowerCase();let body;
  if(!spOk90())body='<p class="mut">Erstelle zuerst ein Online-Konto (PIN), um Duellen zuzuschauen.</p>';
  else if(LV90==null)body='<p class="mut">Lade …</p>';else if(LV90.err)body='<p class="mut">Zuschauer-Modus nicht erreichbar (sp90.sql in Supabase ausführen oder Verbindung prüfen).</p>';
