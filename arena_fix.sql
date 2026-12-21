@@ -162,7 +162,7 @@ begin
   nm := left(coalesce(ps ->> 'n', 'Signatur-Skill'), 40);
   col := case when coalesce(ps ->> 'c', '') ~ '^#[0-9a-fA-F]{6}$' then ps ->> 'c' else '#7fe6ff' end;
   mul := case when strong then 3.6 else 2.6 end;
-  cost := case when strong then 55 else 28 end;
+  cost := case when strong then 28 else 14 end;
   cdn := case when strong then 5 else 3 end;
   eff := case when fx ? 'stun' then 'stun' when fx ? 'dodge' then 'dodge' when fx ? 'heal' or fx ? 'steal' then 'heal' when fx ? 'crit' then 'crit' else null end;
   hval := case when strong then 200 else 120 end;
@@ -379,5 +379,127 @@ end $f$;
 grant execute on function public.gf_gw_as(text,text,text,bigint) to anon, authenticated;
 
 
+
+notify pgrst, 'reload schema';
+
+
+-- 7) Update 104: Arena-Skills nutzbar machen
+--    a) alle Arena-Skills kosten nur noch die Hälfte MP
+do $do$ declare d text; begin
+  d := pg_get_functiondef('public.gf_duel_skills()'::regprocedure);
+  if position('gf_duel_skills_base' in d) = 0 then
+    d := replace(d, 'public.gf_duel_skills()', 'public.gf_duel_skills_base()');
+    execute d;
+  end if;
+end $do$;
+create or replace function public.gf_duel_skills() returns jsonb language sql stable as $$
+  select coalesce(jsonb_object_agg(k, case when jsonb_typeof(v -> 'c') = 'number'
+           then jsonb_set(v, '{c}', to_jsonb(greatest(8, round((v ->> 'c')::numeric * .5))::int)) else v end), '{}'::jsonb)
+  from jsonb_each(public.gf_duel_skills_base()) e(k, v)
+$$;
+
+--    b) doppelt so schnell MP zurück (+22 statt +10 pro Aktion)
+create or replace function public.gf_duel_mp104() returns trigger language plpgsql as $$
+begin
+  if new.status = 'active' then
+    if new.a_at is not null and new.a_at is distinct from old.a_at then new.a_mp := least(100, coalesce(new.a_mp, 0) + 12); end if;
+    if new.b_at is not null and new.b_at is distinct from old.b_at then new.b_mp := least(100, coalesce(new.b_mp, 0) + 12); end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists gf_duel_mp104 on public.gf_duels;
+create trigger gf_duel_mp104 before update on public.gf_duels for each row execute function public.gf_duel_mp104();
+
+--    c) goldene Owner-Skills in der Arena (nur Owner, mit Owner-Passwort)
+create or replace function public.gf_duel_gold(p_name text, p_pin text, p_id bigint, p_sk text, p_secret text)
+returns public.gf_duels language plpgsql security definer set search_path = public as $$
+declare
+  r gf_duels; ia boolean; t text; j jsonb; ps jsonb; fx jsonb; strong boolean;
+  mul double precision; cost int; cdn int; eff text; hval int; nm text; col text;
+  dmg int := 0; crit boolean := false; heal int := 0; blocked boolean := false; brk boolean := false; dodged boolean := false; stun boolean := false;
+  ahp int; bhp int; amp int; bmp int; acd jsonb; bcd jsonb; adg boolean; bdg boolean; myCd jsonb; k text; tdg boolean;
+  myAt timestamptz; myStu timestamptz; tBlk timestamptz; cap double precision; tkk double precision; mkk double precision; ratio double precision;
+  nBlkA timestamptz; nBlkB timestamptz; nStuA timestamptz; nStuB timestamptz;
+begin
+  perform public.gf_duel_auth(p_name, p_pin);
+  if lower(p_name) <> 'ayo' or coalesce(public.gf_owner_check(p_secret)::text, '') <> 'true' then raise exception 'owner'; end if;
+  ps := '{"g_sonnenklinge":{"m":4.2,"c":28,"cd":3,"cap":520,"e":"crit"},"g_goldsturm":{"m":4.2,"c":30,"cd":4,"cap":520},"g_kaiserhieb":{"m":4.2,"c":34,"cd":4,"cap":520,"e":"stun"},"g_tausendsonnen":{"m":4.2,"c":36,"cd":4,"cap":520,"e":"dodge"},"g_kronenstoss":{"m":4.2,"c":28,"cd":3,"cap":520,"e":"crit"},"g_himmelskreuz":{"m":4.2,"c":32,"cd":4,"cap":520,"e":"stun"},"g_drachenaufstieg":{"m":4.2,"c":32,"cd":4,"cap":520,"e":"heal","h":220},"g_klingenheer":{"m":4.2,"c":34,"cd":4,"cap":520},"g_ewigekombo":{"m":4.2,"c":30,"cd":3,"cap":520,"e":"crit"},"g_goldmeteor":{"m":4.2,"c":38,"cd":5,"cap":520,"e":"stun"},"g_sonnennova":{"m":4.2,"c":34,"cd":4,"cap":520,"e":"stun"},"g_goetterblitz":{"m":4.2,"c":32,"cd":3,"cap":520,"e":"crit"},"g_goldloch":{"m":5.0,"c":48,"cd":5,"cap":700,"e":"stun"},"g_eissarg":{"m":4.2,"c":32,"cd":4,"cap":520,"e":"stun"},"g_goldengel":{"m":4.2,"c":28,"cd":4,"cap":520,"e":"dodge"},"g_zeitlos":{"m":4.2,"c":34,"cd":5,"cap":520,"e":"stun"},"g_phoenix":{"m":4.2,"c":34,"cd":4,"cap":520,"e":"heal","h":220},"g_sternregen":{"m":4.2,"c":36,"cd":4,"cap":520,"e":"crit"},"g_tornado":{"m":4.2,"c":32,"cd":4,"cap":520},"g_koenigsurteil":{"m":5.0,"c":52,"cd":6,"cap":700,"e":"crit"}}'::jsonb -> p_sk;
+  if ps is null then raise exception 'noskill'; end if;
+  strong := true;
+  nm := null; col := '#ffd166';
+  mul := (ps ->> 'm')::double precision;
+  cost := (ps ->> 'c')::int;
+  cdn := (ps ->> 'cd')::int;
+  eff := ps ->> 'e';
+  hval := coalesce((ps ->> 'h')::int, 0);
+
+  select * into r from gf_duels where id = p_id for update;
+  if r.id is null or r.status <> 'active' then raise exception 'gone'; end if;
+  ia := lower(r.a) = lower(p_name);
+  if not ia and lower(r.b) <> lower(p_name) then raise exception 'notyours'; end if;
+  myAt := case when ia then r.a_at else r.b_at end;
+  myStu := case when ia then r.a_stu else r.b_stu end;
+  nBlkA := r.a_blk; nBlkB := r.b_blk; nStuA := r.a_stu; nStuB := r.b_stu;
+  if public.gf_duel_frozen(r, case when ia then 'a' else 'b' end) then raise exception 'frozen'; end if;
+  if myStu is not null and myStu > now() then raise exception 'stunned'; end if;
+  if myAt is not null and myAt > now() - interval '0.6 seconds' then raise exception 'slow'; end if;
+
+  ahp := r.a_hp; bhp := r.b_hp; amp := r.a_mp; bmp := r.b_mp; acd := r.a_cd; bcd := r.b_cd; adg := r.a_dodge; bdg := r.b_dodge;
+  if ia then nBlkA := null; else nBlkB := null; end if;
+  myCd := coalesce(case when ia then acd else bcd end, '{}'::jsonb);
+  for k in select jsonb_object_keys(myCd) loop
+    myCd := jsonb_set(myCd, array[k], to_jsonb(greatest(0, (myCd ->> k)::int - 1)));
+  end loop;
+  if coalesce((myCd ->> p_sk)::int, 0) > 0 then raise exception 'cooldown'; end if;
+  if (case when ia then amp else bmp end) < cost then raise exception 'mana'; end if;
+  if ia then amp := amp - cost; else bmp := bmp - cost; end if;
+  myCd := jsonb_set(myCd, array[p_sk], to_jsonb(cdn + 1));
+
+  mkk := case when ia then r.a_kk else r.b_kk end;
+  tkk := case when ia then r.b_kk else r.a_kk end;
+  ratio := least(4, greatest(.25, mkk / tkk));
+  tdg := case when ia then bdg else adg end;
+  tBlk := case when ia then r.b_blk else r.a_blk end;
+  dmg := round(110 * power(ratio, .75) * mul * (.85 + random() * .3));
+  if random() < .18 or eff = 'crit' then crit := true; dmg := round(dmg * 1.6); end if;
+  dmg := least(dmg, (ps ->> 'cap')::int);
+  if tBlk is not null and tBlk > now() then
+    cap := 230 * least(3, greatest(.4, tkk / mkk));
+    if dmg <= cap then blocked := true; dmg := 0;
+    else
+      brk := true;
+      if ia then nBlkB := null; nStuB := now() + interval '0.9 seconds'; else nBlkA := null; nStuA := now() + interval '0.9 seconds'; end if;
+    end if;
+  end if;
+  if tdg then
+    dodged := true; dmg := 0; blocked := false;
+    if ia then bdg := false; else adg := false; end if;
+  end if;
+  if ia then bhp := greatest(0, bhp - dmg); else ahp := greatest(0, ahp - dmg); end if;
+  if eff = 'heal' then
+    heal := hval;
+    if ia then ahp := least(1000, ahp + heal); else bhp := least(1000, bhp + heal); end if;
+  elsif eff = 'dodge' then
+    if ia then adg := true; else bdg := true; end if;
+  elsif eff = 'stun' and not dodged and not blocked then
+    stun := true;
+    if ia then nStuB := greatest(coalesce(nStuB, now()), now() + interval '2 seconds'); else nStuA := greatest(coalesce(nStuA, now()), now() + interval '2 seconds'); end if;
+  end if;
+  if ia then amp := least(100, amp + 10); acd := myCd; else bmp := least(100, bmp + 10); bcd := myCd; end if;
+
+  update gf_duels set a_hp = ahp, b_hp = bhp, a_def = false, b_def = false,
+         a_mp = amp, b_mp = bmp, a_cd = acd, b_cd = bcd, a_dodge = adg, b_dodge = bdg,
+         a_blk = nBlkA, b_blk = nBlkB, a_stu = nStuA, b_stu = nStuB,
+         a_at = case when ia then now() else a_at end, b_at = case when ia then b_at else now() end,
+         turn = p_name,
+         status = case when ahp <= 0 or bhp <= 0 then 'done' else 'active' end,
+         winner = case when ahp <= 0 or bhp <= 0 then p_name else null end,
+         log = log || jsonb_build_array(jsonb_build_object('by', p_name, 'act', 'sk', 'sk', p_sk, 'c', col, 'gd', 1,
+               'dmg', dmg, 'crit', crit, 'heal', heal, 'blocked', blocked, 'brk', brk, 'dodged', dodged, 'stun', stun)),
+         updated_at = now()
+   where id = p_id returning * into r;
+  return r;
+end $$;
+grant execute on function public.gf_duel_gold(text,text,bigint,text,text) to anon, authenticated;
 
 notify pgrst, 'reload schema';

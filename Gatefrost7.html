@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=133;
+const GF_VER=134;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1739,7 +1739,7 @@ const dzSide=r=>dzLow(r.a)===dzLow(S.name)?'a':'b',dzO=r=>dzSide(r)==='a'?'b':'a
 const dzOppName=r=>r[dzO(r)];
 const dzN=v=>escH(v).replace(/Ayo/g,'A\u200Byo');
 const dzRow=x=>Array.isArray(x)?x[0]:x;
-const dzErr=e=>{const m=String(e&&e.message||e);return /cooldown/.test(m)?'Abklingzeit läuft noch.':/mana/.test(m)?'Nicht genug MP.':/stunned|frozen/.test(m)?'Du bist gerade betäubt oder eingefroren.':/slow/.test(m)?'Etwas zu schnell – kurz warten.':/noskill/.test(m)?'Den Skill kennt der Server noch nicht – Spiel neu laden.':/owner/.test(m)?'Nur der Owner – im Owner-Panel einloggen.':/does not exist|column|gf_duel_psk|gf_duel_as|undefined function/.test(m)?'Server-Update fehlt: arena_fix.sql in Supabase ausführen.':/busy/.test(m)?'Einer von euch ist schon in einem Duell oder hat eine offene Einladung.':/gone/.test(m)?'Diese Einladung gibt es nicht mehr.':/turn/.test(m)?'Du bist gerade nicht am Zug.':/auth/.test(m)?'Name oder PIN passen nicht.':/404|PGRST/.test(m)?'Die Arena ist online noch nicht eingerichtet.':'Keine Verbindung zur Arena.'};
+const dzErr=e=>{const m=String(e&&e.message||e);return /cooldown/.test(m)?'Abklingzeit läuft noch.':/mana/.test(m)?'Nicht genug MP.':/stunned|frozen/.test(m)?'Du bist gerade betäubt oder eingefroren.':/slow/.test(m)?'Etwas zu schnell – kurz warten.':/noskill/.test(m)?'Den Skill kennt der Server noch nicht – Spiel neu laden.':/owner/.test(m)?'Nur der Owner – im Owner-Panel einloggen.':/does not exist|column|gf_duel_psk|gf_duel_as|gf_duel_gold|Could not find|PGRST202|undefined function/.test(m)?'Server-Update fehlt: arena_fix.sql in Supabase ausführen.':/busy/.test(m)?'Einer von euch ist schon in einem Duell oder hat eine offene Einladung.':/gone/.test(m)?'Diese Einladung gibt es nicht mehr.':/turn/.test(m)?'Du bist gerade nicht am Zug.':/auth/.test(m)?'Name oder PIN passen nicht.':/404|PGRST/.test(m)?'Die Arena ist online noch nicht eingerichtet.':'Keine Verbindung zur Arena.'};
 const OPPPAL={c1:'#5a1424',c2:'#1a0408',sc1:'#ff3b4e',sc2:'#7a0a18',eye:'#ff6b78',bl:'#ffd0d6',dk:'#10040a',arm:'#3a0a14',face:1,hair:'#2a2a33',skin:'#e8c4a0',wk:'blade',w:'kurz'};
 function dzSvg(look){try{if(look&&typeof look==='object')return ayoSvg(null,look)}catch(e){}return ayoSvg(OPPPAL)}
 async function dzPoll(){if(!dzOk()||DZbusy)return;DZbusy=true;
@@ -2598,7 +2598,7 @@ Object.assign(SKS30,{
 @keyframes v31ghost{0%{transform:translate(0,10px) scale(.8);opacity:0}30%{opacity:.75}100%{transform:translate(40px,-60px) scale(1.2);opacity:0}}
 .v31{position:absolute;pointer-events:none;z-index:4}`;document.head.appendChild(st)}
 function v31(css,ms,html){const fx=$('fx');if(!fx)return;const e=document.createElement('div');e.className='v31';e.style.cssText+=css;if(html)e.innerHTML=html;fx.appendChild(e);setTimeout(()=>e.remove(),ms)}
-const fp31=(id)=>{try{return rel(id||'foeW')}catch(e){return{x:200,y:200,w:100,l:150,r:250}}};
+const fp31=(id)=>{try{let k=id||'foeW';if(window.FLIP104>Date.now())k=k==='foeW'?'ayoW':k==='ayoW'?'foeW':k;return rel(k)}catch(e){return{x:200,y:200,w:100,l:150,r:250}}};
 const SKV31={
  frost:()=>{v31('inset:0;background:linear-gradient(90deg,transparent,rgba(190,240,255,.55),transparent);animation:v31sweep .55s ease-out forwards',600);const a=fp31('ayoW');for(let i=0;i<3;i++)setTimeout(()=>ringFx(a.x,a.y,'#bff4ff',a.w*(.6+i*.3),14),i*90)},
  klinge:()=>{const f=fp31();[45,-45].forEach((r,i)=>setTimeout(()=>v31(`left:${f.x-f.w}px;top:${f.y-3}px;width:${f.w*2}px;height:6px;background:linear-gradient(90deg,transparent,#e8fbff,#7fe6ff,transparent);box-shadow:0 0 16px #7fe6ff;transform:rotate(${r}deg);animation:v31split .45s ease-out forwards`,500),i*110))},
@@ -5262,6 +5262,22 @@ function sp3d103(st){try{if(localStorage.gfFlat==='1')return;window.GF_LOAD3D&&w
  const go=()=>{const ar=$('arena');if(SP90!==s||!ar||ar.classList.contains('gf3'))return;
   if(!window.frost||!window.frost.__raw82){if(++n<48)setTimeout(go,250);return}
   window.SP90LK={a:st.a_look||null,b:st.b_look||null};try{window.frost.begin(ar,fg(st.b_look&&st.b_look.figur3))}catch(e){}finally{window.SP90LK=null}};go()}
+
+/* ===== Update 104: Arena-Skills wirklich nutzbar + Effekte für beide Seiten (Server: arena_fix.sql) ===== */
+const GOLD104={"g_sonnenklinge":{"m":4.2,"c":28,"cd":3,"cap":520,"e":"crit"},"g_goldsturm":{"m":4.2,"c":30,"cd":4,"cap":520},"g_kaiserhieb":{"m":4.2,"c":34,"cd":4,"cap":520,"e":"stun"},"g_tausendsonnen":{"m":4.2,"c":36,"cd":4,"cap":520,"e":"dodge"},"g_kronenstoss":{"m":4.2,"c":28,"cd":3,"cap":520,"e":"crit"},"g_himmelskreuz":{"m":4.2,"c":32,"cd":4,"cap":520,"e":"stun"},"g_drachenaufstieg":{"m":4.2,"c":32,"cd":4,"cap":520,"e":"heal","h":220},"g_klingenheer":{"m":4.2,"c":34,"cd":4,"cap":520},"g_ewigekombo":{"m":4.2,"c":30,"cd":3,"cap":520,"e":"crit"},"g_goldmeteor":{"m":4.2,"c":38,"cd":5,"cap":520,"e":"stun"},"g_sonnennova":{"m":4.2,"c":34,"cd":4,"cap":520,"e":"stun"},"g_goetterblitz":{"m":4.2,"c":32,"cd":3,"cap":520,"e":"crit"},"g_goldloch":{"m":5.0,"c":48,"cd":5,"cap":700,"e":"stun"},"g_eissarg":{"m":4.2,"c":32,"cd":4,"cap":520,"e":"stun"},"g_goldengel":{"m":4.2,"c":28,"cd":4,"cap":520,"e":"dodge"},"g_zeitlos":{"m":4.2,"c":34,"cd":5,"cap":520,"e":"stun"},"g_phoenix":{"m":4.2,"c":34,"cd":4,"cap":520,"e":"heal","h":220},"g_sternregen":{"m":4.2,"c":36,"cd":4,"cap":520,"e":"crit"},"g_tornado":{"m":4.2,"c":32,"cd":4,"cap":520},"g_koenigsurteil":{"m":5.0,"c":52,"cd":6,"cap":700,"e":"crit"}};
+const own104=()=>{try{return !!(S&&dzLow(S.name)==='ayo'&&OSEC4())}catch(e){return false}};
+function pvp104(){try{for(const k in PVP10){const p=PVP10[k];if(p&&!p.h104){p.h104=1;if(+p.c>0)p.c=Math.max(8,Math.round(p.c*.5))}}
+ if(own104())for(const k in GOLD104){if(!PVP10[k]){const g=GOLD104[k],q={m:g.m,c:g.c,cd:g.cd,h104:1};if(g.e)q.e=g.e;if(g.h)q.h=g.h;PVP10[k]=q}}}catch(e){}}
+pvp104();setInterval(pvp104,1500);
+{const o=dzBars;dzBars=function(){pvp104();return o.apply(this,arguments)}}
+{const o=gwDraw65;gwDraw65=function(){pvp104();o.apply(this,arguments);try{document.querySelectorAll('#acts [data-a^="gwact:sk:g_"]').forEach(b=>b.remove())}catch(e){}}}
+{const o=dzRpc;dzRpc=function(fn,args){if(fn==='gf_duel_act'&&args&&/^sk:g_/.test(args.p_act||''))return o.call(this,'gf_duel_gold',{p_name:args.p_name,p_pin:args.p_pin,p_id:args.p_id,p_sk:args.p_act.slice(3),p_secret:OSEC4()});return o.apply(this,arguments)}}
+/* Gegner-Skills: gleiche Effekte, nur gespiegelt (vom Gegner auf dich) */
+window.FLIP104=0;
+function opFx104(id){try{if(!id||!SKV31[id]||!$('fx'))return;window.FLIP104=Date.now()+1800;const mv=window.GF_MOVE;window.GF_MOVE=()=>{};
+ try{const r=SKV31[id]();r&&r.catch&&r.catch(()=>{})}catch(e){}finally{window.GF_MOVE=mv}}catch(e){}}
+{const o=dzAnim;dzAnim=async function(e,r){window.FLIP104=0;try{if(e&&e.act==='sk'&&e.sk&&!e.dodged&&dzLow(e.by)!==dzLow(S.name)&&$('arena')){opFx104(e.sk);try{window.frost?.act('cast',1,270)}catch(x){}}}catch(x){}return o.apply(this,arguments)}}
+{const o=spAnim90;spAnim90=async function(e,st){window.FLIP104=0;try{if(e&&e.act==='sk'&&e.sk&&SP90&&st&&e.by===st.b&&SKV31[e.sk])setTimeout(()=>{if(SP90)opFx104(e.sk)},700)}catch(x){}return o.apply(this,arguments)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
