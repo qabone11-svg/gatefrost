@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=124;
+const GF_VER=125;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2156,7 +2156,7 @@ let OH17=false;
 {const o_vs=vSkills;vSkills=function(){const h=o_vs.apply(this,arguments);if(!isOwnerName())return h;
  const c=`<div class="card" style="border-color:#ffb84d;box-shadow:0 0 18px rgba(255,184,77,.3)"><div class="row"><h3>⚡ Ein-Schlag-Tod</h3><span style="color:var(--gold)">OWNER</span></div><p>Besiegt jeden Gegner mit einem einzigen Schlag. Auch Bosse, Gildenbosse und Spieler in der Arena.</p><p class="mut">0 MP · keine Abklingzeit · Knopf erscheint unten im Kampf</p></div>`;
  return h.replace('</h2>','</h2>'+c)}}
-setTimeout(()=>{try{if(isOwnerName()&&!S.ohNote&&localStorage.getItem('gfOhNote')!=='1'){S.ohNote=1;try{localStorage.setItem('gfOhNote','1')}catch(e){}
+setTimeout(()=>{try{if(false&&isOwnerName()&&!S.ohNote&&localStorage.getItem('gfOhNote')!=='1'){S.ohNote=1;try{localStorage.setItem('gfOhNote','1')}catch(e){}
  sys('⚡ Neue Fähigkeit erhalten','<p style="text-align:center;font-size:20px"><b style="color:var(--gold)">Ein-Schlag-Tod</b></p><p style="text-align:center">Besiegt jeden Gegner mit einem einzigen Schlag. Auch Bosse und Spieler in der Arena.</p><p class="mut" style="text-align:center">Im Kampf unten auf den goldenen Knopf tippen.</p>',null,'arise')}}catch(e){}},2500);
 
 /* ===== Update 20: Owner erzwingt das Erwachen ===== */
@@ -5083,6 +5083,59 @@ function boost93(){try{(S.psk91||[]).forEach(x=>{const d=X38M[x.id];if(!d||d.b93
 setInterval(boost93,1500);
 {const o=bAct;bAct=async function(x){if(!F||!/^p91_/.test(String(x))||!X38M[x])return o.apply(this,arguments);boost93();const d=X38M[x],f0=F,oc=F.cap,hn=(d.fx&&d.fx.hits)||1,nc=Math.max(oc,(d.strong?PB93.capS:PB93.capN)*(hn>1?1.3/hn:1));F.cap=nc;
  try{return await o.apply(this,arguments)}finally{const n=(d.fx&&d.fx.hits)||1;setTimeout(()=>{if(f0&&f0.cap===nc)f0.cap=oc},n>1?n*(d.gap||100)+900:300)}}}
+
+/* ===== Update 96: Gates-Menü mit Unter-Tabs ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+.gs96{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px;position:sticky;top:0;z-index:5;padding:6px 0;background:linear-gradient(180deg,var(--bg) 70%,transparent)}
+.gs96 button{min-height:44px;padding:4px 2px;font-size:13px;line-height:1.15;position:relative}.gs96 button small{display:block;font-size:10px;opacity:.75}
+.gs96 button.on{background:linear-gradient(160deg,#7fe6ff,#2a8dff);color:#041220;border-color:#7fe6ff;font-weight:800}
+.gs96 .dot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 6px #ff3b4e}
+#view[data-gs] > [data-g]{display:none}
+#view[data-gs="ga"] > [data-g~="ga"],#view[data-gs="du"] > [data-g~="du"],#view[data-gs="ev"] > [data-g~="ev"],#view[data-gs="ar"] > [data-g~="ar"]{display:block}
+#view[data-gs]:not([data-gs="ev"]) > #wb89,#view[data-gs]:not([data-gs="ar"]) > #lv90{display:none}
+`;document.head.appendChild(st)})();
+const GS96=[['ga','⚔️ Gates','Kämpfe'],['du','🏰 Dungeons','& Türme'],['ev','🌍 Weltboss','Event'],['ar','🤺 Arena','& Zuschauen']];
+function gsCur96(){let g=S.gs96||'ga';if(S.tut89!=null&&S.tut89<99)g='ga';return GS96.some(x=>x[0]===g)?g:'ga'}
+function gsTag96(){const v=$('view');if(!v||S.tab!=='gates')return;const kids=[...v.children];const h2=kids.findIndex(e=>e.tagName==='H2');if(h2<0)return;let sec=null;
+ kids.forEach((e,i)=>{if(i<=h2||e.classList.contains('gs96'))return;const t=(e.textContent||'').trim().slice(0,80);let g=null;
+  if(e.id==='wb89')g='ev';else if(e.id==='lv90')g='ar';
+  else if(e.tagName==='H3'&&/^Instant Dungeons|^Dämonenturm|Türme|Turm/.test(t)){sec='du';g='du'}
+  else if(e.tagName==='H3'&&/^Gates/.test(t)){sec='ga';g='ga'}
+  else if(/Arena · Live-Duell|Arena-Duell/.test(t))g='ar';
+  else if(/^Aura-Kontrolle/.test(t)||e.querySelector&&e.querySelector('#hpb,#mpb'))g='ga du';
+  else if(/^Tempelschlüssel/.test(t))g='du';
+  else if(sec)g=sec;
+  if(g){if(e.getAttribute('data-g')!==g)e.setAttribute('data-g',g)}});
+ const cur=gsCur96();if(v.getAttribute('data-gs')!==cur)v.setAttribute('data-gs',cur)}
+function gsBar96(){const cur=gsCur96();let dWb=false,nAr=0;try{dWb=!!(WB89&&+WB89.hp>0&&+WB89.left>0)}catch(e){}try{nAr=Array.isArray(LV90)?LV90.length:0}catch(e){}
+ return `<div class="gs96" id="gs96">${GS96.map(([k,n,s])=>`<button data-a="gs96:${k}" class="${cur===k?'on':''}">${n}<small>${s}</small>${(k==='ev'&&dWb)||(k==='ar'&&nAr>0)?'<span class="dot"></span>':''}</button>`).join('')}</div>`}
+{const o=render;render=function(){const r=o.apply(this,arguments);try{const v=$('view');if(S.tab==='gates'&&v){const h=v.querySelector(':scope > h2');if(h&&!$('gs96'))h.insertAdjacentHTML('afterend',gsBar96());gsTag96()}else if(v&&v.hasAttribute('data-gs'))v.removeAttribute('data-gs')}catch(e){}return r}}
+setInterval(()=>{try{if(S&&S.tab==='gates'&&!F&&!document.hidden){gsTag96();const b=$('gs96');if(b){const n=gsBar96();if(b.outerHTML!==n)b.outerHTML=n}}}catch(e){}},800);
+{const o=act;act=function(a,x,y){if(a==='gs96'){S.gs96=x;save();const v=$('view');gsTag96();const b=$('gs96');if(b)b.outerHTML=gsBar96();
+ try{const nb=$('gs96');if(nb&&nb.getBoundingClientRect().top<0)nb.scrollIntoView({block:'start'})}catch(e){}if(x==='ev')try{wbLoad89()}catch(e){}if(x==='ar')try{lvLoad90(true)}catch(e){}return}return o(a,x,y)}}
+
+/* ===== Update 97: Treffer-Gefühl – Trefferstopp, Kamera-Ruck, Aufprall-Sounds ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+#arena.hs97 .unit,#arena.hs97 .unit *,#arena.hs97 .v31,#arena.hs97 .dmg{animation-play-state:paused!important}
+#arena.hs97 .unit.hit97 svg{filter:brightness(2.2) saturate(.4)!important}
+@media (prefers-reduced-motion:reduce){#arena.hs97 .unit,#arena.hs97 .unit *{animation-play-state:running!important}}`;document.head.appendChild(st)})();
+const num97=t=>{const m=String(t).replace(/['’\s]/g,'').match(/(\d+(?:[.,]\d+)?)(k|M|Mrd|T|B)?/);if(!m)return 0;const v=parseFloat(m[1].replace(',','.'));return v*({k:1e3,M:1e6,Mrd:1e9,B:1e9,T:1e12}[m[2]]||1)};
+let HS97=0,SN97=0;
+function hitSnd97(kind){try{if(!S||!S.set||!S.set.fx||!ac())return;const n=performance.now();if(n-SN97<55)return;SN97=n;const t=AC.currentTime;
+ if(kind==='crit'){noise(t,.16,.5,FX,'bandpass',2400,500);tone(120,t,.22,'sine',.38,FX,38);tone(1900,t+.01,.28,'triangle',.06,FX,900)}
+ else if(kind==='big'){noise(t,.12,.4,FX,'bandpass',1500,350);tone(95,t,.18,'sine',.32,FX,40)}
+ else if(kind==='hurt'){noise(t,.14,.35,FX,'lowpass',900,200);tone(70,t,.2,'sine',.3,FX,35)}
+ else{noise(t,.07,.22,FX,'bandpass',1800,700);tone(140,t,.08,'sine',.14,FX,70)}}catch(e){}}
+function hitFx97(kind,who){try{const ar=$('arena');if(!ar)return;const low=(typeof as87low==='function'&&as87low());const n=performance.now();
+ if((kind==='crit'||kind==='big'||kind==='hurt')&&n-HS97>140&&!low){HS97=n;const ms=kind==='crit'?110:kind==='hurt'?80:70,u=$(who==='foe'?'foeW':'ayoW');
+  ar.classList.add('hs97');if(u)u.classList.add('hit97');setTimeout(()=>{ar.classList.remove('hs97');if(u)u.classList.remove('hit97')},ms)}
+ if(kind!=='light'&&!low){const dir=who==='foe'?1:-1,mag=kind==='crit'?9:kind==='hurt'?7:5;
+  try{ar.animate([{transform:'translate(0,0)'},{transform:`translate(${dir*mag}px,${-mag*.45}px) scale(1.015)`},{transform:`translate(${-dir*mag*.4}px,${mag*.2}px)`},{transform:'translate(0,0)'}],{duration:kind==='crit'?190:150,easing:'cubic-bezier(.2,.7,.3,1)'})}catch(e){}}
+ hitSnd97(kind)}catch(e){}}
+{const o=pop;pop=function(t,who,c){const r=o.apply(this,arguments);try{if(!$('arena'))return r;const s=String(t);if(!/\d/.test(s)||c==='heal'||/^\+/.test(s)||/AUSGEWICHEN|MISS/i.test(s))return r;
+ let kind='light';if(who==='foe'){if(c==='crit'||/KRIT/i.test(s))kind='crit';else if(F&&F.eMax&&num97(s)>=F.eMax*.08)kind='big'}
+ else if(who==='ayo'&&(c==='hurt'||/^-/.test(s))){const v=num97(s);kind=F&&v>=maxHp()*.18?'hurt':(DZ&&v>=150?'hurt':'light')}
+ hitFx97(kind,who)}catch(e){}return r}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
