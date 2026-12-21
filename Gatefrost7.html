@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=136;
+const GF_VER=137;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5217,7 +5217,7 @@ function pb99(tgt){try{const T=fp31(tgt);ringFx(T.x,T.y,'#a68bff',T.w*2.2,26);em
 {const o=dzAnim;dzAnim=async function(e,r){if(e&&e.act==='as'){const me=dzLow(e.by)===dzLow(S.name);
   if(e.ph==='start'&&!me){const d0=DZ;setTimeout(()=>{if(DZ&&DZ===d0&&DZ.r&&DZ.r.status==='active')tele99()},2050)}
   const res=await o.apply(this,arguments);
-  if(e.ph==='end'&&e.pb){pb99(me?'foeW':'ayoW');blog(`<b style="color:#a68bff">Schild!</b> ${me?dzN(dzOppName(r)):'Du'} ${me?'schwächt':'schwächst'} den Schwerthieb ab – nur <b>${+e.dmg||0}</b> statt 500 Schaden.`)}
+  if(e.ph==='end'&&e.pb){pb99(me?'foeW':'ayoW');blog(`<b style="color:#a68bff">Schild!</b> ${me?dzN(dzOppName(r)):'Du'} ${me?'schwächt':'schwächst'} den Schwerthieb ab – nur <b>${fmt(+e.dmg||0)}</b> Schaden, der Schild zerbricht.`)}
   return res}return o.apply(this,arguments)}}
 {const o=spAnim90;spAnim90=async function(e,st){const res=await o.apply(this,arguments);try{if(e&&e.act==='as'&&e.ph==='end'&&e.pb){const A=e.by===st.a;pb99(A?'foeW':'ayoW');blog(`<b style="color:#a68bff">Schild!</b> Der Schwerthieb wird abgeschwächt, der Schild zerbricht.`)}}catch(x){}return res}}
 
@@ -5289,6 +5289,22 @@ function opFx104(id){try{if(!id||!SKV31[id]||!$('fx'))return;window.FLIP104=Date
    else low=0}catch(e){}}
   requestAnimationFrame(f)}
  requestAnimationFrame(f)})();
+
+/* ===== Update 107: In der Arena zählen die echten HP und MP jedes Spielers (Server rechnet weiter in Anteilen, damit es fair bleibt) ===== */
+{const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{l.mhp=Math.round(maxHp());l.mmp=Math.round(maxMp())}catch(e){}return l}}
+const mx107=(r,side)=>{try{if(r&&DZ&&side===dzSide(r))return{h:Math.round(maxHp()),m:Math.round(maxMp())};const L=r&&r[side+'_look'];return{h:+(L&&L.mhp)||1000,m:+(L&&L.mmp)||100}}catch(e){return{h:1000,m:100}}};
+const hpS107=(r,side,v)=>Math.round((+v||0)/1000*mx107(r,side).h);
+{const o=dzBars;dzBars=function(){o.apply(this,arguments);try{if(!DZ||!DZ.r)return;const r=DZ.r,m=dzSide(r),o2=dzO(r),M=mx107(r,m),O=mx107(r,o2);
+ const mh=Math.max(0,+r[m+'_hp']||0),oh=Math.max(0,+r[o2+'_hp']||0),mp=+(r[m+'_mp']??100);
+ $('pht')&&($('pht').textContent=`${fmt(Math.round(mh/1000*M.h))}/${fmt(M.h)}`);$('eht')&&($('eht').textContent=`${fmt(Math.round(oh/1000*O.h))} / ${fmt(O.h)}`);
+ const mt=$('dzmpt');if(mt){mt.textContent=`${fmt(Math.round(mp/100*M.m))}/${fmt(M.m)}`;const lb=mt.parentNode;if(lb&&lb.firstChild&&lb.firstChild.nodeType===3)lb.firstChild.nodeValue='MP '}
+ document.querySelectorAll('#acts .skb small').forEach(sm=>{const t=sm.firstChild;if(t&&t.nodeType===3&&!sm.__s107){const q=/^(\d+) MP/.exec(t.nodeValue);if(q){t.nodeValue=t.nodeValue.replace(q[0],fmt(Math.round(+q[1]/100*M.m))+' MP');sm.__s107=1}}})}catch(e){}}}
+{const o=dzAnim;dzAnim=async function(e,r){try{if(e&&r){const me=dzLow(e.by)===dzLow(S.name),ms=dzSide(r),os=dzO(r),by=me?ms:os,tg=me?os:ms;
+  e=Object.assign({},e);if(+e.dmg)e.dmg=hpS107(r,tg,e.dmg);if(+e.heal)e.heal=hpS107(r,by,e.heal)}}catch(x){}return o.call(this,e,r)}}
+{const o=spAnim90;spAnim90=async function(e,st){try{if(e&&st){const A=e.by===st.a,tg=A?'b':'a',by=A?'a':'b',mh=s=>+(st[s+'_look']&&st[s+'_look'].mhp)||1000;
+  e=Object.assign({},e);if(+e.dmg)e.dmg=Math.round(e.dmg/1000*mh(tg));if(+e.heal)e.heal=Math.round(e.heal/1000*mh(by))}}catch(x){}return o.call(this,e,st)}}
+{const o=spUpd90;spUpd90=function(st){o.apply(this,arguments);try{['a','b'].forEach(k=>{const L=st[k+'_look']||{},H=+L.mhp||1000,M=+L.mmp||100,el=$('sp90t'+k);
+  if(el)el.textContent=`HP ${fmt(Math.round(Math.max(0,+st[k+'_hp']||0)/1000*H))} · MP ${fmt(Math.round((+st[k+'_mp']||0)/100*M))}`})}catch(e){}}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
