@@ -11,6 +11,10 @@ Aufruf (im Repo-Ordner):  python3 tools/make_test.py
 """
 import os, re, shutil, json
 
+# Eigener Test-Server (zweites Supabase-Projekt "gatefrost-test"). Leer lassen = echter Server mit Namens-Schutz.
+TEST_SB_URL = 'https://ejvviqgappxjlaxtzxvy.supabase.co'
+TEST_SB_KEY = 'sb_publishable_K_ys4KRGqUtQ9H0cfSVTtw_wjSFiw_d'
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DST = os.path.join(ROOT, 'test')
 FILES = ['Gatefrost7.html', 'frost.js', 'vrm.js', 'sq.js', 'ayo.vrm', 'frau.vrm', 'sw.js',
@@ -55,7 +59,15 @@ def main():
     i = s.find('<meta charset="utf-8">')
     assert i > 0
     i += len('<meta charset="utf-8">')
-    s = s[:i] + '\n' + GUARD + s[i:]
+    g = GUARD
+    if TEST_SB_URL:
+        # eigener Server: echte Spieler sind sowieso getrennt, kein Namens-Schutz nötig
+        g = g.replace("var isTest=function(n){return /^test/i.test(String(n||'').trim())};", "var isTest=function(n){return true};")
+        g = g.replace('🧪 TESTVERSION · Online nur mit Namen „Test…“', '🧪 TESTVERSION · eigener Test-Server')
+        a = re.search(r"const SB_URL='[^']*',SB_KEY='[^']*'", s)
+        assert a, 'SB_URL nicht gefunden'
+        s = s[:a.start()] + "const SB_URL='%s',SB_KEY='%s'" % (TEST_SB_URL, TEST_SB_KEY) + s[a.end():]
+    s = s[:i] + '\n' + g + s[i:]
     open(p, 'w', encoding='utf-8').write(s)
     m = os.path.join(DST, 'manifest.json')
     j = json.load(open(m, encoding='utf-8'))

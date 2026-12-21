@@ -12,7 +12,7 @@
    set:function(t,k,v){L.setItem(P+String(k),String(v));return true},deleteProperty:function(t,k){L.removeItem(P+String(k));return true}});
   Object.defineProperty(window,'localStorage',{value:px,configurable:true})}catch(e){}
  /* 2) Server-Schutz: echte Spieler und echte Spielstände bleiben unberührt */
- var isTest=function(n){return /^test/i.test(String(n||'').trim())};
+ var isTest=function(n){return true};
  var READ=/(_get|_list|_info|_load|_poll|_live|_check|_players|ranking|_mine|_invites|_search)$/;
  var of=window.fetch;window.fetch=function(u,o){try{var s=String(u&&u.url||u),m=/\/rest\/v1\/rpc\/([a-z0-9_]+)/i.exec(s);
   if(m){var fn=m[1],b={};try{b=JSON.parse(o&&o.body||'{}')||{}}catch(e){}var block=false;
@@ -23,7 +23,7 @@
   return of.apply(this,arguments)};
  /* 3) Kennzeichnung */
  document.addEventListener('DOMContentLoaded',function(){try{document.title='TEST · '+document.title;var d=document.createElement('div');
-  d.textContent='🧪 TESTVERSION · Online nur mit Namen „Test…“';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:repeating-linear-gradient(45deg,#ff9f1c,#ff9f1c 10px,#e07b00 10px,#e07b00 20px);color:#1a0d00;font:800 11px system-ui;text-align:center;padding:2px 0;pointer-events:none;opacity:.92';document.body.appendChild(d)}catch(e){}})})();
+  d.textContent='🧪 TESTVERSION · eigener Test-Server';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:repeating-linear-gradient(45deg,#ff9f1c,#ff9f1c 10px,#e07b00 10px,#e07b00 20px);color:#1a0d00;font:800 11px system-ui;text-align:center;padding:2px 0;pointer-events:none;opacity:.92';document.body.appendChild(d)}catch(e){}})})();
 </script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -761,7 +761,7 @@ const SVP94={};
 let RS94=0,LV94='',LT94='';function renderSoon94(){if(RS94)return;RS94=setTimeout(()=>{RS94=0;try{if(F)return;const t=S.tab+'|'+(S.sub||'')+'|'+(S.hsub||'');if(t===LT94&&$('view')&&$('view').childElementCount){const h=nm(vBreak()+vSQ()+{home:vHome,ayo:vAyo,skills:vSkills,gates:vGates,quest:vQuest,hunter:vHunter,inv:vInv,shadow:vShadow}[S.tab]());if(h===LV94){upd();return}}render()}catch(e){try{render()}catch(x){}}},120)}
 function save(){S.saved=Date.now();dirty=true;try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(S.intro&&S.name){const pk=pkey(S.name),cur=localStorage.getItem(pk),c=SVP94[pk];let op;if(c&&cur===c.js)op=c.p;else{let o=null;try{o=JSON.parse(cur)}catch(e){}op=o?prog(o):-Infinity}const np=prog(S);if(np>=op||forceBest){localStorage.setItem(pk,js);SVP94[pk]={js,p:np}}else SVP94[pk]={js:cur,p:op}}}catch(e){}}
 let REG=null,PLC=null,PLIST=null,CLIST=null,OLIST=null,SBST='';
-const SB_URL='https://udnppolhnzombmdjkayp.supabase.co',SB_KEY='sb_publishable_1drTHpLlSp2-QtkjXOQ_3Q_JpZSs99v';
+const SB_URL='https://ejvviqgappxjlaxtzxvy.supabase.co',SB_KEY='sb_publishable_K_ys4KRGqUtQ9H0cfSVTtw_wjSFiw_d';
 async function rpc(fn,args){args=args&&JSON.parse(JSON.stringify(args).replace(/\u200B/g,''));const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
  try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}finally{clearTimeout(tm)}}
 const validPin=p=>/^[0-9]{4}$/.test(String(p||''));
