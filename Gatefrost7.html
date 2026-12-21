@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=88;
+const GF_VER=89;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4096,6 +4096,47 @@ rpc=thr74(rpc);dzRpc=thr74(dzRpc);
 {const o_act=act;act=function(a,x,y){if(a==='tw75'){if(!isOwnerName())return;const g=(id,mx)=>Math.max(1,Math.min(mx,parseInt($(id).value)||1));
  S.tower=g('tw75a',101);S.tower2=g('tw75b',51);S.tower3=g('tw75c',51);if(S.tower<=100){S.tower2=1;S.tower3=1}else if(S.tower2<=50)S.tower3=1;
  S.tw72a=S.tower>100?1:0;S.tw72b=S.tower2>50?1:0;save();try{checkTitles()}catch(e){}toast(`Türme gesetzt: ${S.tower} · ${S.tower2} · ${S.tower3}`);ownOpen();return}return o_act(a,x,y)}}
+
+/* ===== Update 76: Skill-Fusion – 2 Fähigkeiten zu 1 stärkeren verschmelzen ===== */
+const BFX76={frost:{dodge:1},griff:{stun:1},domaene:{stun:2},welt:{stun:2},riss:{crit:1},og_sturm:{crit:1},og_mond:{stun:1},og_donner:{stun:1},og_geist:{dodge:1},og_drache:{mp:.4},og_phoenix:{heal:.3},og_blut:{heal:.2},tausch:{heal:.15},sysx:{crit:1}};
+const fBan76=id=>{const k=SKM[id];return !k||k.pas||k.sssk||id==='frost'||id==='sss'||id==='absol'||/^d_/.test(id)||k.rb};
+function fSt76(id){const F=(S.fus||{})[id];if(F)return F;const X=X38M[id],t=SKX[id]||[1.5,0,'dash'],k=SKM[id]||{},l=S.sk[id]||1;
+ return {m:+(t[0]*(1+(l-1)*.08)*evoM(id)).toFixed(2),mp:k.mp||20,cd:t[1]||0,st:t[2]||'cast',fx:Object.assign({},X?X.fx:BFX76[id]||{}),c:ULT[id]||(X&&X.c)||'#7fe6ff',parts:[id],vis:[id],g:0,hit:X&&X.hit,gap:X&&X.gap}}
+const fxTxt76=fx=>{const o=[];if(fx.hits>1)o.push(fx.hits+' Treffer');if(fx.crit)o.push('immer kritisch');if(fx.stun)o.push(fx.stun+' Rd. Betäubung');if(fx.dot)o.push(Math.round(fx.dot*100)+'% Brand × '+(fx.dotN||3));if(fx.steal)o.push(Math.round(fx.steal*100)+'% Lebensraub');if(fx.heal)o.push('+'+Math.round(fx.heal*100)+'% HP');if(fx.mp)o.push('+'+Math.round(fx.mp*100)+'% MP');if(fx.weak)o.push(fx.weak+' Rd. Schwächung');if(fx.exec)o.push('Hinrichtung <'+Math.round(fx.exec*100)+'%');if(fx.dodge)o.push('Ausweichen');if(fx.buff)o.push('nächster Angriff ×2');return o.join(' · ')||'reiner Schaden'};
+const cleanN76=id=>String(skName10(id)).replace(/^[^A-Za-zÄÖÜäöü]+/,'').trim();
+function fMix76(a,b){const A=fSt76(a),B=fSt76(b),hi=A.m>=B.m?A:B,lo=hi===A?B:A,fx={};
+ for(const k of new Set([...Object.keys(A.fx),...Object.keys(B.fx)])){if(k==='cost')continue;fx[k]=Math.max(+A.fx[k]||0,+B.fx[k]||0)}
+ if(fx.stun)fx.stun=Math.min(3,fx.stun);if(fx.exec)fx.exec=Math.min(.6,fx.exec);if(fx.steal)fx.steal=Math.min(1,fx.steal);if(fx.heal)fx.heal=Math.min(.6,fx.heal);if(fx.hits)fx.hits=Math.min(10,fx.hits);
+ const m=+(hi.m+lo.m*.6).toFixed(2),wa=cleanN76(a).split(/[\s–-]+/)[0],wb=cleanN76(b).split(/[\s–-]+/)[0],g=Math.max(A.g,B.g)+1;
+ const vis=[A.vis[0],B.vis[0]],hit=Math.max(HT69(vis[0]),HT69(vis[1])+250);
+ return {n:wa===wb?wa+' Ω':wa+'-'+wb,a,b,an:cleanN76(a),bn:cleanN76(b),m,mp:Math.min(95,Math.round(Math.max(A.mp,B.mp)*1.15)),cd:Math.max(A.cd,B.cd),st:hi.st,fx,c:hi.c,parts:[...new Set([...A.parts,...B.parts])],vis,g,hit,gap:hi.gap||lo.gap||120}}
+function fReg76(id){const F=S.fus[id];if(!F||SKM[id])return;
+ const x={id,n:F.n,mp:F.mp,m:F.m,cd:F.cd,st:F.st,fx:F.fx,v:['fusion','🧬'],c:F.c,hit:F.hit,gap:F.gap,s:['chime',600,'sine'],d:`Fusion Stufe ${F.g} aus ${F.an} + ${F.bn}. Stärke ×${F.m}. ${fxTxt76(F.fx)}.`};
+ X38.push(x);X38M[id]=x;SK.push({id,n:'🧬 '+F.n,lv:99997,fu:1,x38:1,mp:F.mp,b:.4,bl:.03,d:x.d});SKM[id]=SK[SK.length-1];SKX[id]=[F.m,F.cd,F.st];ULT[id]=F.c;
+ SKV31[id]=()=>{try{SKV31[F.vis[0]]&&SKV31[F.vis[0]]()}catch(e){}setTimeout(()=>{try{SKV31[F.vis[1]]&&SKV31[F.vis[1]]()}catch(e){}},250)};
+ try{if(SKS30[F.vis[0]])SKS30[id]=SKS30[F.vis[0]]}catch(e){}
+ const px=F.parts.filter(p=>PVP10[p]).sort((p,q)=>PVP10[q].m-PVP10[p].m)[0];if(px){PVP10[id]=Object.assign({},PVP10[px]);F.px=px}}
+function fRegAll76(){if(!S)return;S.fus=S.fus||{};for(const id in S.fus)if(S.sk[id])fReg76(id)}
+/* Arena/Gildenkampf: Server kennt Fusionen nicht, er bekommt den stärksten Teil-Skill */
+{const o_dz=dzRpc;dzRpc=function(fn,args){if((fn==='gf_duel_act'||fn==='gf_gw_act')&&args&&/^sk:f_/.test(args.p_act||'')){const F=(S.fus||{})[args.p_act.slice(3)];if(F&&F.px)args=Object.assign({},args,{p_act:'sk:'+F.px})}return o_dz.call(this,fn,args)}}
+let FU76={a:'',b:''};
+function vFuse76(){const own=SK.filter(k=>S.sk[k.id]&&!fBan76(k.id));if(own.length<2)return `<div class="card" id="fu76" style="border-color:#3dffb0"><h3 style="color:#3dffb0">🧬 Skill-Fusion</h3><p class="mut">Du brauchst mindestens 2 Fähigkeiten, die man verschmelzen kann.</p></div>`;
+ const opt=(sel,not)=>own.filter(k=>k.id!==not).map(k=>`<option value="${k.id}" ${k.id===sel?'selected':''}>${escH(skN(k))} · ×${fSt76(k.id).m}</option>`).join('');
+ const a=FU76.a&&S.sk[FU76.a]?FU76.a:'',b=FU76.b&&S.sk[FU76.b]&&FU76.b!==a?FU76.b:'';const R=a&&b?fMix76(a,b):null;
+ return `<div class="card" id="fu76" style="border-color:#3dffb0;box-shadow:0 0 14px rgba(61,255,176,.25)"><h3 style="color:#3dffb0">🧬 Skill-Fusion</h3><p class="mut">Verschmelze 2 Fähigkeiten zu einer stärkeren. Je stärker die beiden, desto stärker das Ergebnis. Die beiden alten verschwinden.</p>
+ <select id="fu76a" class="tin" style="width:100%"><option value="">– Fähigkeit 1 wählen –</option>${opt(a,b)}</select>
+ <select id="fu76b" class="tin" style="width:100%;margin-top:6px"><option value="">– Fähigkeit 2 wählen –</option>${opt(b,a)}</select>
+ ${R?`<div style="margin-top:10px;padding:10px;border-radius:10px;border:1px solid #3dffb0;background:rgba(61,255,176,.06)"><b style="color:#3dffb0;font-size:16px">🧬 ${escH(R.n)}</b> <span class="mut">Fusion Stufe ${R.g}</span>
+  <p class="mut" style="margin:4px 0">Stärke <b style="color:var(--ink)">×${fSt76(a).m}</b> + <b style="color:var(--ink)">×${fSt76(b).m}</b> → <b style="color:#3dffb0;font-size:15px">×${R.m}</b> · ${R.mp} MP${R.cd?' · Abklingzeit '+R.cd:''}</p><p class="mut" style="margin:0">${fxTxt76(R.fx)}</p></div>`:''}
+ <div class="btns"><button class="pri" data-a="fu76go" ${R?'':'disabled'} style="background:#3dffb0;border-color:#3dffb0;color:#00281a;font-weight:800">🧬 Verschmelzen</button></div></div>`}
+{const o_r=render;render=function(){fRegAll76();const x=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills'){const v=$('view'),h=v&&v.querySelector('h2');if(h&&!$('fu76')){h.insertAdjacentHTML('afterend',vFuse76());bindFu76()}
+  document.querySelectorAll('#view .skl').forEach(e=>{if(/🧬/.test(e.textContent)){e.style.borderColor='#3dffb0';e.style.boxShadow='0 0 10px rgba(61,255,176,.35)'}})}}catch(e){}return x}}
+function bindFu76(){const a=$('fu76a'),b=$('fu76b');const up=()=>{FU76.a=a.value;FU76.b=b.value;const c=$('fu76');if(c){c.outerHTML=vFuse76();bindFu76()}};a&&(a.onchange=up);b&&(b.onchange=up)}
+{const o_act=act;act=function(a,x,y){if(a==='fu76go'){const A=FU76.a,B=FU76.b;if(!A||!B||A===B||!S.sk[A]||!S.sk[B]||fBan76(A)||fBan76(B))return;const R=fMix76(A,B);
+  if(!confirm(`${cleanN76(A)} und ${cleanN76(B)} zu „${R.n}“ verschmelzen? Die beiden alten Fähigkeiten verschwinden.`))return;
+  const id='f_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.fus=S.fus||{};S.fus[id]=R;delete S.sk[A];delete S.sk[B];if(S.fus[A])delete S.fus[A];if(S.fus[B])delete S.fus[B];S.sk[id]=1;FU76={a:'',b:''};fReg76(id);save();
+  try{sfx('arise')}catch(e){}sys('Fusion gelungen',`<p style="text-align:center;font-size:40px">🧬</p><p style="text-align:center"><b style="color:#3dffb0;font-size:18px">${escH(R.n)}</b></p><p class="mut" style="text-align:center">Stärke ×${R.m} · ${R.mp} MP<br>${fxTxt76(R.fx)}</p>`,null,'lvl');render();return}
+ return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
