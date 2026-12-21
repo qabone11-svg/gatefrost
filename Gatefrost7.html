@@ -645,7 +645,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=111;
+const GF_VER=112;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4327,7 +4327,7 @@ function load81(){const O=own81(),ids=O.map(k=>k.id);if(Array.isArray(S.lo)){con
 const inLoad81=id=>{if(id==='s_iaido')return isOwnerName()&&!!S.sk[id];try{return load81().includes(id)}catch(e){return true}};
 function vLoad81(){const O=own81(),L=load81();
  return `<div class="card" id="lo81" style="border-color:#7fe6ff"><div class="row"><h3 style="color:#7fe6ff;margin:0">⚔️ Kampf-Skills</h3><b style="color:${L.length>=LOMAX81?'var(--gold)':'var(--acc)'}">${L.length}/${LOMAX81}</b></div>
- <p class="mut">Wähle bis zu ${LOMAX81} Fähigkeiten, die du in den Kampf mitnimmst. Tippe zum An- und Abwählen.${isOwnerName()?' Als Owner hast du zusätzlich <b style="color:var(--gold)">Ein-Schlag-Tod</b>, <b style="color:var(--gold)">Blitz-Tanz</b> und deine persönliche Technik <b style="color:#b07bff">Iaidō – Augenblick</b> immer dabei.':''}</p>
+ <p class="mut">Wähle bis zu ${LOMAX81} Fähigkeiten, die du in den Kampf mitnimmst. Tippe zum An- und Abwählen.${isOwnerName()?' Als Owner hast du zusätzlich <b style="color:#7fe6ff">Absolute Sovereignty</b> immer dabei. Deine 👑 goldenen Owner-Skills kannst du hier auswählen.':''}</p>
  <div style="display:flex;flex-wrap:wrap;gap:6px">${O.map(k=>{const on=L.includes(k.id);return `<button data-a="lo81:${k.id}" style="flex:1 1 46%;text-align:left;${on?'border-color:#7fe6ff;background:rgba(127,230,255,.14);color:#e8fbff':'opacity:.7'}">${on?'✅':'⬜'} ${escH(skN(k))}<small style="display:block" class="mut">${k.mp} MP</small></button>`}).join('')}</div></div>`}
 {const o_r=render;render=function(){const x=o_r.apply(this,arguments);try{const f=$('fu76');if(f)f.remove();if(S.tab==='ayo'&&S.sub==='skills'){const v=$('view'),h=v&&v.querySelector('h2');if(h&&!$('lo81'))h.insertAdjacentHTML('afterend',vLoad81())}}catch(e){}return x}}
 {const o_act=act;act=function(a,x,y){if(a==='lo81'){let L=load81();if(L.includes(x))L=L.filter(i=>i!==x);else{if(L.length>=LOMAX81){toast(`Maximal ${LOMAX81} Kampf-Skills – wähle zuerst einen ab`);return}L.push(x)}S.lo=L;save();const c=$('lo81');if(c)c.outerHTML=vLoad81();return}return o_act(a,x,y)}}
@@ -4409,6 +4409,251 @@ function wind85(){try{if(S&&S.set&&S.set.fx&&ac()){const t=AC.currentTime;noise(
 {const o_sw=sw82;sw82=function(x){const r=o_sw.apply(this,arguments);if(x&&x.id==='s_iaido'){window.GF_CUTKEEP=1;setTimeout(()=>{window.GF_CUTKEEP=0},1600);setTimeout(()=>{if($('arena'))wind85()},500)}return r}}
 
 {const o_ef=endF;endF=function(win,flee){if(win&&F&&!F.__iai&&window.GF_IAIKILL&&Date.now()-window.GF_IAIKILL<4000){const self=this,args=arguments;F.__iai=1;F.busy=true;window.GF_IAIKILL=0;setTimeout(()=>{if(F)o_ef.apply(self,args)},3000);return}return o_ef.apply(this,arguments)}}
+
+/* ===== Update 86: 20 goldene Owner-Skills (nur Owner) – Schwert, Magie und Mix, mit eigenen Gold-Animationen ===== */
+const X86=[
+ {id:'g_sonnenklinge',n:'Sonnenklinge',mp:70,m:42,cd:4,st:'dash',fx:{crit:1},v:['rays','☀️'],s:['arpUp',880,'triangle'],mv:'crescent',mvo:{},hit:620,g:['sun','rings'],d:'Ayo zieht eine Klinge aus purem Sonnenlicht und schleudert einen riesigen goldenen Mondsichel-Hieb. Immer kritisch.'},
+ {id:'g_goldsturm',n:'Goldener Klingensturm',mp:75,m:4.2,cd:5,st:'dash',fx:{hits:12,weak:2},v:['spin','⚔️'],s:['sweepUp',350,'sawtooth'],mv:'spin',mvo:{n:12,gap:90},hit:330,gap:90,g:['coins','rings'],d:'Ayo wird zu einem Wirbel aus goldenen Klingen: 12 Treffer, Gegner 2 Runden geschwächt.'},
+ {id:'g_kaiserhieb',n:'Kaiserhieb',mp:85,m:48,cd:5,st:'dash',fx:{crit:1,stun:2},v:['heaven','🗡️'],s:['boom',80,'sawtooth'],mv:'jump',mvo:{},hit:740,g:['pillar','crown'],d:'Ayo springt in den Himmel, eine goldene Lichtsäule folgt ihm – und er schlägt mit der Wucht eines Kaisers zu. Kritisch, 2 Runden betäubt.'},
+ {id:'g_tausendsonnen',n:'Tausend Sonnenschnitte',mp:90,m:3.3,cd:5,st:'dash',fx:{hits:15,dodge:1},v:['omni','⚔️'],s:['crackle',900,'square'],mv:'multi',mvo:{n:15,gap:70},hit:220,gap:70,g:['flash','coins'],d:'Ayo verschwindet in goldenem Licht und schneidet 15-mal aus allen Richtungen. Du weichst dem nächsten Angriff aus.'},
+ {id:'g_kronenstoss',n:'Kronenstoss',mp:70,m:40,cd:4,st:'dash',fx:{crit:1,exec:.5},v:['thrust','🗡️'],s:['zap',1200,'sawtooth'],mv:'thrust',mvo:{},hit:520,g:['beam','rings'],d:'Ein Stich so schnell wie Licht, der eine goldene Schneise hinterlässt. Kritisch, Gegner unter 50% fallen sofort.'},
+ {id:'g_himmelskreuz',n:'Himmelskreuz',mp:80,m:45,cd:5,st:'dash',fx:{stun:2},v:['cross','✝️'],s:['choir',200,'sawtooth'],mv:'cross',mvo:{},hit:600,g:['cross','pillar'],d:'Zwei goldene Schnitte bilden ein brennendes Kreuz am Himmel. 2 Runden betäubt.'},
+ {id:'g_drachenaufstieg',n:'Goldener Drachenaufstieg',mp:80,m:44,cd:5,st:'dash',fx:{crit:1,steal:.3},v:['rising','🐉'],s:['growl',110,'sawtooth'],mv:'rising',mvo:{},hit:560,g:['dragon','coins'],d:'Ein Aufwärtsschnitt, aus dem ein goldener Drache emporsteigt. Kritisch, du heilst 30% des Schadens.'},
+ {id:'g_klingenheer',n:'Goldenes Klingenheer',mp:85,m:6.5,cd:5,st:'dash',fx:{hits:8},v:['phantom','🗡️'],s:['sweepUp',300,'sawtooth'],mv:'command',mvo:{},hit:620,gap:110,g:['swords','rings'],d:'Ayo hebt das Schwert, und ein Heer goldener Klingen fällt vom Himmel auf den Gegner. 8 Treffer.'},
+ {id:'g_ewigekombo',n:'Ewige Kombo',mp:75,m:7.5,cd:4,st:'dash',fx:{hits:6,crit:1},v:['combo','⚔️'],s:['pulse',180,'sawtooth'],mv:'combo',mvo:{},hit:300,gap:120,g:['flash','rings'],d:'Eine endlose Kette goldener Schläge. 6 kritische Treffer.'},
+ {id:'g_goldmeteor',n:'Goldmeteor',mp:95,m:55,cd:6,st:'cast',fx:{stun:1},v:['meteor','☄️'],s:['boom',90,'sawtooth'],hit:600,g:['meteor','rings'],d:'Ein brennender Meteor aus Gold stürzt vom Himmel und zerschmettert alles. 1 Runde betäubt.'},
+ {id:'g_sonnennova',n:'Sonnen-Nova',mp:85,m:40,cd:5,st:'cast',fx:{stun:1,dot:.08,dotN:3},v:['nova','🌟'],s:['chime',1400,'sine'],hit:450,g:['orb','sun'],d:'Eine kleine Sonne entsteht über dem Gegner und explodiert. Brennt 3 Runden nach, 1 Runde betäubt.'},
+ {id:'g_goetterblitz',n:'Götterblitz',mp:80,m:14,cd:4,st:'cast',fx:{hits:3,crit:1},v:['bolt','⚡'],s:['zap',1400,'sawtooth'],hit:400,gap:160,g:['bolt'],d:'Drei goldene Blitze der Götter schlagen ein. Alle kritisch.'},
+ {id:'g_goldloch',n:'Goldenes Schwarzes Loch',mp:100,m:50,cd:6,st:'cast',fx:{weak:3},v:['hole','🕳️'],s:['sweepDown',300,'sawtooth'],hit:800,g:['hole'],d:'Ein schwarzes Loch mit goldenem Ring verschlingt den Gegner. 3 Runden geschwächt.'},
+ {id:'g_eissarg',n:'Ewiger Goldsarg',mp:80,m:35,cd:5,st:'cast',fx:{stun:3},v:['ice','🧊'],s:['chime',1600,'sine'],hit:450,g:['prison','rings'],d:'Der Gegner wird in einem Sarg aus goldenem Eis eingeschlossen. 3 Runden eingefroren.'},
+ {id:'g_goldengel',n:'Engel des Goldes',mp:70,m:30,cd:5,st:'cast',fx:{heal:.6,mp:.5,dodge:1},v:['wings','✨'],s:['choir',440,'sine'],hit:500,g:['angel','pillar'],d:'Goldene Flügel umhüllen Ayo. Heilt 60% HP, füllt 50% MP und du weichst dem nächsten Angriff aus.'},
+ {id:'g_zeitlos',n:'Goldene Zeitlosigkeit',mp:85,m:32,cd:6,st:'cast',fx:{stun:3,buff:2},v:['clock','⏳'],s:['tick',1200,'square'],hit:500,g:['clock'],d:'Die Zeit erstarrt in goldenem Licht. Gegner 3 Runden gelähmt, dein nächster Angriff macht doppelten Schaden.'},
+ {id:'g_phoenix',n:'Goldenes Phönixfeuer',mp:85,m:36,cd:5,st:'cast',fx:{dot:.1,dotN:4,steal:.3},v:['fire','🔥'],s:['crackle',800,'sawtooth'],hit:500,g:['phoenix','coins'],d:'Ein goldener Phönix verbrennt den Gegner. Brennt 4 Runden, du heilst 30% des Schadens.'},
+ {id:'g_sternregen',n:'Sternenschwert-Regen',mp:90,m:5.5,cd:5,st:'cast',fx:{hits:10,crit:1},v:['rain','🌠'],s:['arpUp',1200,'triangle'],hit:400,gap:90,g:['stars','swords'],d:'Hunderte Schwerter aus Sternenlicht regnen herab. 10 kritische Treffer.'},
+ {id:'g_tornado',n:'Goldener Tornado',mp:80,m:7.5,cd:5,st:'cast',fx:{hits:6,weak:2},v:['tornado','🌪️'],s:['whoosh',500,'sawtooth'],hit:400,gap:120,g:['tornado','coins'],d:'Ein Tornado aus Goldstaub und Klingen zerreisst den Gegner. 6 Treffer, 2 Runden geschwächt.'},
+ {id:'g_koenigsurteil',n:'Urteil des Königs',mp:130,m:58,cd:7,st:'dash',fx:{crit:1,exec:.6},v:['iai','👑'],s:['choir',150,'sawtooth'],mv:'behead',mvo:{},hit:700,g:['judgement','crown','pillar'],d:'Ayos stärkste goldene Technik. Eine riesige Krone erscheint, der Himmel wird golden – und das Urteil fällt. Kritisch, Gegner unter 60% fallen sofort.'}];
+const G86='#ffd166',G86b='#ffb84d',G86w='#fff3b0';
+(function(){const st=document.createElement('style');st.textContent=`
+@keyframes g86ban{0%{transform:translateX(-50%) scale(1.5);opacity:0;letter-spacing:14px}18%{transform:translateX(-50%) scale(1);opacity:1;letter-spacing:2px}80%{opacity:1}100%{transform:translateX(-50%) scale(1.04);opacity:0}}
+@keyframes g86pil{0%{transform:translateX(-50%) scaleX(0);opacity:0}18%{transform:translateX(-50%) scaleX(1.25);opacity:1}35%{transform:translateX(-50%) scaleX(1)}75%{opacity:1}100%{transform:translateX(-50%) scaleX(.1);opacity:0}}
+@keyframes g86spin{0%{transform:translate(-50%,-50%) rotate(0) scale(.2);opacity:0}25%{opacity:.95}100%{transform:translate(-50%,-50%) rotate(220deg) scale(1.7);opacity:0}}
+@keyframes g86orb{0%{transform:translate(-50%,-50%) scale(0);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:1}82%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+@keyframes g86bolt{0%,100%{opacity:0}8%,26%,48%{opacity:1}17%,37%{opacity:.15}}
+@keyframes g86rise{0%{transform:translate(-50%,40%) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-160%) scale(1.3);opacity:0}}
+@keyframes g86pop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-20deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+@keyframes g86hole{0%{transform:translate(-50%,-50%) scale(0) rotate(0)}25%{transform:translate(-50%,-50%) scale(1) rotate(180deg)}80%{transform:translate(-50%,-50%) scale(1.1) rotate(900deg);opacity:1}100%{transform:translate(-50%,-50%) scale(0) rotate(1100deg);opacity:0}}
+@keyframes g86clk{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:0}20%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.6) rotate(-360deg);opacity:0}}
+.skr .skb.g86,.skl.g86,#acts .g86{border:2px solid ${G86b}!important;box-shadow:0 0 16px rgba(255,184,77,.55),inset 0 0 12px rgba(255,209,102,.25)!important}
+#acts .g86,.skr .skb.g86{color:#2a1600!important;background:linear-gradient(160deg,#fff3b0,#ffd166 45%,#c98a12)!important;font-weight:800}
+#acts .g86 small,.skr .skb.g86 small{color:#4a2c00!important}
+.g86lo{border-color:${G86b}!important;background:linear-gradient(160deg,rgba(255,209,102,.28),rgba(201,138,18,.18))!important;color:#fff3b0!important}`;document.head.appendChild(st)})();
+X86.forEach(x=>{x.c=G86;x.strong=1;x.own86=1;X38.push(x);X38M[x.id]=x;
+ SK.push({id:x.id,n:'👑 '+x.n,lv:99997,gift:0,x38:1,own86:1,uniq:1,mp:x.mp,b:.5,bl:.04,d:x.d+' Nur der Owner besitzt diese Technik.'});SKM[x.id]=SK[SK.length-1];SKX[x.id]=[x.m,x.cd,x.st];ULT[x.id]=G86;
+ try{const ref=X38.find(y=>!/^[rbdsg]_/.test(y.id)&&y.s[0]===x.s[0]);if(ref&&SKS30[ref.id])SKS30[x.id]=SKS30[ref.id]}catch(e){}SKV31[x.id]=()=>gv86(x)});
+/* Gold-Effekte */
+const G86F={
+ on:()=>!!$('arena'),
+ W:()=>($('arena')||{}).clientWidth||400,H:()=>($('arena')||{}).clientHeight||300,
+ ban(n){const W=G86F.W();v31(`left:50%;top:10%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:${Math.min(30,W/14)}px;color:#fff3b0;text-shadow:0 0 10px ${G86},0 0 24px ${G86b},0 2px 0 #7a4a00;z-index:9;animation:g86ban 1.7s ease-out forwards`,1750,'👑 '+escH(n))},
+ sky(ms){v31(`inset:0;background:radial-gradient(ellipse at 60% 45%,rgba(255,209,102,.38),rgba(60,30,0,.55) 70%,rgba(10,6,0,.75));animation:b71fade ${ms/1000}s forwards`,ms)},
+ rings(f){[0,140,280].forEach((d,i)=>setTimeout(()=>{if(!G86F.on())return;try{ringFx(f.x,f.y,i===1?G86w:G86,f.w*(1.4+i*.8),26-i*4)}catch(e){}},d))},
+ coins(f){try{emit(f.x,f.y,{n:44,k:'spark',c:G86,spd:6,r:3,g:.12});emit(f.x,f.y,{n:20,k:'shard',c:G86w,spd:5,r:3})}catch(e){}},
+ pillar(f,ms){const w=Math.max(50,f.w*.9);v31(`left:${f.x}px;top:0;width:${w}px;height:${f.y+f.w*.5}px;background:linear-gradient(90deg,transparent,${G86b} 25%,#fffbe6 50%,${G86b} 75%,transparent);box-shadow:0 0 40px ${G86};transform-origin:center;animation:g86pil ${(ms||900)/1000}s ease-out forwards`,ms||900);
+  setTimeout(()=>{if(!G86F.on())return;try{ringFx(f.x,f.y+f.w*.45,G86,f.w*3,30);emit(f.x,f.y+f.w*.4,{n:36,k:'flame',c:G86,spd:4,r:8,g:-.08,ang:-1.57,spread:2.6})}catch(e){}},160)},
+ sun(at,size){const s=size||220;v31(`left:${at.x}px;top:${at.y}px;width:${s}px;height:${s}px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,243,176,.9) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:g86spin 1.1s ease-out forwards`,1150)},
+ flash(){v31('inset:0;background:radial-gradient(circle,#fffbe6,rgba(255,209,102,.6) 50%,transparent 80%);animation:b71fade .25s forwards',260)},
+ crown(a){v31(`left:${a.x}px;top:${a.y-a.w*1.1}px;font-size:${Math.max(48,a.w*.8)}px;filter:drop-shadow(0 0 16px ${G86});animation:g86pop 1.4s ease-out forwards`,1450,'👑')},
+ orb(f){const s=f.w*1.6;v31(`left:${f.x}px;top:${f.y-f.w*.2}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle,#fffbe6,${G86} 40%,${G86b} 65%,transparent 72%);box-shadow:0 0 60px ${G86};animation:g86orb .9s ease-in forwards`,920)},
+ bolt(f){const W=G86F.W(),x0=f.x+(Math.random()-.5)*W*.3;let pts=[[x0,0]],y=0,x=x0;while(y<f.y){y+=f.y/7;x+=(Math.random()-.5)*40+(f.x-x)*.25;pts.push([x,Math.min(y,f.y)])}pts.push([f.x,f.y]);
+  const p=pts.map(q=>q.join(',')).join(' ');v31(`inset:0;animation:g86bolt .45s linear forwards`,470,`<svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible"><polyline points="${p}" fill="none" stroke="${G86b}" stroke-width="10" stroke-linejoin="round" opacity=".55" style="filter:blur(4px)"/><polyline points="${p}" fill="none" stroke="#fffbe6" stroke-width="4" stroke-linejoin="round"/></svg>`);
+  try{ringFx(f.x,f.y,G86,f.w*1.6,20);emit(f.x,f.y,{n:24,k:'spark',c:G86w,spd:6,r:2})}catch(e){}},
+ beam(a,f){const L=Math.max(80,f.x-a.x+f.w);v31(`left:${a.x}px;top:${f.y-6}px;width:${L}px;height:12px;background:linear-gradient(90deg,transparent,${G86b},#fffbe6,${G86b});box-shadow:0 0 26px ${G86};transform-origin:left center;animation:v31split .45s ease-out forwards`,470)},
+ cross(f){const L=f.w*3.6;[45,-45].forEach((r,i)=>v31(`left:${f.x-L/2}px;top:${f.y-7}px;width:${L}px;height:14px;background:linear-gradient(90deg,transparent,${G86b},#fffbe6 50%,${G86b},transparent);box-shadow:0 0 30px ${G86};transform:rotate(${r}deg);animation:v31split .7s ease-out ${i*.08}s forwards`,800))},
+ swords(f,n){const W=G86F.W();for(let i=0;i<(n||10);i++)setTimeout(()=>{if(!G86F.on())return;const px=f.x+(Math.random()-.5)*f.w*1.4,sx=px+W*.1;v31(`left:${sx-22}px;top:-50px;font-size:44px;filter:drop-shadow(0 0 10px ${G86});--dx:${px-sx}px;--dy:${f.y+20}px;transform:rotate(${150+Math.random()*20}deg);animation:b71fall .28s ease-in forwards`,300,GLY77.svg('🗡️',G86));setTimeout(()=>{try{emit(px,f.y,{n:8,k:'spark',c:G86,spd:4,r:2})}catch(e){}},280)},i*70)},
+ meteor(f){const W=G86F.W();v31(`left:${f.x+W*.35}px;top:${-f.w*1.4}px;width:${f.w*1.1}px;height:${f.w*1.1}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,${G86} 35%,#c94a00 70%);box-shadow:0 0 50px ${G86b},${f.w*.5}px ${-f.w*.5}px 60px rgba(255,140,0,.6);--dx:${-W*.35-f.w*.55}px;--dy:${f.y+f.w*.8}px;animation:b71fall .6s cubic-bezier(.5,0,1,1) forwards`,620);
+  setTimeout(()=>{if(!G86F.on())return;G86F.flash();try{ringFx(f.x,f.y,G86,f.w*4,34);emit(f.x,f.y,{n:60,k:'flame',c:G86,spd:7,r:9,g:-.05});emit(f.x,f.y,{n:30,k:'sq',c:'#8a5a10',spd:6,r:3,g:.2,ang:-1.57,spread:2.6});shake();impact()}catch(e){}},600)},
+ hole(f){const s=f.w*2.2;v31(`left:${f.x}px;top:${f.y}px;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle,#000 30%,#1a0e00 42%,transparent 44%),conic-gradient(from 0deg,${G86},transparent 30%,${G86b},transparent 70%,${G86});-webkit-mask:radial-gradient(circle,#000 62%,transparent 70%);mask:radial-gradient(circle,#000 62%,transparent 70%);box-shadow:0 0 50px rgba(255,184,77,.6);animation:g86hole 1.6s ease-in-out forwards`,1650);
+  for(let i=0;i<5;i++)setTimeout(()=>{if(!G86F.on())return;try{const W=G86F.W(),H=G86F.H();emit(Math.random()*W,Math.random()*H,{n:6,k:'spark',c:G86,spd:1,r:2})}catch(e){}},i*200)},
+ prison(f){const s=f.w*1.9;v31(`left:${f.x}px;top:${f.y}px;width:${s*.8}px;height:${s*1.2}px;border:4px solid #fff3b0;background:linear-gradient(160deg,rgba(255,243,176,.55),rgba(255,184,77,.25));clip-path:polygon(50% 0,100% 22%,100% 78%,50% 100%,0 78%,0 22%);box-shadow:0 0 40px ${G86};animation:g86pop 1.5s ease-out forwards`,1550)},
+ angel(a){v31(`left:${a.x}px;top:${a.y-a.w*.3}px;font-size:${a.w*1.6}px;filter:drop-shadow(0 0 22px ${G86});animation:g86pop 1.4s ease-out forwards;letter-spacing:-.3em`,1450,'🪽🪽');try{emit(a.x,a.y,{n:40,k:'spark',c:G86w,spd:2,r:2,g:-.06})}catch(e){}},
+ clock(f){const W=G86F.W(),H=G86F.H(),s=Math.min(W,H)*.9;v31(`left:${W/2}px;top:${H/2}px;width:${s}px;height:${s}px;border-radius:50%;border:4px solid ${G86};box-shadow:0 0 40px ${G86},inset 0 0 40px rgba(255,209,102,.4);background:repeating-conic-gradient(from 0deg,rgba(255,243,176,.8) 0 1deg,transparent 1deg 30deg);animation:g86clk 1.6s ease-out forwards`,1650);v31(`inset:0;background:rgba(255,230,160,.15);backdrop-filter:grayscale(.6) sepia(.5);animation:b71fade 1.6s forwards`,1650)},
+ phoenix(f){const a=fp31('ayoW');v31(`left:${a.x}px;top:${a.y}px;font-size:${Math.max(70,a.w)}px;filter:drop-shadow(0 0 20px ${G86b}) hue-rotate(10deg);--dx:${f.x-a.x}px;--dy:${f.y-a.y}px;animation:b71fall .55s ease-in forwards`,580,'🐦‍🔥');setTimeout(()=>{if(!G86F.on())return;try{ringFx(f.x,f.y,G86b,f.w*3,30);emit(f.x,f.y,{n:60,k:'flame',c:G86b,spd:5,r:10,g:-.1})}catch(e){}},560)},
+ dragon(f){v31(`left:${f.x}px;top:${f.y}px;font-size:${Math.max(90,f.w*1.4)}px;filter:drop-shadow(0 0 22px ${G86}) sepia(1) saturate(4) hue-rotate(-10deg);animation:g86rise 1.1s ease-out forwards`,1150,'🐉')},
+ stars(f){const W=G86F.W();for(let i=0;i<18;i++)setTimeout(()=>{if(!G86F.on())return;const px=Math.random()*W;v31(`left:${px}px;top:-30px;width:3px;height:${40+Math.random()*50}px;background:linear-gradient(180deg,transparent,#fffbe6);box-shadow:0 0 10px ${G86};--dx:${(f.x-px)*.5}px;--dy:${f.y+40}px;animation:b71fall .35s ease-in forwards`,370)},i*40)},
+ tornado(f){for(let i=0;i<3;i++)v31(`left:${f.x}px;top:${f.y-f.w*.3}px;width:${f.w*(1.2+i*.5)}px;height:${f.w*(2.4+i*.4)}px;border-radius:50%;border:3px dashed ${i%2?G86w:G86};box-shadow:0 0 20px ${G86};animation:g86spin ${1+i*.2}s linear forwards`,1300)},
+ judgement(f){const W=G86F.W(),H=G86F.H();v31(`left:${W/2}px;top:${H*.3}px;font-size:${Math.min(W,H)*.6}px;filter:drop-shadow(0 0 30px ${G86}) drop-shadow(0 0 60px ${G86b});opacity:.9;animation:g86pop 1.8s ease-out forwards`,1850,'👑');setTimeout(()=>{if(!G86F.on())return;G86F.flash();G86F.sun({x:f.x,y:f.y},W*1.2)},700)}
+};
+function gv86(x){const ar=$('arena');if(!ar)return;const f=fp31(),a=fp31('ayoW'),t=x.hit||500;
+ G86F.ban(x.n);G86F.sky(Math.max(1600,t+(x.fx.hits||1)*(x.gap||100)+800));try{B71.snd(220,.8,'sawtooth',880)}catch(e){}
+ if(x.mv){try{sw82(x)}catch(e){}}else{try{vis38(x)}catch(e){}}
+ const g=x.g||[],at=(ms,fn)=>setTimeout(()=>{if(G86F.on())try{fn(fp31(),fp31('ayoW'))}catch(e){}},ms);
+ g.forEach(k=>{
+  if(k==='rings')at(t,f=>G86F.rings(f));else if(k==='coins')at(t,f=>G86F.coins(f));else if(k==='pillar')at(Math.max(0,t-250),f=>G86F.pillar(f));
+  else if(k==='sun')at(Math.max(0,t-150),f=>G86F.sun({x:f.x,y:f.y},f.w*3));else if(k==='flash')at(t,()=>G86F.flash());else if(k==='crown')at(0,(f,a)=>G86F.crown(a));
+  else if(k==='orb')at(0,f=>G86F.orb(f));else if(k==='bolt'){for(let i=0;i<(x.fx.hits||1);i++)at(t+i*(x.gap||150)-120,f=>G86F.bolt(f))}
+  else if(k==='beam')at(Math.max(0,t-100),(f,a)=>G86F.beam(a,f));else if(k==='cross')at(t,f=>G86F.cross(f));else if(k==='swords')at(Math.max(0,t-250),f=>G86F.swords(f,x.fx.hits||10));
+  else if(k==='meteor')at(0,f=>G86F.meteor(f));else if(k==='hole')at(0,f=>G86F.hole(f));else if(k==='prison')at(t-100,f=>G86F.prison(f));
+  else if(k==='angel')at(0,(f,a)=>G86F.angel(a));else if(k==='clock')at(0,f=>G86F.clock(f));else if(k==='phoenix')at(0,f=>G86F.phoenix(f));
+  else if(k==='dragon')at(t-80,f=>G86F.dragon(f));else if(k==='stars')at(0,f=>G86F.stars(f));else if(k==='tornado')at(Math.max(0,t-200),f=>G86F.tornado(f));
+  else if(k==='judgement')at(0,f=>G86F.judgement(f))});
+ at(t+(x.fx.hits||1)*(x.gap||100),()=>{try{shake()}catch(e){}})}
+/* Nur der Owner besitzt die goldenen Skills */
+{const o_r=render;render=function(){try{if(S&&S.sk){const own=isOwnerName();let ch=false;X86.forEach(x=>{if(own&&!S.sk[x.id]){S.sk[x.id]=1;ch=true}else if(!own&&S.sk[x.id]){delete S.sk[x.id];if(Array.isArray(S.lo))S.lo=S.lo.filter(i=>i!==x.id);ch=true}});if(ch)save()}}catch(e){}
+ const r=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills'){document.querySelectorAll('#view .skl').forEach(e=>{if(/👑/.test(e.textContent))e.classList.add('g86')});document.querySelectorAll('#lo81 [data-a^="lo81:g_"]').forEach(b=>b.classList.add('g86lo'))}}catch(e){}return r}}
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);try{document.querySelectorAll('#acts [data-sk^="g_"]').forEach(b=>{const k=SKM[b.dataset.sk];if(k&&k.own86){b.classList.remove('s82d','s82l');b.classList.add('g86')}})}catch(e){}}}
+{const o_act=act;act=function(a,x,y){const r=o_act.apply(this,arguments);try{if(a==='lo81')document.querySelectorAll('#lo81 [data-a^="lo81:g_"]').forEach(b=>b.classList.add('g86lo'))}catch(e){}return r}}
+
+/* ===== Update 87: Blitz-Tanz, Ein-Schlag-Tod und Iaidō entfernt (ersetzt durch Absolute Sovereignty) ===== */
+const OLD87=['[data-a="ba:onehit"]','[data-a="ba:blitz"]','[data-sk="s_iaido"]','[data-a="dzoh"]','[data-a="dzblitz"]','[data-a="gwo:oh"]','[data-a="gwo:bz"]'];
+function clean87(root){try{(root||document).querySelectorAll(OLD87.join(',')).forEach(b=>b.remove());(root||document).querySelectorAll('#acts .row84').forEach(r=>{if(!r.children.length)r.remove()})}catch(e){}}
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);clean87($('acts'))}}
+try{new MutationObserver(()=>clean87()).observe(document.body,{childList:true,subtree:true})}catch(e){}
+{const o_r=render;render=function(){try{if(S&&S.sk&&S.sk.s_iaido){delete S.sk.s_iaido;if(Array.isArray(S.lo))S.lo=S.lo.filter(i=>i!=='s_iaido');save()}}catch(e){}
+ const r=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#view .card').forEach(c=>{const h=c.querySelector('h3');if(h&&/Ein-Schlag-Tod|Blitz-Tanz|Iaidō/.test(h.textContent))c.remove()})}catch(e){}return r}}
+
+/* ===== Update 87: Absolute Sovereignty – Owner Exclusive (Rang Beyond EX) ===== */
+const AS87={id:'owner_absolute_sovereignty',n:'Absolute Sovereignty',dur:20000,max:100,
+ evo:[[1,'Frozen Sovereign'],[25,'Eternal Monarch'],[50,'Void Emperor'],[75,'Reality Breaker'],[100,'The Absolute One']],
+ unl:{25:'Heilt dich während des Skills um 3% deiner max. HP pro Sekunde',50:'Leere-Klingen: Eisklingen durchbrechen die doppelte Treffer-Grenze',75:'Abklingzeit sinkt von 120 auf 90 Sekunden',100:'Permanente exklusive Aura in jedem Kampf und +50% Klingenschaden'}};
+let AS87OK=null,AS87CHK=null;
+const as87st=()=>{if(!S.as87||typeof S.as87!=='object')S.as87={lv:1,xp:0,cd:0};const a=S.as87;a.lv=Math.max(1,Math.min(AS87.max,a.lv|0||1));a.xp=Math.max(0,+a.xp||0);a.cd=+a.cd||0;return a};
+const as87need=lv=>Math.round(3+lv*.6);
+const as87evo=lv=>{let e=AS87.evo[0];AS87.evo.forEach(v=>{if(lv>=v[0])e=v});return e};
+const as87cdMs=lv=>(lv>=75?90:120)*1000;
+const as87low=()=>{try{return !!(S.set&&S.set.as87low)}catch(e){return false}};
+const as87rank=()=>{try{return !!(typeof DZ!=='undefined'&&DZ)||!!(F&&F.rk87)}catch(e){return false}};
+const as87act=()=>!!(F&&F.as87&&Date.now()<F.as87.until);
+/* Owner-Prüfung beim Server: Owner-Passwort (wie Owner-Panel) per gf_owner_check */
+function as87verify(){if(!isOwnerName())return Promise.resolve(false);if(AS87OK===true)return Promise.resolve(true);const pw=OSEC4();if(!pw)return Promise.resolve(false);
+ if(!AS87CHK)AS87CHK=rpc('gf_owner_check',{p_secret:pw}).then(ok=>{AS87OK=ok===true;AS87CHK=null;return AS87OK}).catch(()=>{AS87CHK=null;return false});return AS87CHK}
+/* Ranglisten-Kämpfe (Dämonenturm) markieren */
+let TW87=false;
+{const o1=runTower;runTower=function(){TW87=true;try{return o1.apply(this,arguments)}finally{TW87=false}}}
+{const o2=runTower72;runTower72=function(){TW87=true;try{return o2.apply(this,arguments)}finally{TW87=false}}}
+{const o_f=fight;fight=function(){const r=o_f.apply(this,arguments);try{if(F&&TW87)F.rk87=1}catch(e){}return r}}
+/* 10-facher Schaden während des Skills */
+{const o_pd=pDmg;pDmg=function(m){const r=o_pd.apply(this,arguments);if(as87act())return [r[0]*10,r[1]];return r}}
+/* Gegner eingefroren: kein Angriff, keine Projektile, kein Eissturm */
+{const o_ft=foeTurn;foeTurn=async function(){if(as87act()){F.turn++;for(const k in F.cd)if(F.cd[k]>0)F.cd[k]--;F.charge=false;
+  if(F.turn%2===0){blog(`<span style="color:#7fe6ff">${escH(F.mon)} ist eingefroren – sein Angriff zerfällt zu Eisstaub.</span>`);as87absorb()}return nextTurn()}return o_ft.apply(this,arguments)}}
+/* Unverwundbar während des Skills (fängt jede andere Schadensquelle ab) */
+setInterval(()=>{try{if(F&&F.inv87!=null&&F.eHp<=0&&S.hp<F.inv87){S.hp=F.inv87;btUpd()}if(as87act()&&F.as87.hp!=null&&S.hp<F.as87.hp){S.hp=F.as87.hp;btUpd()}if(as87act())F.as87.hp=Math.max(F.as87.hp,S.hp)}catch(e){}},100);
+
+/* --- Optik --- */
+(function(){const st=document.createElement('style');st.textContent=`
+@keyframes as87rot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes as87rotr{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes as87in{0%{transform:translate(-50%,-50%) scale(0);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes as87pulse{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+@keyframes as87warn{0%{opacity:0;transform:scale(1.3);filter:blur(6px)}12%{opacity:1;transform:scale(1);filter:blur(0)}85%{opacity:1}100%{opacity:0}}
+@keyframes as87glint{0%{opacity:0;transform:translate(-50%,-50%) scaleX(0)}30%{opacity:1;transform:translate(-50%,-50%) scaleX(1)}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.6)}}
+@keyframes as87crack{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+@keyframes as87ico{to{transform:rotate(360deg)}}
+@keyframes as87bar{from{transform:translateY(-100%)}to{transform:none}}
+@keyframes as87barb{from{transform:translateY(100%)}to{transform:none}}
+.as87btn{grid-column:1/-1;display:flex!important;align-items:center;gap:10px;text-align:left;padding:6px 10px!important;min-height:52px!important;color:#dff6ff!important;border:2px solid #2a6cff!important;background:linear-gradient(120deg,#02040c,#0a1a3a 55%,#050816)!important;box-shadow:0 0 16px rgba(42,108,255,.55),inset 0 0 14px rgba(127,230,255,.18)!important}
+.as87btn b{display:block;font-size:14px;letter-spacing:.5px;color:#bff4ff}.as87btn small{display:block;font-size:11px;color:#8fb8d8}
+.as87btn.on{border-color:#7fe6ff!important;box-shadow:0 0 26px #7fe6ff!important}
+.as87ico{position:relative;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#0b1430 45%,transparent 47%),conic-gradient(#000,#2a6cff,#7fe6ff,#000,#2a6cff,#000);animation:as87ico 2.4s linear infinite;box-shadow:0 0 12px #2a6cff}
+.as87ico::after{content:'❄';position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:#dff6ff;text-shadow:0 0 8px #7fe6ff;animation:as87ico 2.4s linear infinite reverse}
+.as87ico.big{width:64px;height:64px;flex-basis:64px}.as87ico.big::after{font-size:34px}
+.as87cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.72) var(--p),transparent 0)}
+.as87card{border-color:#2a6cff!important;background:linear-gradient(160deg,#050a18,#0b1a36)!important;box-shadow:0 0 20px rgba(42,108,255,.35)}
+.as87card .bar i{background:linear-gradient(90deg,#2a6cff,#7fe6ff)!important}
+.as87aura{position:absolute;pointer-events:none;z-index:3;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55) 20%,rgba(42,108,255,.45) 45%,rgba(127,230,255,.25) 60%,transparent 72%);filter:blur(2px);animation:as87pulse 1.2s ease-in-out infinite}
+.as87perm{opacity:.55}`;document.head.appendChild(st)})();
+function as87snd(kind){try{if(!S.set.fx||!ac())return;const t=AC.currentTime;
+ if(kind==='start'){tone(55,t,2.6,'sawtooth',.18,FX,40,600);tone(82,t+.2,2.4,'square',.07,FX,60,500);noise(t,2.4,.45,FX,'lowpass',400,80);[440,554,659,880].forEach((f,i)=>tone(f,t+1.2+i*.12,1.4,'triangle',.06,FX,f*1.01))}
+ else if(kind==='blade'){noise(t,.18,.25,FX,'highpass',3000,7000);tone(1800,t,.12,'triangle',.04,FX,2600)}
+ else if(kind==='boom'){noise(t,1.6,.9,FX,'lowpass',2500,60);tone(60,t,1.6,'sine',.45,FX,30);tone(1200,t,.8,'triangle',.08,FX,300)}
+ else if(kind==='evo'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.1,.8,'triangle',.08,FX,f))}}catch(e){}}
+function as87el(css,ms,html,cls){const fx=$('fx');if(!fx)return null;const e=document.createElement('div');e.className='v31'+(cls?' '+cls:'');e.style.cssText+=css;if(html)e.innerHTML=html;fx.appendChild(e);if(ms)setTimeout(()=>e.remove(),ms);return e}
+function as87circle(a,lv){const s=Math.max(150,a.w*2.4),col=lv>=50?'#9a6cff':'#7fe6ff',rn='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ';
+ const runes=[...rn].map((r,i)=>{const an=i/rn.length*Math.PI*2;return `<text x="${50+Math.cos(an)*41}" y="${50+Math.sin(an)*41+2}" font-size="6" text-anchor="middle" fill="${col}">${r}</text>`}).join('');
+ return as87el(`left:${a.x}px;top:${a.y+a.w*.55}px;width:${s}px;height:${s*.38}px;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 0 10px ${col})`,0,
+ `<div style="position:absolute;left:50%;top:50%;width:${s}px;height:${s}px;transform:translate(-50%,-50%) scaleY(.38)"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;animation:as87rot 6s linear infinite;transform-origin:50% 50%;left:50%;top:50%;width:100%;height:100%;translate:-50% -50%"><circle cx="50" cy="50" r="47" fill="none" stroke="${col}" stroke-width="1.2"/><circle cx="50" cy="50" r="36" fill="none" stroke="${col}" stroke-width=".8" stroke-dasharray="3 2"/>${runes}<polygon points="50,8 86,71 14,71" fill="none" stroke="${col}" stroke-width=".8"/><polygon points="50,92 14,29 86,29" fill="none" stroke="${col}" stroke-width=".8"/></svg></div>`)}
+function as87cracks(low){const W=($('arena')||{}).clientWidth||400,H=($('arena')||{}).clientHeight||300,cx=W*(.4+Math.random()*.2),cy=H*(.35+Math.random()*.2);let p='';const n=low?5:11;
+ for(let i=0;i<n;i++){let x=cx,y=cy,d=`M${x} ${y}`;const an=i/n*Math.PI*2+Math.random()*.4;for(let k=0;k<5;k++){x+=Math.cos(an+(Math.random()-.5)*.9)*W*.08;y+=Math.sin(an+(Math.random()-.5)*.9)*H*.1;d+=` L${x.toFixed(1)} ${y.toFixed(1)}`}p+=`<path d="${d}" style="--l:600;stroke-dasharray:600;animation:as87crack .5s ease-out ${i*.03}s both"/>`}
+ return as87el('inset:0;z-index:6',low?2500:4000,`<svg width="100%" height="100%" style="position:absolute;inset:0"><g fill="none" stroke="#dff6ff" stroke-width="2.2" style="filter:drop-shadow(0 0 4px #7fe6ff)">${p}</g><g fill="none" stroke="#000" stroke-width=".8" opacity=".6">${p}</g></svg>`)}
+function as87absorb(){try{const f=fp31(),a=fp31('ayoW');emit((f.x+a.x)/2,(f.y+a.y)/2,{n:as87low()?6:16,k:'shard',c:'#bff4ff',spd:2.5,r:3});ringFx((f.x+a.x)/2,(f.y+a.y)/2,'#7fe6ff',40,12)}catch(e){}}
+function as87blades(lv){const ar=$('arena');if(!ar)return;const f=fp31(),W=ar.clientWidth||400,H=ar.clientHeight||300,low=as87low(),void50=lv>=50,
+ n=low?4:Math.min(18,8+Math.floor(lv/10)+(lv>=25?4:0)),c=void50?'#9a6cff':'#bff4ff';
+ for(let i=0;i<n;i++){const sx=Math.random()<.5?-30:W+30,sy=Math.random()*H*.8,tx=f.x+(Math.random()-.5)*f.w*.6,ty=f.y+(Math.random()-.5)*f.w*.6,ang=Math.atan2(ty-sy,tx-sx)*180/Math.PI;
+  as87el(`left:${sx}px;top:${sy}px;width:46px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,${c} 40%,#fff);box-shadow:0 0 10px ${c};transform:rotate(${ang}deg);--dx:${tx-sx}px;--dy:${ty-sy}px;animation:b71fall ${.22+Math.random()*.2}s ease-in ${Math.random()*.5}s both`,800)}
+ setTimeout(()=>{try{const g=fp31();emit(g.x,g.y,{n:low?6:18,k:'shard',c,spd:4,r:3});if(!low&&void50)emit(g.x,g.y,{n:8,k:'smoke',c:'#120420',spd:1.5,r:8,g:-.02})}catch(e){}},450)}
+function as87warn(){const W=($('arena')||{}).clientWidth||400;as87el(`left:4%;top:24%;width:92%;text-align:center;z-index:9;transform-origin:50% 50%;font-family:inherit;animation:as87warn 3.4s ease-out forwards`,3450,
+ `<div style="display:inline-block;padding:10px 14px;border:2px solid #ff3b4e;background:rgba(10,0,4,.82);box-shadow:0 0 24px rgba(255,59,78,.6)"><div style="color:#ff3b4e;font-weight:900;letter-spacing:3px;font-size:${Math.min(15,W/26)}px">[SYSTEM WARNING]</div><div style="color:#dff6ff;font-weight:800;font-size:${Math.min(14,W/28)}px;margin-top:6px;text-shadow:0 0 8px #7fe6ff">THE ABSOLUTE SOVEREIGN HAS AWAKENED.</div><div style="color:#9fc8e8;font-size:${Math.min(12,W/32)}px;margin-top:3px">ALL LAWS OF THIS WORLD ARE NOW UNDER HIS COMMAND.</div></div>`)}
+function as87permAura(){try{if(!F||as87rank()||!isOwnerName()||as87st().lv<100||$('as87perm'))return;const a=fp31('ayoW');const e=as87el(`left:${a.x}px;top:${a.y}px;width:${a.w*2}px;height:${a.w*2.8}px;transform:translate(-50%,-50%)`,0,'','as87aura as87perm');if(e)e.id='as87perm'}catch(e){}}
+setInterval(()=>{try{const e=$('as87perm');if(e&&F){const a=fp31('ayoW');e.style.left=a.x+'px';e.style.top=a.y+'px'}else if(F&&!e)as87permAura()}catch(e){}},500);
+
+/* --- Aktivierung --- */
+async function as87go(){const st=as87st(),now=Date.now();
+ if(!F||as87rank()){toast('Absolute Sovereignty ist in Arena, Gildenkampf und Ranglisten-Kämpfen deaktiviert');return}
+ if(!isOwnerName())return;if(F.as87){return}if(st.cd>now){toast(`Noch ${Math.ceil((st.cd-now)/1000)} s Abklingzeit`);return}if(F.busy){toast('Warte kurz, bis die aktuelle Aktion vorbei ist');return}
+ const ok=await as87verify();if(!ok){toast(OSEC4()?'Owner-Prüfung fehlgeschlagen (keine Verbindung?)':'Melde dich zuerst im Owner-Panel mit deinem Owner-Passwort an');return}
+ if(!F||F.as87||F.busy)return;const lv=st.lv,low=as87low(),f0=F;
+ st.cd=Date.now()+as87cdMs(lv);save();
+ F.busy=true;F.as87={t0:Date.now(),until:Infinity,hp:S.hp,T:[],els:[],lv};const A=F.as87;const T=(ms,fn)=>{A.T.push(setTimeout(()=>{if(F===f0&&F.as87===A)try{fn()}catch(e){}},ms))};
+ const a=fp31('ayoW'),f=fp31(),cam=$('cam'),fw=$('foeW');
+ /* 1 Verdunkeln + Beben */
+ A.els.push(as87el('inset:0;z-index:1;background:radial-gradient(ellipse at 40% 55%,rgba(2,6,20,.35),rgba(0,0,0,.85));transition:opacity .6s',0));as87snd('start');if(!low)try{shake()}catch(e){}
+ if(!low){A.els.push(as87el('left:0;right:0;top:0;height:9%;background:#000;z-index:8;animation:as87bar .5s ease-out both',0));A.els.push(as87el('left:0;right:0;bottom:0;height:9%;background:#000;z-index:8;animation:as87barb .5s ease-out both',0))}
+ if(cam&&!low){cam.style.transition='transform 1.6s cubic-bezier(.3,0,.2,1)';cam.style.transform=`scale(1.35) translateX(${(50-a.x/((($('arena')||{}).clientWidth||400))*100)*.6}%)`}
+ /* 2 Eisblaue Augen */
+ T(500,()=>{as87el(`left:${a.x}px;top:${a.y-a.w*.62}px;width:${a.w*.9}px;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,#7fe6ff,#fff,#7fe6ff,transparent);box-shadow:0 0 18px #7fe6ff,0 0 40px #2a6cff;z-index:9;animation:as87glint .9s ease-out both`,950);if(!low)try{emit(a.x,a.y-a.w*.62,{n:14,k:'spark',c:'#7fe6ff',spd:2,r:2})}catch(e){}});
+ /* 3 Schwarz-blaue Aura */
+ T(900,()=>{const e=as87el(`left:${a.x}px;top:${a.y}px;width:${a.w*2.3}px;height:${a.w*3}px;transform:translate(-50%,-50%);z-index:3`,0,'','as87aura');A.els.push(e);if(!low)try{emit(a.x,a.y+a.w*.3,{n:40,k:'flame',c:'#1a3cff',spd:2.5,r:9,g:-.12,ang:-1.57,spread:1.4,jx:a.w*.6})}catch(e){}});
+ /* 4 Magischer Kreis */
+ T(1200,()=>{A.els.push(as87circle(a,lv))});
+ /* 5 Alles einfrieren */
+ T(1600,()=>{if(fw){A.ff=fw.style.filter;fw.style.filter='saturate(.2) brightness(1.3) hue-rotate(170deg) drop-shadow(0 0 12px #7fe6ff)'}
+  A.els.push(as87el(`left:${f.x}px;top:${f.y}px;width:${f.w*1.5}px;height:${f.w*2}px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,92% 18%,100% 62%,70% 100%,28% 100%,0 60%,10% 18%);background:linear-gradient(160deg,rgba(223,246,255,.55),rgba(127,230,255,.2) 50%,rgba(42,108,255,.35));border:2px solid #dff6ff;box-shadow:inset 0 0 30px #7fe6ff;z-index:4;animation:as87in .35s ease-out both`,0));
+  try{emit(f.x,f.y,{n:low?10:34,k:'shard',c:'#dff6ff',spd:4,r:3});ringFx(f.x,f.y,'#7fe6ff',f.w*2.4,24)}catch(e){}
+  blog('<b style="color:#7fe6ff">Alle Gegner sind eingefroren. Ayo ist unverwundbar – 10-facher Schaden!</b>');
+  if(!low)as87cracks(low)});
+ /* Systemnachricht */
+ T(1900,()=>as87warn());
+ /* Kampf freigeben, Klingen + Timer */
+ T(low?2300:2900,()=>{if(cam){cam.style.transition='transform .8s ease-out';cam.style.transform=''}A.els.slice(1,3).forEach(e=>e&&!low&&e.remove());
+  A.until=Date.now()+AS87.dur;A.hp=Math.max(A.hp,S.hp);F.busy=false;drawActs();btUpd();
+  const tick=()=>{if(F!==f0||F.as87!==A)return;if(Date.now()>=A.until)return as87boom(f0,A);
+   if(F.eHp>0){as87blades(lv);as87snd('blade');A.T.push(setTimeout(()=>{if(F!==f0||F.as87!==A||F.eHp<=0)return;
+    const m=(1.2+lv*.03)*(lv>=100?1.5:1),cap=F.cap*(lv>=50?2:1);let d=pDmg(m)[0];d=Math.min(d,Math.max(1,Math.round(F.eMax*cap)));F.eHp-=d;pop(fmt(d),'foe','crit');btUpd();
+    if(F.eHp<=0&&!F.busy){as87end(f0,A,true);after()}},480))}
+   if(lv>=25&&S.hp<maxHp()){const h=Math.round(maxHp()*.03);S.hp=Math.min(maxHp(),S.hp+h);A.hp=Math.max(A.hp,S.hp);btUpd()}
+   A.T.push(setTimeout(tick,low?1500:1000))};tick()})}
+function as87boom(f0,A){if(F!==f0||F.as87!==A)return;const f=fp31(),low=as87low(),lv=A.lv;as87snd('boom');
+ try{v31('inset:0;background:radial-gradient(circle,#ffffff,#bff4ff 30%,rgba(42,108,255,.6) 60%,transparent 85%);animation:b71fade .7s forwards',720);ringFx(f.x,f.y,'#dff6ff',f.w*5,40);ringFx(f.x,f.y,lv>=50?'#9a6cff':'#2a6cff',f.w*7,30);emit(f.x,f.y,{n:low?20:70,k:'shard',c:'#dff6ff',spd:8,r:4});if(!low){emit(f.x,f.y,{n:30,k:'smoke',c:'#0a1430',spd:3,r:12,g:-.02});shake();impact()}}catch(e){}
+ if(F.eHp>0){const d=F.boss?Math.min(F.eHp,Math.round(F.eMax*.5)):F.eHp;F.eHp-=d;pop(fmt(d),'foe','crit');blog(F.boss?`<b style="color:#7fe6ff">Eisexplosion! ${escH(F.mon)} verliert 50% seiner max. HP.</b>`:`<b style="color:#7fe6ff">Eisexplosion! ${escH(F.mon)} wird vernichtet.</b>`)}
+ as87end(f0,A,false);btUpd();if(F&&F.eHp<=0&&!F.busy)after()}
+function as87end(f0,A,quiet){if(!A)return;try{if(F===f0&&F&&F.eHp<=0)F.inv87=Math.max(A.hp||0,S.hp)}catch(e){}A.T.forEach(clearTimeout);A.T=[];A.els.forEach(e=>e&&e.remove());A.els=[];
+ try{document.querySelectorAll('#fx .as87aura:not(.as87perm)').forEach(e=>e.remove())}catch(e){}
+ if(F===f0&&F){const fw=$('foeW');if(fw)fw.style.filter=A.ff||'';const cam=$('cam');if(cam){cam.style.transition='';cam.style.transform=''}F.as87=null;
+  if(!quiet)blog('<span class="mut">Absolute Sovereignty endet. Alle Zustände sind zurückgesetzt.</span>');try{drawActs();btUpd()}catch(e){}}}
+/* Kampfende: aufräumen + Skill-Erfahrung (genau einmal pro gewonnenem Kampf) */
+{const o_ef=endF;endF=function(win,flee){try{if(F&&F.as87)as87end(F,F.as87,true);
+  if(win&&F&&!F.xp87&&isOwnerName()&&!as87rank()){F.xp87=1;const st=as87st();if(st.lv<AS87.max){st.xp+=F.boss?4:1;let up=[];while(st.lv<AS87.max&&st.xp>=as87need(st.lv)){st.xp-=as87need(st.lv);st.lv++;if(AS87.evo.some(v=>v[0]===st.lv))up.push(st.lv)}if(st.lv>=AS87.max)st.xp=0;
+    if(up.length)setTimeout(()=>{const L=up[up.length-1];as87snd('evo');sys('Evolution!',`<div style="text-align:center"><div class="as87ico big" style="margin:0 auto 10px"></div><p><b style="color:#7fe6ff">Absolute Sovereignty</b> hat sich entwickelt:</p><h3 style="color:#bff4ff">${as87evo(L)[1]}</h3><p class="mut">Neu: ${AS87.unl[L]||''}</p></div>`,[['Weiter','close']],'arise')},1600)}}}catch(e){}return o_ef.apply(this,arguments)}}
+/* Knopf im Kampf */
+function as87btnHtml(){const st=as87st(),now=Date.now(),act=as87act(),cdl=Math.max(0,st.cd-now),tot=as87cdMs(st.lv);
+ const p=act?0:cdl>0?Math.round(cdl/tot*100):0,txt=act&&isFinite(F.as87.until)?`AKTIV · noch ${Math.ceil((F.as87.until-now)/1000)} s`:act?'Erwacht …':F&&F.as87?'Erwacht …':cdl>0?`Abklingzeit ${Math.ceil(cdl/1000)} s`:'Bereit · 0 MP';
+ return `<span class="as87ico"><span class="as87cd" style="--p:${p}%"></span></span><span><b>Absolute Sovereignty</b><small>Lv ${st.lv} · ${as87evo(st.lv)[1]} · ${txt}</small></span>`}
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);try{const el=$('acts');if(!el||!F||!isOwnerName()||as87rank())return;let b=el.querySelector('#as87b');if(!b){el.insertAdjacentHTML('afterbegin','<button id="as87b" class="as87btn" data-a="ba:as87"></button>');b=el.querySelector('#as87b')}b.innerHTML=as87btnHtml();b.classList.toggle('on',as87act())}catch(e){}}}
+const as87dis=()=>!!(F&&F.as87)||as87st().cd>Date.now();
+setInterval(()=>{try{const b=$('as87b');if(b&&F){b.innerHTML=as87btnHtml();b.classList.toggle('on',as87act());b.disabled=as87dis()}}catch(e){}},250);
+{const o_bu=btUpd;btUpd=function(){o_bu.apply(this,arguments);try{const b=$('as87b');if(b&&F)b.disabled=as87dis()}catch(e){}}}
+{const o_b=bAct;bAct=async function(x){if(x==='as87')return as87go();return o_b.apply(this,arguments)}}
+/* Skill-Karte im Skills-Menü (nur Owner) */
+function vAS87(){const st=as87st(),e=as87evo(st.lv),nd=as87need(st.lv),cdl=Math.max(0,st.cd-Date.now()),nx=AS87.evo.find(v=>v[0]>st.lv);
+ return `<div class="card as87card" id="as87c"><div class="row" style="gap:10px;justify-content:flex-start"><div class="as87ico big"></div><div style="flex:1"><h3 style="margin:0;color:#bff4ff">Absolute Sovereignty</h3><p class="mut" style="margin:2px 0">Rang <b style="color:#ff6b78">Beyond EX</b> · Unique / Owner Exclusive · Primordial Ice &amp; Void</p></div></div>
+ <p><b style="color:#7fe6ff">Lv ${st.lv}/${AS87.max}</b> · ${e[1]}</p>${st.lv<AS87.max?`<div class="bar"><i style="width:${Math.min(100,st.xp/nd*100)}%"></i></div><p class="mut">${st.xp} / ${nd} Skill-Erfahrung · +1 pro besiegtem Monster, +4 pro Boss</p>`:'<p style="color:var(--gold)">Höchste Stufe erreicht – permanente Aura aktiv.</p>'}
+ <p class="mut">0 MP · ${as87cdMs(st.lv)/1000} s Abklingzeit${cdl?` (noch ${Math.ceil(cdl/1000)} s)`:''} · 20 s Dauer. Friert alle Gegner ein, du bist unverwundbar und machst 10-fachen Schaden. Tausende Eisklingen greifen an, am Ende vernichtet eine Eisexplosion normale Monster und nimmt Bossen 50% ihrer max. HP. Nicht in Arena, Gildenkampf und Ranglisten.</p>
+ <p class="mut" style="font-size:13px">${AS87.evo.map(v=>`<span style="color:${st.lv>=v[0]?'#7fe6ff':'#5b6b80'}">Lv ${v[0]} ${v[1]}${AS87.unl[v[0]]?': '+AS87.unl[v[0]]:''}</span>`).join('<br>')}</p>${nx?`<p class="mut">Nächste Evolution: Lv ${nx[0]} ${nx[1]}</p>`:''}
+ <div class="btns"><button class="${as87low()?'pri':''}" data-a="as87low">${as87low()?'Reduzierte Effekte: AN':'Reduzierte Effekte: AUS'}</button></div></div>`}
+{const o_r=render;render=function(){const r=o_r.apply(this,arguments);try{if(isOwnerName()&&S.tab==='ayo'&&S.sub==='skills'&&!$('as87c')){const v=$('view'),h=v&&v.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',vAS87())}}catch(e){}return r}}
+{const o_act=act;act=function(a,x,y){if(a==='as87low'){S.set.as87low=!S.set.as87low;save();const c=$('as87c');if(c)c.outerHTML=vAS87();toast(S.set.as87low?'Reduzierte Effekte an':'Volle Effekte an');return}return o_act(a,x,y)}}
+/* Nicht-Owner: Fortschritt kann nicht erhalten oder kopiert werden */
+{const o_r=render;render=function(){try{if(S&&S.as87&&!isOwnerName()){delete S.as87;save()}}catch(e){}return o_r.apply(this,arguments)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
