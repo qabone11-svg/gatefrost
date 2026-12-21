@@ -259,6 +259,8 @@ nav button.on{color:var(--acc)}
 @keyframes claw{from{clip-path:inset(0 0 100% 0)}50%{clip-path:inset(0 0 0 0);opacity:1}to{opacity:0}}
 .bt-bot{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#0b1a2b;border-top:1px solid var(--line);flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .bt-bot .bar{margin:4px 0}
+.phud{position:absolute;left:8px;top:8px;z-index:30;width:46%;max-width:220px;background:rgba(5,11,20,.72);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12px;line-height:1.2;pointer-events:none}.phud .bar{height:7px;margin:2px 0 4px}.phud b{color:var(--ink)}
+.bt-bot .pst{position:sticky;top:-8px;z-index:3;background:#0b1a2b;margin:-8px -12px 0;padding:8px 12px 4px;border-bottom:1px solid var(--line)}.bt-bot .pst .row b{color:var(--ink)}
 #blog{height:62px;overflow:hidden;font-size:14px;margin:6px 0}#blog p{margin:2px 0;animation:in .25s}#blog p:not(:last-child){opacity:.55}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .acts button{padding:6px 4px;font-size:14px;min-height:46px}
@@ -643,7 +645,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=109;
+const GF_VER=110;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1152,11 +1154,11 @@ function fight(title,lines,rec,done,o){o=o||{};if(open&&!$('ov').hidden){$('ov')
  const sh=Math.min(3,S.sh.length),bt=$('bt');bt.hidden=false;
  bt.innerHTML=`<div class="bt-top"><div class="row"><b class="ox" style="font-size:18px">${title}</b><button id="bauto" data-a="auto" class="${S.set.auto?'pri':''}" style="min-height:36px;padding:4px 12px">Auto</button></div>
  <div class="row" style="margin-top:6px"><span id="emon">${boss?'<b style="color:var(--red)">BOSS</b> ':''}${mon}</span><span class="mut" id="eht"></span></div><div class="bar hp trl" style="height:12px"><b id="ehT" style="width:100%"></b><i id="ehb" style="width:100%"></i></div></div>
- <div class="arena" id="arena" style="background:${(THEME[o.theme]||THEME.ice)[0]};--rim:${(THEME[o.theme]||THEME.ice)[3]}">${backdrop(o.theme)}
+ <div class="arena" id="arena" style="background:${(THEME[o.theme]||THEME.ice)[0]};--rim:${(THEME[o.theme]||THEME.ice)[3]}">${backdrop(o.theme)}<div class="phud"><div class="row"><span>HP <b id="ph2"></b></span></div><div class="bar hp"><i id="phb2"></i></div><div class="row"><span>MP <b id="pm2"></b></span></div><div class="bar mp"><i id="pmb2"></i></div></div>
  <div class="cam" id="cam">${Array.from({length:sh},(_,i)=>`<div class="unit shW" id="sh${i}" style="left:${i*7}%;bottom:${22+i*5}%">${ayoSvg(shPal)}</div>`).join('')}
  ${teamH().map((h,i)=>`<div class="unit hW" id="hu${i}" style="left:${[-4,4,11][i]}%;bottom:${[20,26,15][i]}%">${hunterSvg(h)}</div>`).join('')}
  <div class="unit${auraOn()?'':' hidden'}" id="ayoW" style="left:18%">${auraSvg()}${ayoSvg()}</div><div class="unit${boss?' boss':''}" id="foeW">${boss?bossAura():''}${foeSvg(sprKind(mon),o.col||'#7fb8ff')}</div></div><div id="fx"></div></div>
- <div class="bt-bot"><div class="row"><span class="mut">${escH(PN())} · HP <b id="pht"></b></span><span class="mut">MP <b id="pmt"></b></span></div><div class="bar hp trl"><b id="phT"></b><i id="phb"></i></div><div class="bar mp"><i id="pmb"></i></div>
+ <div class="bt-bot"><div class="pst"><div class="row"><span class="mut">${escH(PN())} · HP <b id="pht"></b></span><span class="mut">MP <b id="pmt"></b></span></div><div class="bar hp trl"><b id="phT"></b><i id="phb"></i></div><div class="bar mp"><i id="pmb"></i></div></div>
  <div id="blog"></div><div class="acts" id="acts"></div></div>`;
  lines.slice(0,2).forEach(blog);drawActs();if(localStorage.gfFlat!=='1')window.frost?.begin($('arena'),F.kind);pxInit(o.theme);setMusic(o.theme==='story'?'story':boss?'boss':'battle');
  const aw=$('ayoW'),fw=$('foeW'),fsv=fw.querySelector('svg');aw.style.transition=fw.style.transition='none';aw.style.transform='translateX(-130%)';fw.style.transform='translateX(130%)';cls('ayoW','run',true);fsv.classList.add('ewalk');
@@ -1178,7 +1180,7 @@ function drawActs(){if(!F||!$('acts'))return;const a=SK.filter(k=>!k.pas&&S.sk[k
  +(S.lvl>=10&&!$('aura').classList.contains('on')?`<button class="aub" data-a="ba:aura" data-mp="10">Aura zeigen · 10 MP</button>`:'')
  +`<div class="skr">${a.map(k=>`<button class="skb" data-a="ba:${k.id}" data-sk="${k.id}">${skN(k)}<small>${k.mp} MP${F.cd[k.id]?' · in '+F.cd[k.id]:''}</small></button>`).join('')}</div>`;btUpd()}
 function btUpd(){if(!F||!$('acts'))return;
- $('pht').textContent=`${Math.ceil(S.hp)}/${maxHp()}`;$('phb').style.width=S.hp/maxHp()*100+'%';$('phT')&&($('phT').style.width=$('phb').style.width);$('pmt').textContent=`${Math.floor(S.mp)}/${maxMp()}`;$('pmb').style.width=S.mp/maxMp()*100+'%';
+ $('pht').textContent=`${Math.ceil(S.hp)}/${maxHp()}`;$('phb').style.width=S.hp/maxHp()*100+'%';$('phT')&&($('phT').style.width=$('phb').style.width);$('pmt').textContent=`${Math.floor(S.mp)}/${maxMp()}`;$('pmb').style.width=S.mp/maxMp()*100+'%';if($('ph2')){$('ph2').textContent=`${fmt(Math.ceil(S.hp))}/${fmt(maxHp())}`;$('phb2').style.width=$('phb').style.width;$('pm2').textContent=`${fmt(Math.floor(S.mp))}/${fmt(maxMp())}`;$('pmb2').style.width=$('pmb').style.width}
  $('eht').textContent=`${fmt(Math.max(0,F.eHp))} / ${fmt(F.eMax)}`;$('ehb').style.width=Math.max(0,F.eHp)/F.eMax*100+'%';$('ehT')&&($('ehT').style.width=$('ehb').style.width);
  $('acts').querySelectorAll('button').forEach(b=>{const id=b.dataset.sk;let d=F.busy;if(id){const k=SKM[id];d=d||S.mp<k.mp||F.cd[id]>0||(id==='tausch'&&!S.sh.length)}if(b.dataset.mp)d=d||S.mp<+b.dataset.mp;if(b.id==='bpot')d=d||!S.inv.hp||S.hp>=maxHp();if(b.dataset.lockf)d=true;b.disabled=d})}
 const bMul=()=>(1+2*(cmdBonus()+ab('chance')+tb('chance')))*(1-fatPen());
