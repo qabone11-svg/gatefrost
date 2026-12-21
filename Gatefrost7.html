@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=132;
+const GF_VER=133;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3472,7 +3472,7 @@ function lk3d59(L){if(!L||typeof L!=='object')L={sex:'m',art:'art'};const hx=v=>
  const f=L.sex==='f',o={t:f?6:0,r:L.race||'mensch',hg:+L.hgt||1,wd:+L.wid||1};if(L.art!=='vec'){Object.assign(o,{c:0xe8eef6,h:0x15171d,l:0x5cc8ff,y:0x5cc8ff});const u=hx(L.skin);if(u!=null&&!isNaN(u))o.u=u;return o}
  Object.assign(o,{c:hx(L.hair),l:hx(L.scarf),h:hx(L.coat),u:hx(L.skin),y:hx(L.eye)});for(const k of ['c','l','h','u','y'])if(o[k]==null||isNaN(o[k]))delete o[k];return o}
 function myLk59(){try{const lk=ayoLook();return lk3d59(lk&&lk.look)}catch(e){return lk3d59(S.look)}}
-(function(){const hook=()=>{const fr=window.frost;if(!fr||fr.__lk59)return!!fr;fr.__lk59=1;const ob=fr.begin;fr.begin=function(a,t){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?lk3d59(fl.look):null}}catch(e){}if(!foe&&window.GW65F)foe=window.GW65F;window.GF_LKQ=[myLk59(),foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
+(function(){const hook=()=>{const fr=window.frost;if(!fr||fr.__lk59)return!!fr;fr.__lk59=1;const ob=fr.begin;fr.begin=function(a,t){if(window.SP90LK){window.GF_LKQ=[lk3d59(SP90LK.a&&SP90LK.a.look),lk3d59(SP90LK.b&&SP90LK.b.look)];return ob.apply(this,arguments)}let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?lk3d59(fl.look):null}}catch(e){}if(!foe&&window.GW65F)foe=window.GW65F;window.GF_LKQ=[myLk59(),foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
 
 /* ===== Update 60: Owner-Skill Blitz-Tanz (ersetzt Aura-Druck) ===== */
 (function(){const st=document.createElement('style');st.textContent=`.bz60btn{background:linear-gradient(90deg,#fff3a0,#ffd23d 45%,#ff9a1f)!important;color:#1a1200!important;font-weight:900!important;border-color:#ffe14d!important;box-shadow:0 0 18px #ffd23d,inset 0 0 10px rgba(255,255,255,.5)!important}`;document.head.appendChild(st)})();
@@ -4343,7 +4343,7 @@ window.GF_VRMOFF=(()=>{try{return localStorage.getItem('gfVrm')==='0'}catch(e){r
 
 /* Update 82: Avatar-Editor (Haare, Augen, Mantel, Grösse, Breite) wirkt auf die 3D-Figuren */
 function vrmRaw82(L){if(!L||typeof L!=='object')return null;const hx=v=>{try{return v?hex44(Array.isArray(v)?v[0]:v):null}catch(e){return null}};return {vrmc:!!L.vrmc,hair:hx(L.hair),eye:hx(L.eye),coat:hx(L.coat),hg:+L.hgt||1,wd:+L.wid||1,sex:L.sex}}
-(function(){const hook=()=>{const fr=window.frost;if(!fr||!fr.__lk59||fr.__raw82)return!!(fr&&fr.__raw82);fr.__raw82=1;const ob=fr.begin;fr.begin=function(){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?vrmRaw82(fl.look):null}}catch(e){}
+(function(){const hook=()=>{const fr=window.frost;if(!fr||!fr.__lk59||fr.__raw82)return!!(fr&&fr.__raw82);fr.__raw82=1;const ob=fr.begin;fr.begin=function(){if(window.SP90LK){window.GF_VRMRAW=[vrmRaw82(SP90LK.a&&SP90LK.a.look),vrmRaw82(SP90LK.b&&SP90LK.b.look)];return ob.apply(this,arguments)}let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?vrmRaw82(fl.look):null}}catch(e){}
  let me=null;try{const lk=ayoLook();me=vrmRaw82(lk&&lk.look)}catch(e){me=vrmRaw82(S.look)}window.GF_VRMRAW=[me,foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
 
 {const o_h=setHtml52;setHtml52=function(){return o_h.apply(this,arguments)+`<p class="mut" style="text-align:center;margin-top:14px">Gatefrost · Version ${GF_VER}</p>`}}
@@ -4959,7 +4959,7 @@ function spBuild90(st){const bt=$('bt');bt.hidden=false;
  <div class="arena" id="arena" style="background:${THEME.story[0]};--rim:#bff4ff">${backdrop('story')}<div class="cam" id="cam"><div class="unit" id="ayoW" style="left:12%">${dzSvg(st.a_look)}</div><div class="unit pvp" id="foeW">${dzSvg(st.b_look)}</div></div><div id="fx"></div></div>
  <div class="bt-bot"><div id="blog"></div><div class="row" style="gap:6px"><span class="mut" style="font-size:13px">Anfeuern:</span><button id="sp90sa" data-a="sp90s:a" style="flex:1;min-height:36px">${escH(st.a)}</button><button id="sp90sb" data-a="sp90s:b" style="flex:1;min-height:36px">${escH(st.b)}</button></div>
  <div class="sp90e">${RX90.map(e=>`<button data-a="sp90r:${e}">${e}</button>`).join('')}</div></div>`;
- blog(`Du schaust <b>${escH(st.a)}</b> gegen <b>${escH(st.b)}</b> zu. Skills und Taktiken siehst du erst, wenn sie eingesetzt werden.`)}
+ blog(`Du schaust <b>${escH(st.a)}</b> gegen <b>${escH(st.b)}</b> zu. Skills und Taktiken siehst du erst, wenn sie eingesetzt werden.`);sp3d103(st)}
 function spUpd90(st){try{const pc=(v,m)=>Math.max(0,Math.min(100,(+v||0)/m*100))+'%';$('sp90ha').style.width=pc(st.a_hp,1000);$('sp90hb').style.width=pc(st.b_hp,1000);$('sp90ma').style.width=pc(st.a_mp,100);$('sp90mb').style.width=pc(st.b_mp,100);
  $('sp90ta').textContent=`HP ${Math.max(0,+st.a_hp||0)} · MP ${+st.a_mp||0}`;$('sp90tb').textContent=`HP ${Math.max(0,+st.b_hp||0)} · MP ${+st.b_mp||0}`;
  $('sp90fa').textContent='👏 '+(+st.va||0);$('sp90fb').textContent='👏 '+(+st.vb||0);$('sp90v').textContent=`👁 ${+st.vn||0} Zuschauer`;
@@ -4978,10 +4978,11 @@ function spClose90(){const s=SP90;SP90=null;if(s&&s.t)clearTimeout(s.t);const bt
 function rxFloat90(e,n){try{const ar=$('arena');if(!ar)return;const d=document.createElement('div');d.className='rx90';d.style.left=(8+Math.random()*80)+'%';d.innerHTML=`<b>${escH(e)}</b><small>${escH(n||'')}</small>`;ar.appendChild(d);setTimeout(()=>d.remove(),2450)}catch(x){}}
 async function spAnim90(e,st){if(!SP90||!$('arena'))return;const A=e.by===st.a,att=A?'ayoW':'foeW',tgt=A?'foeW':'ayoW',tw=tgt==='foeW'?'foe':'ayo',nm=escH(e.by||''),S2=SP90.stat[A?'a':'b'],dmg=+e.dmg||0;
  try{
- if(e.act==='as'){as88fx(tgt,A,e.ph,dmg);if(e.ph==='start')blog(`<b style="color:#7fe6ff">❄ ABSOLUTE SOVEREIGNTY!</b> ${nm} friert den Gegner 10 Sekunden ein!`);else{S2.d+=dmg;blog(`${e.ph==='end'?'<b style="color:#7fe6ff">Eisexplosion!</b>':'Eisklingen:'} <b>${dmg}</b>`)}S2.s['Absolute Sovereignty']=1;await wait(e.ph==='start'?1200:e.ph==='end'?700:250);return}
+ if(e.act==='as'){as88fx(tgt,A,e.ph,dmg);if(e.ph==='start')blog(`<b style="color:#7fe6ff">❄ ABSOLUTE SOVEREIGNTY!</b> ${nm} entfesselt die Eiszapfen!`);else{S2.d+=dmg;blog(`${e.ph==='end'?'<b style="color:#7fe6ff">Schwerthieb!</b>':'Eiszapfen:'} <b>${dmg}</b>`)}S2.s['Absolute Sovereignty']=1;await wait(e.ph==='start'?1200:e.ph==='end'?700:250);return}
  if(e.act==='atk'||e.act==='skill'||e.act==='sk'){let sn=null,col=A?'#bff4ff':'#ff6b78';
   if(e.ia)sn='Iaidō – Augenblick';else if(e.bz)sn='Blitz-Tanz';else if(e.act==='skill')sn='Monarchen-Schlag';else if(e.act==='sk'&&e.sk){try{sn=cleanN76(e.sk)}catch(x){sn=String(e.sk)}col=(ULT&&ULT[e.sk])||col}
   if(sn){S2.s[sn]=1;await cutIn(sn,col);if(!$('arena'))return;if(e.act==='sk'&&A&&SKV31[e.sk]){try{SKV31[e.sk]()}catch(x){}}}
+  try{window.frost?.act(e.act==='atk'?'atk':'cast',A?0:1,270,!!e.blocked)}catch(x){}
   const w=$(att),a=rel(att),t=rel(tgt);const dx=A?Math.max(0,t.l-a.r+a.w*.35):-Math.max(0,a.l-t.r+a.w*.35);cls(att,'run',true);w.style.transform=`translateX(${dx}px)`;await wait(260);if(!$('arena'))return;
   cls(att,'run',false);cls(att,'slash');sfx('hit');slashFx(col,0,tgt);hitLight(tgt,e.crit?'#ffd166':col);
   if(e.dodged){pop('AUSGEWICHEN',tw,'miss')}else{pop((e.crit?'KRIT ':'')+'-'+dmg,tw,e.crit?'crit':'hurt');cls(tgt,'hurt');sparks(tgt,col,e.crit?16:9);if(e.crit){shake();impact()}}
@@ -4990,7 +4991,7 @@ async function spAnim90(e,st){if(!SP90||!$('arena'))return;const A=e.by===st.a,a
   blog(`${nm} ${sn?`<b style="color:var(--gold)">${escH(sn)}</b>:`:'greift an:'} <b>${dmg}</b>${e.crit?' (kritisch!)':''}${e.blocked?' (abgewehrt)':''}${e.brk?' (Schild gebrochen!)':''}${e.dodged?' (ausgewichen)':''}${e.stun?' · betäubt':''}`);
   await wait(240);if(!$('arena'))return;w.style.transform='';await wait(200);return}
  if(e.act==='heal'){const p=rel(att);pop('+'+(+e.heal||0),A?'ayo':'foe','heal');ringFx(p.x,p.y,'#6ef0b0',p.w,26);blog(`${nm} heilt sich: +${+e.heal||0}`);await wait(400);return}
- if(e.act==='def'){const p=rel(att);ringFx(p.x,p.y,'#a68bff',p.w*.9,30);blog(`${nm} geht in Abwehr.`);await wait(300);return}
+ if(e.act==='def'){try{window.frost?.act('def',A?0:1)}catch(x){}const p=rel(att);ringFx(p.x,p.y,'#a68bff',p.w*.9,30);blog(`${nm} geht in Abwehr.`);await wait(300);return}
  if(e.act==='quit')blog(`${nm} gibt auf.`);else if(e.act==='timeout')blog(`Ein Kämpfer hat zu lange nicht reagiert.`)}catch(x){}}
 function spWin90(st){if(!SP90||!$('bt'))return;const w=st.winner||'',s=SP90.stat,ar=$('arena');
  try{const f=fp31(w===st.a?'ayoW':'foeW');sfx('win');for(let i=0;i<4;i++)setTimeout(()=>{try{emit(f.x,f.y-f.w*.3,{n:30,k:'spark',c:['#ffd166','#7fe6ff','#ff6b78','#6ef0b0'][i],spd:6,r:3,g:.12})}catch(x){}},i*250)}catch(x){}
@@ -5254,6 +5255,13 @@ function volleyStart100(f0,A,lv){if(F!==f0||F.as87!==A)return;f0.noPh98=Date.now
 
 /* Update 102: Arena-Wächter – löst hängende Animationen */
 setInterval(()=>{try{if(typeof DZ!=='undefined'&&DZ){if(DZ.anim){DZ.anim89=DZ.anim89||Date.now();if(Date.now()-DZ.anim89>9000){DZ.anim=false;DZ.anim89=0;DZ.q=Promise.resolve();dzBars()}}else DZ.anim89=0;if(DZ.req){DZ.req89=DZ.req89||Date.now();if(Date.now()-DZ.req89>12000){DZ.req=false;DZ.req89=0;dzBars()}}else DZ.req89=0}}catch(e){}},1000);
+
+/* Update 103: Zuschauer sehen die echten 3D-Figuren beider Spieler */
+function sp3d103(st){try{if(localStorage.gfFlat==='1')return;window.GF_LOAD3D&&window.GF_LOAD3D()}catch(e){}
+ const s=SP90;let n=0;const fg=v=>[0,1,2,3,4,5,6,7,8,9].includes(v)?v:1;
+ const go=()=>{const ar=$('arena');if(SP90!==s||!ar||ar.classList.contains('gf3'))return;
+  if(!window.frost||!window.frost.__raw82){if(++n<48)setTimeout(go,250);return}
+  window.SP90LK={a:st.a_look||null,b:st.b_look||null};try{window.frost.begin(ar,fg(st.b_look&&st.b_look.figur3))}catch(e){}finally{window.SP90LK=null}};go()}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
