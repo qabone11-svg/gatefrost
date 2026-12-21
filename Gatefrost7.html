@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=122;
+const GF_VER=123;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -734,7 +734,7 @@ const grade=p=>p<40?'Soldat':p<120?'Elite':p<350?'Ritter':p<1000?'Kommandant':'M
 let CS='lokal gespeichert',DOC=null,cloudOk=false,cloudBusy=false,cloudAt=0,dirty=true;
 const pkey=n=>'gatefrost_p_'+String(n||'').trim().toLowerCase();
 const SVP94={};
-let RS94=0;function renderSoon94(){if(RS94)return;RS94=setTimeout(()=>{RS94=0;try{render()}catch(e){}},120)}
+let RS94=0,LV94='',LT94='';function renderSoon94(){if(RS94)return;RS94=setTimeout(()=>{RS94=0;try{if(F)return;const t=S.tab+'|'+(S.sub||'')+'|'+(S.hsub||'');if(t===LT94&&$('view')&&$('view').childElementCount){const h=nm(vBreak()+vSQ()+{home:vHome,ayo:vAyo,skills:vSkills,gates:vGates,quest:vQuest,hunter:vHunter,inv:vInv,shadow:vShadow}[S.tab]());if(h===LV94){upd();return}}render()}catch(e){try{render()}catch(x){}}},120)}
 function save(){S.saved=Date.now();dirty=true;try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(S.intro&&S.name){const pk=pkey(S.name),cur=localStorage.getItem(pk),c=SVP94[pk];let op;if(c&&cur===c.js)op=c.p;else{let o=null;try{o=JSON.parse(cur)}catch(e){}op=o?prog(o):-Infinity}const np=prog(S);if(np>=op||forceBest){localStorage.setItem(pk,js);SVP94[pk]={js,p:np}}else SVP94[pk]={js:cur,p:op}}}catch(e){}}
 let REG=null,PLC=null,PLIST=null,CLIST=null,OLIST=null,SBST='';
 const SB_URL='https://udnppolhnzombmdjkayp.supabase.co',SB_KEY='sb_publishable_1drTHpLlSp2-QtkjXOQ_3Q_JpZSs99v';
@@ -790,7 +790,7 @@ function vGuild(){if(!S.sbOk||!validPin(S.pin))return `<div class="card"><h3>Gil
 const GERR={auth:'Name oder PIN stimmt nicht',inguild:'Du bist schon in einer Gilde',bad:'Name 3–20 Zeichen, Kürzel 2–4 Buchstaben',taken:'Diesen Gildennamen gibt es schon',full:'Diese Gilde ist voll',none:'Gilde nicht gefunden'};
 /* ===== Rangliste ===== */
 let RK={by:'lvl',list:null};
-async function rkLoad(){try{RK.list=(await rpc('gf_ranking',{p_by:RK.by}))||[]}catch(e){RK.list=[]}const el=$('rkl');if(el)el.innerHTML=vRkList()}
+async function rkLoad(){let nl;try{nl=(await rpc('gf_ranking',{p_by:RK.by}))||[]}catch(e){nl=RK.list&&RK.list.length?RK.list:[]}if(RK.list&&JSON.stringify(nl)===JSON.stringify(RK.list))return;RK.list=nl;const el=$('rkl');if(el)el.innerHTML=vRkList()}
 function vRkList(){if(RK.list===null)return '<p class="mut">Lade Rangliste …</p>';if(!RK.list.length)return '<p class="mut">Keine Daten (oder keine Verbindung).</p>';
  const md=['🥇','🥈','🥉'];return RK.list.map((x,i)=>{const me=String(x.name).toLowerCase()===String(S.name).toLowerCase();const v=RK.by==='kk'?'KK '+fmt(+x.kk||0):RK.by==='tower'?'Etage '+(+x.tower||0):'Lv '+(+x.lvl)+(x.reb?' · ✦'+(+x.reb):'');
  return `<div class="it" ${me?'style="border-color:var(--acc);background:#123a5a"':''}><div><b>${md[i]||(i+1)+'.'} ${escH(x.name)}</b>${x.guild?` <span class="tagc">${escH(x.guild)}</span>`:''}<p class="mut">${escH(x.vil||'')} · Rang ${escH(x.rank||'E')}</p></div><b style="color:var(--gold)">${v}</b></div>`}).join('')}
@@ -1575,7 +1575,7 @@ function vShadow(){if(!S.job)return vOffline()+`<h2>Schattenarmee</h2><div class
  <h2>Schattenarmee</h2><p class="mut">${N.length}/12 Schatten · +${fmt(shPow())} Kampfkraft · Schatten bekommen bei jedem Sieg Erfahrung</p><div class="card">${N.length?[...N].sort((a,b)=>shP(b)-shP(a)).map(z=>`<div class="sh">${shIcon(shP(z))}<div><b>${z.n}${fuStars(z)} · Lv ${z.lv}</b><p class="mut">${grade(shP(z))}</p><div class="bar" style="margin:4px 0"><i style="width:${z.lv>=30?100:z.xp/(40*z.lv**1.5)*100}%;background:var(--mana)"></i></div></div><b style="color:var(--mana)">+${shP(z)}</b></div>`).join(''):'<p class="mut">Noch keine Schatten. Gewinne ein Gate und sag „Erhebe dich.“</p>'}</div>`}
 
 function render(){const r=RANKS[S.rank];$('who').textContent=`${PN()}${S.reb?' ✦'+S.reb:''} · Lv ${S.lvl} · Rang ${r.n} · KK ${fmt(power())}`;
- $('view').innerHTML=nm(vBreak()+vSQ()+{home:vHome,ayo:vAyo,skills:vSkills,gates:vGates,quest:vQuest,hunter:vHunter,inv:vInv,shadow:vShadow}[S.tab]());
+ $('view').innerHTML=(LV94=nm(vBreak()+vSQ()+{home:vHome,ayo:vAyo,skills:vSkills,gates:vGates,quest:vQuest,hunter:vHunter,inv:vInv,shadow:vShadow}[S.tab]()));LT94=S.tab+'|'+(S.sub||'')+'|'+(S.hsub||'');
  const dotSk=SK.some(k=>S.sk[k.id]&&((S.sk[k.id]<10&&S.skp>=S.sk[k.id])||(S.sk[k.id]>=10&&EVOREQ[ske(k.id)]&&S.skp>=EVOREQ[ske(k.id)].sp&&S.res.gold>=EVOREQ[ske(k.id)].g&&S.lvl>=EVOREQ[ske(k.id)].lv)));
  const dot={ayo:S.sp||(S.lvl>=15&&!S.job)||(S.job&&JQ[jt()+1]&&S.lvl>=JQ[jt()+1].lv),skills:dotSk,quest:S.q.tasks.every(t=>t.cur>=t.m)||!S.day.done||(STORY[S.story]&&reqOk(STORY[S.story].req)),hunter:S.inv.sig||S.inv.gsig};dot.ayo=dot.ayo||dot.skills||dot.quest;DOT2=dot;
  $('nav').innerHTML=nm(TABS.map(([k,n,d])=>`<button class="${S.tab===k?'on':''}" data-a="tab:${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>${n}${dot[k]?' •':''}</button>`).join(''));
@@ -3558,7 +3558,7 @@ let GV64={st:null,list:null,busy:false,seen:{},t:0};let GVGOT64=[];try{GVGOT64=J
 const gvLeft64=s=>s&&s.ends?Math.max(0,Date.parse(s.ends)-Date.parse(s.now)+((s._at||Date.now())-Date.now())):0;
 const gvMine64=s=>s&&s.me===s.ga?{my:s.pa,op:s.pb,mn:s.na,on:s.nb,ot:s.tb,okk:s.kkb}:{my:s.pb,op:s.pa,mn:s.nb,on:s.na,ot:s.ta,okk:s.kka};
 async function gvLoad64(){if(!S||!S.gld||!dzOk())return;try{const s=await dzRpc('gf_gvg_state',{p_name:S.name,p_pin:S.pin});if(s){s._at=Date.now();s.now=new Date().toISOString();if(s.ends)s.ends=new Date(Date.parse(s.ends)).toISOString()}
-  const was=GV64.st;GV64.st=s;gvNotify64(was,s);if(S.tab==='hunter'&&S.hsub==='gilde'&&!F&&!DZ){const el=$('gv64');if(el)el.outerHTML=vGv64();else render()}}catch(e){}}
+  const was=GV64.st;GV64.st=s;gvNotify64(was,s);if(S.tab==='hunter'&&S.hsub==='gilde'&&!F&&!DZ){const el=$('gv64');if(el)el.outerHTML=vGv64();else renderSoon94()}}catch(e){}}
 async function gvList64(){try{GV64.list=(await dzRpc('gf_gvg_list',{p_name:S.name,p_pin:S.pin}))||[]}catch(e){GV64.list=[]}const el=$('gv64');if(el)el.outerHTML=vGv64()}
 function gvNotify64(was,s){if(!s||!s.id)return;const k=s.id+':'+s.status;if(GV64.seen[k])return;GV64.seen[k]=1;const m=gvMine64(s);
  if(s.status==='invited'&&s.me===s.gb&&s.lead&&(!was||was.id!==s.id))sys('⚔️ GILDENKAMPF',`<p style="text-align:center">Die Gilde <b style="color:var(--gold)">${escH(s.na)} [${escH(s.ta)}]</b> fordert eure Gilde heraus!</p><p class="mut" style="text-align:center">Live wie in der Arena: Eure Mitglieder kämpfen 10 Minuten gegen ihre Mitglieder. Welches Team am Ende mehr HP übrig hat oder alle Gegner besiegt, gewinnt.</p>`,[['Annehmen','gv64a:'+s.id+':1'],['Ablehnen','gv64a:'+s.id+':0']],'alarm');
