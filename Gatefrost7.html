@@ -536,7 +536,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=60" defer></script><script src="vrm.js?v=10" defer></script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=10';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=123;
+const GF_VER=124;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1154,7 +1154,7 @@ function waveFx(){const fx=$('fx');if(!fx)return;const e=document.createElement(
 function cls(id,c,on){const e=$(id);if(!e)return;if(on===undefined){e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)}else e.classList.toggle(c,on)}
 function shake(){cls('arena','shake')}
 const auraOn=()=>S.lvl>=10&&S.aura==='show';
-function fight(title,lines,rec,done,o){o=o||{};if(open&&!$('ov').hidden){$('ov').hidden=true;open=false}const mon=o.mon||'Gegner',boss=!!o.boss;
+function fight(title,lines,rec,done,o){try{window.GF_LOAD3D&&window.GF_LOAD3D()}catch(e){}o=o||{};if(open&&!$('ov').hidden){$('ov').hidden=true;open=false}const mon=o.mon||'Gegner',boss=!!o.boss;
  F={col:o.col||'#bff4ff',kind:sprKind(mon),noFlee:!!o.noFlee,p2:o.p2||null,eMul:o.eMul||1,hcap:o.hcap||0,storm:o.storm||0,cap:o.cap||(boss?.3:1),title,rec,done,mon,boss,eMax:Math.max(50,Math.round(rec*3*(o.hpMul||1))),turn:0,busy:true,dodge:false,stun:0,cd:{},def:false,charge:false,enr:false,fear:0,ambush:false};F.eHp=F.eMax;
  const sh=Math.min(3,S.sh.length),bt=$('bt');bt.hidden=false;
  bt.innerHTML=`<div class="bt-top"><div class="row"><b class="ox" style="font-size:18px">${title}</b><button id="bauto" data-a="auto" class="${S.set.auto?'pri':''}" style="min-height:36px;padding:4px 12px">Auto</button></div>
@@ -1767,7 +1767,7 @@ function dzBars(){if(!DZ)return;const r=DZ.r,m=dzSide(r),o=dzO(r),mh=Math.max(0,
  const st=$('dzst');if(st)st.innerHTML=r.status!=='active'?'':my?'<b style="color:var(--ok)">Du bist am Zug!</b>':`<span class="mut">${dzN(dzOppName(r))} ist am Zug … ${Math.max(0,60-Math.floor((Date.now()-DZ.turnAt)/1000))}s</span>`;
  const a=$('acts');if(a)a.innerHTML=`<button class="pri" data-a="dzact:atk" ${w?'disabled':''}>Angriff</button><button data-a="dzact:skill" ${w||sk<=0?'disabled':''}>Monarchen-Schlag (${sk})</button><button data-a="dzact:def" ${w?'disabled':''}>Abwehr</button><button data-a="dzact:heal" ${w||he<=0||r[m+'_hp']>=1000?'disabled':''}>Heilen (${he})</button>`
   +(late?`<button class="pri" data-a="dzact:timeout" style="grid-column:1/-1">Gegner reagiert nicht · Sieg einfordern</button>`:'')+`<button data-a="dzquit" style="grid-column:1/-1;min-height:34px;opacity:.75">Aufgeben</button>`}
-function dzStart(r){if(DZ||F)return;if(open&&!$('ov').hidden){MQ=MQ.filter(m=>!/DUELL/.test(m.t));$('ov').hidden=true;open=false}
+function dzStart(r){try{window.GF_LOAD3D&&window.GF_LOAD3D()}catch(e){}if(DZ||F)return;if(open&&!$('ov').hidden){MQ=MQ.filter(m=>!/DUELL/.test(m.t));$('ov').hidden=true;open=false}
  const m=dzSide(r),o=dzO(r);DZ={id:r.id,r,shown:(r.log||[]).length,q:Promise.resolve(),anim:false,req:false,turn:r.turn,turnAt:Date.now(),end:false};
  const bt=$('bt');bt.hidden=false;
  bt.innerHTML=`<div class="bt-top"><div class="row"><b class="ox" style="font-size:18px">⚔ Arena-Duell</b><span id="dzst"></span></div>
@@ -4869,9 +4869,9 @@ let REF89=null;
 function refLoad89(){if(!S.sbOk||!validPin(S.pin))return;rpc('gf_ref_info',{p_name:S.name,p_pin:S.pin}).then(r=>{REF89=r||{};const c=$('rf89');if(c)c.outerHTML=vRef89()}).catch(()=>{REF89={err:1};const c=$('rf89');if(c)c.outerHTML=vRef89()})}
 const refLink89=()=>{const u=location.href.split('?')[0].split('#')[0];return u+'?ref='+encodeURIComponent(S.name||'')};
 function vRef89(){const r=REF89||{},ok=S.sbOk&&validPin(S.pin);
- return `<div class="card" id="rf89" style="border-color:#6ef0b0"><h3 style="margin:0 0 4px;color:#6ef0b0">🤝 Freunde einladen</h3><p class="mut" style="font-size:13px">Teile deinen Link. Sobald ein Freund damit startet und <b>Level 10</b> erreicht, bekommst du <b style="color:var(--gold)">20'000 Gold, 2 Goldene Siegel und 1 S-Schlüssel</b>.</p>
+ return `<div class="card" id="rf89" style="border-color:#6ef0b0"><h3 style="margin:0 0 4px;color:#6ef0b0">🤝 Freunde einladen</h3><p class="mut" style="font-size:13px">Teile deinen Link. Sobald ein Freund damit startet und <b>Level 10</b> erreicht, bekommst du <b style="color:var(--gold)">20'000 Gold, 2 Goldene Siegel und 1 S-Schlüssel</b> (bis zu 10 Freunde).</p>
  ${ok?`<p style="font-size:13px">Eingeladen: <b>${+r.total||0}</b> · Level 10 erreicht: <b>${+r.ready||0}</b> · abgeholt: <b>${+r.done||0}</b></p>`:'<p class="mut">Erstelle zuerst ein Online-Konto (PIN).</p>'}
- <div class="btns"><button class="pri" data-a="rf89s" ${ok?'':'disabled'}>Link teilen</button>${ok&&(+r.ready||0)>(+r.done||0)?'<button class="pri" data-a="rf89c">Belohnung abholen</button>':''}</div></div>`}
+ <div class="btns"><button class="pri" data-a="rf89s" ${ok?'':'disabled'}>Link teilen</button>${ok&&(+r.ready||0)>(+r.done||0)&&(+r.done||0)<10?'<button class="pri" data-a="rf89c">Belohnung abholen</button>':''}</div></div>`}
 function refShare89(){const url=refLink89(),text='Spiel mit mir Gatefrost – ein Anime-Hunter-Spiel im ewigen Eis! ❄️⚔️';
  if(navigator.share)navigator.share({title:'Gatefrost',text,url}).catch(()=>{});else{try{navigator.clipboard.writeText(text+' '+url);toast('Link kopiert!')}catch(e){prompt('Dein Link:',url)}}}
 function refClaim89(){rpc('gf_ref_claim',{p_name:S.name,p_pin:S.pin}).then(r=>{const n=+(r&&r.new)||0;if(!n){toast('Noch keine neue Belohnung');return}
