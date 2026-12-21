@@ -561,8 +561,8 @@ const GATES=[
  {c:'Rotes Gate',col:'#ff5d6c',rank:3,rec:1100,cost:100,xp:2200,h:900,e:600,mon:'Eisritter',sp:280},
  {c:'Violettes Gate',col:'#c77dff',rank:6,rec:4300,cost:350,xp:11000,h:4000,e:2800,mon:'Frostriese',sp:1100,dmg:1.15,el:1},
  {c:'Abgrund-Gate',col:'#7b4dff',rank:10,rec:12000,cost:1200,xp:40000,h:15000,e:10000,mon:'Abgrund-Dämon',sp:3200,dmg:1.6,el:1,storm:.05},
- {c:'Kaiserliches SSS-Gate',col:'#ff4fd8',rank:11,rec:40000,cost:2500,xp:150000,h:40000,e:28000,mon:'Eiskaiser-Lich',sp:9000,dmg:2,el:1,storm:.07,pw:1.15,hpm:4,bon:{gsig:1}},
- {c:'Göttliches SSS-Gate',col:'#ff2a2a',rank:11,lv:300,rec:100000,cost:5000,xp:400000,h:100000,e:70000,mon:'Weltenende-Drache',sp:20000,dmg:2.6,el:1,storm:.1,pw:1.4,hpm:5,bon:{gsig:2,kS:1}}];
+ {c:'Kaiserliches SSS-Gate',col:'#ff4fd8',rank:11,rec:60000,cost:3000,xp:300000,h:150000,e:100000,mon:'Eiskaiser-Lich',sp:15000,dmg:3,el:1,storm:.08,pw:1.6,hpm:8,cap:.1,xcap:.7,bon:{gsig:3,kS:1}},
+ {c:'Göttliches SSS-Gate',col:'#ff2a2a',rank:11,lv:300,rec:150000,cost:6000,xp:1500000,h:600000,e:400000,mon:'Weltenende-Drache',sp:60000,dmg:6,el:1,storm:.12,pw:3.5,hpm:20,cap:.05,xcap:1.5,bon:{gsig:10,kS:3}}];
 const SK=[
  {id:'frost',n:'Frostschritt',lv:1,mp:10,b:.06,bl:.01,d:'Ayo verschwindet im Schneesturm und weicht aus.'},
  {id:'klinge',n:'Eisklinge',lv:5,mp:18,b:.1,bl:.012,d:'Ein Schnitt aus purem Eis zerreisst die Luft.'},
@@ -643,7 +643,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=108;
+const GF_VER=109;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1281,14 +1281,14 @@ function battle(o){if(!canFight()&&!(S.protLeft>0)){toast(S.fat>=100?'Zu müde! 
   if(S.protLeft>0){S.protLeft--;if(S.protLeft===0)sys('Anfängerschutz beendet','<p style="text-align:center">Du hast den Dreh raus! Ab jetzt kannst du im Kampf ganz normal verlieren.</p>')}
   save()},{mon:o.mon,boss:o.boss,col:o.col,theme:o.theme,noFlee:o.noFlee,p2:o.p2,eMul:o.eMul,storm:o.storm,hpMul:o.hpMul,cap:o.cap});return true}
 function hXp(x){const t=[];teamH().forEach(h=>{h.xp+=x;while(h.lv<50&&h.xp>=40*h.lv**1.5){h.xp-=40*h.lv**1.5;h.lv++;t.push(H[h.id].n+' → Lv '+h.lv)}});if(t.length)addL('Hunter steigen auf: '+t.join(', '),'color:var(--acc)')}
-function loot(xp,gold,h,e){xp=Math.round(xp*(1+ab('xp')+tb('xp')));xp=Math.max(1,Math.min(xp,Math.round(need()*.4)));gold=Math.round(gold*(1+ab('gold')+tb('gold')));S.res.gold+=Math.round((gold)*evMul('gold'));if(h)S.res.holz+=h;if(e)S.res.erz+=e;
+function loot(xp,gold,h,e,xc){xp=Math.round(xp*(1+ab('xp')+tb('xp')));xp=Math.max(1,Math.min(xp,Math.round(need()*(xc||.4))));gold=Math.round(gold*(1+ab('gold')+tb('gold')));S.res.gold+=Math.round((gold)*evMul('gold'));if(h)S.res.holz+=h;if(e)S.res.erz+=e;
  addL(`<b>Sieg!</b> +${fmt(xp)} XP · +${fmt(gold)} Gold${h?` · +${h} Holz · +${e} Eis-Erz`:''}`,'color:var(--ok)');
  if(Math.random()<.25){S.inv.hp++;addL('Beute: Heiltrank','color:var(--gold)')}
  if(Math.random()<.08){const k=S.rank>=2?'kC':'kE';S.inv[k]++;addL('Beute: '+ITEMS[k].n,'color:var(--gold)')}
  shXp(Math.round(xp*.25));hXp(Math.round(xp*.25));gainXp(xp)}
 const gRec=g=>g.el?Math.max(g.rec,Math.round(power()*(g.pw||.9))):Math.max(g.rec,Math.round(power()*.55));
 const dRec=d=>d.el?Math.max(d.rec,Math.round(power()*.9)):Math.max(d.rec,Math.round(power()*.65));
-const GOLD=[30,90,250,600,2800,11000,40000,90000];
+const GOLD=[30,90,250,600,2800,11000,150000,1000000];
 function runGate(i,force){const g=GATES[i];colNeed22('mana',g.cost);if(S.rank<g.rank||(g.lv&&S.lvl<g.lv)||S.res.mana<g.cost)return;
  if(!force&&S.lvl>=10&&Math.random()<.03){sfx('alarm');return sys('DOPPEL-DUNGEON!',`<p>Hinter dem Boss-Raum von ${g.c.replace('Gate','Gate')} öffnet sich eine zweite, versteckte Tür.</p><p>Uralte Statuen säumen einen Tempel. Das System warnt: <b style="color:var(--red)">Gefahrenstufe Rang S.</b> Gefährlicher als jedes rote Gate.</p><p class="mut">Wenn du eintrittst, gibt es kein Entkommen. Belohnung: riesige XP, Gold, 2 Goldene Siegel, ein S-Schlüssel und vielleicht ein mächtiger Kommandant.</p>`,[['Eintreten','dblgo:'+i],['Umkehren','close']],'alarm')}
  const red=S.lvl>=5&&Math.random()<.12,wh='ein '+g.c.split(' ')[0].toLowerCase()+' Gate';
@@ -1297,7 +1297,7 @@ function runGate(i,force){const g=GATES[i];colNeed22('mana',g.cost);if(S.rank<g.
    lose:'<b>Gefangen im roten Gate!</b> Ayo kämpft sich mit letzter Kraft hinaus und verliert 10% seines Golds.',
    onLose(){S.hp=1;S.res.gold=Math.floor(S.res.gold*.9)},
    win(){ev('gates');S.wins++;S.cnt.red++;addL('<b>Das rote Gate zerbricht!</b> Dreifache Belohnung.','color:var(--red)');loot(g.xp*3,GOLD[i]*3,g.h*2,g.e*2);afterWin('Blutfrost-Wächter',Math.round(g.sp*3),.65,true)}}
-  :{title:g.c,mon:g.mon,col:g.col,boss:g.el?1:0,hpMul:g.hpm||(g.el?3:1),cap:g.el?.2:0,eMul:g.dmg||1,storm:g.storm||0,theme:g.storm?'red':undefined,lines:battleLines(wh,g.mon),rec:gRec(g),fat:g.el?14:8,win(){ev('gates');S.wins++;const k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[i]*k),g.h,g.e);if(g.bon){S.inv.gsig=(S.inv.gsig||0)+(g.bon.gsig||0);S.inv.kS=(S.inv.kS||0)+(g.bon.kS||0);addL('SSS-Beute: '+[g.bon.gsig&&g.bon.gsig+' Goldene Siegel',g.bon.kS&&g.bon.kS+' S-Schlüssel'].filter(Boolean).join(' · '),'color:var(--gold)')}afterWin(g.mon,Math.round(g.sp*(.8+Math.random()*.4)),.55)}};
+  :{title:g.c,mon:g.mon,col:g.col,boss:g.el?1:0,hpMul:g.hpm||(g.el?3:1),cap:g.el?(g.cap||.2):0,eMul:g.dmg||1,storm:g.storm||0,theme:g.storm?'red':undefined,lines:battleLines(wh,g.mon),rec:gRec(g),fat:g.el?14:8,win(){ev('gates');S.wins++;const k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[i]*k),g.h,g.e,g.xcap);if(g.bon){S.inv.gsig=(S.inv.gsig||0)+(g.bon.gsig||0);S.inv.kS=(S.inv.kS||0)+(g.bon.kS||0);addL('SSS-Beute: '+[g.bon.gsig&&g.bon.gsig+' Goldene Siegel',g.bon.kS&&g.bon.kS+' S-Schlüssel'].filter(Boolean).join(' · '),'color:var(--gold)')}afterWin(g.mon,Math.round(g.sp*(.8+Math.random()*.4)),.55)}};
  if(battle(o)){S.res.mana-=g.cost;if(red)sfx('alarm')}}
 function runDouble(i){const key=i==='key',g=key?null:GATES[i];if(g)colNeed22('mana',g.cost);if(key?!S.inv.kDD:S.res.mana<g.cost)return;
  if(battle({title:'DOPPEL-DUNGEON · Rang S',mon:'Steinerne Wächterstatue',boss:1,col:'#c9b48a',theme:'double',rec:4200,fat:30,noFlee:1,p2:{mon:'Die lächelnde Gottheit',col:'#e8d9a8',rec:5200},
@@ -1543,7 +1543,7 @@ function vGates(){return `<h2>Gates</h2>${vEvent()}${S.protLeft>0?`<div class="c
  <h3 style="margin-top:16px">Instant Dungeons</h3><p class="mut">Nur du kannst hinein. Kostet einen Schlüssel, gibt viel XP und Gold.</p>`+DUNG.map((d,i)=>{const lock=S.rank<d.r;return `<div class="card gate" style="border-left-color:#e8f4ff">${lock?'':`<div class="pv">${foeSvg(sprKind(d.mon),'#d8ecff')}</div>`}<div class="row"><h3>${d.n}</h3><span class="mut">Schlüssel: ${S.inv[d.k]}</span></div><p class="mut">${d.mon} · Empfohlen ${fmt(dRec(d))} KK${lock?' · ab Rang '+RANKS[d.r].n:` · Siegchance <b style="color:var(--ink)">${Math.round(chance(dRec(d))*100)}%</b>`}</p><p class="mut">Beute: ${fmt(d.xp)} XP · ${fmt(d.g)} Gold</p><div class="btns"><button class="pri" data-a="dun:${i}" data-fight="1" data-lock="${lock||!S.inv[d.k]?1:0}">${lock?'Gesperrt':S.inv[d.k]?'Betreten':'Kein Schlüssel'}</button></div></div>`}).join('')+
  vTower()+`<h3 style="margin-top:16px">Gates</h3><p class="mut">Selten (3%, ab Level 10) verbirgt sich hinter einem Gate ein Doppel-Dungeon auf Rang S. Jedes Gate kostet Mana. Kämpfe laufen in Echtzeit: Der Gegner greift von selbst an. Tippe „Abwehr“ für einen Schild und nochmal zum Ausschalten – zu starke Angriffe brechen ihn.</p>`+GATES.map((g,i)=>{const lock=S.rank<g.rank||(g.lv&&S.lvl<g.lv);
  return `<div class="card gate" style="border-left-color:${g.col}">${lock?'':`<div class="pv">${foeSvg(sprKind(g.mon),g.col)}</div>`}<div class="row"><h3 style="color:${g.col}">${g.c}</h3><span class="mut">ab Rang ${RANKS[g.rank].n}${g.lv?' · Level '+g.lv:''}</span></div>
- <p class="mut">Monster: ${g.mon} · Empfohlen ${fmt(gRec(g))} KK${lock?'':` · Siegchance ca. <b style="color:var(--ink)">${Math.round(chance(gRec(g))*100)}%</b>`}</p>${g.el?`<p style="color:var(--red);font-size:14px">Elite-Gate: Gegner wachsen mit deiner Stärke, haben ${g.hpm||3}× HP und fallen nicht mit einem Schlag · +${Math.round((g.dmg-1)*100)}% Gegnerschaden${g.storm?` · Eissturm: -${g.storm*100}% HP pro Runde`:''}</p>`:''}<p class="mut">Beute: ${fmt(Math.min(Math.round(g.xp*gRec(g)/g.rec),Math.round(need()*.4)))} XP · ${fmt(Math.round(GOLD[i]*gRec(g)/g.rec))} Gold · ${fmt(g.h)} Holz · ${fmt(g.e)} Eis-Erz${g.bon?' · <b style="color:var(--gold)">'+[g.bon.gsig&&g.bon.gsig+' Goldene Siegel',g.bon.kS&&g.bon.kS+' S-Schlüssel'].filter(Boolean).join(' · ')+'</b>':''}</p>
+ <p class="mut">Monster: ${g.mon} · Empfohlen ${fmt(gRec(g))} KK${lock?'':` · Siegchance ca. <b style="color:var(--ink)">${Math.round(chance(gRec(g))*100)}%</b>`}</p>${g.el?`<p style="color:var(--red);font-size:14px">Elite-Gate: Gegner wachsen mit deiner Stärke, haben ${g.hpm||3}× HP und fallen nicht mit einem Schlag · +${Math.round((g.dmg-1)*100)}% Gegnerschaden${g.storm?` · Eissturm: -${g.storm*100}% HP pro Runde`:''}</p>`:''}<p class="mut">Beute: ${fmt(Math.min(Math.round(g.xp*gRec(g)/g.rec),Math.round(need()*(g.xcap||.4))))} XP · ${fmt(Math.round(GOLD[i]*gRec(g)/g.rec))} Gold · ${fmt(g.h)} Holz · ${fmt(g.e)} Eis-Erz${g.bon?' · <b style="color:var(--gold)">'+[g.bon.gsig&&g.bon.gsig+' Goldene Siegel',g.bon.kS&&g.bon.kS+' S-Schlüssel'].filter(Boolean).join(' · ')+'</b>':''}</p>
  <div class="btns"><button class="pri" data-a="gate:${i}" data-fight="1" data-cost='{"mana":${g.cost}}' data-lock="${lock?1:0}">${lock?'Gesperrt':'Betreten · '+g.cost+' Mana'}</button></div></div>`}).join('')}
 
 function rwHtml(w){const it=Object.entries(w.it||{}).map(([k,c])=>`<span class="chip">${c}× ${ITEMS[k].n}</span>`).join('');
