@@ -644,19 +644,20 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=87;
+const GF_VER=88;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
 const SKR25='skills-2026-12-20';const BRS28='bauten-2026-12-20';const RM26=[0,1,2,3,4,5,5,6,6,6,6,7,7,7,7,7];let SKR25_NEW=false;
 let PRS47=null;try{PRS47=JSON.parse(localStorage.getItem('gfPrs')||'null')}catch(e){}
 function curRid22(nm){let b=SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21;if(SEAS22&&SEAS22.xr)b+='-x'+SEAS22.xr;const n=String(nm!=null?nm:(typeof S!=='undefined'&&S&&S.name)||'').toLowerCase();if(PRS47&&PRS47.id&&n&&PRS47.n===n)b+='-p'+PRS47.id;return b}
-const def=()=>({v:8,v2:null,wear:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+const def=()=>({tower2:1,tower3:1,tw72a:0,tw72b:0,dmSk:null,pvp:{w:0,l:0},evSeen:null,v:8,v2:null,wear:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
  for(const k in d){if(o[k]===undefined||o[k]===null)continue;
   if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&typeof o[k]==='object'&&!Array.isArray(o[k]))d[k]=Object.assign(d[k],o[k]);else d[k]=o[k]}
+ for(const k in o){if(!(k in d)&&o[k]!==undefined)d[k]=o[k]}
  if(!o.q||!Array.isArray(o.q.tasks)){d.day={d:(o.q&&o.q.d)||today(),done:o.q&&o.q.done?1:0};d.q=daily()}
  if(!o.sk){d.sk={frost:1}}
  if(o.skp===undefined)d.skp=Math.max(0,(o.lvl||1)-1);
@@ -671,7 +672,7 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.intro&&o.resetId!==curRid22(o.name)){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&(m.og||m.x38))keep[k]=o.sk[k]}
   d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
   d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();
-  {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','perk','ddGift','brk','cnt','wins','qn','q','day','b','core','pend','v2'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
+  {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','tower2','tower3','tw72a','tw72b','perk','ddGift','brk','cnt','wins','qn','q','day','b','core','pend','v2'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
  if(o.intro&&o.skReset!==SKR25){let back=0;for(const k in (d.sk||{})){if(k!=='frost')back+=Math.max(0,(+d.sk[k]||1)-1)}back+=Math.max(0,(+((d.sk||{}).frost)||1)-1);
   d.sk={frost:1};if('ske' in d)d.ske={};d.skp=(+d.skp||0)+back;SKR25_NEW=back>=0}
  if(o.intro&&o.bReset!==BRS28){const z=def();d.b=z.b;d.core=z.core;d.pend=z.pend;d.res.holz=Math.min(d.res.holz,150);d.res.erz=Math.min(d.res.erz,80);d.res.mana=Math.min(d.res.mana,20)}
@@ -4084,6 +4085,17 @@ function thr74(orig){return async function(fn,args){const gap=POLL74[fn];if(!gap
  if(c&&(document.hidden||(idle&&now-c.t<gap*1000)))return c.v;
  const v=await orig.apply(this,arguments);C74[key]={t:Date.now(),v};return v}}
 rpc=thr74(rpc);dzRpc=thr74(dzRpc);
+
+/* ===== Update 75: Owner kann eigene Turm-Etagen wiederherstellen ===== */
+{const o_oo=ownOpen;ownOpen=function(){o_oo.apply(this,arguments);if(!OWN)return;const w=document.querySelector('#ob .obw');if(!w||w.querySelector('#tw75'))return;
+ w.lastElementChild.insertAdjacentHTML('beforebegin',`<div class="card" id="tw75" style="border-color:#ff8a3d"><h3 style="color:#ff8a3d">🏰 Meine Türme</h3><p class="mut">Stelle deine Etagen wieder her (nächste Etage, die du kämpfen willst).</p>
+ <label class="mut">Dämonenturm (1–101)</label><input id="tw75a" class="tin" type="number" min="1" max="101" value="${S.tower||1}">
+ <label class="mut">Erz-Dämonenturm (1–51)</label><input id="tw75b" class="tin" type="number" min="1" max="51" value="${S.tower2||1}">
+ <label class="mut">Turm des Dämonenkönigs (1–51)</label><input id="tw75c" class="tin" type="number" min="1" max="51" value="${S.tower3||1}">
+ <div class="btns"><button class="pri" data-a="tw75">💾 Speichern</button></div></div>`)}}
+{const o_act=act;act=function(a,x,y){if(a==='tw75'){if(!isOwnerName())return;const g=(id,mx)=>Math.max(1,Math.min(mx,parseInt($(id).value)||1));
+ S.tower=g('tw75a',101);S.tower2=g('tw75b',51);S.tower3=g('tw75c',51);if(S.tower<=100){S.tower2=1;S.tower3=1}else if(S.tower2<=50)S.tower3=1;
+ S.tw72a=S.tower>100?1:0;S.tw72b=S.tower2>50?1:0;save();try{checkTitles()}catch(e){}toast(`Türme gesetzt: ${S.tower} · ${S.tower2} · ${S.tower3}`);ownOpen();return}return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
