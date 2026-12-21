@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=119;
+const GF_VER=120;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5074,7 +5074,7 @@ const stub92=e=>{try{if(e&&e.sk&&/^p91_/.test(e.sk)&&!SKM[e.sk]){SKM[e.sk]={id:e
 const PB93={s:2.6,n:2.2,capS:.35,capN:.15};
 function boost93(){try{(S.psk91||[]).forEach(x=>{const d=X38M[x.id];if(!d||d.b93)return;d.b93=1;d.m=+(x.m*(x.strong?PB93.s:PB93.n)).toFixed(2);if(SKX[x.id])SKX[x.id][0]=d.m;const k=SKM[x.id];if(k&&!/Durchbricht/.test(k.d||''))k.d=(k.d||'')+(x.strong?' Durchbricht die Treffer-Grenze: bis zu 35% der max. HP pro Treffer (kritisch über 50%), auch bei SSS-Bossen.':' Durchbricht die Treffer-Grenze: bis zu 15% der max. HP pro Treffer (kritisch über 20%).')})}catch(e){}}
 setInterval(boost93,1500);
-{const o=bAct;bAct=async function(x){if(!F||!/^p91_/.test(String(x))||!X38M[x])return o.apply(this,arguments);boost93();const d=X38M[x],f0=F,oc=F.cap,nc=Math.max(oc,d.strong?PB93.capS:PB93.capN);F.cap=nc;
+{const o=bAct;bAct=async function(x){if(!F||!/^p91_/.test(String(x))||!X38M[x])return o.apply(this,arguments);boost93();const d=X38M[x],f0=F,oc=F.cap,hn=(d.fx&&d.fx.hits)||1,nc=Math.max(oc,(d.strong?PB93.capS:PB93.capN)*(hn>1?1.3/hn:1));F.cap=nc;
  try{return await o.apply(this,arguments)}finally{const n=(d.fx&&d.fx.hits)||1;setTimeout(()=>{if(f0&&f0.cap===nc)f0.cap=oc},n>1?n*(d.gap||100)+900:300)}}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
