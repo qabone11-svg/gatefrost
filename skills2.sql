@@ -28,7 +28,7 @@ begin
   end if;
   if tk is null then raise exception 'notarget'; end if;
   tg := r.parts -> tk;
-  d := case when p_act = 'oh' then (tg->>'hp')::int when p_act = 'ia' then greatest(1, ceil((tg->>'hp')::int * 0.95)) else ceil((tg->>'hp')::int / 2.0) end;
+  d := case when p_act = 'oh' then (tg->>'hp')::int when p_act = 'ia' then (tg->>'hp')::int else ceil((tg->>'hp')::int / 2.0) end;
   tg := jsonb_set(tg, '{hp}', to_jsonb(greatest(0, (tg->>'hp')::int - d)));
   r.parts := jsonb_set(r.parts, array[tk], tg);
   ev := jsonb_build_object('s', r.seq + 1, 'by', k, 'bn', me->>'n', 'bt', me->>'t', 'to', tk, 'tn', tg->>'n', 'act', 'atk',

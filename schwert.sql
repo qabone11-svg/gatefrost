@@ -1,5 +1,5 @@
 -- GATEFROST: 20 Schwert-Fähigkeiten auch in Arena und Gildenkampf
--- Einmal komplett im Supabase SQL Editor ausführen (Run). Enthält auch Iaidō – Augenblick (95%) für Arena und Gildenkampf.
+-- Einmal komplett im Supabase SQL Editor ausführen (Run). Enthält auch Iaidō – Augenblick (100%) für Arena und Gildenkampf.
 -- Dämonische Skills auch in Arena und Gildenkampf
 -- GATEFROST: Alle Spezial-Fähigkeiten auch in Arena und Gildenkampf
 -- Einmal komplett im Supabase SQL Editor ausführen (Run). arena3.sql muss schon gelaufen sein.
@@ -31,7 +31,7 @@ begin
   end if;
   if tk is null then raise exception 'notarget'; end if;
   tg := r.parts -> tk;
-  d := case when p_act = 'oh' then (tg->>'hp')::int when p_act = 'ia' then greatest(1, ceil((tg->>'hp')::int * 0.95)) else ceil((tg->>'hp')::int / 2.0) end;
+  d := case when p_act = 'oh' then (tg->>'hp')::int when p_act = 'ia' then (tg->>'hp')::int else ceil((tg->>'hp')::int / 2.0) end;
   tg := jsonb_set(tg, '{hp}', to_jsonb(greatest(0, (tg->>'hp')::int - d)));
   r.parts := jsonb_set(r.parts, array[tk], tg);
   ev := jsonb_build_object('s', r.seq + 1, 'by', k, 'bn', me->>'n', 'bt', me->>'t', 'to', tk, 'tn', tg->>'n', 'act', 'atk',
@@ -51,7 +51,7 @@ end $f$;
 grant execute on function public.gf_gw_owner(text,text,text,bigint,text,text) to anon, authenticated;
 notify pgrst, 'reload schema';
 
--- Owner-Technik Iaidō – Augenblick in der Arena: nimmt immer 95% der aktuellen HP
+-- Owner-Technik Iaidō – Augenblick in der Arena: vernichtet den Gegner zu 100%
 create or replace function public.gf_duel_iaido(p_name text, p_pin text, p_secret text, p_id bigint)
 returns public.gf_duels language plpgsql security definer set search_path = public as $$
 declare r gf_duels; ia boolean; ohp int; d int; nhp int;
@@ -65,7 +65,7 @@ begin
   ia := lower(r.a) = lower(p_name);
   if not ia and lower(r.b) <> lower(p_name) then raise exception 'notyours'; end if;
   ohp := case when ia then r.b_hp else r.a_hp end;
-  d := greatest(1, ceil(ohp * 0.95));
+  d := ohp;
   nhp := greatest(0, ohp - d);
   update gf_duels set
      a_hp = case when ia then a_hp else nhp end,
