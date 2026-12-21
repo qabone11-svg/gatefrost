@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=117;
+const GF_VER=118;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5059,6 +5059,16 @@ function reg91(){if(REG91||!S||!S.name)return;try{if(!Array.isArray(S.psk91)||!S
 setTimeout(function ann91(){try{if(!S||!S.name)return setTimeout(ann91,3000);reg91();if(S.ann91)return;if(!$('ov').hidden||F||(typeof DZ!=='undefined'&&DZ))return setTimeout(ann91,3000);
  S.ann91=1;save();const L=(S.psk91||[]).map(x=>`<p style="margin:4px 0">${x.strong?'🌟':'✨'} <b style="color:${x.c}">${escH(x.n)}</b> <span class="mut">· ${x.strong?'sehr stark':'stark'} · ${x.mp} MP</span></p>`).join('');
  sys('Hallo ihr Hunter!',`<p style="text-align:center"><b>Für eure Mühen bekommt ihr einzigartige Skills, die nur ihr habt – angepasst an euch.</b></p>${L}<p class="mut" style="text-align:center">Die sehr starken Skills sind schon in deinen Kampf-Skills, falls dort Platz war. Unter Ayo → Skills kannst du sie auswählen.</p>`,[['Danke!','close']],'arise')}catch(e){}},6500);
+
+/* ===== Update 92: Signatur-Skills in der Arena (Server: psk91.sql) ===== */
+const eff92=fx=>fx&&fx.stun?'stun':fx&&fx.dodge?'dodge':fx&&(fx.heal||fx.steal)?'heal':fx&&fx.crit?'crit':undefined;
+function pvp92(){try{(S.psk91||[]).forEach(x=>{if(!PVP10[x.id]){const p={m:x.strong?3.6:2.6,c:x.strong?55:28,cd:x.strong?5:3};const e=eff92(x.fx);if(e)p.e=e;if(e==='heal')p.h=x.strong?200:120;PVP10[x.id]=p}})}catch(e){}}
+setInterval(pvp92,2000);
+const stub92=e=>{try{if(e&&e.sk&&/^p91_/.test(e.sk)&&!SKM[e.sk]){SKM[e.sk]={id:e.sk,n:(+e.pg===2?'🌟 ':'✨ ')+(e.nm||'Signatur-Skill'),mp:0};if(e.c)ULT[e.sk]=e.c;if(!PVP10[e.sk])PVP10[e.sk]={m:+e.pg===2?3.6:2.6,c:0,cd:0}}}catch(x){}};
+{const o=dzRpc;dzRpc=function(fn,args){if(fn==='gf_duel_act'&&args&&/^sk:p91_/.test(args.p_act||''))return o.call(this,'gf_duel_psk',{p_name:args.p_name,p_pin:args.p_pin,p_id:args.p_id,p_sk:args.p_act.slice(3)}).catch(e=>{if(/PGRST|404|gf_duel_psk/.test(String(e&&e.message||e)))toast('psk91.sql fehlt noch in Supabase');throw e});return o.apply(this,arguments)}}
+{const o=dzAnim;dzAnim=async function(e){stub92(e);return o.apply(this,arguments)}}
+{const o=spAnim90;spAnim90=async function(e){stub92(e);return o.apply(this,arguments)}}
+{const o=gwDraw65;gwDraw65=function(){o.apply(this,arguments);try{document.querySelectorAll('#acts [data-a^="gwact:sk:p91_"]').forEach(b=>b.remove())}catch(e){}}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
