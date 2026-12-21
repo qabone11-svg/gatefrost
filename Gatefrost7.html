@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=130;
+const GF_VER=131;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4524,12 +4524,12 @@ function clean87(root){try{(root||document).querySelectorAll(OLD87.join(',')).fo
 /* ===== Update 87: Absolute Sovereignty – Owner Exclusive (Rang Beyond EX) ===== */
 const AS87={id:'owner_absolute_sovereignty',n:'Absolute Sovereignty',dur:10000,max:100,
  evo:[[1,'Frozen Sovereign'],[25,'Eternal Monarch'],[50,'Void Emperor'],[75,'Reality Breaker'],[100,'The Absolute One']],
- unl:{25:'Heilt dich beim Einsatz um 15% deiner max. HP',50:'Leere-Kreis: violetter Runenkreis und Leere-Aura',75:'Abklingzeit sinkt von 30 auf 20 Sekunden',100:'Permanente exklusive Aura in jedem Kampf'}};
+ unl:{25:'Heilt dich beim Einsatz um 15% deiner max. HP',50:'Leere-Kreis: violetter Runenkreis und Leere-Aura',75:'Abklingzeit sinkt von 20 auf 10 Sekunden',100:'Permanente exklusive Aura in jedem Kampf'}};
 let AS87OK=null,AS87CHK=null;
 const as87st=()=>{if(!S.as87||typeof S.as87!=='object')S.as87={lv:1,xp:0,cd:0};const a=S.as87;a.lv=Math.max(1,Math.min(AS87.max,a.lv|0||1));a.xp=Math.max(0,+a.xp||0);a.cd=+a.cd||0;return a};
 const as87need=lv=>Math.round(3+lv*.6);
 const as87evo=lv=>{let e=AS87.evo[0];AS87.evo.forEach(v=>{if(lv>=v[0])e=v});return e};
-const as87cdMs=lv=>(lv>=75?20:30)*1000;
+const as87cdMs=lv=>(lv>=75?10:20)*1000;
 const as87low=()=>{try{return !!(S.set&&S.set.as87low)}catch(e){return false}};
 const as87rank=()=>{try{return !!(typeof DZ!=='undefined'&&DZ)}catch(e){return false}};
 const as87act=()=>!!(F&&F.as87&&Date.now()<F.as87.until);
@@ -4650,7 +4650,7 @@ setInterval(()=>{try{const b=$('as87b');if(b&&F){b.innerHTML=as87btnHtml();b.cla
 function vAS87(){const st=as87st(),e=as87evo(st.lv),nd=as87need(st.lv),cdl=Math.max(0,st.cd-Date.now()),nx=AS87.evo.find(v=>v[0]>st.lv);
  return `<div class="card as87card" id="as87c"><div class="row" style="gap:10px;justify-content:flex-start"><div class="as87ico big"></div><div style="flex:1"><h3 style="margin:0;color:#bff4ff">Absolute Sovereignty</h3><p class="mut" style="margin:2px 0">Rang <b style="color:#ff6b78">Beyond EX</b> · Unique / Owner Exclusive · Primordial Ice &amp; Void</p></div></div>
  <p><b style="color:#7fe6ff">Lv ${st.lv}/${AS87.max}</b> · ${e[1]}</p>${st.lv<AS87.max?`<div class="bar"><i style="width:${Math.min(100,st.xp/nd*100)}%"></i></div><p class="mut">${st.xp} / ${nd} Skill-Erfahrung · +1 pro besiegtem Monster, +4 pro Boss</p>`:'<p style="color:var(--gold)">Höchste Stufe erreicht – permanente Aura aktiv.</p>'}
- <p class="mut">0 MP · ${as87cdMs(st.lv)/1000} s Abklingzeit${cdl?` (noch ${Math.ceil(cdl/1000)} s)`:''}. Friert den Gegner ein und macht dich unverwundbar. Ayo feuert 6 Eiszapfen in schneller Folge ab – zusammen nehmen sie die Hälfte der HP und bleiben im Gegner stecken. Dann teleportiert er sich hinter ihn und zerteilt ihn mit einem Schwerthieb: normale Monster fallen sofort, Bosse verlieren 50% ihrer max. HP. <b>Arena:</b> Gegner 10 s eingefroren, Eisklingen, am Ende −500 HP. <b>Gildenkampf:</b> Eisexplosion nimmt allen Gegnern die Hälfte ihrer HP.</p>
+ <p class="mut">0 MP · ${as87cdMs(st.lv)/1000} s Abklingzeit${cdl?` (noch ${Math.ceil(cdl/1000)} s)`:''}. Friert den Gegner ein und macht dich unverwundbar. Ayo feuert 6 Eiszapfen in schneller Folge ab – zusammen nehmen sie die Hälfte der HP und bleiben im Gegner stecken. Dann teleportiert er sich hinter ihn und zerteilt ihn mit einem Schwerthieb: normale Monster fallen sofort, Bosse verlieren 50% ihrer max. HP. <b>Arena:</b> 6 Eiszapfen nehmen die Hälfte der HP, dann der Schwerthieb (−500 HP, mit perfektem Block nur −150). <b>Gildenkampf:</b> Eisexplosion nimmt allen Gegnern die Hälfte ihrer HP.</p>
  <p class="mut" style="font-size:13px">${AS87.evo.map(v=>`<span style="color:${st.lv>=v[0]?'#7fe6ff':'#5b6b80'}">Lv ${v[0]} ${v[1]}${AS87.unl[v[0]]?': '+AS87.unl[v[0]]:''}</span>`).join('<br>')}</p>${nx?`<p class="mut">Nächste Evolution: Lv ${nx[0]} ${nx[1]}</p>`:''}
  <div class="btns"><button class="${as87low()?'pri':''}" data-a="as87low">${as87low()?'Reduzierte Effekte: AN':'Reduzierte Effekte: AUS'}</button></div></div>`}
 {const o_r=render;render=function(){const r=o_r.apply(this,arguments);try{if(isOwnerName()&&S.tab==='ayo'&&S.sub==='skills'&&!$('as87c')){const v=$('view'),h=v&&v.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',vAS87())}}catch(e){}return r}}
@@ -4678,12 +4678,12 @@ setInterval(()=>{try{as88upd()}catch(e){}},250);
 {const o_act=act;act=function(a,x,y){
  if(a==='as88'){if(!DZ||(AS88&&(AS88.req||AS88.until>Date.now())))return;const st=as87st();if(st.cd>Date.now())return;const id=DZ.id,d0=DZ;AS88={req:true,until:0,id};as88upd();
   const call=ph=>dzRpc('gf_duel_as',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:id,p_ph:ph}).then(r=>{r=dzRow(r);if(DZ===d0&&r&&r.id)dzSync(r);return r});
-  call('start').then(r=>{if(!r)throw 0;st.cd=Date.now()+30000;save();AS88={req:false,until:Date.now()+2800,id};as88upd();
+  call('start').then(r=>{if(!r)throw 0;st.cd=Date.now()+as87cdMs(st.lv);save();AS88={req:false,until:Date.now()+2800,id};as88upd();
    for(let i=0;i<6;i++)setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('blade').catch(()=>{})},1250+i*130);
    setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('end').catch(()=>{setTimeout(()=>{if(DZ===d0)call('end').catch(()=>{})},400)})},2750)})
   .catch(e=>{AS88=null;as88upd();toast(as88err(e))});return}
  if(a==='gwas'){if(!GW65||GW65.req)return;const st=as87st();if(st.cd>Date.now())return;GW65.req=true;gwDraw65();
-  dzRpc('gf_gw_as',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:GW65.id}).then(r=>{if(!GW65)return;GW65.req=false;st.cd=Date.now()+30000;save();if(r)gwSync65(r);else gwDraw65()})
+  dzRpc('gf_gw_as',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:GW65.id}).then(r=>{if(!GW65)return;GW65.req=false;st.cd=Date.now()+as87cdMs(st.lv);save();if(r)gwSync65(r);else gwDraw65()})
   .catch(e=>{if(!GW65)return;GW65.req=false;gwDraw65();toast(as88err(e))});return}
  return o_act(a,x,y)}}
 /* Arena: Animation für beide Spieler */
