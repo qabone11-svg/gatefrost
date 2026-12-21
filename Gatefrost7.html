@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=113;
+const GF_VER=114;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4515,16 +4515,16 @@ try{new MutationObserver(()=>clean87()).observe(document.body,{childList:true,su
  const r=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#view .card').forEach(c=>{const h=c.querySelector('h3');if(h&&/Ein-Schlag-Tod|Blitz-Tanz|Iaidō/.test(h.textContent))c.remove()})}catch(e){}return r}}
 
 /* ===== Update 87: Absolute Sovereignty – Owner Exclusive (Rang Beyond EX) ===== */
-const AS87={id:'owner_absolute_sovereignty',n:'Absolute Sovereignty',dur:20000,max:100,
+const AS87={id:'owner_absolute_sovereignty',n:'Absolute Sovereignty',dur:10000,max:100,
  evo:[[1,'Frozen Sovereign'],[25,'Eternal Monarch'],[50,'Void Emperor'],[75,'Reality Breaker'],[100,'The Absolute One']],
- unl:{25:'Heilt dich während des Skills um 3% deiner max. HP pro Sekunde',50:'Leere-Klingen: Eisklingen durchbrechen die doppelte Treffer-Grenze',75:'Abklingzeit sinkt von 120 auf 90 Sekunden',100:'Permanente exklusive Aura in jedem Kampf und +50% Klingenschaden'}};
+ unl:{25:'Heilt dich während des Skills um 3% deiner max. HP pro Sekunde',50:'Leere-Klingen: Eisklingen durchbrechen die doppelte Treffer-Grenze',75:'Abklingzeit sinkt von 30 auf 20 Sekunden',100:'Permanente exklusive Aura in jedem Kampf und +50% Klingenschaden'}};
 let AS87OK=null,AS87CHK=null;
 const as87st=()=>{if(!S.as87||typeof S.as87!=='object')S.as87={lv:1,xp:0,cd:0};const a=S.as87;a.lv=Math.max(1,Math.min(AS87.max,a.lv|0||1));a.xp=Math.max(0,+a.xp||0);a.cd=+a.cd||0;return a};
 const as87need=lv=>Math.round(3+lv*.6);
 const as87evo=lv=>{let e=AS87.evo[0];AS87.evo.forEach(v=>{if(lv>=v[0])e=v});return e};
-const as87cdMs=lv=>(lv>=75?90:120)*1000;
+const as87cdMs=lv=>(lv>=75?20:30)*1000;
 const as87low=()=>{try{return !!(S.set&&S.set.as87low)}catch(e){return false}};
-const as87rank=()=>{try{return !!(typeof DZ!=='undefined'&&DZ)||!!(F&&F.rk87)}catch(e){return false}};
+const as87rank=()=>{try{return !!(typeof DZ!=='undefined'&&DZ)}catch(e){return false}};
 const as87act=()=>!!(F&&F.as87&&Date.now()<F.as87.until);
 /* Owner-Prüfung beim Server: Owner-Passwort (wie Owner-Panel) per gf_owner_check */
 function as87verify(){if(!isOwnerName())return Promise.resolve(false);if(AS87OK===true)return Promise.resolve(true);const pw=OSEC4();if(!pw)return Promise.resolve(false);
@@ -4591,7 +4591,7 @@ setInterval(()=>{try{const e=$('as87perm');if(e&&F){const a=fp31('ayoW');e.style
 
 /* --- Aktivierung --- */
 async function as87go(){const st=as87st(),now=Date.now();
- if(!F||as87rank()){toast('Absolute Sovereignty ist in Arena, Gildenkampf und Ranglisten-Kämpfen deaktiviert');return}
+ if(!F||as87rank())return;
  if(!isOwnerName())return;if(F.as87){return}if(st.cd>now){toast(`Noch ${Math.ceil((st.cd-now)/1000)} s Abklingzeit`);return}if(F.busy){toast('Warte kurz, bis die aktuelle Aktion vorbei ist');return}
  const ok=await as87verify();if(!ok){toast(OSEC4()?'Owner-Prüfung fehlgeschlagen (keine Verbindung?)':'Melde dich zuerst im Owner-Panel mit deinem Owner-Passwort an');return}
  if(!F||F.as87||F.busy)return;const lv=st.lv,low=as87low(),f0=F;
@@ -4650,13 +4650,54 @@ setInterval(()=>{try{const b=$('as87b');if(b&&F){b.innerHTML=as87btnHtml();b.cla
 function vAS87(){const st=as87st(),e=as87evo(st.lv),nd=as87need(st.lv),cdl=Math.max(0,st.cd-Date.now()),nx=AS87.evo.find(v=>v[0]>st.lv);
  return `<div class="card as87card" id="as87c"><div class="row" style="gap:10px;justify-content:flex-start"><div class="as87ico big"></div><div style="flex:1"><h3 style="margin:0;color:#bff4ff">Absolute Sovereignty</h3><p class="mut" style="margin:2px 0">Rang <b style="color:#ff6b78">Beyond EX</b> · Unique / Owner Exclusive · Primordial Ice &amp; Void</p></div></div>
  <p><b style="color:#7fe6ff">Lv ${st.lv}/${AS87.max}</b> · ${e[1]}</p>${st.lv<AS87.max?`<div class="bar"><i style="width:${Math.min(100,st.xp/nd*100)}%"></i></div><p class="mut">${st.xp} / ${nd} Skill-Erfahrung · +1 pro besiegtem Monster, +4 pro Boss</p>`:'<p style="color:var(--gold)">Höchste Stufe erreicht – permanente Aura aktiv.</p>'}
- <p class="mut">0 MP · ${as87cdMs(st.lv)/1000} s Abklingzeit${cdl?` (noch ${Math.ceil(cdl/1000)} s)`:''} · 20 s Dauer. Friert alle Gegner ein, du bist unverwundbar und machst 10-fachen Schaden. Tausende Eisklingen greifen an, am Ende vernichtet eine Eisexplosion normale Monster und nimmt Bossen 50% ihrer max. HP. Nicht in Arena, Gildenkampf und Ranglisten.</p>
+ <p class="mut">0 MP · ${as87cdMs(st.lv)/1000} s Abklingzeit${cdl?` (noch ${Math.ceil(cdl/1000)} s)`:''} · ${AS87.dur/1000} s Dauer. Friert alle Gegner ein, du bist unverwundbar und machst 10-fachen Schaden. Tausende Eisklingen greifen an, am Ende vernichtet eine Eisexplosion normale Monster und nimmt Bossen 50% ihrer max. HP. <b>Arena:</b> Gegner 10 s eingefroren, Eisklingen, am Ende −500 HP. <b>Gildenkampf:</b> Eisexplosion nimmt allen Gegnern die Hälfte ihrer HP.</p>
  <p class="mut" style="font-size:13px">${AS87.evo.map(v=>`<span style="color:${st.lv>=v[0]?'#7fe6ff':'#5b6b80'}">Lv ${v[0]} ${v[1]}${AS87.unl[v[0]]?': '+AS87.unl[v[0]]:''}</span>`).join('<br>')}</p>${nx?`<p class="mut">Nächste Evolution: Lv ${nx[0]} ${nx[1]}</p>`:''}
  <div class="btns"><button class="${as87low()?'pri':''}" data-a="as87low">${as87low()?'Reduzierte Effekte: AN':'Reduzierte Effekte: AUS'}</button></div></div>`}
 {const o_r=render;render=function(){const r=o_r.apply(this,arguments);try{if(isOwnerName()&&S.tab==='ayo'&&S.sub==='skills'&&!$('as87c')){const v=$('view'),h=v&&v.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',vAS87())}}catch(e){}return r}}
 {const o_act=act;act=function(a,x,y){if(a==='as87low'){S.set.as87low=!S.set.as87low;save();const c=$('as87c');if(c)c.outerHTML=vAS87();toast(S.set.as87low?'Reduzierte Effekte an':'Volle Effekte an');return}return o_act(a,x,y)}}
 /* Nicht-Owner: Fortschritt kann nicht erhalten oder kopiert werden */
 {const o_r=render;render=function(){try{if(S&&S.as87&&!isOwnerName()){delete S.as87;save()}}catch(e){}return o_r.apply(this,arguments)}}
+
+/* ===== Update 88: Absolute Sovereignty in Arena und Gildenkampf (serverseitig: as87.sql) ===== */
+let AS88=null;
+const as88err=e=>{const m=String(e&&e.message||e);return /owner/.test(m)?'Nur der Owner kann das (Owner-Panel einloggen)':/cooldown/.test(m)?'Noch Abklingzeit':/PGRST|404|gf_duel_as|gf_gw_as/.test(m)?'as87.sql fehlt noch in Supabase':/over|gone/.test(m)?'Der Kampf ist vorbei':'Keine Verbindung'};
+function as88fx(tgt,me,ph,dmg){try{if(!$('arena'))return;const t=fp31(tgt),low=as87low();
+ if(ph==='start'){v31('inset:0;background:radial-gradient(ellipse,rgba(2,6,20,.3),rgba(0,0,0,.8));animation:b71fade 2.2s forwards',2200);if(!low)try{shake()}catch(e){}
+  if(me){as87warn();const a=fp31(me?'ayoW':'foeW');const c=as87circle(a,as87st().lv);if(c)setTimeout(()=>c.remove(),10000)}
+  as87el(`left:${t.x}px;top:${t.y}px;width:${t.w*1.5}px;height:${t.w*2}px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,92% 18%,100% 62%,70% 100%,28% 100%,0 60%,10% 18%);background:linear-gradient(160deg,rgba(223,246,255,.55),rgba(127,230,255,.2) 50%,rgba(42,108,255,.35));border:2px solid #dff6ff;box-shadow:inset 0 0 30px #7fe6ff;z-index:4;animation:as87in .35s ease-out both`,10000);
+  emit(t.x,t.y,{n:low?10:30,k:'shard',c:'#dff6ff',spd:4,r:3});ringFx(t.x,t.y,'#7fe6ff',t.w*2.4,24);as87snd('start');if(!low)as87cracks(low)}
+ else if(ph==='blade'){const W=($('arena')||{}).clientWidth||400,H=($('arena')||{}).clientHeight||300,n=low?3:9;for(let i=0;i<n;i++){const sx=Math.random()<.5?-30:W+30,sy=Math.random()*H*.8,ang=Math.atan2(t.y-sy,t.x-sx)*180/Math.PI;as87el(`left:${sx}px;top:${sy}px;width:46px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,#bff4ff 40%,#fff);box-shadow:0 0 10px #bff4ff;transform:rotate(${ang}deg);--dx:${t.x-sx}px;--dy:${t.y-sy}px;animation:b71fall .3s ease-in ${Math.random()*.3}s both`,700)}as87snd('blade');setTimeout(()=>{try{pop('-'+dmg,tgt==='foeW'?'foe':'ayo',tgt==='foeW'?'crit':'hurt')}catch(e){}},400)}
+ else if(ph==='end'){as87snd('boom');v31('inset:0;background:radial-gradient(circle,#ffffff,#bff4ff 30%,rgba(42,108,255,.6) 60%,transparent 85%);animation:b71fade .7s forwards',720);ringFx(t.x,t.y,'#dff6ff',t.w*5,40);emit(t.x,t.y,{n:low?20:60,k:'shard',c:'#dff6ff',spd:8,r:4});if(!low){shake();impact()}pop('-'+dmg,tgt==='foeW'?'foe':'ayo',tgt==='foeW'?'crit':'hurt')}}catch(e){}}
+/* Arena: Knopf */
+{const o_db=dzBars;dzBars=function(){o_db.apply(this,arguments);try{if(!DZ)return;const a=$('acts');if(!a)return;let b=a.querySelector('#as88b');
+ if(!(DZ.r.status==='active'&&isOwnerName()&&OSEC4())){if(b)b.remove();return}
+ if(!b){a.insertAdjacentHTML('afterbegin','<button id="as88b" class="as87btn" data-a="as88"></button>');b=a.querySelector('#as88b')}as88upd()}catch(e){}}}
+function as88upd(){const b=$('as88b');if(!b)return;const st=as87st(),now=Date.now(),run=AS88&&AS88.until>now,cdl=Math.max(0,st.cd-now),tot=as87cdMs(st.lv);
+ b.innerHTML=`<span class="as87ico"><span class="as87cd" style="--p:${run?0:cdl?Math.round(cdl/tot*100):0}%"></span></span><span><b>Absolute Sovereignty</b><small>Lv ${st.lv} · ${as87evo(st.lv)[1]} · ${run?`AKTIV · noch ${Math.ceil((AS88.until-now)/1000)} s`:cdl?`Abklingzeit ${Math.ceil(cdl/1000)} s`:'Bereit · 0 MP'}</small></span>`;b.classList.toggle('on',!!run);b.disabled=!!run||cdl>0||!!(AS88&&AS88.req)}
+setInterval(()=>{try{as88upd()}catch(e){}},250);
+{const o_act=act;act=function(a,x,y){
+ if(a==='as88'){if(!DZ||(AS88&&(AS88.req||AS88.until>Date.now())))return;const st=as87st();if(st.cd>Date.now())return;const id=DZ.id,d0=DZ;AS88={req:true,until:0,id};as88upd();
+  const call=ph=>dzRpc('gf_duel_as',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:id,p_ph:ph}).then(r=>{r=dzRow(r);if(DZ===d0&&r&&r.id)dzSync(r);return r});
+  call('start').then(r=>{if(!r)throw 0;st.cd=Date.now()+30000;save();AS88={req:false,until:Date.now()+10000,id};as88upd();
+   for(let i=1;i<=9;i++)setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('blade').catch(()=>{})},i*1050);
+   setTimeout(()=>{if(DZ===d0&&DZ.r.status==='active')call('end').catch(()=>{})},10150)})
+  .catch(e=>{AS88=null;as88upd();toast(as88err(e))});return}
+ if(a==='gwas'){if(!GW65||GW65.req)return;const st=as87st();if(st.cd>Date.now())return;GW65.req=true;gwDraw65();
+  dzRpc('gf_gw_as',{p_name:S.name,p_pin:S.pin,p_secret:OSEC4(),p_id:GW65.id}).then(r=>{if(!GW65)return;GW65.req=false;st.cd=Date.now()+30000;save();if(r)gwSync65(r);else gwDraw65()})
+  .catch(e=>{if(!GW65)return;GW65.req=false;gwDraw65();toast(as88err(e))});return}
+ return o_act(a,x,y)}}
+/* Arena: Animation für beide Spieler */
+{const o_an=dzAnim;dzAnim=async function(e,r){if(!(e&&e.act==='as'))return o_an.apply(this,arguments);if(!$('arena'))return;
+ const me=dzLow(e.by)===dzLow(S.name),tgt=me?'foeW':'ayoW',nm=dzN(me?S.name:dzOppName(r)),on=me?dzN(dzOppName(r)):'Du';
+ if(e.ph==='start'){as88fx(tgt,me,'start',0);blog(`<b style="color:#7fe6ff">❄ ABSOLUTE SOVEREIGNTY!</b> ${nm} erwacht – ${on} ${me?'ist':'bist'} 10 Sekunden eingefroren.`);await wait(me?1200:600)}
+ else if(e.ph==='blade'){as88fx(tgt,me,'blade',+e.dmg||0);blog(`Eisklingen treffen: <b style="color:${me?'var(--acc)':'var(--red)'}">${+e.dmg||0}</b>`)}
+ else if(e.ph==='end'){as88fx(tgt,me,'end',+e.dmg||0);blog(`<b style="color:#7fe6ff">Eisexplosion!</b> <b style="color:${me?'var(--acc)':'var(--red)'}">${+e.dmg||0}</b> Schaden.`);await wait(500)}}}
+/* Gildenkampf: Knopf + Anzeige */
+{const o_d=gwDraw65;gwDraw65=function(){o_d.apply(this,arguments);try{if(!GW65||!isOwnerName()||!OSEC4())return;const a=$('acts'),me=gwMe65();if(!a||!me||me.hp<=0||a.querySelector('#as88g'))return;
+ const st=as87st(),cdl=Math.max(0,st.cd-Date.now());a.insertAdjacentHTML('afterbegin',`<button id="as88g" class="as87btn" data-a="gwas" ${GW65.req||cdl?'disabled':''}><span class="as87ico"></span><span><b>Absolute Sovereignty</b><small>Eisexplosion auf alle Gegner · ${cdl?`Abklingzeit ${Math.ceil(cdl/1000)} s`:'Bereit · 0 MP'}</small></span></button>`)}catch(e){}}}
+{const o_fx=gwFx65;gwFx65=function(e,me){if(!e||!e.as)return o_fx.apply(this,arguments);const byMe=e.by===me,tgtMe=e.to===me;
+ blog(`<b style="color:#7fe6ff">❄ ABSOLUTE SOVEREIGNTY!</b> ${escH(e.bn)} → ${escH(e.tn)}: <b>${e.dmg}</b>${e.ko?' · 💀 K.O.!':''}`);
+ try{if(tgtMe)as88fx('ayoW',false,'end',e.dmg);else if(byMe&&e.to===GW65.target)as88fx('foeW',true,'end',e.dmg)}catch(x){}}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
