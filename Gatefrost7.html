@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=90;
+const GF_VER=91;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -917,7 +917,7 @@ let CURM=null;
 function nextM(){const m=MQ.shift();CURM=m||null;if(!m){$('ov').hidden=true;open=false;render();return}open=true;$('ov').hidden=false;$('mt').textContent=nm(m.t);$('mb').innerHTML=nm(m.body);$('mf').innerHTML=m.btns.map(([l,a],i)=>`<button class="${i?'':'pri'}" data-a="${a}">${l}</button>`).join('');sfx(m.snd)}
 let tt;function toast(s){const t=$('toast');t.textContent=nm(s);t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
 
-function unlockSkills(){SK.forEach(k=>{if(!S.sk[k.id]&&(k.rb?(S.reb||0)>=k.rb:S.lvl>=k.lv)){S.sk[k.id]=1;sys('Neue Fähigkeit',`<p style="text-align:center"><b style="color:var(--acc)">${k.n}</b></p><p class="mut" style="text-align:center">${k.d}</p>`)}})}
+function unlockSkills(){SK.forEach(k=>{if(!S.sk[k.id]&&!fUsed78(k.id)&&(k.rb?(S.reb||0)>=k.rb:S.lvl>=k.lv)){S.sk[k.id]=1;sys('Neue Fähigkeit',`<p style="text-align:center"><b style="color:var(--acc)">${k.n}</b></p><p class="mut" style="text-align:center">${k.d}</p>`)}})}
 function gainXp(x){x=Math.round(x*evMul('xp'));S.xp+=x;let u=0;const was=S.lvl;let spg=0;while(S.xp>=need()&&u<5){S.xp-=need();S.lvl++;const g=spPer(S.lvl);S.sp+=g;spg+=g;S.skp++;u++}if(u>=5&&S.xp>=need())S.xp=need()-1;
  if(u){S.mp=maxMp();sys('LEVEL UP!',`<p style="text-align:center">Level <b>${was}</b> → <b style="color:var(--gold)">${S.lvl}</b></p><p style="text-align:center">+${spg} Statuspunkte · +${u} Skillpunkte<br>MP aufgefüllt</p>`,null,'lvl');
   if(was<10&&S.lvl>=10)sys('Neue Fähigkeit',`<p style="text-align:center"><b style="color:var(--acc)">Aura-Kontrolle</b></p><p class="mut" style="text-align:center">Du kannst deine Aura jetzt verbergen oder zeigen. Einstellbar im Tab „Gates“ und im Kampf.</p>`);
@@ -2419,7 +2419,7 @@ setTimeout(seasonLoad24,3000);setInterval(()=>{if(!document.hidden)seasonLoad24(
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonLoad24()});
 
 /* ===== Update 25: Alle Skills zurückgesetzt ===== */
-setTimeout(()=>{try{if(SKR25_NEW&&S&&S.intro){SKR25_NEW=false;try{SK.forEach(k=>{if(!S.sk[k.id]&&!k.og&&!k.gift&&(k.rb?(S.reb||0)>=k.rb:S.lvl>=k.lv))S.sk[k.id]=1})}catch(e){}save();render();if(!document.getElementById('bn22'))sys('Skills zurückgesetzt','<p style="text-align:center">Alle Skills wurden für alle Spieler zurückgesetzt.</p><p style="text-align:center">Deine ausgegebenen <b style="color:var(--gold)">Skillpunkte bekommst du zurück</b>. Verteile sie neu im Tab „Skills“.</p>',null,'lvl')}}catch(e){}},2500);
+setTimeout(()=>{try{if(SKR25_NEW&&S&&S.intro){SKR25_NEW=false;try{SK.forEach(k=>{if(!S.sk[k.id]&&!k.og&&!k.gift&&!fUsed78(k.id)&&(k.rb?(S.reb||0)>=k.rb:S.lvl>=k.lv))S.sk[k.id]=1})}catch(e){}save();render();if(!document.getElementById('bn22'))sys('Skills zurückgesetzt','<p style="text-align:center">Alle Skills wurden für alle Spieler zurückgesetzt.</p><p style="text-align:center">Deine ausgegebenen <b style="color:var(--gold)">Skillpunkte bekommst du zurück</b>. Verteile sie neu im Tab „Skills“.</p>',null,'lvl')}}catch(e){}},2500);
 
 /* ===== Update 26: Neue Ränge E bis SS + legendärer Rang SSS ===== */
 RANKS.splice(0,RANKS.length,
@@ -4206,6 +4206,44 @@ const hueCol77=css=>{const m=/hue-rotate\((\d+)deg\)/.exec(css);if(!m)return nul
   html=GLY77.svg(html,g)}return o_v.call(this,css,ms,html)}}
 {const o_vis=vis38;vis38=function(x){CUR77=x&&x.c;try{return o_vis.apply(this,arguments)}finally{CUR77=null}}}
 {const st=document.createElement('style');st.textContent='.v31 .g77{display:block;shape-rendering:geometricPrecision}';document.head.appendChild(st)}
+
+/* ===== Update 78: Speicher-Schutz – Fusionen bleiben, Geräte-Abgleich, Sicherungen ===== */
+/* 1. Verschmolzene Skills kommen nie zurück */
+function fUsed78(id){if(!S)return false;if((S.fusUsed||[]).includes(id))return true;const f=S.fus||{};for(const k in f)if(S.sk[k]&&(f[k].parts||[]).includes(id))return true;return false}
+function fClean78(){try{if(!S)return;let ch=false;for(const k in S.sk)if(S.sk[k]===-1){delete S.sk[k];ch=true}if(!S.fus){if(ch)save();return}for(const k in S.fus){if(!S.sk[k])continue;for(const p of (S.fus[k].parts||[])){const m=SKM[p];if(S.sk[p]&&m&&m.lv<99997&&!(S.fusOk||[]).includes(p)){delete S.sk[p];ch=true}}}
+ S.fusUsed=[...new Set([...(S.fusUsed||[]),...Object.keys(S.fus).filter(k=>S.sk[k]).flatMap(k=>S.fus[k].parts||[])])];if(ch)save()}catch(e){}}
+{const o_u=unlockSkills;unlockSkills=function(){const hide=[];try{SK.forEach(k=>{if(!S.sk[k.id]&&fUsed78(k.id)){hide.push(k.id);S.sk[k.id]=-1}})}catch(e){}
+ try{return o_u.apply(this,arguments)}finally{hide.forEach(id=>{if(S.sk[id]===-1)delete S.sk[id]})}}}
+{const o_act=act;act=function(a,x,y){if(a==='fu76go'){const A=FU76.a,B=FU76.b;const r=o_act(a,x,y);if(A&&B&&!S.sk[A]&&!S.sk[B]){S.fusUsed=[...new Set([...(S.fusUsed||[]),A,B])];save()}return r}return o_act(a,x,y)}}
+setTimeout(fClean78,1500);
+/* 2. Geräte-Abgleich: vor dem Hochladen immer zuerst den neuesten Stand vom Server holen */
+let PULL78={done:false,busy:false,hid:0};
+async function pull78(){if(PULL78.busy)return;if(!S||!S.intro||!S.sbOk||!validPin(S.pin)){PULL78.done=true;return}PULL78.busy=true;
+ try{let t=await rpc('gf_load',{p_name:S.name,p_pin:S.pin});let o=t;if(typeof o==='string'){o=JSON.parse(o);if(typeof o==='string')o=JSON.parse(o)}
+  if(o&&o.intro&&String(o.name||'').toLowerCase()===String(S.name||'').toLowerCase()){
+   const pc=prog(o),pl=prog(S),newer=(o.saved||0)>(S.saved||0)+3000;
+   if(pc>pl||(pc===pl&&newer)){if(F){PULL78.busy=false;setTimeout(pull78,5000);return}
+    try{localStorage.setItem('gfPrePull',JSON.stringify(S))}catch(e){}
+    const tab=S.tab,pin=S.pin;S=load(o);S.tab=tab||'home';S.pin=pin;S.sbOk=true;S.last=Date.now();S.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(S));try{backup()}catch(e){}
+    try{fRegAll76();fClean78()}catch(e){}render();toast('Neuester Spielstand vom Server geladen')}}
+  PULL78.done=true}catch(e){/* offline: nicht blind hochladen, später nochmal */setTimeout(()=>{PULL78.busy=false;pull78()},20000);return}
+ PULL78.busy=false}
+{const o_sb=sbSync;sbSync=async function(force){if(!PULL78.done){await pull78();if(!PULL78.done)return}return o_sb.apply(this,arguments)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){PULL78.hid=Date.now();try{save();sbSync(true)}catch(e){}}else if(PULL78.hid&&Date.now()-PULL78.hid>20000){PULL78.done=false;pull78()}});
+setTimeout(pull78,2500);
+/* 3. Automatische Sicherungen (letzte 8, alle 10 Minuten) + Wiederherstellen in den Einstellungen */
+const SNAPK78='gfSnaps';
+function snap78(force){try{if(!S||!S.intro)return;const L=JSON.parse(localStorage.getItem(SNAPK78)||'[]');const last=L[L.length-1];if(!force&&last&&Date.now()-last.t<10*60e3)return;
+ L.push({t:Date.now(),lvl:S.lvl,rank:S.rank,n:S.name,s:JSON.stringify(S)});while(L.length>8)L.shift();
+ try{localStorage.setItem(SNAPK78,JSON.stringify(L))}catch(e){L.splice(0,4);try{localStorage.setItem(SNAPK78,JSON.stringify(L))}catch(x){}}}catch(e){}}
+setInterval(()=>snap78(),60e3);setTimeout(()=>snap78(),8000);
+{const o_h=setHtml52;setHtml52=function(){let h=o_h.apply(this,arguments);let L=[];try{L=JSON.parse(localStorage.getItem(SNAPK78)||'[]').filter(x=>String(x.n).toLowerCase()===String(S.name).toLowerCase())}catch(e){}
+ const d=t=>new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ return h+`<div class="card" style="margin-top:12px"><h3>🛟 Spielstand-Sicherungen</h3><p class="mut">Das Spiel sichert alle 10 Minuten automatisch. Falls etwas verloren geht, kannst du hier zu einem älteren Stand zurück.</p>
+ ${L.length?L.slice().reverse().map((x,i)=>`<div class="it"><div><b>${d(x.t)}</b><p class="mut">Level ${x.lvl} · ${(RANKS[x.rank]||{}).n||''}</p></div><button data-a="snap78:${L.length-1-i}">Zurückholen</button></div>`).join(''):'<p class="mut">Noch keine Sicherung.</p>'}</div>`}}
+{const o_act=act;act=function(a,x,y){if(a==='snap78'){let L=[];try{L=JSON.parse(localStorage.getItem(SNAPK78)||'[]').filter(z=>String(z.n).toLowerCase()===String(S.name).toLowerCase())}catch(e){}const it=L[+x];if(!it)return;
+ if(!confirm('Zum Stand vom '+new Date(it.t).toLocaleString('de-CH')+' zurückkehren? Der aktuelle Stand wird vorher auch gesichert.'))return;
+ snap78(true);const o=JSON.parse(it.s),tab=S.tab,pin=S.pin;S=load(o);S.tab=tab;S.pin=pin;S.saved=Date.now();save();try{fRegAll76()}catch(e){}try{sbSync(true)}catch(e){}try{setClose52()}catch(e){}render();toast('Spielstand wiederhergestellt');return}return o_act(a,x,y)}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
