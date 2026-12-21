@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=120;
+const GF_VER=121;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -729,7 +729,8 @@ const grade=p=>p<40?'Soldat':p<120?'Elite':p<350?'Ritter':p<1000?'Kommandant':'M
 /* ===== Speichern: lokal jede Sekunde + Backup + Cloud ===== */
 let CS='lokal gespeichert',DOC=null,cloudOk=false,cloudBusy=false,cloudAt=0,dirty=true;
 const pkey=n=>'gatefrost_p_'+String(n||'').trim().toLowerCase();
-function save(){S.saved=Date.now();dirty=true;try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(S.intro&&S.name){let o=null;try{o=JSON.parse(localStorage.getItem(pkey(S.name)))}catch(e){}if(!o||prog(S)>=prog(o)||forceBest)localStorage.setItem(pkey(S.name),js)}}catch(e){}}
+const SVP94={};
+function save(){S.saved=Date.now();dirty=true;try{const js=JSON.stringify(S);localStorage.setItem(KEY,js);if(S.intro&&S.name){const pk=pkey(S.name),cur=localStorage.getItem(pk),c=SVP94[pk];let op;if(c&&cur===c.js)op=c.p;else{let o=null;try{o=JSON.parse(cur)}catch(e){}op=o?prog(o):-Infinity}const np=prog(S);if(np>=op||forceBest){localStorage.setItem(pk,js);SVP94[pk]={js,p:np}}else SVP94[pk]={js:cur,p:op}}}catch(e){}}
 let REG=null,PLC=null,PLIST=null,CLIST=null,OLIST=null,SBST='';
 const SB_URL='https://udnppolhnzombmdjkayp.supabase.co',SB_KEY='sb_publishable_1drTHpLlSp2-QtkjXOQ_3Q_JpZSs99v';
 async function rpc(fn,args){args=args&&JSON.parse(JSON.stringify(args).replace(/\u200B/g,''));const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
@@ -4510,7 +4511,8 @@ function gv86(x){const ar=$('arena');if(!ar)return;const f=fp31(),a=fp31('ayoW')
 const OLD87=['[data-a="ba:onehit"]','[data-a="ba:blitz"]','[data-sk="s_iaido"]','[data-a="dzoh"]','[data-a="dzblitz"]','[data-a="gwo:oh"]','[data-a="gwo:bz"]'];
 function clean87(root){try{(root||document).querySelectorAll(OLD87.join(',')).forEach(b=>b.remove());(root||document).querySelectorAll('#acts .row84').forEach(r=>{if(!r.children.length)r.remove()})}catch(e){}}
 {const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);clean87($('acts'))}}
-try{new MutationObserver(()=>clean87()).observe(document.body,{childList:true,subtree:true})}catch(e){}
+{const o1=dzBars;dzBars=function(){o1.apply(this,arguments);clean87($('acts'))}}
+{const o2=gwDraw65;gwDraw65=function(){o2.apply(this,arguments);clean87($('acts'))}}
 {const o_r=render;render=function(){try{if(S&&S.sk&&S.sk.s_iaido){delete S.sk.s_iaido;if(Array.isArray(S.lo))S.lo=S.lo.filter(i=>i!=='s_iaido');save()}}catch(e){}
  const r=o_r.apply(this,arguments);try{if(S.tab==='ayo'&&S.sub==='skills')document.querySelectorAll('#view .card').forEach(c=>{const h=c.querySelector('h3');if(h&&/Ein-Schlag-Tod|Blitz-Tanz|Iaidō/.test(h.textContent))c.remove()})}catch(e){}return r}}
 
@@ -4587,7 +4589,7 @@ function as87blades(lv){const ar=$('arena');if(!ar)return;const f=fp31(),W=ar.cl
 function as87warn(){const W=($('arena')||{}).clientWidth||400;as87el(`left:4%;top:24%;width:92%;text-align:center;z-index:9;transform-origin:50% 50%;font-family:inherit;animation:as87warn 3.4s ease-out forwards`,3450,
  `<div style="display:inline-block;padding:10px 14px;border:2px solid #ff3b4e;background:rgba(10,0,4,.82);box-shadow:0 0 24px rgba(255,59,78,.6)"><div style="color:#ff3b4e;font-weight:900;letter-spacing:3px;font-size:${Math.min(15,W/26)}px">[SYSTEM WARNING]</div><div style="color:#dff6ff;font-weight:800;font-size:${Math.min(14,W/28)}px;margin-top:6px;text-shadow:0 0 8px #7fe6ff">THE ABSOLUTE SOVEREIGN HAS AWAKENED.</div><div style="color:#9fc8e8;font-size:${Math.min(12,W/32)}px;margin-top:3px">ALL LAWS OF THIS WORLD ARE NOW UNDER HIS COMMAND.</div></div>`)}
 function as87permAura(){try{if(!F||as87rank()||!isOwnerName()||as87st().lv<100||$('as87perm'))return;const a=fp31('ayoW');const e=as87el(`left:${a.x}px;top:${a.y}px;width:${a.w*2}px;height:${a.w*2.8}px;transform:translate(-50%,-50%)`,0,'','as87aura as87perm');if(e)e.id='as87perm'}catch(e){}}
-setInterval(()=>{try{const e=$('as87perm');if(e&&F){const a=fp31('ayoW');e.style.left=a.x+'px';e.style.top=a.y+'px'}else if(F&&!e)as87permAura()}catch(e){}},500);
+setInterval(()=>{try{if(!F)return;const e=$('as87perm');if(e&&F){const a=fp31('ayoW');e.style.left=a.x+'px';e.style.top=a.y+'px'}else if(F&&!e)as87permAura()}catch(e){}},500);
 
 /* --- Aktivierung --- */
 async function as87go(){const st=as87st(),now=Date.now();
@@ -4783,7 +4785,7 @@ function ph89(){try{if(!F||DZ||!F.boss||F.ph89||F.eHp<=0||F.eHp>F.eMax*.5)return
 {const o=endF;endF=function(win,flee){try{if(F&&win&&!DZ&&!F.c89){F.c89=1;const f=F;
   if(f.grp89&&!f.grp89.back.length){cnt89('grp');try{const g=GATES[f.grp89.i],k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[f.grp89.i]*k),g.h,g.e);addL('<b style="color:#ffd166">Monster-Gruppe besiegt:</b> doppelte Beute!','color:var(--gold)')}catch(e){}}
   if(f.ph89)cnt89('ph2k');if(/Göttliches SSS-Gate/.test(f.title||''))cnt89('sss2');
-  passXp89(f.boss?3:1)}}catch(e){}const r=o.apply(this,arguments);try{checkTitles()}catch(e){}return r}}
+  passXp89(f.boss?3:1)}}catch(e){}const r=o.apply(this,arguments);try{checkTitles()}catch(e){}setTimeout(()=>{try{const mf=$('mf');if(!F&&$('ov')&&!$('ov').hidden&&mf&&!mf.innerHTML.trim())mf.innerHTML='<button class="pri" data-a="close">Weiter</button>'}catch(e){}},150);return r}}
 
 /* ---------- 7 Tagesbonus + Saison-Pass ---------- */
 const DAILY89=[{gold:2000},{mana:300,hp:3},{gold:8000},{mp:3,el:2},{gold:20000,gsig:1},{hp2:3,kA:1},{gold:50000,gsig:2,kS:1}];
@@ -4899,7 +4901,7 @@ function tutDraw89(){try{document.querySelectorAll('.tut89hl').forEach(e=>e.clas
  const h=`<div class="row" style="align-items:flex-start"><div style="flex:1">💡 ${T.t}</div></div><div class="btns" style="margin-top:6px;justify-content:space-between"><button data-a="tut89x">Überspringen</button>${T.btn?`<button class="pri" data-a="tut89n">${T.btn}</button>`:`<span class="mut" style="font-size:12px">${st}/${TUT89.length-1}</span>`}</div>`;
  if(b.dataset.s!==String(st)){b.innerHTML=h;b.dataset.s=String(st);b.dataset.sc='0'}if(F&&T.fight)b.style.bottom='auto',b.style.top='70px';else b.style.bottom='',b.style.top='';
  if(T.hl){const e=document.querySelector(T.hl);if(e){e.classList.add('tut89hl');if(b.dataset.sc!=='1'&&!/tab:/.test(T.hl)){b.dataset.sc='1';try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}}}}catch(e){}}
-setInterval(()=>{try{if(!S||!S.name)return;if(S.tut89==null){S.tut89=((S.lvl||1)<=2&&(S.wins||0)<1)?0:99;save()}
+setInterval(()=>{try{if(!S||!S.name||(S.tut89>=99&&!$('tut89')))return;if(S.tut89==null){S.tut89=((S.lvl||1)<=2&&(S.wins||0)<1)?0:99;save()}
  const st=S.tut89;if(st<TUT89.length&&TUT89[st].done&&TUT89[st].done()){S.tut89=st+1;if(TUT89[S.tut89]&&TUT89[S.tut89].end){S.res.gold+=1000}save()}
  tutDraw89()}catch(e){}},500);
 {const o=act;act=function(a,x,y){if(a==='tut89n'&&S.tut89!=null&&TUT89[S.tut89]&&TUT89[S.tut89].end){S.tut89=99;save();tutDraw89();return}return o(a,x,y)}}
