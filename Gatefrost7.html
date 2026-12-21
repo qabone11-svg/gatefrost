@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=131;
+const GF_VER=132;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1739,7 +1739,7 @@ const dzSide=r=>dzLow(r.a)===dzLow(S.name)?'a':'b',dzO=r=>dzSide(r)==='a'?'b':'a
 const dzOppName=r=>r[dzO(r)];
 const dzN=v=>escH(v).replace(/Ayo/g,'A\u200Byo');
 const dzRow=x=>Array.isArray(x)?x[0]:x;
-const dzErr=e=>{const m=String(e&&e.message||e);return /busy/.test(m)?'Einer von euch ist schon in einem Duell oder hat eine offene Einladung.':/gone/.test(m)?'Diese Einladung gibt es nicht mehr.':/turn/.test(m)?'Du bist gerade nicht am Zug.':/auth/.test(m)?'Name oder PIN passen nicht.':/404|PGRST/.test(m)?'Die Arena ist online noch nicht eingerichtet.':'Keine Verbindung zur Arena.'};
+const dzErr=e=>{const m=String(e&&e.message||e);return /cooldown/.test(m)?'Abklingzeit läuft noch.':/mana/.test(m)?'Nicht genug MP.':/stunned|frozen/.test(m)?'Du bist gerade betäubt oder eingefroren.':/slow/.test(m)?'Etwas zu schnell – kurz warten.':/noskill/.test(m)?'Den Skill kennt der Server noch nicht – Spiel neu laden.':/owner/.test(m)?'Nur der Owner – im Owner-Panel einloggen.':/does not exist|column|gf_duel_psk|gf_duel_as|undefined function/.test(m)?'Server-Update fehlt: arena_fix.sql in Supabase ausführen.':/busy/.test(m)?'Einer von euch ist schon in einem Duell oder hat eine offene Einladung.':/gone/.test(m)?'Diese Einladung gibt es nicht mehr.':/turn/.test(m)?'Du bist gerade nicht am Zug.':/auth/.test(m)?'Name oder PIN passen nicht.':/404|PGRST/.test(m)?'Die Arena ist online noch nicht eingerichtet.':'Keine Verbindung zur Arena.'};
 const OPPPAL={c1:'#5a1424',c2:'#1a0408',sc1:'#ff3b4e',sc2:'#7a0a18',eye:'#ff6b78',bl:'#ffd0d6',dk:'#10040a',arm:'#3a0a14',face:1,hair:'#2a2a33',skin:'#e8c4a0',wk:'blade',w:'kurz'};
 function dzSvg(look){try{if(look&&typeof look==='object')return ayoSvg(null,look)}catch(e){}return ayoSvg(OPPPAL)}
 async function dzPoll(){if(!dzOk()||DZbusy)return;DZbusy=true;
@@ -1799,10 +1799,10 @@ async function dzAnim(e,r){const me=dzLow(e.by)===dzLow(S.name),who=me?'ayoW':'f
  else if(e.act==='timeout')blog(`${dzN(dzOppName(r))} hat zu lange nicht reagiert.`)}
 function dzSync(r){if(!DZ||r.id!==DZ.id)return;const L=r.log||[],from=DZ.shown;DZ.shown=Math.max(DZ.shown,L.length);
  const nw=L.slice(from);DZ.q=DZ.q.then(async()=>{if(!DZ)return;DZ.anim=true;dzBars();
-  for(const e of nw){if(!DZ)return;const last={...DZ.r};await dzAnim(e,r);if(!DZ)return;
+  for(const e of nw){if(!DZ)return;const last={...DZ.r};try{await Promise.race([dzAnim(e,r),wait(6000)])}catch(x){try{console.warn('dzAnim',x)}catch(y){}}if(!DZ)return;
    const o=dzO(r),m=dzSide(r);DZ.r={...DZ.r,[m+'_hp']:r[m+'_hp'],[o+'_hp']:r[o+'_hp']};dzBars()}
   if(!DZ)return;if(dzLow(r.turn)!==dzLow(DZ.turn)){DZ.turn=r.turn;DZ.turnAt=Date.now()}DZ.r=r;DZ.anim=false;dzBars();
-  if(r.status!=='active'&&!DZ.end){DZ.end=true;await wait(500);dzEnd(r)}})}
+  if(r.status!=='active'&&!DZ.end){DZ.end=true;await wait(500);dzEnd(r)}}).catch(x=>{try{console.warn('dzSync',x)}catch(y){}if(DZ){DZ.anim=false;try{DZ.r=r;dzBars()}catch(y){}}})}
 function dzEnd(r){const win=r.winner&&dzLow(r.winner)===dzLow(S.name),loser=win?'foeW':'ayoW';
  if(r.status==='done'){S.pvp=S.pvp||{w:0,l:0};win?S.pvp.w++:S.pvp.l++;save();const s=$(loser)&&$(loser).querySelector('svg.sp');if(s)s.style.cssText+='transition:transform .6s,opacity .6s;transform:rotate(-80deg) translateY(30px);opacity:.4';
   if(win){const f=rel('foeW');burst2(f.x,f.y,f.w*1.6,'#ffd166');ringFx(f.x,f.y,'#ffffff',f.w*2.4,30);emit(f.x,f.y,{n:40,k:'flame',c:'#ffd166',spd:4,r:9,g:-.04,life:34});sfx('win')}else sfx('lose');
@@ -4660,7 +4660,7 @@ function vAS87(){const st=as87st(),e=as87evo(st.lv),nd=as87need(st.lv),cdl=Math.
 
 /* ===== Update 88: Absolute Sovereignty in Arena und Gildenkampf (serverseitig: as87.sql) ===== */
 let AS88=null;
-const as88err=e=>{const m=String(e&&e.message||e);return /owner/.test(m)?'Nur der Owner kann das (Owner-Panel einloggen)':/cooldown/.test(m)?'Noch Abklingzeit':/PGRST|404|gf_duel_as|gf_gw_as/.test(m)?'as87.sql fehlt noch in Supabase':/over|gone/.test(m)?'Der Kampf ist vorbei':'Keine Verbindung'};
+const as88err=e=>{const m=String(e&&e.message||e);if(/does not exist|column/.test(m))return 'Server-Update fehlt: arena_fix.sql in Supabase ausführen';return /owner/.test(m)?'Nur der Owner kann das (Owner-Panel einloggen)':/cooldown/.test(m)?'Noch Abklingzeit':/PGRST|404|gf_duel_as|gf_gw_as/.test(m)?'as87.sql fehlt noch in Supabase':/over|gone/.test(m)?'Der Kampf ist vorbei':'Keine Verbindung'};
 function as88fx(tgt,me,ph,dmg){try{if(!$('arena'))return;const t=fp31(tgt),low=as87low();
  if(ph==='start'){v31('inset:0;background:radial-gradient(ellipse,rgba(2,6,20,.3),rgba(0,0,0,.8));animation:b71fade 2.2s forwards',2200);if(!low)try{shake()}catch(e){}
   if(me){as87warn();const a=fp31(me?'ayoW':'foeW');const c=as87circle(a,as87st().lv);if(c)setTimeout(()=>c.remove(),10000)}
@@ -4690,8 +4690,8 @@ setInterval(()=>{try{as88upd()}catch(e){}},250);
 {const o_an=dzAnim;dzAnim=async function(e,r){if(!(e&&e.act==='as'))return o_an.apply(this,arguments);if(!$('arena'))return;
  const me=dzLow(e.by)===dzLow(S.name),tgt=me?'foeW':'ayoW',nm=dzN(me?S.name:dzOppName(r)),on=me?dzN(dzOppName(r)):'Du';
  if(e.ph==='start'){as88fx(tgt,me,'start',0);blog(`<b style="color:#7fe6ff">❄ ABSOLUTE SOVEREIGNTY!</b> ${nm} erwacht – ${on} ${me?'ist':'bist'} eingefroren – am Ende kommt der Schwerthieb!`);await wait(me?1200:600)}
- else if(e.ph==='blade'){as88fx(tgt,me,'blade',+e.dmg||0);blog(`Eisklingen treffen: <b style="color:${me?'var(--acc)':'var(--red)'}">${+e.dmg||0}</b>`)}
- else if(e.ph==='end'){as88fx(tgt,me,'end',+e.dmg||0);blog(`<b style="color:#7fe6ff">Eisexplosion!</b> <b style="color:${me?'var(--acc)':'var(--red)'}">${+e.dmg||0}</b> Schaden.`);await wait(500)}}}
+ else if(e.ph==='blade'){as88fx(tgt,me,'blade',+e.dmg||0);blog(`Eiszapfen trifft: <b style="color:${me?'var(--acc)':'var(--red)'}">${+e.dmg||0}</b>`)}
+ else if(e.ph==='end'){as88fx(tgt,me,'end',+e.dmg||0);blog(`<b style="color:#7fe6ff">Schwerthieb!</b> <b style="color:${me?'var(--acc)':'var(--red)'}">${+e.dmg||0}</b> Schaden.`);await wait(500)}}}
 /* Gildenkampf: Knopf + Anzeige */
 {const o_d=gwDraw65;gwDraw65=function(){o_d.apply(this,arguments);try{if(!GW65||!isOwnerName()||!OSEC4())return;const a=$('acts'),me=gwMe65();if(!a||!me||me.hp<=0||a.querySelector('#as88g'))return;
  const st=as87st(),cdl=Math.max(0,st.cd-Date.now());a.insertAdjacentHTML('afterbegin',`<button id="as88g" class="as87btn" data-a="gwas" ${GW65.req||cdl?'disabled':''}><span class="as87ico"></span><span><b>Absolute Sovereignty</b><small>Eisexplosion auf alle Gegner · ${cdl?`Abklingzeit ${Math.ceil(cdl/1000)} s`:'Bereit · 0 MP'}</small></span></button>`)}catch(e){}}}
@@ -5119,7 +5119,7 @@ function hitSnd97(kind){try{if(!S||!S.set||!S.set.fx||!ac())return;const n=perfo
  else if(kind==='big'){noise(t,.12,.4,FX,'bandpass',1500,350);tone(95,t,.18,'sine',.32,FX,40)}
  else if(kind==='hurt'){noise(t,.14,.35,FX,'lowpass',900,200);tone(70,t,.2,'sine',.3,FX,35)}
  else{noise(t,.07,.22,FX,'bandpass',1800,700);tone(140,t,.08,'sine',.14,FX,70)}}catch(e){}}
-function hitFx97(kind,who){try{const ar=$('arena');if(!ar)return;const low=(typeof as87low==='function'&&as87low());const n=performance.now();
+function hitFx97(kind,who){try{const ar=$('arena');if(!ar)return;const low=(typeof as87low==='function'&&as87low())||!!(typeof DZ!=='undefined'&&DZ)||!!(typeof SP90!=='undefined'&&SP90);const n=performance.now();
  if((kind==='crit'||kind==='big'||kind==='hurt')&&n-HS97>140&&!low){HS97=n;const ms=kind==='crit'?110:kind==='hurt'?80:70,u=$(who==='foe'?'foeW':'ayoW');
   ar.classList.add('hs97');if(u)u.classList.add('hit97');setTimeout(()=>{ar.classList.remove('hs97');if(u)u.classList.remove('hit97')},ms)}
  if(kind!=='light'&&!low){const dir=who==='foe'?1:-1,mag=kind==='crit'?9:kind==='hurt'?7:5;
@@ -5251,6 +5251,9 @@ function volleyStart100(f0,A,lv){if(F!==f0||F.as87!==A)return;f0.noPh98=Date.now
 {const o=as88fx;as88fx=function(tgt,me,ph,dmg){try{if(!$('arena'))return;
  if(ph==='blade'){const f=p98(tgt),a=p98(tgt==='foeW'?'ayoW':'foeW');shoot98(a,f,Math.floor(Math.random()*6),6,0,()=>{try{pop('-'+dmg,tgt==='foeW'?'foe':'ayo',tgt==='foeW'?'crit':'hurt')}catch(e){}});return}
  if(ph==='end'){setTimeout(()=>shatter98(),80)}}catch(e){}return o.apply(this,arguments)}}
+
+/* Update 102: Arena-Wächter – löst hängende Animationen */
+setInterval(()=>{try{if(typeof DZ!=='undefined'&&DZ){if(DZ.anim){DZ.anim89=DZ.anim89||Date.now();if(Date.now()-DZ.anim89>9000){DZ.anim=false;DZ.anim89=0;DZ.q=Promise.resolve();dzBars()}}else DZ.anim89=0;if(DZ.req){DZ.req89=DZ.req89||Date.now();if(Date.now()-DZ.req89>12000){DZ.req=false;DZ.req89=0;dzBars()}}else DZ.req89=0}}catch(e){}},1000);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
