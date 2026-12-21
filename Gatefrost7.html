@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=115;
+const GF_VER=116;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4916,6 +4916,105 @@ setTimeout(function ann89(){try{if(!S||!S.name||S.ann89)return;if(S.tut89!=null&
  <p>🤝 <b>Freunde einladen</b> – riesige Belohnung, wenn sie Level 10 erreichen</p>
  <p>🏅 <b>11 neue Erfolge</b> mit Titeln und Boni</p>
  <p class="mut" style="text-align:center">Dein Fortschritt ist vollständig gespeichert. Viel Spass!</p>`,[['Los geht\'s!','close']],'lvl')}catch(e){}},5000);
+
+/* ===== Update 90: Zuschauer-Modus für Live-Duelle (Server: sp90.sql) ===== */
+let SP90=null,LV90=null,LVT90=0;
+const RX90=['🔥','😱','👏','😂','💀','❤️','⚡','👑'];
+(function(){const st=document.createElement('style');st.textContent=`
+.sp90h{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:6px}
+.sp90p{min-width:0}.sp90p b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp90p small{display:block;font-size:11px;color:#8fb8d8}
+.sp90p.r{text-align:right}.sp90p .bar{height:9px;margin:3px 0}.sp90p.r .bar i{margin-left:auto}
+.sp90vs{font-weight:900;color:#ff6b78;font-size:18px;text-shadow:0 0 10px #ff3b4e}
+.sp90e{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px}.sp90e button{font-size:20px;min-height:40px;padding:2px 8px;flex:1 1 10%}
+@keyframes rx90{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-10px) scale(1.2)}100%{transform:translateY(-170px) scale(1);opacity:0}}
+.rx90{position:absolute;bottom:8px;z-index:8;pointer-events:none;text-align:center;animation:rx90 2.4s ease-out forwards}.rx90 b{display:block;font-size:30px;line-height:1}.rx90 small{font-size:10px;color:#dff6ff;text-shadow:0 1px 2px #000;white-space:nowrap}
+.sp90win{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(2,6,14,.82);padding:14px}
+.sp90win .card{max-width:420px;width:100%;text-align:center;border-color:var(--gold)!important;box-shadow:0 0 30px rgba(255,209,102,.35)}
+.lv90it{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
+.lv90it .bar{height:6px;margin:2px 0}
+#sp90c{font-size:12px;color:#bff4ff;margin-top:4px}`;document.head.appendChild(st)})();
+const spOk90=()=>!!(S&&S.sbOk&&validPin(S.pin));
+/* --- Übersicht bei den Gates --- */
+function lvLoad90(force){if(!spOk90())return;if(!force&&Date.now()-LVT90<5000)return;LVT90=Date.now();
+ rpc('gf_duel_live',{p_name:S.name,p_pin:S.pin}).then(r=>{LV90=Array.isArray(r)?r:[];const c=$('lv90');if(c)c.outerHTML=vLive90()}).catch(()=>{LV90={err:1};const c=$('lv90');if(c)c.outerHTML=vLive90()})}
+function vLive90(){const me=String(S.name||'').toLowerCase();let body;
+ if(!spOk90())body='<p class="mut">Erstelle zuerst ein Online-Konto (PIN), um Duellen zuzuschauen.</p>';
+ else if(LV90==null)body='<p class="mut">Lade …</p>';else if(LV90.err)body='<p class="mut">Zuschauer-Modus nicht erreichbar (sp90.sql in Supabase ausführen oder Verbindung prüfen).</p>';
+ else{const L=LV90.filter(d=>d.a.toLowerCase()!==me&&d.b.toLowerCase()!==me);const hot=Math.max(0,...L.map(d=>+d.vn||0));
+  body=L.length?L.map(d=>`<div class="lv90it"><div class="row"><b>${escH(d.a)} <span style="color:#ff6b78">vs</span> ${escH(d.b)}</b><span class="mut">👁 ${+d.vn||0}${hot>=2&&+d.vn===hot?' · 🔥 Hot':''}</span></div>
+   <div class="row" style="gap:8px"><div style="flex:1"><div class="bar hp"><i style="width:${Math.max(0,+d.a_hp/10)}%"></i></div></div><div style="flex:1"><div class="bar hp"><i style="width:${Math.max(0,+d.b_hp/10)}%"></i></div></div></div>
+   <div class="row"><span class="mut" style="font-size:12px">KK ${fmt(+d.a_kk||0)} · KK ${fmt(+d.b_kk||0)}</span><button class="pri" data-a="sp90o:${+d.id}" style="min-height:34px;padding:4px 12px">👁 Zuschauen</button></div></div>`).join('')
+   :'<p class="mut">Gerade läuft kein Duell. Schau später wieder vorbei!</p>'}
+ return `<div class="card" id="lv90" style="border-color:#bff4ff"><div class="row"><h3 style="margin:0">👁 Live-Duelle</h3><button data-a="lv90r" style="min-height:32px;padding:2px 10px">↻</button></div>
+ <p class="mut" style="font-size:13px">Schau laufenden Arena-Duellen live zu, feuere einen Kämpfer an und schick Emojis. Zuschauer können den Kampf nicht beeinflussen.</p>${body}</div>`}
+setInterval(()=>{try{if(S&&S.tab==='gates'&&$('lv90')&&!SP90&&!F&&!document.hidden)lvLoad90()}catch(e){}},5000);
+/* --- Zuschauer-Ansicht --- */
+function spOpen90(id){if(F||(typeof DZ!=='undefined'&&DZ)){toast('Beende zuerst deinen Kampf');return}if(!spOk90())return;
+ SP90={id,side:null,shown:-1,rx:0,q:Promise.resolve(),st:null,busy:false,end:false,stat:{a:{d:0,c:0,s:{}},b:{d:0,c:0,s:{}}},t:null};spPoll90()}
+function spBuild90(st){const bt=$('bt');bt.hidden=false;
+ bt.innerHTML=`<div class="bt-top"><div class="row"><b class="ox" style="font-size:16px">👁 Zuschauer · <span style="color:#ff6b78">LIVE</span></b><button data-a="sp90x" style="min-height:34px;padding:2px 12px">✕ Verlassen</button></div>
+ <div class="sp90h"><div class="sp90p"><b>${escH(st.a)}</b><small>KK ${fmt(+st.a_kk||0)} · <span id="sp90fa">👏 0</span></small><div class="bar hp"><i id="sp90ha"></i></div><div class="bar mp"><i id="sp90ma"></i></div><small id="sp90ta"></small></div>
+ <span class="sp90vs">VS</span><div class="sp90p r"><b>${escH(st.b)}</b><small>KK ${fmt(+st.b_kk||0)} · <span id="sp90fb">👏 0</span></small><div class="bar hp"><i id="sp90hb"></i></div><div class="bar mp"><i id="sp90mb"></i></div><small id="sp90tb"></small></div></div>
+ <div class="mut" style="font-size:12px;text-align:center;margin-top:4px" id="sp90v">👁 0 Zuschauer</div></div>
+ <div class="arena" id="arena" style="background:${THEME.story[0]};--rim:#bff4ff">${backdrop('story')}<div class="cam" id="cam"><div class="unit" id="ayoW" style="left:12%">${dzSvg(st.a_look)}</div><div class="unit pvp" id="foeW">${dzSvg(st.b_look)}</div></div><div id="fx"></div></div>
+ <div class="bt-bot"><div id="blog"></div><div class="row" style="gap:6px"><span class="mut" style="font-size:13px">Anfeuern:</span><button id="sp90sa" data-a="sp90s:a" style="flex:1;min-height:36px">${escH(st.a)}</button><button id="sp90sb" data-a="sp90s:b" style="flex:1;min-height:36px">${escH(st.b)}</button></div>
+ <div class="sp90e">${RX90.map(e=>`<button data-a="sp90r:${e}">${e}</button>`).join('')}</div></div>`;
+ blog(`Du schaust <b>${escH(st.a)}</b> gegen <b>${escH(st.b)}</b> zu. Skills und Taktiken siehst du erst, wenn sie eingesetzt werden.`)}
+function spUpd90(st){try{const pc=(v,m)=>Math.max(0,Math.min(100,(+v||0)/m*100))+'%';$('sp90ha').style.width=pc(st.a_hp,1000);$('sp90hb').style.width=pc(st.b_hp,1000);$('sp90ma').style.width=pc(st.a_mp,100);$('sp90mb').style.width=pc(st.b_mp,100);
+ $('sp90ta').textContent=`HP ${Math.max(0,+st.a_hp||0)} · MP ${+st.a_mp||0}`;$('sp90tb').textContent=`HP ${Math.max(0,+st.b_hp||0)} · MP ${+st.b_mp||0}`;
+ $('sp90fa').textContent='👏 '+(+st.va||0);$('sp90fb').textContent='👏 '+(+st.vb||0);$('sp90v').textContent=`👁 ${+st.vn||0} Zuschauer`;
+ const sd=SP90.side||st.my;['a','b'].forEach(s=>{const b=$('sp90s'+s);if(b)b.className=sd===s?'pri':''})}catch(e){}}
+function spPoll90(){const s=SP90;if(!s||s.busy)return;s.busy=true;
+ rpc('gf_duel_watch',{p_name:S.name,p_pin:S.pin,p_id:s.id,p_side:s.side,p_rx:s.rx}).then(st=>{s.busy=false;if(SP90!==s||!st)return;
+  if(!s.st){if(st.status!=='active'){toast('Dieses Duell ist schon vorbei');SP90=null;try{render()}catch(e){}return}spBuild90(st);s.shown=+st.ln||0}
+  s.st=st;spUpd90(st);
+  (st.rx||[]).forEach(r=>{if(+r.id>s.rx){s.rx=+r.id;if(r.n!==S.name)rxFloat90(r.e,r.n)}});
+  const nw=(st.log||[]).filter(e=>+e.i>=s.shown);if(nw.length){s.shown=Math.max(s.shown,...nw.map(e=>+e.i+1));nw.forEach(e=>{s.q=s.q.then(()=>spAnim90(e,st)).catch(()=>{})})}
+  if(st.status!=='active'&&!s.end){s.end=true;s.q=s.q.then(()=>spWin90(st))}
+  if(!s.end)s.t=setTimeout(spPoll90,1100)})
+ .catch(e=>{s.busy=false;if(SP90!==s)return;const m=String(e&&e.message||e);if(/fighter/.test(m)){toast('Das ist dein eigenes Duell');spClose90();return}if(/gone/.test(m)){toast('Duell nicht gefunden');spClose90();return}
+  if(/PGRST|404/.test(m)&&!s.st){toast('sp90.sql fehlt noch in Supabase');spClose90();return}s.t=setTimeout(spPoll90,2500)})}
+function spClose90(){const s=SP90;SP90=null;if(s&&s.t)clearTimeout(s.t);const bt=$('bt');if(bt&&!F&&!(typeof DZ!=='undefined'&&DZ)){bt.hidden=true;bt.innerHTML=''}try{render()}catch(e){}}
+function rxFloat90(e,n){try{const ar=$('arena');if(!ar)return;const d=document.createElement('div');d.className='rx90';d.style.left=(8+Math.random()*80)+'%';d.innerHTML=`<b>${escH(e)}</b><small>${escH(n||'')}</small>`;ar.appendChild(d);setTimeout(()=>d.remove(),2450)}catch(x){}}
+async function spAnim90(e,st){if(!SP90||!$('arena'))return;const A=e.by===st.a,att=A?'ayoW':'foeW',tgt=A?'foeW':'ayoW',tw=tgt==='foeW'?'foe':'ayo',nm=escH(e.by||''),S2=SP90.stat[A?'a':'b'],dmg=+e.dmg||0;
+ try{
+ if(e.act==='as'){as88fx(tgt,A,e.ph,dmg);if(e.ph==='start')blog(`<b style="color:#7fe6ff">❄ ABSOLUTE SOVEREIGNTY!</b> ${nm} friert den Gegner 10 Sekunden ein!`);else{S2.d+=dmg;blog(`${e.ph==='end'?'<b style="color:#7fe6ff">Eisexplosion!</b>':'Eisklingen:'} <b>${dmg}</b>`)}S2.s['Absolute Sovereignty']=1;await wait(e.ph==='start'?1200:e.ph==='end'?700:250);return}
+ if(e.act==='atk'||e.act==='skill'||e.act==='sk'){let sn=null,col=A?'#bff4ff':'#ff6b78';
+  if(e.ia)sn='Iaidō – Augenblick';else if(e.bz)sn='Blitz-Tanz';else if(e.act==='skill')sn='Monarchen-Schlag';else if(e.act==='sk'&&e.sk){try{sn=cleanN76(e.sk)}catch(x){sn=String(e.sk)}col=(ULT&&ULT[e.sk])||col}
+  if(sn){S2.s[sn]=1;await cutIn(sn,col);if(!$('arena'))return;if(e.act==='sk'&&A&&SKV31[e.sk]){try{SKV31[e.sk]()}catch(x){}}}
+  const w=$(att),a=rel(att),t=rel(tgt);const dx=A?Math.max(0,t.l-a.r+a.w*.35):-Math.max(0,a.l-t.r+a.w*.35);cls(att,'run',true);w.style.transform=`translateX(${dx}px)`;await wait(260);if(!$('arena'))return;
+  cls(att,'run',false);cls(att,'slash');sfx('hit');slashFx(col,0,tgt);hitLight(tgt,e.crit?'#ffd166':col);
+  if(e.dodged){pop('AUSGEWICHEN',tw,'miss')}else{pop((e.crit?'KRIT ':'')+'-'+dmg,tw,e.crit?'crit':'hurt');cls(tgt,'hurt');sparks(tgt,col,e.crit?16:9);if(e.crit){shake();impact()}}
+  if(e.blocked){const T=rel(tgt);ovl(`left:${T.l-10}px;top:${T.y-T.w*.7}px;width:${T.w+20}px;height:${T.w*1.4}px;border:3px solid rgba(166,139,255,.9);border-radius:50%;box-shadow:0 0 20px #a68bff;animation:shld .5s ease-out forwards`,500)}
+  if(e.stun)pop('BETÄUBT',tw,'crit');S2.d+=dmg;if(e.crit)S2.c++;
+  blog(`${nm} ${sn?`<b style="color:var(--gold)">${escH(sn)}</b>:`:'greift an:'} <b>${dmg}</b>${e.crit?' (kritisch!)':''}${e.blocked?' (abgewehrt)':''}${e.brk?' (Schild gebrochen!)':''}${e.dodged?' (ausgewichen)':''}${e.stun?' · betäubt':''}`);
+  await wait(240);if(!$('arena'))return;w.style.transform='';await wait(200);return}
+ if(e.act==='heal'){const p=rel(att);pop('+'+(+e.heal||0),A?'ayo':'foe','heal');ringFx(p.x,p.y,'#6ef0b0',p.w,26);blog(`${nm} heilt sich: +${+e.heal||0}`);await wait(400);return}
+ if(e.act==='def'){const p=rel(att);ringFx(p.x,p.y,'#a68bff',p.w*.9,30);blog(`${nm} geht in Abwehr.`);await wait(300);return}
+ if(e.act==='quit')blog(`${nm} gibt auf.`);else if(e.act==='timeout')blog(`Ein Kämpfer hat zu lange nicht reagiert.`)}catch(x){}}
+function spWin90(st){if(!SP90||!$('bt'))return;const w=st.winner||'',s=SP90.stat,ar=$('arena');
+ try{const f=fp31(w===st.a?'ayoW':'foeW');sfx('win');for(let i=0;i<4;i++)setTimeout(()=>{try{emit(f.x,f.y-f.w*.3,{n:30,k:'spark',c:['#ffd166','#7fe6ff','#ff6b78','#6ef0b0'][i],spd:6,r:3,g:.12})}catch(x){}},i*250)}catch(x){}
+ const row=(n,o)=>`<div class="row" style="font-size:13px"><span>${escH(n)}</span><span>${fmt(o.d)} Schaden · ${o.c} krit.</span></div><div class="mut" style="font-size:12px;text-align:left">${Object.keys(o.s).map(escH).join(', ')||'keine Skills gesehen'}</div>`;
+ const d=document.createElement('div');d.className='sp90win';d.innerHTML=`<div class="card"><div style="font-size:42px">🏆</div><h2 style="margin:4px 0;color:var(--gold)">${escH(w||'Unentschieden')}</h2><p>${w?'gewinnt das Duell!':''}</p>
+ <p class="mut" style="font-size:12px">Statistik seit du zuschaust</p>${row(st.a,s.a)}${row(st.b,s.b)}
+ <div class="btns" style="justify-content:center;margin-top:10px"><button class="pri" data-a="sp90x">Weitere Duelle</button></div></div>`;(ar||$('bt')).appendChild(d);
+ blog(`<b style="color:var(--gold)">🏆 ${escH(w)} gewinnt!</b>`)}
+/* --- Aktionen --- */
+{const o=act;act=function(a,x,y){
+ if(a==='sp90o')return spOpen90(+x);if(a==='sp90x')return spClose90();if(a==='lv90r'){LV90=null;const c=$('lv90');if(c)c.outerHTML=vLive90();return lvLoad90(true)}
+ if(a==='sp90s'){if(SP90){SP90.side=x;if(SP90.st)spUpd90(Object.assign({},SP90.st,{my:x}));toast('Du feuerst '+(x==='a'?SP90.st.a:SP90.st.b)+' an!')}return}
+ if(a==='sp90r'){if(!SP90||!SP90.st||SP90.end)return;const n=Date.now();if(SP90.rxT&&n-SP90.rxT<1500)return;SP90.rxT=n;rxFloat90(x,S.name);rpc('gf_spec_react',{p_name:S.name,p_pin:S.pin,p_id:SP90.id,p_e:x}).catch(()=>{});return}
+ return o(a,x,y)}}
+{const o=render;render=function(){const r=o.apply(this,arguments);try{if(S.tab==='gates'&&!$('lv90')){const anc=$('wb89')||($('view')&&$('view').querySelector('h2'));if(anc){anc.insertAdjacentHTML('afterend',vLive90());lvLoad90(true)}}}catch(e){}return r}}
+/* Zuschauen beenden, wenn ein eigener Kampf oder ein Duell startet */
+{const o=fight;fight=function(){if(SP90)spClose90();return o.apply(this,arguments)}}
+{const o=dzStart;dzStart=function(){if(SP90)spClose90();return o.apply(this,arguments)}}
+/* --- Für die Kämpfer: Zuschauer und Reaktionen sehen --- */
+setInterval(()=>{try{if(typeof DZ==='undefined'||!DZ||!DZ.r||DZ.r.status!=='active'||!spOk90()||document.hidden)return;const d=DZ;if(d.spb90)return;d.spb90=1;
+ rpc('gf_duel_spec',{p_name:S.name,p_pin:S.pin,p_id:d.id,p_rx:d.rx90||0}).then(i=>{d.spb90=0;if(DZ!==d||!i)return;const m=dzSide(d.r),o=m==='a'?'b':'a';
+  let c=$('sp90c');if(!c){const top=document.querySelector('#bt .bt-top');if(top){top.insertAdjacentHTML('beforeend','<div id="sp90c"></div>');c=$('sp90c')}}
+  if(c)c.innerHTML=+i.vn>0?`👁 <b>${+i.vn}</b> Zuschauer · 👏 Fans: du <b>${+i['v'+m]||0}</b> · Gegner <b>${+i['v'+o]||0}</b>`:'👁 Noch keine Zuschauer';
+  (i.rx||[]).forEach(r=>{if(+r.id>(d.rx90||0)){d.rx90=+r.id;rxFloat90(r.e,r.n)}})}).catch(()=>{d.spb90=0})}catch(e){}},2500);
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
