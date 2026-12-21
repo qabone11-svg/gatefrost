@@ -531,7 +531,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script src="frost.js?v=58" defer></script><script src="vrm.js?v=5" defer></script>
+<script src="frost.js?v=58" defer></script><script src="vrm.js?v=6" defer></script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -644,7 +644,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=99;
+const GF_VER=100;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='gross-update-2026-12-20b';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4337,6 +4337,8 @@ window.GF_VRMOFF=(()=>{try{return localStorage.getItem('gfVrm')==='0'}catch(e){r
 function vrmRaw82(L){if(!L||typeof L!=='object')return null;const hx=v=>{try{return v?hex44(Array.isArray(v)?v[0]:v):null}catch(e){return null}};return {vrmc:!!L.vrmc,hair:hx(L.hair),eye:hx(L.eye),coat:hx(L.coat),hg:+L.hgt||1,wd:+L.wid||1,sex:L.sex}}
 (function(){const hook=()=>{const fr=window.frost;if(!fr||!fr.__lk59||fr.__raw82)return!!(fr&&fr.__raw82);fr.__raw82=1;const ob=fr.begin;fr.begin=function(){let foe=null;try{if(DZ&&DZ.r){const r=DZ.r,o=dzO(r),fl=r[o+'_look'];foe=fl?vrmRaw82(fl.look):null}}catch(e){}
  let me=null;try{const lk=ayoLook();me=vrmRaw82(lk&&lk.look)}catch(e){me=vrmRaw82(S.look)}window.GF_VRMRAW=[me,foe];return ob.apply(this,arguments)};return true};if(!hook()){const iv=setInterval(()=>{if(hook())clearInterval(iv)},300)}})();
+
+{const o_h=setHtml52;setHtml52=function(){return o_h.apply(this,arguments)+`<p class="mut" style="text-align:center;margin-top:14px">Gatefrost · Version ${GF_VER}</p>`}}
 
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
