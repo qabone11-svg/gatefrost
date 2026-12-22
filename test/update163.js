@@ -1,7 +1,7 @@
 /* ===== Update 163: Aura in 5 Stufen (nach Intelligenz) – Aussehen und Schaden pro Sekunde =====
-   Stufe: Schwach (<50 INT) · Normal (50) · Stark (100) · Sehr stark (210) · Ultimativ (320)
+   Stufe: Schwach (0–500 INT) · Normal (501) · Stark (1001) · Sehr stark (2501) · Ultimativ (3001)
    Schaden pro Sekunde in % der Gegner-HP, nur bei gezeigter Aura. Der alte Aura-Stoss und der Aura-Druck pro Runde entfallen. */
-const AT163=[{n:'Schwache Aura',c:'#dfe8ff',i:0},{n:'Normale Aura',c:'#3aa0ff',i:50},{n:'Starke Aura',c:'#a45cff',i:100},{n:'Sehr starke Aura',c:'#ff3b5c',i:210},{n:'Ultimative Aura',c:'#ffc94a',i:320}];
+const AT163=[{n:'Schwache Aura',c:'#dfe8ff',i:0},{n:'Normale Aura',c:'#3aa0ff',i:501},{n:'Starke Aura',c:'#a45cff',i:1001},{n:'Sehr starke Aura',c:'#ff3b5c',i:2501},{n:'Ultimative Aura',c:'#ffc94a',i:3001}];
 const at163=()=>{const v=+(S&&S.st&&S.st.int)||0;let t=0;AT163.forEach((a,k)=>{if(v>=a.i)t=k});return t};
 /* Gegner-Art: 0 schwach (normales Monster unter Rang C), 1 normal, 2 stark (Boss), 3 sehr stark (Raid, Weltboss, Gildenboss, SSS) */
 const foe163=()=>{if(!F)return 1;if(/Raid|Weltboss|Gildenboss|SSS/i.test(String(F.title||''))||F.cap<=.15)return 3;if(F.boss)return 2;return (+F.rec||0)<600?0:1};
