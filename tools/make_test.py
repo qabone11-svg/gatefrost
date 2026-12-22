@@ -17,8 +17,27 @@ TEST_SB_KEY = 'sb_publishable_K_ys4KRGqUtQ9H0cfSVTtw_wjSFiw_d'
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DST = os.path.join(ROOT, 'test')
-FILES = ['Gatefrost7.html', 'frost.js', 'vrm.js', 'sq.js', 'ayo.vrm', 'frau.vrm', 'sw.js',
-         'manifest.json', 'version.json', 'START.html', 'Three-LICENSE.txt']
+FILES = ['Gatefrost7.html', 'frost.js', 'vrm.js', 'ayo.vrm', 'frau.vrm', 'sw.js',
+         'manifest.json', 'version.json', 'Three-LICENSE.txt']
+
+# Kleine Eingriffe in die Kopie von frost.js (nur Testversion, das echte Spiel bleibt unverändert):
+# eigene Umgebung pro Gebiet, Randlicht-Farbe pro Gebiet, Monsterfarben pro Gebiet.
+FROST_PATCH = [
+    ('Ma.onBeforeCompile=i=>{i.fragmentShader=i.fragmentShader.replace("#include <opaque_fragment>",`outgoingLight+=vec3(.18,.47,.78)*',
+     'Ma.onBeforeCompile=i=>{i.uniforms.gfRim={value:window.GF_RIMV||(window.GF_RIMV=[.18,.47,.78])};i.fragmentShader="uniform vec3 gfRim;\\n"+i.fragmentShader.replace("#include <opaque_fragment>",`outgoingLight+=gfRim*'),
+    ('function mm(i){i.fog=new as(5404330,.046),',
+     'function mm(i){if(window.GF_ENV){let U=null;try{U=window.GF_ENV(i)}catch(x){console.warn(x)}if(U)return U}i.fog=new as(5404330,.046),'),
+    ('e&&(l=r?16733439:16732216,h=a?3424868:r?5515384:5845057,u=s?8365915:n?11363672:a?te:12627950);',
+     'e&&(l=r?16733439:16732216,h=a?3424868:r?5515384:5845057,u=s?8365915:n?11363672:a?te:12627950);let MC=e&&window.GF_MONC;MC&&(MC.l!=null&&(l=MC.l),MC.h!=null&&(h=MC.h),MC.u!=null&&!a&&(u=MC.u));'),
+    ('u=n?5056102:s?2443128:5729186,f=n?16725638:s?3801087:16729173;',
+     'u=n?5056102:s?2443128:5729186,f=n?16725638:s?3801087:16729173;window.GF_MONC&&(window.GF_MONC.c!=null&&(u=window.GF_MONC.c),window.GF_MONC.a!=null&&(f=window.GF_MONC.a));'),
+]
+
+def patch_frost(t):
+    for a, b in FROST_PATCH:
+        assert t.count(a) == 1, 'frost.js Stelle nicht gefunden: ' + a[:50]
+        t = t.replace(a, b)
+    return t
 
 GUARD = r"""<script>/* ===== TESTVERSION – Schutz für das echte Spiel ===== */
 (function(){window.GF_TEST=true;var P='gfT_';
@@ -50,7 +69,7 @@ def build_new():
     src = os.path.join(ROOT, 'neu', 'src')
     t = open(os.path.join(src, 'index.html'), encoding='utf-8').read()
     css = open(os.path.join(src, 'style.css'), encoding='utf-8').read()
-    js = '\n'.join(open(os.path.join(src, f), encoding='utf-8').read() for f in ['core.js', 'dorf3d.js', 'kampf.js', 'tut.js'])
+    js = '\n'.join(open(os.path.join(src, f), encoding='utf-8').read() for f in ['core.js', 'dorf3d.js', 'umgebung.js', 'kampf.js', 'tut.js'])
     return t.replace('/*CSS*/', css).replace('/*JS*/', js)
 
 def main():
@@ -62,6 +81,9 @@ def main():
         if os.path.exists(src) and f != 'Gatefrost7.html':
             shutil.copy2(src, os.path.join(DST, f))
     shutil.copytree(os.path.join(ROOT, 'img'), os.path.join(DST, 'img'))
+    fj = os.path.join(DST, 'frost.js')
+    ft = patch_frost(open(fj, encoding='utf-8').read())
+    open(fj, 'w', encoding='utf-8').write(ft)
     s = build_new()
     i = s.find('<meta charset="utf-8">')
     assert i > 0

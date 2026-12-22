@@ -2,7 +2,7 @@
    Dorf im Wald – 3D (three.js aus vrm.js)
    ============================================================ */
 let D3=null,LIB=null;
-function load3D(){if(LIB)return LIB;LIB=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vrm.js?v=11';s.onload=()=>{const f=document.createElement('script');f.src='frost.js?v=60';f.onload=()=>res();f.onerror=()=>res();document.head.appendChild(f)};s.onerror=()=>rej(new Error('vrm'));document.head.appendChild(s)});return LIB}
+function load3D(){if(LIB)return LIB;LIB=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vrm.js?v=11';s.onload=()=>{const f=document.createElement('script');f.src='frost.js?v=62';f.onload=()=>{try{kHookInstall()}catch(e){}res()};f.onerror=()=>res();document.head.appendChild(f)};s.onerror=()=>rej(new Error('vrm'));document.head.appendChild(s)});return LIB}
 function D3init(el,lab){
  const T=window.GFVRM&&window.GFVRM.THREE;
  if(!T){el.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#e8f0e0;font-weight:700;background:linear-gradient(#6f9fb8,#c9d8a8)">Der Wald lädt …</div>';
@@ -110,9 +110,9 @@ function village(el,lab,T){
  function refresh(){for(const k of ['holz','stein']){const d=LB[k];if(!d)continue;const v=Math.floor(S.stock[k]||0),w=d.querySelector('.bubw');const h=v>=1?`<div class="bub">${svg(BLD[k].res)}${fmt(v)}${v>=cap()?' voll':''}</div>`:'';if(w.innerHTML!==h)w.innerHTML=h}}
  /* ---------- Eigene Figur ---------- */
  let vrm=null,vrmK='';
- function figure(){const k=S.fig==='f'?'f':'m';if(vrmK===k)return;vrmK=k;if(vrm){sc.remove(vrm.scene);vrm=null}
-  window.GFVRM.parse(k).then(v=>{if(vrmK!==k)return;vrm=v;v.scene.position.set(1.5,0,1.25);v.scene.scale.setScalar(1.15);v.scene.rotation.y=-.35;v.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
-   const H=v.humanoid,n=b=>H.getNormalizedBoneNode(b);try{n('leftUpperArm').rotation.z=1.2;n('rightUpperArm').rotation.z=-1.2;n('leftLowerArm').rotation.z=.15;n('rightLowerArm').rotation.z=-.15}catch(e){}
+ function figure(){const k=S.fig==='f'?'f':'m',kk=k+(S.out||0);if(vrmK===kk)return;vrmK=kk;if(vrm){sc.remove(vrm.scene);vrm=null}
+  window.GFVRM.parse(k).then(v=>{if(vrmK!==kk)return;vrm=v;v.scene.position.set(1.5,0,1.25);v.scene.scale.setScalar(1.15);v.scene.rotation.y=-.35;v.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+   gfOutfit(v,OUTF[S.out||0].c,k);const H=v.humanoid,n=b=>H.getNormalizedBoneNode(b);try{n('leftUpperArm').rotation.z=1.2;n('rightUpperArm').rotation.z=-1.2;n('leftLowerArm').rotation.z=.15;n('rightLowerArm').rotation.z=-.15}catch(e){}
    sc.add(v.scene)}).catch(()=>{})}
  /* ---------- Kamera ---------- */
  const tgt=new T.Vector3(0,.8,2.6);let az=0,el0=.7,rad=23,drag=null,pinch=0,moved=0,lastInt=0;

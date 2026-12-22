@@ -72,18 +72,18 @@ function monInfo(ri,st){const R=REG[ri],nx=REG[ri+1]?REG[ri+1].lv:R.lv+50,boss=s
 
 /* ---------- Skills ---------- */
 const SKL=[
- {id:'hieb',n:'Kraftschlag',lv:1,mp:10,cd:4,m:1.8,ic:'schwert',fx:'slash',c:['#e8f4ff','#5b7d99'],mv:'crescent',d:'Ein wuchtiger Schwerthieb.'},
- {id:'feuer',n:'Feuerball',lv:3,mp:16,cd:6,m:2.3,burn:.05,ic:'feuer',fx:'fireball',c:['#ffb347','#a5320c'],d:'Eine Feuerkugel. Der Gegner brennt 3 Sekunden.'},
- {id:'wirbel',n:'Wirbelklinge',lv:6,mp:20,cd:7,m:.95,hits:3,ic:'wirbel',fx:'whirl',c:['#d8ecff','#3f6d93'],mv:'spin',d:'Drei schnelle Drehschläge.'},
- {id:'heil',n:'Heilung',lv:8,mp:25,cd:12,heal:.3,ic:'heil',fx:'heal',c:['#9cffbd','#1f7a45'],d:'Heilt 30% deines Lebens.'},
- {id:'blitz',n:'Blitzschlag',lv:12,mp:28,cd:9,m:2.6,stun:1.5,ic:'blitz',fx:'lightning',c:['#e4f2ff','#3266b8'],d:'Ein Blitz. Betäubt 1,5 Sekunden.'},
- {id:'eis',n:'Eislanze',lv:16,mp:30,cd:9,m:2.8,slow:6,ic:'eis',fx:'ice',c:['#c9f4ff','#2b7fa6'],d:'Eine Lanze aus Eis. Der Gegner greift 6 Sekunden langsamer an.'},
- {id:'schatten',n:'Schattenschritt',lv:20,mp:30,cd:10,m:3.2,crit:1,ic:'schatten',fx:'shadow',c:['#d6b8ff','#4a2a7a'],mv:'thrust',d:'Ein Stich aus dem Schatten. Immer kritisch.'},
- {id:'beben',n:'Erdbeben',lv:28,mp:40,cd:12,m:3.5,stun:1,ic:'beben',fx:'quake',c:['#e8b67a','#6b4320'],d:'Die Erde bricht auf. Betäubt 1 Sekunde.'},
- {id:'meteor',n:'Meteor',lv:36,mp:55,cd:16,m:5,ic:'meteor',fx:'meteor',c:['#ff9a5a','#8a1f0c'],d:'Ein brennender Meteor stürzt auf den Gegner.'},
- {id:'klingen',n:'Klingensturm',lv:50,mp:50,cd:14,m:1,hits:6,ic:'klingen',fx:'swords',c:['#f2f7ff','#5a6f8a'],d:'Sechs Lichtklingen fallen vom Himmel.'},
- {id:'drache',n:'Drachenfeuer',lv:70,mp:55,cd:14,m:4.5,burn:.07,ic:'drache',fx:'breath',c:['#ffc16b','#a3360b'],d:'Ein Feuerstrahl wie aus einem Drachenmaul.'},
- {id:'gericht',n:'Himmelsgericht',lv:100,mp:80,cd:25,m:8,stun:2,ic:'himmel',fx:'pillar',c:['#fff6d0','#a88a2a'],d:'Eine Säule aus Licht. Betäubt 2 Sekunden.'}
+ {id:'hieb',n:'Kraftschlag',lv:1,mp:10,cd:4,m:1.8,ic:'schwert',fx:'slash',c:['#e8f4ff','#5b7d99'],mv:'crescent',d:'Sprintet zum Gegner und schlägt mit voller Wucht zu.'},
+ {id:'feuer',n:'Feuerball',lv:3,mp:16,cd:6,m:2.3,burn:.05,ic:'feuer',fx:'fireball',c:['#ffb347','#a5320c'],d:'Hand ausstrecken und abfeuern. Der Gegner brennt 3 Sekunden.'},
+ {id:'wirbel',n:'Wirbelklinge',lv:6,mp:20,cd:7,m:.95,hits:3,ic:'wirbel',fx:'whirl',c:['#d8ecff','#3f6d93'],mv:'spin',d:'Sprintet zum Gegner und wirbelt dreimal mit der Klinge.'},
+ {id:'heil',n:'Heilung',lv:8,mp:25,cd:12,heal:.3,ic:'heil',fx:'heal',c:['#9cffbd','#1f7a45'],d:'Sammelt Kraft im grünen Licht. Heilt 30% deines Lebens.'},
+ {id:'blitz',n:'Blitzschlag',lv:12,mp:28,cd:9,m:2.6,stun:1.5,ic:'blitz',fx:'lightning',c:['#e4f2ff','#3266b8'],d:'Drehsprung – ein Blitz fährt auf den Gegner. Betäubt 1,5 Sekunden.'},
+ {id:'eis',n:'Eislanze',lv:16,mp:30,cd:9,m:2.8,slow:6,ic:'eis',fx:'ice',c:['#c9f4ff','#2b7fa6'],d:'Holt aus und wirft eine Eislanze. Der Gegner greift 6 Sekunden langsamer an.'},
+ {id:'schatten',n:'Schattenschritt',lv:20,mp:30,cd:10,m:3.2,crit:1,ic:'schatten',fx:'shadow',c:['#d6b8ff','#4a2a7a'],mv:'thrust',d:'Rast mit einem Stich durch den Gegner hindurch. Immer kritisch.'},
+ {id:'beben',n:'Erdbeben',lv:28,mp:40,cd:12,m:3.5,stun:1,ic:'beben',fx:'quake',c:['#e8b67a','#6b4320'],d:'Salto und Schlag auf den Boden – die Erde bricht auf. Betäubt 1 Sekunde.'},
+ {id:'meteor',n:'Meteor',lv:36,mp:55,cd:16,m:5,ic:'meteor',fx:'meteor',c:['#ff9a5a','#8a1f0c'],d:'Hand zum Himmel, Schwung zum Gegner – ein Meteor schlägt ein.'},
+ {id:'klingen',n:'Klingensturm',lv:50,mp:50,cd:14,m:1,hits:6,ic:'klingen',fx:'swords',c:['#f2f7ff','#5a6f8a'],d:'Teleportiert sich um den Gegner: sechs blitzschnelle Schnitte.'},
+ {id:'drache',n:'Drachenfeuer',lv:70,mp:55,cd:14,m:4.5,burn:.07,ic:'drache',fx:'breath',c:['#ffc16b','#a3360b'],d:'Fester Stand – ein Feuerstrahl aus den Händen. Der Gegner brennt.'},
+ {id:'gericht',n:'Himmelsgericht',lv:100,mp:80,cd:25,m:8,stun:2,ic:'himmel',fx:'pillar',c:['#fff6d0','#a88a2a'],d:'Schwert zum Himmel, Licht sammeln – eine Lichtsäule schlägt ein. Betäubt 2 Sekunden.'}
 ];
 const SKM=Object.fromEntries(SKL.map(s=>[s.id,s]));
 const skIco=(s,cls='ico')=>`<span class="${cls}" style="--c2:${s.c[1]};--c1:#0d1712">${svg(s.ic,'')}</span>`;
@@ -110,7 +110,7 @@ const bMax=k=>k==='huette'?BLD.huette.max:bl('huette');
 const bUnlocked=k=>bl('huette')>=BLD[k].hq;
 
 /* ---------- Spielstand ---------- */
-function fresh(){return {v:GVER,name:'',pin:'',sbOk:false,fig:'m',lvl:1,xp:0,sp:0,st:{str:5,vit:5,gei:5,tem:5},
+function fresh(){return {v:GVER,name:'',pin:'',sbOk:false,fig:'m',out:0,lvl:1,xp:0,sp:0,st:{str:5,vit:5,gei:5,tem:5},
  res:{holz:60,stein:30,gold:40},bld:{huette:1},stock:{},tP:now(),prog:{},lo:['hieb'],tut:0,created:now(),wins:0}}
 let S=null;
 function load(){try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(o&&o.v===GVER)return Object.assign(fresh(),o)}}catch(e){}return null}
@@ -162,6 +162,7 @@ function noise(d,vol,lp){const a=ac();if(!a)return;const n=Math.floor(a.sampleRa
 function sfx(k){try{if(k==='coin'){tone(988,.08,'square',.05);setTimeout(()=>tone(1319,.12,'square',.05),70)}
  else if(k==='hit'){noise(.12,.25,1800);tone(140,.12,'sawtooth',.08,60)}
  else if(k==='slash'){noise(.18,.18,5000)}
+ else if(k==='cast'){tone(420,.22,'sine',.06,980);noise(.2,.08,3000)}
  else if(k==='boom'){noise(.6,.4,700);tone(80,.5,'sawtooth',.15,30)}
  else if(k==='zap'){noise(.25,.25,8000);tone(1800,.2,'square',.05,200)}
  else if(k==='heal'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'sine',.07),i*70))}
@@ -254,11 +255,25 @@ function vHeld(){const R=rankOf(S.lvl);
   <div class="slots">${[0,1,2,3].map(i=>{const s=SKM[S.lo[i]];return s?skIco(s):'<span class="ico empty"></span>'}).join('')}</div></div>
  <div class="card"><h3>Alle Skills</h3>${SKL.map(s=>{const o=S.lvl>=s.lv,on=S.lo.includes(s.id);
   return `<div class="sk ${on?'on':''} ${o?'':'lock'}" onclick="${o?`togSk('${s.id}')`:`toast('Ab Level ${s.lv}')`}">${skIco(s)}<div style="flex:1"><b>${s.n}</b><div class="sm mut">${s.d}</div><div class="sm" style="color:var(--blue)">${s.mp} Mana · ${s.cd} s Abklingzeit</div></div>${o?(on?'<b style="color:var(--acc)">Aktiv</b>':''):`<span class="chip">${svg('lock')} Lv ${s.lv}</span>`}</div>`}).join('')}</div>
- <div class="card"><h3>Figur</h3><div class="fig"><button class="${S.fig==='m'?'on':''}" onclick="setFig('m')">Mann</button><button class="${S.fig==='f'?'on':''}" onclick="setFig('f')">Frau</button></div></div>
+ <div class="card"><h3>Figur</h3><div class="fig"><button class="${S.fig==='m'?'on':''}" onclick="setFig('m')">Mann</button><button class="${S.fig==='f'?'on':''}" onclick="setFig('f')">Frau</button></div>
+  <div class="sm mut" style="margin:10px 0 6px">Outfit</div><div class="outs">${OUTF.map((o,i)=>`<button class="${(S.out||0)===i?'on':''}" style="--oc:#${o.c.toString(16).padStart(6,'0')}" onclick="setOut(${i})" aria-label="${o.n}"><i></i><small>${o.n}</small></button>`).join('')}</div></div>
  <div class="card sm"><b>Online-Konto:</b> ${S.sbOk?esc(S.name)+' (gespeichert)':'nicht verbunden'}</div>`}
 function addSt(k){if(S.sp<=0)return;S.sp--;S.st[k]++;save();sfx('click');const y=$('pg').scrollTop;render();$('pg').scrollTop=y;topUpd();TUT.check()}
 function togSk(id){const i=S.lo.indexOf(id);if(i>=0){if(S.lo.length<=1){toast('Mindestens ein Skill');return}S.lo.splice(i,1)}else{if(S.lo.length>=4){toast('Maximal 4 Skills – erst einen abwählen');return}S.lo.push(id)}save();sfx('click');const y=$('pg').scrollTop;render();$('pg').scrollTop=y}
 function setFig(f){S.fig=f;save();render();D3&&D3.figure()}
+function setOut(i){S.out=i;save();render();D3&&D3.figure()}
+/* Outfit-Farben für die Gatefrost-Figuren (Jacke/Hose werden umgefärbt) */
+const OUTF=[{n:'Waldläufer',c:0x4f9a5c},{n:'Erdbraun',c:0x9a6a40},{n:'Nachtblau',c:0x4a5aa8},{n:'Glutrot',c:0xb23a30},{n:'Schneeweiß',c:0xe8ecf2}];
+const OUTC={};
+function outTex(map,c,lo,hi,key){if(OUTC[key])return OUTC[key];const T=window.GFVRM&&window.GFVRM.THREE,im=map&&map.image;if(!T||!im)return null;const w=im.width,h=im.height;if(!w||!h)return null;
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(im,0,0);let d;try{d=g.getImageData(0,0,w,h)}catch(e){return null}const a=d.data;let mn=1,mx=0;
+ for(let i=0;i<a.length;i+=16){if(a[i+3]<40)continue;const L=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255;if(L<mn)mn=L;if(L>mx)mx=L}const rg=Math.max(.05,mx-mn),C=new T.Color(c),r=C.r*255,gg=C.g*255,b=C.b*255;
+ for(let i=0;i<a.length;i+=4){const L=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255,k=lo+(hi-lo)*((L-mn)/rg);a[i]=Math.min(255,r*k);a[i+1]=Math.min(255,gg*k);a[i+2]=Math.min(255,b*k)}g.putImageData(d,0,0);
+ const t=new T.CanvasTexture(cv);t.flipY=map.flipY;t.colorSpace=map.colorSpace;t.wrapS=map.wrapS;t.wrapT=map.wrapT;t.channel=map.channel;t.repeat.copy(map.repeat);t.offset.copy(map.offset);t.needsUpdate=true;return OUTC[key]=t}
+function gfOutfit(v,c,sex){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||c==null||!v)return;v.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{const n=(m.name||'').toUpperCase();let cc=null;
+  if(n.includes('TOPS')||n.includes('ONEPIECE'))cc=c;else if(n.includes('BOTTOMS'))cc=new T.Color(c).multiplyScalar(.55).getHex();else return;
+  if(m.map){const t=outTex(m.map,cc,.5,1.2,sex+'|'+n+'|'+cc);if(t){m.map=t;if(m.shadeMultiplyTexture)m.shadeMultiplyTexture=t}}
+  m.color&&m.color.set(0xffffff);m.shadeColorFactor&&m.shadeColorFactor.copy(new T.Color(cc).multiplyScalar(.55));m.needsUpdate=true})})}
 
 /* ---------- Gilde ---------- */
 let GI={st:'load',g:null,list:null,err:''};
