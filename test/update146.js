@@ -179,7 +179,7 @@ function ms146(){if(!S)return null;let M=S.ms146;if(!M||typeof M!=='object'||!Ar
   const by=r=>MSL146.filter(x=>x.r===r).map(x=>x.id),set=[...pick146(by(0),1),...pick146(by(1),3),...pick146(by(2),3),...pick146(by(3),3)];
   M={v:1,set,lv:{},xp:{},tx:{},uses:{},eq:[set[0],set[1],set[2],set[3],set[4],set[5],set[7]],seen:{}};set.forEach(id=>{M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0});S.ms146=M}
  for(const k of ['lv','xp','tx','uses','seen'])if(!M[k]||typeof M[k]!=='object')M[k]={};
- if(!Array.isArray(M.eq))M.eq=[];M.eq=M.eq.filter((id,i,a)=>M.set.includes(id)&&a.indexOf(id)===i).slice(0,7);
+ if(!Array.isArray(M.eq))M.eq=[];M.eq=M.eq.filter((id,i,a)=>(M.set.includes(id)||(Array.isArray(M.gift)&&M.gift.includes(id)&&MS146[id]))&&a.indexOf(id)===i).slice(0,7);
  M.set.forEach(id=>{M.lv[id]=Math.max(1,Math.min(MS146[id].R.max,(+M.lv[id])|0||1));if(!(M.xp[id]>=0))M.xp[id]=0;if(!(M.tx[id]>=0))M.tx[id]=0;if(!(M.uses[id]>=0))M.uses[id]=0;if(S.sk&&S.sk[id]!==1)S.sk[id]=1});
  return M}
 const lv146=id=>{const M=ms146();return M&&M.lv[id]||1};

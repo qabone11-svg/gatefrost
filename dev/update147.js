@@ -32,7 +32,7 @@ function clean147(){if(!S||!S.sk)return false;let ch=false;for(const k in S.sk)i
   else if(S.sk&&S.sk[id])delete S.sk[id]});if(CAST147&&!M.eq.includes(CAST147))M.eq.push(CAST147);return M}}
 let CAST147=null;
 const own147=()=>S&&isOwnerName()?OW147:[];
-const has147=(M,id)=>M&&(M.set.includes(id)||own147().includes(id));
+const has147=(M,id)=>M&&(M.set.includes(id)||own147().includes(id)||(Array.isArray(M.gift)&&M.gift.includes(id)));
 /* Skill-XP: gilt jetzt auch für die Owner-Skills */
 gain146=function(id,xp){const M=ms146();if(!has147(M,id)||!(xp>0))return;const X=MS146[id],R=X.R;let l=M.lv[id]||1;if(l>=R.max)return;
  M.tx[id]=(M.tx[id]||0)+xp;M.xp[id]=(M.xp[id]||0)+xp;const t0=tier146(id,l),l0=l;
