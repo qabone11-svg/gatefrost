@@ -79,7 +79,7 @@ function warn140(on,heavy){const ar=$('arena');if(!ar)return;let w=$('warn140');
 {const o=foeTurn;foeTurn=async function(){
  if(!F||(typeof DZ!=='undefined'&&DZ)||!RT57||F.tele140||(typeof as87act==='function'&&as87act()))return o.apply(this,arguments);
  if(F.stun>0||(F.boss&&!F.charge&&(F.turn+1)%4===3)||F.eHp<=0)return o.apply(this,arguments);
- const f0=F,T=F.charge?1350:1000;F.tele140={t0:performance.now(),T,heavy:!!F.charge};warn140(true,!!F.charge);try{sfx('alarm')}catch(e){}
+ const f0=F,T=F.charge?1350:1000;F.tele140={t0:performance.now(),T,heavy:!!F.charge};warn140(true,!!F.charge);try{sfx('tele')}catch(e){}
  await wait(T);if(F!==f0||!F){warn140(false);return}F.tele140.hit=1;warn140(false);
  try{return await o.apply(this,arguments)}finally{if(F===f0&&F)F.tele140=null}}}
 
