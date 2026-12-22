@@ -576,7 +576,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222026';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222028';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -688,7 +688,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=156;
+const GF_VER=157;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7775,8 +7775,8 @@ function sp164(){if(!S||!S.intro||S.spfix164)return 0;S.spfix164=1;let b=0;for(l
 
 /* ===== Update 166: Gelöschtes Konto – klare Meldung beim Einloggen ===== */
 function delMsg166(){try{const o=$('del166');if(o)o.remove();const d=document.createElement('div');d.id='del166';d.style.cssText='position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:rgba(4,8,18,.72);padding:20px';
- d.innerHTML='<div style="max-width:340px;padding:20px 22px;border-radius:16px;background:#0e1c34;border:2px solid #ff5d6c;color:#eaf6ff;text-align:center;box-shadow:0 0 30px rgba(255,93,108,.45)"><div style="font-size:34px">⛔</div><h3 style="margin:6px 0 8px">Diese Daten sind ungültig</h3><p style="margin:0 0 14px;color:#b8c4d6">Dieses Konto wurde gelöscht. Bitte erstelle ein neues Konto.</p><button class="pri" style="min-width:120px">OK</button></div>';
- d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}catch(e){try{toast('Diese Daten sind ungültig. Bitte erstelle ein neues Konto.')}catch(x){}}}
+ d.innerHTML='<div style="max-width:340px;padding:20px 22px;border-radius:16px;background:#0e1c34;border:2px solid #ff5d6c;color:#eaf6ff;text-align:center;box-shadow:0 0 30px rgba(255,93,108,.45)"><div style="font-size:34px">⛔</div><p style="margin:8px 0 14px;font-size:16px;font-weight:700">Diese Daten sind ungültig, erstellen Sie bitte einen Account.</p><button class="pri" style="min-width:120px">OK</button></div>';
+ d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}catch(e){try{toast('Diese Daten sind ungültig, erstellen Sie bitte einen Account.')}catch(x){}}}
 {const o=sbLoad;sbLoad=async function(name,pin){try{const n=String(name||'').trim();if(n&&validPin(pin)){const at=+(await rpc('gf_acc_deleted',{p_name:n}).catch(()=>0))||0;
   if(at){const t=await rpc('gf_load',{p_name:n,p_pin:pin}).catch(()=>'x');if(!t||t==='{}'){delMsg166();return false}}}}catch(e){}return o.apply(this,arguments)}}
 
