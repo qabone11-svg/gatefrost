@@ -317,3 +317,10 @@ function bar142(){const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE,ar=$(
 {const o=ringFx;ringFx=function(x,y,c){if(c==='#a68bff'&&document.body.classList.contains('b3d142')&&performance.now()-B142.sup<150)return;return o.apply(this,arguments)}}
 /* Effekte rund um die 3D-Figuren an der richtigen Stelle (Zahlen, Ringe, Funken) */
 {const o=rel;rel=function(id){if((id==='ayoW'||id==='foeW')&&F&&!dzOn142()&&document.body.classList.contains('b3d142')){try{const r=p3d98(id==='foeW'?1:0,id==='foeW'?.95:1.1);if(r)return r}catch(e){}}return o.apply(this,arguments)}}
+
+/* ---------- 5) Kein Hineinzoomen durch schnelles Doppeltippen (und kein Zwei-Finger-Zoom im Kampf) ---------- */
+(function(){const st=document.createElement('style');st.textContent=`html,body{touch-action:manipulation}
+button,a,input,select,label,[data-a]{touch-action:manipulation}
+#bt.ls141,#bt.ls141 *{touch-action:none!important}`;document.head.appendChild(st)})();
+{const inFight=()=>!!(F||dzOn142());['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(inFight())e.preventDefault()},{passive:false}));
+ document.addEventListener('dblclick',e=>{if(inFight())e.preventDefault()},{passive:false})}

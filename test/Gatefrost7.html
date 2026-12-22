@@ -560,7 +560,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12220408';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12220412';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -5841,6 +5841,13 @@ function bar142(){const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE,ar=$(
 {const o=ringFx;ringFx=function(x,y,c){if(c==='#a68bff'&&document.body.classList.contains('b3d142')&&performance.now()-B142.sup<150)return;return o.apply(this,arguments)}}
 /* Effekte rund um die 3D-Figuren an der richtigen Stelle (Zahlen, Ringe, Funken) */
 {const o=rel;rel=function(id){if((id==='ayoW'||id==='foeW')&&F&&!dzOn142()&&document.body.classList.contains('b3d142')){try{const r=p3d98(id==='foeW'?1:0,id==='foeW'?.95:1.1);if(r)return r}catch(e){}}return o.apply(this,arguments)}}
+
+/* ---------- 5) Kein Hineinzoomen durch schnelles Doppeltippen (und kein Zwei-Finger-Zoom im Kampf) ---------- */
+(function(){const st=document.createElement('style');st.textContent=`html,body{touch-action:manipulation}
+button,a,input,select,label,[data-a]{touch-action:manipulation}
+#bt.ls141,#bt.ls141 *{touch-action:none!important}`;document.head.appendChild(st)})();
+{const inFight=()=>!!(F||dzOn142());['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>{if(inFight())e.preventDefault()},{passive:false}));
+ document.addEventListener('dblclick',e=>{if(inFight())e.preventDefault()},{passive:false})}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
