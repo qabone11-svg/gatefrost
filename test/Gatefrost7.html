@@ -1007,8 +1007,11 @@ function kSkill(i){if(!K||K.over||K.blk)return;const s=K.sk[i];if(!s)return;if((
  if(A.hits){const n=A.hits.length;A.hits.forEach((t,k)=>kAt(t,()=>{if(!K||K.over)return;const P=kPos();EFF.cut(P,s.c,k,k===n-1);if(s.id==='schatten')burst(P.ex,P.ey,20,{c:'#b98cff',v0:60,v1:300,l0:.3,l1:.7,s0:2,s1:5});dmg(k,n)}));TUT.fight('skill');return}
  kAt(A.at,()=>{if(!K||K.over)return;const hits=EFF[s.fx](kPos(),s.c)||[.2],n=s.hits||1,use=n===1?hits.slice(0,1):hits;use.forEach((t,k)=>kAt(t,()=>{if(K&&!K.over)dmg(k,use.length)}))});
  TUT.fight('skill')}
-function kDodge(){if(!K||K.over||K.t<K.dodgeCd)return;K.dodge=K.t;K.dodgeCd=K.t+.9;K.dgT=K.t;sfx('dodge');const P=kPos();
- item((g,p)=>{g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){g.fillStyle=`rgba(180,255,210,${.22*(1-p)*(1-i/5)})`;g.beginPath();g.ellipse(P.hx-20-i*16-p*50,P.hy,18,46,0,0,7);g.fill()}},.35);TUT.fight('dodge')}
+function kDodge(){if(!K||K.over||K.t<K.dodgeCd)return;K.dodge=K.t;K.dodgeCd=K.t+.9;K.dgT=K.t;K.dside=(K.dside||-1)*-1;sfx('dodge');const P0=kPos();smoke(P0.hx,P0.hy+38*P0.s,6,18*P0.s);
+ /* Windspur vom alten zum neuen Platz */
+ item((g,p)=>{const P=kPos();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const k=i/6,x=P.hx+(P0.hx-P.hx)*k,y=P.hy+(P0.hy-P.hy)*k;g.fillStyle=`rgba(190,255,220,${.2*(1-p)*(1-k)})`;g.beginPath();g.ellipse(x,y,16*P.s*(1-k*.4),44*P.s*(1-k*.3),0,0,7);g.fill()}},.4);
+ TUT.fight('dodge')}
+const kDgU=dg=>{const sm=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));return sm(dg/.12)*(1-sm((dg-.5)/.22))};
 function kBlock(on){if(!K||K.over)return;K.blk=on;$('kblk').classList.toggle('press',on);if(on)TUT.fight('block')}
 function kCancelTele(stun){if(!K)return;K.tele=0;if(stun)K.ea=null;$('kwarn').className='kwarn';$('ktele').classList.remove('on')}
 function kTeleLen(){const M=K.M,hv=M.boss&&K.nAtk%3===2,early=REG[K.ri].lv<10?1.2:1;return (hv?1.45:1.05)*early}
@@ -1039,7 +1042,13 @@ function kLoop(ts){if(!K)return;K.raf=requestAnimationFrame(kLoop);const dt=Math
  const dp=Math.max(0,K.dodgeCd-K.t).toFixed(2);if(K.ui.dp!==dp){K.ui.dp=dp;const dc=$('kdge');dc&&dc.style.setProperty('--p',dp)}
  fxDraw(dt)}
 /* ---------- Bewegung der 3D-Figuren (läuft direkt vor jedem Bild) ---------- */
-function kHookInstall(){if(window.__kh)return;window.__kh=1;const o=window.GF_PRER;window.GF_PRER=function(){try{kPre()}catch(e){}if(o)o()}}
+function kHookInstall(){if(window.__kh)return;window.__kh=1;const o=window.GF_PRER;window.GF_PRER=function(){try{kPre()}catch(e){}if(o)o();try{kPost()}catch(e){}}}
+let KM=null;
+function kPost(){if(!K||!K.dgLean)return;const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE;if(!G3||!T)return;const H=G3.l[0],vr=H&&H.__vrm;if(!vr||!vr.wrap)return;
+ if(!KM)KM={w:new T.Matrix4(),r:new T.Matrix4(),t:new T.Matrix4(),i:new T.Matrix4(),p:new T.Vector3()};
+ const rm=H.root.matrixWorld;KM.w.multiplyMatrices(rm,vr.wrap.matrix);KM.p.setFromMatrixPosition(rm);KM.p.y+=.45*(vr.Hw||1.6);
+ KM.r.makeTranslation(KM.p.x,KM.p.y,KM.p.z).multiply(KM.t.makeRotationX(K.dgLean)).multiply(KM.i.makeTranslation(-KM.p.x,-KM.p.y,-KM.p.z));
+ KM.w.premultiply(KM.r);KM.i.copy(rm).invert();vr.wrap.matrix.multiplyMatrices(KM.i,KM.w);vr.wrap.matrixWorldNeedsUpdate=true}
 const KP0={reach:0,push:0,wind:0,hurt:0,guard:0,kick:0,cast:0};
 function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])return;const H=G3.l[0],E=G3.l[1],t=K.t,now=performance.now()/1000;
  const vr=H.__vrm;if(vr&&!vr.__out){vr.__out=1;try{gfOutfit(vr.vrm,OUTF[S.out||0].c,vr.sex)}catch(e){}}
@@ -1055,7 +1064,8 @@ function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])re
  const hp=Object.assign({},KP0);let any=false;
  if(K.blk&&!K.over){hp.guard=1;any=true}
  const hh=t-K.hhT;if(hh>=0&&hh<.35){const k=Math.sin(hh/.35*Math.PI);hp.hurt=Math.max(hp.hurt,K.blk?k*.3:k);H.root.position.x-=(K.blk?.06:.16)*k;any=true}
- const dg=t-K.dgT;if(dg>=0&&dg<.5){const u=Math.sin(dg/.5*Math.PI);H.root.position.x-=1.0*u;H.root.position.z+=.4*u;H.root.position.y=.18*Math.sin(dg/.5*Math.PI);hp.push=Math.max(hp.push,u*.6);any=true}
+ const dg=t-K.dgT;if(dg>=0&&dg<.75){const u=kDgU(dg),sd=K.dside||1;H.root.position.z+=sd*1.65*u;H.root.position.x-=.45*u;H.root.position.y+=.3*Math.sin(Math.min(1,dg/.26)*Math.PI);hp.push=Math.max(hp.push,u);any=true;
+  if(vr&&vr.sh){vr.sh.position.x=H.root.position.x;vr.sh.position.z=H.root.position.z}K.dgLean=sd*.5*u}else K.dgLean=0
  if(K.ha){const a=t-K.ha.t0;if(a>K.ha.d)K.ha=null;else{const q=K.ha.f(a);for(const k in q)hp[k]=Math.max(hp[k],q[k]);any=true}}
  if(any){if(vr&&window.GF_POSE)window.GF_POSE(0,H,now,0,hp,vr.sh);else H.pose(now,hp)}}
 function kWin(){if(K.over)return;K.over=true;kCancelTele(true);K.ha=null;window.GF_FLYI=1;window.GF_FLY=performance.now();const P=kPos();explode(P.ex,P.ey,P.s,1.2);
