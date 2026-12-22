@@ -576,7 +576,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222031';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222037';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -688,7 +688,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=158;
+const GF_VER=159;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -4823,7 +4823,7 @@ function ph89(){try{if(!F||DZ||!F.boss||F.ph89||F.eHp<=0||F.eHp>F.eMax*.5)return
 {const o=endF;endF=function(win,flee){try{if(F&&win&&!DZ&&!F.c89){F.c89=1;const f=F;
   if(f.grp89&&!f.grp89.back.length){cnt89('grp');try{const g=GATES[f.grp89.i],k=gRec(g)/g.rec;loot(Math.round(g.xp*k),Math.round(GOLD[f.grp89.i]*k),g.h,g.e);addL('<b style="color:#ffd166">Monster-Gruppe besiegt:</b> doppelte Beute!','color:var(--gold)')}catch(e){}}
   if(f.ph89)cnt89('ph2k');if(/Göttliches SSS-Gate/.test(f.title||''))cnt89('sss2');
-  passXp89(f.boss?3:1)}}catch(e){}const r=o.apply(this,arguments);try{checkTitles()}catch(e){}setTimeout(()=>{try{const mf=$('mf');if(!F&&$('ov')&&!$('ov').hidden&&mf&&!mf.innerHTML.trim())mf.innerHTML='<button class="pri" data-a="close">Weiter</button>'}catch(e){}},150);return r}}
+  passXp89(f.boss?5:2)}}catch(e){}const r=o.apply(this,arguments);try{checkTitles()}catch(e){}setTimeout(()=>{try{const mf=$('mf');if(!F&&$('ov')&&!$('ov').hidden&&mf&&!mf.innerHTML.trim())mf.innerHTML='<button class="pri" data-a="close">Weiter</button>'}catch(e){}},150);return r}}
 
 /* ---------- 7 Tagesbonus + Saison-Pass ---------- */
 const DAILY89=[{gold:2000},{mana:300,hp:3},{gold:8000},{mp:3,el:2},{gold:20000,gsig:1},{hp2:3,kA:1},{gold:50000,gsig:2,kS:1}];
@@ -4844,7 +4844,7 @@ function passClaim89(){const p=passSync89(),tier=Math.floor(p.xp/10);const got=[
  if(!got.length)return;if(p.cl.includes(30)&&!S.titles.includes('pass89'))grantTitle('pass89');save();sfx('win');toast(got.length+' Pass-Stufe'+(got.length>1?'n':'')+' abgeholt!');try{render()}catch(e){}}
 function vPass89(){const p=passSync89(),tier=Math.min(30,Math.floor(p.xp/10)),open=[...Array(tier)].map((_,i)=>i+1).filter(t=>!p.cl.includes(t)).length;
  return `<div class="card" id="ps89" style="border-color:#7fe6ff"><div class="row"><h3 style="margin:0;color:#7fe6ff">🏆 Saison-Pass</h3><b style="color:var(--gold)">Stufe ${tier}/30</b></div>
- <div class="bar" style="margin:6px 0"><i style="width:${tier>=30?100:(p.xp%10)*10}%"></i></div><p class="mut" style="font-size:13px">${tier>=30?'Maximal!':`${p.xp%10}/10 Pass-XP bis Stufe ${tier+1}`} · Sieg +1 · Boss +3 · Tagesbonus +3 · Quest +5. Stufe 30 gibt den Titel <b style="color:var(--gold)">Saison-Champion</b>. Wird bei einer neuen Saison zurückgesetzt.</p>
+ <div class="bar" style="margin:6px 0"><i style="width:${tier>=30?100:(p.xp%10)*10}%"></i></div><p class="mut" style="font-size:13px">${tier>=30?'Maximal!':`${p.xp%10}/10 Pass-XP bis Stufe ${tier+1}`} · Sieg +2 · Boss +5 · Tagesbonus +3. Stufe 30 gibt den Titel <b style="color:var(--gold)">Saison-Champion</b>. Wird bei einer neuen Saison zurückgesetzt.</p>
  <div class="pass89">${[...Array(30)].map((_,i)=>{const t=i+1,r=passRw89(t);return `<div class="${p.cl.includes(t)?'got':t<=tier?'ok':''} ${t%5===0?'big':''}">${t}<br>${t===30?'👑':r.kS?'🗝️':r.gsig?'🏅':r.mana?'💧':'💰'}</div>`}).join('')}</div>
  <div class="btns" style="margin-top:8px"><button class="pri" data-a="ps89" ${open?'':'disabled'}>${open?open+' Belohnung'+(open>1?'en':'')+' abholen':'Weiter kämpfen'}</button></div></div>`}
 /* Quest-Abschluss gibt Pass-XP */
