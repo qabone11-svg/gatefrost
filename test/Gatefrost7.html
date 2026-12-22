@@ -560,7 +560,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12220531';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12220538';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -672,7 +672,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=139;
+const GF_VER=140;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}

@@ -41,6 +41,8 @@ FROST_PATCH = [
 
 def patch_frost(t):
     for a, b in FROST_PATCH:
+        if t.count(b) == 1:
+            continue  # schon im echten frost.js enthalten
         assert t.count(a) == 1, 'frost.js Stelle nicht gefunden: ' + a[:50]
         t = t.replace(a, b)
     return t
