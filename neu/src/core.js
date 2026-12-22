@@ -151,7 +151,7 @@ async function rpc(fn,args){const c=new AbortController(),tm=setTimeout(()=>c.ab
   if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}finally{clearTimeout(tm)}}
 let sbAt=0,sbBusy=false;
 async function sbSync(force){if(!S||!S.sbOk||sbBusy)return;if(!force&&now()-sbAt<60000)return;sbBusy=true;sbAt=now();
- try{await rpc('gf_save',{p_name:S.name,p_pin:S.pin,p_save:JSON.stringify(S),p_lvl:S.lvl,p_rank:rankOf(S.lvl).r,p_reb:0,p_vil:'Wald'});
+ try{await rpc('gf_save',{p_name:S.name,p_pin:S.pin,p_save:JSON.stringify(Object.assign({},S,{pin:''})),p_lvl:S.lvl,p_rank:rankOf(S.lvl).r,p_reb:0,p_vil:'Wald'});
   rpc('gf_stats',{p_name:S.name,p_pin:S.pin,p_kk:power(),p_tower:0}).catch(()=>{})}catch(e){}sbBusy=false}
 setInterval(()=>sbSync(false),15000);
 
@@ -192,12 +192,13 @@ const TABS=[['dorf','Dorf','haus'],['geb','Gebiete','karte'],['held','Held','hel
 function setTab(t){TAB=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();TUT.check()}
 function render(){const v=$('view');
  if(TAB==='dorf'){if(!$('d3w')){v.innerHTML=`<div id="d3w" style="position:absolute;inset:0"><div id="d3"></div><div id="dlab"></div><div class="dhint">Ziehen zum Drehen · Tippe auf ein Gebäude</div><div id="dbar"><button class="btn pri" id="dcol" style="flex:1">${svg('holz')} Alles einsammeln</button><button class="btn" id="dbld">${svg('bau')} Bauen</button></div></div>`;
-   $('dcol').onclick=collectAll;$('dbld').onclick=buildList;if(D3)D3.resume();else D3init($('d3'),$('dlab'))}else D3&&D3.resume();return}
+   $('dcol').onclick=collectAll;$('dbld').onclick=buildList;if(D3)D3.resume();else D3init($('d3'),$('dlab'))}else D3&&D3.resume();
+  if(S.sbOk&&Date.now()-GI.t>60000)gLoad(true);else if(D3&&D3.members&&GI.m)D3.members(GI.m.filter(x=>x.n!==S.name));return}
  D3&&D3.pause();
  if(TAB==='geb')v.innerHTML=`<div class="page" id="pg">${vGeb()}</div>`;
  else if(TAB==='held')v.innerHTML=`<div class="page" id="pg">${vHeld()}</div>`;
- else if(TAB==='gilde'){v.innerHTML=`<div class="page" id="pg">${vGilde()}</div>`;gLoad()}
- else if(TAB==='arena')v.innerHTML=`<div class="page" id="pg">${vArena()}</div>`}
+ else if(TAB==='gilde'){v.innerHTML=`<div class="page" id="pg">${vGilde()}</div>`;gLoad(GI.t>0)}
+ else if(TAB==='arena'){v.innerHTML=`<div class="page" id="pg">${vArena()}</div>`;if(AR.st==='load'||AR.st==='err')arLoad()}}
 
 /* ---------- Dorf: Gebäude-Fenster ---------- */
 function bldOpen(k){const B=BLD[k],l=bl(k);sfx('click');
@@ -276,29 +277,111 @@ function gfOutfit(v,c,sex){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||c==nu
   m.color&&m.color.set(0xffffff);m.shadeColorFactor&&m.shadeColorFactor.copy(new T.Color(cc).multiplyScalar(.55));m.needsUpdate=true})})}
 
 /* ---------- Gilde ---------- */
-let GI={st:'load',g:null,list:null,err:''};
+let GI={st:'load',g:null,m:[],list:null,inv:[],adm:null,raid:null,gvg:null,gl:null,t:0};
+const UPDMSG=`<div class="card sm"><b>Server-Update fehlt.</b> Bitte die Datei <b>neu/server_neu.sql</b> einmal im Supabase-Projekt <b>gatefrost-test</b> im SQL Editor ausführen.</div>`;
+const isUpd=e=>/Could not find the function|does not exist/i.test(String(e&&e.message||e));
+const onDot=on=>`<i class="odot${on?' on':''}"></i>`;
 function vGilde(){
  if(!S.sbOk)return `<h2>Gilde</h2><div class="card">Für Gilden brauchst du ein Online-Konto.</div>`;
- if(GI.st==='load')return `<h2>Gilde</h2><div class="card mut">Lade …</div>`;
- if(GI.st==='err')return `<h2>Gilde</h2><div class="card">Keine Verbindung zum Server.<br><button class="btn" style="margin-top:10px" onclick="GI.st='load';render()">Nochmal versuchen</button></div>`;
- if(!GI.g)return `<h2>Gilde</h2><div class="card sm">In einer Gilde baut ihr <b>zusammen ein Dorf</b> im Wald: Jedes Mitglied bekommt ein eigenes Haus bei dir. Tritt einer Gilde bei oder gründe deine eigene.</div>
+ if(GI.st==='load'&&!GI.t)return `<h2>Gilde</h2><div class="card mut">Lade …</div>`;
+ if(GI.st==='upd')return `<h2>Gilde</h2>${UPDMSG}`;
+ if(GI.st==='err')return `<h2>Gilde</h2><div class="card">Keine Verbindung zum Server.<br><button class="btn" style="margin-top:10px" onclick="GI.st='load';GI.t=0;render()">Nochmal versuchen</button></div>`;
+ if(!GI.g)return `<h2>Gilde</h2>
+  ${(GI.inv||[]).map(i=>`<div class="card"><b>Einladung von ${esc(i.name)} [${esc(i.tag)}]</b><div class="sm mut">von ${esc(i.by)} · ${+i.members} Mitglieder</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn pri" onclick="gInv('${esc(i.key)}',true)">Annehmen</button><button class="btn" onclick="gInv('${esc(i.key)}',false)">Ablehnen</button></div></div>`).join('')}
+  <div class="card sm">In einer Gilde baut ihr <b>zusammen ein Dorf</b> im Wald: Jedes Mitglied wohnt mit seinem eigenen Haus bei dir. Dazu gibt es <b>Raids</b> gegen riesige Bosse und <b>Gildenkämpfe</b> gegen andere Gilden.</div>
   <div class="card"><h3>Gilde gründen</h3><input id="gn" maxlength="20" placeholder="Name der Gilde"><input id="gt" maxlength="4" placeholder="Kürzel (2–4 Zeichen)" style="margin-top:8px"><button class="btn pri w" style="margin-top:10px" onclick="gMake()">Gründen</button></div>
   <div class="card"><h3>Gilden</h3>${(GI.list||[]).length?GI.list.map(g=>`<div class="li"><div style="flex:1"><b>${esc(g.name)}</b> <span class="mut">[${esc(g.tag)}]</span><div class="sm mut">${+g.members} Mitglieder</div></div><button class="btn" style="min-height:38px" onclick="gJoin('${esc(g.key)}')">Beitreten</button></div>`).join(''):'<div class="mut sm">Noch keine Gilden.</div>'}</div>`;
- const g=GI.g;
+ const g=GI.g,m=GI.m||[],on=m.filter(x=>x.on).length;
  return `<h2>${esc(g.name)} <span class="mut">[${esc(g.tag)}]</span></h2>
- <div class="card sm">Euer gemeinsames <b>Gildendorf in 3D</b> (jedes Mitglied mit eigenem Haus), <b>Gildenkampf</b> und <b>Raids</b> kommen im nächsten Schritt.</div>
- <div class="card"><h3>Mitglieder (${(g.members||[]).length}/20)</h3>${(g.members||[]).map(m=>{const R=rankOf(+m.l||1);return `<div class="li"><span class="rkb" style="background:${R.c}">${R.r}</span><div style="flex:1"><b>${esc(m.n)}</b><div class="sm mut">Level ${+m.l||1}${m.n===g.leader?' · Anführer':''}</div></div></div>`}).join('')}</div>
+ <div class="card"><div class="row"><div class="bigic">${svg('haus')}</div><div style="flex:1"><b>Gildendorf</b><div class="sm mut">${m.length} Mitglieder wohnen in eurem Wald · ${on} gerade online</div></div><button class="btn pri" onclick="setTab('dorf')">Ins Dorf</button></div></div>
+ ${vRaid()}${vGvg()}
+ <div class="card"><h3>Mitglieder (${m.length}/20)</h3>${m.map(x=>{const R=rankOf(+x.l||1);return `<div class="li">${onDot(x.on)}<span class="rkb" style="background:${R.c}">${R.r}</span><div style="flex:1"><b>${esc(x.n)}</b><div class="sm mut">Level ${+x.l||1}${x.n===g.leader?' · Anführer':''}</div></div>${g.lead&&x.n!==S.name?`<button class="btn" style="min-height:34px;padding:0 10px" onclick="gMan('kick','${esc(x.n)}')">Entfernen</button>`:''}</div>`}).join('')}</div>
+ ${g.lead?vGAdmin():''}
  <button class="btn w" onclick="gLeave()">Gilde verlassen</button>`}
-async function gLoad(){if(!S.sbOk)return;try{const k=await rpc('gf_my_guild',{p_name:S.name,p_pin:S.pin});
- if(!k){GI={st:'ok',g:null,list:(await rpc('gf_guild_list'))||[]}}else{const r=await rpc('gf_guild_info',{p_gkey:k});GI={st:'ok',g:r&&r[0]||null,list:null}}}catch(e){GI.st='err'}
- if(TAB==='gilde')$('pg').innerHTML=vGilde()}
-const GERR={auth:'Name oder PIN stimmt nicht',inguild:'Du bist schon in einer Gilde',bad:'Name 3–20 Zeichen, Kürzel 2–4 Buchstaben/Zahlen',taken:'Den Namen gibt es schon',full:'Die Gilde ist voll',none:'Gilde nicht gefunden'};
-async function gMake(){const n=$('gn').value.trim(),t=$('gt').value.trim();try{const r=await rpc('gf_guild_create',{p_name:S.name,p_pin:S.pin,p_gname:n,p_tag:t});if(r==='ok'){toast('Gilde gegründet!');GI.st='load';render()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
-async function gJoin(k){try{const r=await rpc('gf_guild_join',{p_name:S.name,p_pin:S.pin,p_gkey:k});if(r==='ok'){toast('Willkommen in der Gilde!');GI.st='load';render()}else if(r==='req')toast('Anfrage gesendet');else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
-async function gLeave(){if(!confirm('Gilde wirklich verlassen?'))return;try{await rpc('gf_guild_leave',{p_name:S.name,p_pin:S.pin});GI.st='load';render()}catch(e){toast('Keine Verbindung')}}
+function vGAdmin(){const a=GI.adm||{};return `<div class="card"><h3>Anführer</h3>
+ <div class="li"><div style="flex:1"><b>Beitritt</b><div class="sm mut">${a.open?'Offen: Jeder kann direkt beitreten':'Nur mit Anfrage oder Einladung'}</div></div><button class="btn" onclick="gMan('${a.open?'close':'open'}','')">${a.open?'Schließen':'Öffnen'}</button></div>
+ ${(a.reqs||[]).map(r=>`<div class="li"><div style="flex:1"><b>${esc(r.n)}</b><div class="sm mut">möchte beitreten · Level ${+r.l||1}</div></div><button class="btn pri" style="min-height:34px" onclick="gMan('accept','${esc(r.n)}')">Ja</button><button class="btn" style="min-height:34px" onclick="gMan('decline','${esc(r.n)}')">Nein</button></div>`).join('')}
+ <div class="row" style="gap:8px;margin-top:10px"><input id="ginv" maxlength="14" placeholder="Spieler einladen (Name)" style="flex:1"><button class="btn" onclick="gInvite()">Einladen</button></div></div>`}
+async function gLoad(quiet){if(!S.sbOk)return;const a={p_name:S.name,p_pin:S.pin};
+ try{const r=await rpc('gf2_guild',a);if(!r){GI.st='err';return gShow()}
+  GI.g=r.g;GI.m=(r.m||[]).filter(Boolean);GI.st='ok';GI.t=Date.now();
+  if(!GI.g){const [l,i]=await Promise.all([rpc('gf_guild_list'),rpc('gf_guild_invites',a).catch(()=>[])]);GI.list=l||[];GI.inv=i||[]}
+  else{const [rd,gv,ad]=await Promise.all([rpc('gf_raid_poll',a).catch(()=>[]),rpc('gf_gvg_state',a).catch(()=>null),GI.g.lead?rpc('gf_guild_admin',a).catch(()=>null):null]);
+   GI.raid=Array.isArray(rd)?rd[0]||null:rd;GI.gvg=gv;GI.adm=ad;
+   if(GI.g.lead&&gv&&(!gv.status||gv.status==='done'||gv.status==='declined'||gv.status==='expired')&&!GI.gl)GI.gl=await rpc('gf_gvg_list',a).catch(()=>[])}
+  D3&&D3.members&&D3.members(GI.m.filter(x=>x.n!==S.name))}
+ catch(e){GI.st=isUpd(e)?'upd':'err'}gShow(quiet)}
+function gShow(quiet){if(TAB!=='gilde'||!$('pg'))return;const ae=document.activeElement;if(quiet&&ae&&ae.tagName==='INPUT'&&$('pg').contains(ae))return;$('pg').innerHTML=vGilde()}
+setInterval(()=>{if(TAB==='gilde'&&S&&S.sbOk&&!K&&GI.g&&document.visibilityState==='visible')gLoad(true)},7000);
+const GERR={auth:'Name oder PIN stimmt nicht',inguild:'Du bist schon in einer Gilde',bad:'Name 3–20 Zeichen, Kürzel 2–4 Buchstaben/Zahlen',taken:'Den Namen gibt es schon',full:'Die Gilde ist voll',none:'Nicht gefunden',notleader:'Nur der Anführer kann das',self:'Das bist du selbst',member:'Ist schon in deiner Gilde',leader:'Nur der Anführer kann das',busy:'Eine der Gilden kämpft schon',noguild:'Du bist in keiner Gilde'};
+async function gMake(){const n=$('gn').value.trim(),t=$('gt').value.trim();try{const r=await rpc('gf_guild_create',{p_name:S.name,p_pin:S.pin,p_gname:n,p_tag:t});if(r==='ok'){toast('Gilde gegründet!');GI.t=0;GI.st='load';render()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gJoin(k){try{const r=await rpc('gf_guild_join',{p_name:S.name,p_pin:S.pin,p_gkey:k});if(r==='ok'){toast('Willkommen in der Gilde!');GI.t=0;GI.st='load';render()}else if(r==='req')toast('Anfrage gesendet – der Anführer muss zustimmen');else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gInv(k,yes){try{const r=await rpc('gf_guild_inv_answer',{p_name:S.name,p_pin:S.pin,p_gkey:k,p_yes:yes});if(r==='ok'){if(yes)toast('Willkommen in der Gilde!');GI.t=0;gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gLeave(){if(!confirm('Gilde wirklich verlassen?'))return;try{await rpc('gf_guild_leave',{p_name:S.name,p_pin:S.pin});GI={st:'load',t:0};D3&&D3.members&&D3.members([]);render()}catch(e){toast('Keine Verbindung')}}
+async function gMan(act,t){if(act==='kick'&&!confirm(t+' aus der Gilde entfernen?'))return;try{const r=await rpc('gf_guild_manage',{p_name:S.name,p_pin:S.pin,p_act:act,p_target:t});if(r==='ok'){toast(act==='accept'?t+' ist jetzt dabei!':'Erledigt');gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gInvite(){const n=($('ginv').value||'').trim();if(!n)return;try{const r=await rpc('gf_guild_invite',{p_name:S.name,p_pin:S.pin,p_target:n});if(r==='ok'){toast('Einladung an '+esc(n)+' geschickt');$('ginv').value=''}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
 
-/* ---------- Arena ---------- */
-function vArena(){return `<h2>Arena</h2><div class="card"><div class="row"><div class="bigic">${svg('arena')}</div><div><b>Live-Duelle gegen andere Spieler</b><div class="sm mut">Kommt im nächsten Schritt – mit dem neuen Kampf im Querformat, runden Skill-Knöpfen, Blocken und Ausweichen.</div></div></div></div>`}
+/* ---------- Raid: alle aus der Gilde gegen einen riesigen Boss ---------- */
+function raidMon(ri,name,L){ri=Math.max(0,Math.min(REG.length-1,ri|0));L=Math.max(1,Math.min(260,L|0));const b=REG[ri].boss;
+ return {type:b[0],n:String(name||b[1]).slice(0,30),L,boss:true,hp:Math.round(30*(20+4*L)*1.05*1.8*8),dmg:Math.round(.12*(140+23*L)*.9),int:2.4,xp:0,gold:0}}
+function vRaid(){const r=GI.raid;if(r&&r.status==='active'){const [ri,nm]=String(r.mon||'0|Raid-Boss').split('|'),parts=Object.values(r.parts||{}),me=r.parts&&Object.values(r.parts).some(p=>p&&p.n===S.name);
+  return `<div class="card raidc"><div class="row"><div class="bigic" style="background:${REG[+ri||0].art}">${svg('atk')}</div><div style="flex:1"><b>Raid: ${esc(nm)}</b><div class="sm mut">Level ${+r.lvl} · ${parts.length} kämpfen mit</div></div></div>
+   <div class="hpb"><i style="width:${Math.max(0,Math.min(100,(+r.hp||0)*100)).toFixed(1)}%"></i></div><div class="sm mut" style="margin:6px 0">${parts.map(p=>esc(p.n)).join(', ')||'Noch niemand'}</div>
+   <button class="btn pri w" onclick="raidGo()">${me?'Weiterkämpfen':'Mitmachen'}</button></div>`}
+ return `<div class="card"><div class="row"><div class="bigic">${svg('atk')}</div><div style="flex:1"><b>Raid</b><div class="sm mut">Ein riesiger Boss für die ganze Gilde. Alle kämpfen gleichzeitig, jeder Treffer zählt für alle.</div></div></div><button class="btn pri w" style="margin-top:10px" onclick="raidGo()">Raid starten</button></div>`}
+async function raidGo(){if(K)return;const a={p_name:S.name,p_pin:S.pin};let ri=0;REG.forEach((R,i)=>{if(S.lvl>=R.lv)ri=i});const L=Math.min(260,S.lvl+3),nm='Ur-'+REG[ri].boss[1];
+ try{const rows=await rpc('gf_raid_start',{...a,p_mon:ri+'|'+nm,p_lvl:L,p_kk:power(),p_look:{fig:S.fig,out:S.out||0}});const row=Array.isArray(rows)?rows[0]:rows;if(!row){toast('Raid konnte nicht starten');return}
+  const [rri,rnm]=String(row.mon||'').split('|'),M=raidMon(+rri,rnm,+row.lvl);GI.raid=row;
+  startBattle({mode:'raid',ri:+rri||0,M,raid:{id:row.id,hp:row.hp},end:(win,k)=>raidEnd(win,row.id,M,k)})}
+ catch(e){toast(String(e.message||'').includes('noguild')?'Du bist in keiner Gilde':'Keine Verbindung')}}
+function raidEnd(win,id,M,k){S.rdone=S.rdone||[];
+ if(win){if(S.rdone.includes(id))return {title:'Raid geschafft!',lines:['Die Belohnung hast du schon bekommen.']};
+  S.rdone.push(id);S.rdone=S.rdone.slice(-30);const xp=Math.round(needXp(Math.min(M.L,MAXLV))*.7),gold=Math.round((8+4*M.L)*8);S.res.gold+=gold;const r=gainXp(xp);save();sbSync(true);
+  return {title:'Raid geschafft!',lines:[`${esc(M.n)} ist besiegt!`,`+${fmt(r.x)} XP · +${fmt(gold)} Gold`,r.up?`Level ${S.lvl}!`:'']}}
+ return {lines:['Du bist gefallen – der Raid läuft weiter.','Geh wieder rein, dein Schaden bleibt.'],again:raidGo,againT:'Wieder rein'}}
+
+/* ---------- Gildenkampf: Gilde gegen Gilde, 10 Minuten ---------- */
+function vGvg(){const v=GI.gvg,lead=GI.g&&GI.g.lead;if(!v)return '';
+ const title=`<div class="row"><div class="bigic">${svg('gilde')}</div><div style="flex:1"><b>Gildenkampf</b>`;
+ if(v.status==='active'){const left=Math.max(0,Math.round((new Date(v.ends)-new Date(v.now))/1000)),mine=v.me===v.ga,pm=mine?v.pa:v.pb,po=mine?v.pb:v.pa,no=mine?v.nb:v.na;
+  return `<div class="card raidc">${title}<div class="sm mut">gegen ${esc(no)} · noch ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} Min.</div></div></div>
+   <div class="gvs"><div><b>${fmt(pm)}</b><small>Ihr</small></div><span>:</span><div><b>${fmt(po)}</b><small>${esc(no)}</small></div></div>
+   <div class="sm mut" style="margin:6px 0">Jeder Sieg gegen einen Kämpfer der anderen Gilde bringt 100 Punkte.</div><button class="btn pri w" onclick="gvgFight()">Kämpfen</button></div>`}
+ if(v.status==='invited'){const toUs=v.me===v.gb;
+  return `<div class="card">${title}<div class="sm mut">${toUs?`${esc(v.na)} fordert euch heraus!`:`Warte auf Antwort von ${esc(v.nb)} …`}</div></div></div>
+   ${lead?`<div class="row" style="gap:8px;margin-top:10px">${toUs?`<button class="btn pri" onclick="gvgAns(${+v.id},true)">Annehmen</button>`:''}<button class="btn" onclick="gvgAns(${+v.id},false)">${toUs?'Ablehnen':'Zurückziehen'}</button></div>`:''}</div>`}
+ const done=v.status==='done'?`<div class="sm" style="margin:6px 0;font-weight:800;color:${v.winner===v.me?'var(--ok)':'var(--bad)'}">Letzter Kampf: ${v.winner===v.me?'Gewonnen!':v.winner?'Verloren':'Unentschieden'} (${fmt(v.pa)} : ${fmt(v.pb)})</div>`:'';
+ return `<div class="card">${title}<div class="sm mut">Fordert eine andere Gilde heraus. 10 Minuten lang kämpfen alle – die Gilde mit mehr Siegen gewinnt.</div></div></div>${done}
+  ${lead?((GI.gl||[]).length?GI.gl.map(o=>`<div class="li"><div style="flex:1"><b>${esc(o.name)}</b> <span class="mut">[${esc(o.tag)}]</span><div class="sm mut">${+o.n} Mitglieder</div></div><button class="btn" style="min-height:34px" onclick="gvgCh('${esc(o.key)}')">Herausfordern</button></div>`).join(''):'<div class="sm mut">Noch keine andere Gilde zum Herausfordern.</div>'):'<div class="sm mut">Nur der Anführer kann herausfordern.</div>'}</div>`}
+async function gvgCh(k){try{const r=await rpc('gf_gvg_challenge',{p_name:S.name,p_pin:S.pin,p_target:k});if(r==='ok'){toast('Herausforderung gesendet!');GI.gl=null;gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gvgAns(id,yes){try{const r=await rpc('gf_gvg_answer',{p_name:S.name,p_pin:S.pin,p_id:id,p_yes:yes});if(r==='ok'){toast(yes?'Der Gildenkampf beginnt!':'Erledigt');GI.gl=null;gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gvgFight(){if(K)return;const v=GI.gvg;if(!v||v.status!=='active'){toast('Kein Gildenkampf aktiv');return}const other=v.me===v.ga?v.gb:v.ga;
+ try{const cards=await rpc('gf2_guild_cards',{p_name:S.name,p_pin:S.pin,p_gkey:other});if(!cards||!cards.length){toast('Die andere Gilde hat noch keine Kämpfer');return}
+  const c=cards[Math.floor(Math.random()*cards.length)],M=heroFoe(c);
+  startBattle({mode:'gvg',ri:0,env:'arena',M,end:async win=>{if(!win)return {lines:[`${esc(M.n)} war stärker.`,'Versuch es nochmal!'],again:gvgFight,againT:'Nächster Kampf'};
+   let r='';try{r=await rpc('gf_gvg_hit',{p_name:S.name,p_pin:S.pin,p_id:v.id})}catch(e){}const xp=gainXp(Math.round(needXp(S.lvl)*.08));save();
+   return {lines:[r==='ok'?'+100 Punkte für eure Gilde!':r==='slow'?'Zu schnell – kurz warten, dann zählt es wieder.':'Der Gildenkampf ist schon vorbei.',`+${fmt(xp.x)} XP`],again:r==='ok'||r==='slow'?gvgFight:null,againT:'Nächster Kampf'}}})}
+ catch(e){toast(isUpd(e)?'Server-Update fehlt (server_neu.sql)':'Keine Verbindung')}}
+
+/* ---------- Arena: Duelle gegen die Helden anderer Spieler ---------- */
+let AR={st:'load'};
+function vArena(){if(!S.sbOk)return `<h2>Arena</h2><div class="card">Für die Arena brauchst du ein Online-Konto.</div>`;
+ if(AR.st==='load')return `<h2>Arena</h2><div class="card mut">Lade …</div>`;if(AR.st==='upd')return `<h2>Arena</h2>${UPDMSG}`;
+ if(AR.st==='err')return `<h2>Arena</h2><div class="card">Keine Verbindung zum Server.<br><button class="btn" style="margin-top:10px" onclick="AR.st='load';render()">Nochmal versuchen</button></div>`;
+ const d=AR.d;return `<h2>Arena</h2>
+ <div class="card"><div class="row"><div class="bigic">${svg('arena')}</div><div style="flex:1"><b>${fmt(d.pts)} Punkte</b> <span class="mut">· Platz ${+d.pos}</span><div class="sm mut">${+d.w} Siege · ${+d.l} Niederlagen · heute noch ${+d.left} Kämpfe</div></div></div>
+  <div class="sm mut" style="margin-top:8px">Kämpfe gegen die Helden anderer Spieler – mit ihren echten Werten, Skills und Outfits. Siege bringen Punkte, Erfahrung und Gold.</div></div>
+ <div class="card"><h3>Gegner</h3>${(d.opps||[]).length?d.opps.map(o=>{const R=rankOf(+o.l||1);return `<div class="li"><span class="rkb" style="background:${R.c}">${R.r}</span><div style="flex:1"><b>${esc(o.n)}</b><div class="sm mut">Level ${+o.l||1} · ${fmt(o.pts)} Punkte</div></div><button class="btn pri" style="min-height:38px" ${d.left?'':'disabled'} onclick="arFight('${esc(o.k)}')">Kämpfen</button></div>`}).join(''):'<div class="sm mut">Noch keine anderen Spieler mit dem neuen Spiel.</div>'}
+  <button class="btn w" style="margin-top:10px" onclick="AR.st='load';render()">Neue Gegner</button></div>
+ <div class="card"><h3>Rangliste</h3>${(d.top||[]).map((t,i)=>`<div class="li"><b style="width:26px">${i+1}.</b><div style="flex:1"><b>${esc(t.n)}</b><div class="sm mut">Level ${+t.l||1}</div></div><b>${fmt(t.pts)}</b></div>`).join('')||'<div class="sm mut">Noch leer – sei der Erste!</div>'}</div>`}
+async function arLoad(){try{const d=await rpc('gf2_arena_list',{p_name:S.name,p_pin:S.pin});if(!d){AR.st='err'}else{AR={st:'ok',d}}}catch(e){AR.st=isUpd(e)?'upd':'err'}if(TAB==='arena'&&$('pg'))$('pg').innerHTML=vArena()}
+async function arFight(k){if(K)return;try{const r=await rpc('gf2_arena_start',{p_name:S.name,p_pin:S.pin,p_opp:k});
+  if(!r||r.e){toast({limit:'Für heute sind alle 20 Kämpfe gemacht',none:'Gegner nicht gefunden',self:'Gegen dich selbst geht nicht'}[r&&r.e]||'Fehlgeschlagen');return}
+  const M=heroFoe(r.c);startBattle({mode:'pvp',ri:0,env:'arena',M,end:async win=>{let e=null;try{e=await rpc('gf2_arena_end',{p_name:S.name,p_pin:S.pin,p_id:r.id,p_win:win})}catch(x){}
+   AR.st='load';const lines=[];if(e&&e.d!=null)lines.push(`${e.d>0?'+':''}${e.d} Arena-Punkte (jetzt ${fmt(e.pts)})`);else if(e&&e.e==='fast')lines.push('Zu schnell gewonnen – zählt nicht.');
+   if(win){const xp=gainXp(Math.round(needXp(S.lvl)*.12)),gold=Math.round(10+3*S.lvl);S.res.gold+=gold;save();sbSync(true);lines.push(`+${fmt(xp.x)} XP · +${fmt(gold)} Gold`);if(xp.up)lines.push(`Level ${S.lvl}!`)}
+   else lines.push(`${esc(M.n)} war diesmal stärker.`);return {lines}}})}
+ catch(e){toast(isUpd(e)?'Server-Update fehlt (server_neu.sql)':'Keine Verbindung')}}
 
 /* ---------- Hilfe ---------- */
 function help(){sfx('click');modal(`<button class="x" onclick="closeModal()">×</button><h2>So funktioniert's</h2>
@@ -307,7 +390,8 @@ function help(){sfx('click');modal(`<button class="x" onclick="closeModal()">×<
  <div class="li">${svg('xp')}<div><b>Level und Rang:</b> Kämpfe geben Erfahrung. Dein Rang kommt nur vom Level: E → D (Lv 10) → C (25) → B (45) → A (70) → S (100) → SS (150) → SSS (200). Jeder Rang öffnet ein neues Gebiet.</div></div>
  <div class="li">${svg('atk')}<div><b>Kampf:</b> Großer Knopf = Angriff. Runde Knöpfe = Skills. Wird der Rand rot, greift der Gegner an: <b>Ausweichen</b> (kein Schaden) oder <b>Blocken</b> gedrückt halten (viel weniger Schaden).</div></div>
  <div class="li">${svg('held')}<div><b>Held:</b> Pro Level 3 Punkte verteilen und bis zu 4 Skills für den Kampf wählen.</div></div>
- <div class="li">${svg('gilde')}<div><b>Gilde:</b> Zusammen spielen. Mitglieder bekommen ein Haus in eurem Gildendorf.</div></div>
+ <div class="li">${svg('gilde')}<div><b>Gilde:</b> Zusammen spielen. Jedes Mitglied wohnt mit eigenem Haus in eurem Wald. <b>Raid:</b> alle zusammen gegen einen riesigen Boss. <b>Gildenkampf:</b> 10 Minuten Gilde gegen Gilde – jeder Sieg bringt 100 Punkte.</div></div>
+ <div class="li">${svg('arena')}<div><b>Arena:</b> Duelle gegen die Helden anderer Spieler mit ihren echten Werten und Skills. Siege bringen Punkte für die Rangliste, Erfahrung und Gold. 20 Kämpfe pro Tag.</div></div>
  <button class="btn w" style="margin-top:12px" onclick="closeModal();TUT.restart()">Einführung nochmal ansehen</button>`)}
 
 /* ---------- Start / Konto ---------- */

@@ -221,6 +221,17 @@ h3{margin:0 0 6px;font-size:16px}
 .outs i{width:40px;height:40px;border-radius:50%;background:var(--oc);box-shadow:0 0 0 2px rgba(255,255,255,.15),inset 0 -6px 10px rgba(0,0,0,.25)}
 .outs .on i{box-shadow:0 0 0 3px var(--acc),inset 0 -6px 10px rgba(0,0,0,.25)}
 .outs small{font-size:10px;opacity:.8;white-space:nowrap}
+
+.kraid{font-size:11px;font-weight:700;color:#ffe6a8;text-shadow:0 1px 2px #000;margin-top:3px;text-align:right;min-height:13px}
+
+.odot{width:9px;height:9px;border-radius:50%;background:#55615a;flex:none}
+.odot.on{background:#5be37d;box-shadow:0 0 8px #5be37d}
+.hpb{height:12px;border-radius:7px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:10px}
+.hpb i{display:block;height:100%;background:linear-gradient(90deg,#ff6b5a,#ff9b5a);transition:width .4s}
+.raidc{border:1px solid rgba(255,190,90,.35)}
+.gvs{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
+.gvs div{text-align:center}.gvs b{font-size:28px;font-weight:900;display:block}.gvs small{opacity:.7}.gvs span{font-size:24px;opacity:.6}
+.mlab .t{background:rgba(20,30,24,.82)}.mlab .t i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#55615a;margin-right:5px;vertical-align:middle}.mlab .t i.on{background:#5be37d}
 </style>
 </head>
 <body>
@@ -385,7 +396,7 @@ async function rpc(fn,args){const c=new AbortController(),tm=setTimeout(()=>c.ab
   if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j}finally{clearTimeout(tm)}}
 let sbAt=0,sbBusy=false;
 async function sbSync(force){if(!S||!S.sbOk||sbBusy)return;if(!force&&now()-sbAt<60000)return;sbBusy=true;sbAt=now();
- try{await rpc('gf_save',{p_name:S.name,p_pin:S.pin,p_save:JSON.stringify(S),p_lvl:S.lvl,p_rank:rankOf(S.lvl).r,p_reb:0,p_vil:'Wald'});
+ try{await rpc('gf_save',{p_name:S.name,p_pin:S.pin,p_save:JSON.stringify(Object.assign({},S,{pin:''})),p_lvl:S.lvl,p_rank:rankOf(S.lvl).r,p_reb:0,p_vil:'Wald'});
   rpc('gf_stats',{p_name:S.name,p_pin:S.pin,p_kk:power(),p_tower:0}).catch(()=>{})}catch(e){}sbBusy=false}
 setInterval(()=>sbSync(false),15000);
 
@@ -426,12 +437,13 @@ const TABS=[['dorf','Dorf','haus'],['geb','Gebiete','karte'],['held','Held','hel
 function setTab(t){TAB=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();TUT.check()}
 function render(){const v=$('view');
  if(TAB==='dorf'){if(!$('d3w')){v.innerHTML=`<div id="d3w" style="position:absolute;inset:0"><div id="d3"></div><div id="dlab"></div><div class="dhint">Ziehen zum Drehen · Tippe auf ein Gebäude</div><div id="dbar"><button class="btn pri" id="dcol" style="flex:1">${svg('holz')} Alles einsammeln</button><button class="btn" id="dbld">${svg('bau')} Bauen</button></div></div>`;
-   $('dcol').onclick=collectAll;$('dbld').onclick=buildList;if(D3)D3.resume();else D3init($('d3'),$('dlab'))}else D3&&D3.resume();return}
+   $('dcol').onclick=collectAll;$('dbld').onclick=buildList;if(D3)D3.resume();else D3init($('d3'),$('dlab'))}else D3&&D3.resume();
+  if(S.sbOk&&Date.now()-GI.t>60000)gLoad(true);else if(D3&&D3.members&&GI.m)D3.members(GI.m.filter(x=>x.n!==S.name));return}
  D3&&D3.pause();
  if(TAB==='geb')v.innerHTML=`<div class="page" id="pg">${vGeb()}</div>`;
  else if(TAB==='held')v.innerHTML=`<div class="page" id="pg">${vHeld()}</div>`;
- else if(TAB==='gilde'){v.innerHTML=`<div class="page" id="pg">${vGilde()}</div>`;gLoad()}
- else if(TAB==='arena')v.innerHTML=`<div class="page" id="pg">${vArena()}</div>`}
+ else if(TAB==='gilde'){v.innerHTML=`<div class="page" id="pg">${vGilde()}</div>`;gLoad(GI.t>0)}
+ else if(TAB==='arena'){v.innerHTML=`<div class="page" id="pg">${vArena()}</div>`;if(AR.st==='load'||AR.st==='err')arLoad()}}
 
 /* ---------- Dorf: Gebäude-Fenster ---------- */
 function bldOpen(k){const B=BLD[k],l=bl(k);sfx('click');
@@ -510,29 +522,111 @@ function gfOutfit(v,c,sex){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||c==nu
   m.color&&m.color.set(0xffffff);m.shadeColorFactor&&m.shadeColorFactor.copy(new T.Color(cc).multiplyScalar(.55));m.needsUpdate=true})})}
 
 /* ---------- Gilde ---------- */
-let GI={st:'load',g:null,list:null,err:''};
+let GI={st:'load',g:null,m:[],list:null,inv:[],adm:null,raid:null,gvg:null,gl:null,t:0};
+const UPDMSG=`<div class="card sm"><b>Server-Update fehlt.</b> Bitte die Datei <b>neu/server_neu.sql</b> einmal im Supabase-Projekt <b>gatefrost-test</b> im SQL Editor ausführen.</div>`;
+const isUpd=e=>/Could not find the function|does not exist/i.test(String(e&&e.message||e));
+const onDot=on=>`<i class="odot${on?' on':''}"></i>`;
 function vGilde(){
  if(!S.sbOk)return `<h2>Gilde</h2><div class="card">Für Gilden brauchst du ein Online-Konto.</div>`;
- if(GI.st==='load')return `<h2>Gilde</h2><div class="card mut">Lade …</div>`;
- if(GI.st==='err')return `<h2>Gilde</h2><div class="card">Keine Verbindung zum Server.<br><button class="btn" style="margin-top:10px" onclick="GI.st='load';render()">Nochmal versuchen</button></div>`;
- if(!GI.g)return `<h2>Gilde</h2><div class="card sm">In einer Gilde baut ihr <b>zusammen ein Dorf</b> im Wald: Jedes Mitglied bekommt ein eigenes Haus bei dir. Tritt einer Gilde bei oder gründe deine eigene.</div>
+ if(GI.st==='load'&&!GI.t)return `<h2>Gilde</h2><div class="card mut">Lade …</div>`;
+ if(GI.st==='upd')return `<h2>Gilde</h2>${UPDMSG}`;
+ if(GI.st==='err')return `<h2>Gilde</h2><div class="card">Keine Verbindung zum Server.<br><button class="btn" style="margin-top:10px" onclick="GI.st='load';GI.t=0;render()">Nochmal versuchen</button></div>`;
+ if(!GI.g)return `<h2>Gilde</h2>
+  ${(GI.inv||[]).map(i=>`<div class="card"><b>Einladung von ${esc(i.name)} [${esc(i.tag)}]</b><div class="sm mut">von ${esc(i.by)} · ${+i.members} Mitglieder</div><div class="row" style="gap:8px;margin-top:8px"><button class="btn pri" onclick="gInv('${esc(i.key)}',true)">Annehmen</button><button class="btn" onclick="gInv('${esc(i.key)}',false)">Ablehnen</button></div></div>`).join('')}
+  <div class="card sm">In einer Gilde baut ihr <b>zusammen ein Dorf</b> im Wald: Jedes Mitglied wohnt mit seinem eigenen Haus bei dir. Dazu gibt es <b>Raids</b> gegen riesige Bosse und <b>Gildenkämpfe</b> gegen andere Gilden.</div>
   <div class="card"><h3>Gilde gründen</h3><input id="gn" maxlength="20" placeholder="Name der Gilde"><input id="gt" maxlength="4" placeholder="Kürzel (2–4 Zeichen)" style="margin-top:8px"><button class="btn pri w" style="margin-top:10px" onclick="gMake()">Gründen</button></div>
   <div class="card"><h3>Gilden</h3>${(GI.list||[]).length?GI.list.map(g=>`<div class="li"><div style="flex:1"><b>${esc(g.name)}</b> <span class="mut">[${esc(g.tag)}]</span><div class="sm mut">${+g.members} Mitglieder</div></div><button class="btn" style="min-height:38px" onclick="gJoin('${esc(g.key)}')">Beitreten</button></div>`).join(''):'<div class="mut sm">Noch keine Gilden.</div>'}</div>`;
- const g=GI.g;
+ const g=GI.g,m=GI.m||[],on=m.filter(x=>x.on).length;
  return `<h2>${esc(g.name)} <span class="mut">[${esc(g.tag)}]</span></h2>
- <div class="card sm">Euer gemeinsames <b>Gildendorf in 3D</b> (jedes Mitglied mit eigenem Haus), <b>Gildenkampf</b> und <b>Raids</b> kommen im nächsten Schritt.</div>
- <div class="card"><h3>Mitglieder (${(g.members||[]).length}/20)</h3>${(g.members||[]).map(m=>{const R=rankOf(+m.l||1);return `<div class="li"><span class="rkb" style="background:${R.c}">${R.r}</span><div style="flex:1"><b>${esc(m.n)}</b><div class="sm mut">Level ${+m.l||1}${m.n===g.leader?' · Anführer':''}</div></div></div>`}).join('')}</div>
+ <div class="card"><div class="row"><div class="bigic">${svg('haus')}</div><div style="flex:1"><b>Gildendorf</b><div class="sm mut">${m.length} Mitglieder wohnen in eurem Wald · ${on} gerade online</div></div><button class="btn pri" onclick="setTab('dorf')">Ins Dorf</button></div></div>
+ ${vRaid()}${vGvg()}
+ <div class="card"><h3>Mitglieder (${m.length}/20)</h3>${m.map(x=>{const R=rankOf(+x.l||1);return `<div class="li">${onDot(x.on)}<span class="rkb" style="background:${R.c}">${R.r}</span><div style="flex:1"><b>${esc(x.n)}</b><div class="sm mut">Level ${+x.l||1}${x.n===g.leader?' · Anführer':''}</div></div>${g.lead&&x.n!==S.name?`<button class="btn" style="min-height:34px;padding:0 10px" onclick="gMan('kick','${esc(x.n)}')">Entfernen</button>`:''}</div>`}).join('')}</div>
+ ${g.lead?vGAdmin():''}
  <button class="btn w" onclick="gLeave()">Gilde verlassen</button>`}
-async function gLoad(){if(!S.sbOk)return;try{const k=await rpc('gf_my_guild',{p_name:S.name,p_pin:S.pin});
- if(!k){GI={st:'ok',g:null,list:(await rpc('gf_guild_list'))||[]}}else{const r=await rpc('gf_guild_info',{p_gkey:k});GI={st:'ok',g:r&&r[0]||null,list:null}}}catch(e){GI.st='err'}
- if(TAB==='gilde')$('pg').innerHTML=vGilde()}
-const GERR={auth:'Name oder PIN stimmt nicht',inguild:'Du bist schon in einer Gilde',bad:'Name 3–20 Zeichen, Kürzel 2–4 Buchstaben/Zahlen',taken:'Den Namen gibt es schon',full:'Die Gilde ist voll',none:'Gilde nicht gefunden'};
-async function gMake(){const n=$('gn').value.trim(),t=$('gt').value.trim();try{const r=await rpc('gf_guild_create',{p_name:S.name,p_pin:S.pin,p_gname:n,p_tag:t});if(r==='ok'){toast('Gilde gegründet!');GI.st='load';render()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
-async function gJoin(k){try{const r=await rpc('gf_guild_join',{p_name:S.name,p_pin:S.pin,p_gkey:k});if(r==='ok'){toast('Willkommen in der Gilde!');GI.st='load';render()}else if(r==='req')toast('Anfrage gesendet');else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
-async function gLeave(){if(!confirm('Gilde wirklich verlassen?'))return;try{await rpc('gf_guild_leave',{p_name:S.name,p_pin:S.pin});GI.st='load';render()}catch(e){toast('Keine Verbindung')}}
+function vGAdmin(){const a=GI.adm||{};return `<div class="card"><h3>Anführer</h3>
+ <div class="li"><div style="flex:1"><b>Beitritt</b><div class="sm mut">${a.open?'Offen: Jeder kann direkt beitreten':'Nur mit Anfrage oder Einladung'}</div></div><button class="btn" onclick="gMan('${a.open?'close':'open'}','')">${a.open?'Schließen':'Öffnen'}</button></div>
+ ${(a.reqs||[]).map(r=>`<div class="li"><div style="flex:1"><b>${esc(r.n)}</b><div class="sm mut">möchte beitreten · Level ${+r.l||1}</div></div><button class="btn pri" style="min-height:34px" onclick="gMan('accept','${esc(r.n)}')">Ja</button><button class="btn" style="min-height:34px" onclick="gMan('decline','${esc(r.n)}')">Nein</button></div>`).join('')}
+ <div class="row" style="gap:8px;margin-top:10px"><input id="ginv" maxlength="14" placeholder="Spieler einladen (Name)" style="flex:1"><button class="btn" onclick="gInvite()">Einladen</button></div></div>`}
+async function gLoad(quiet){if(!S.sbOk)return;const a={p_name:S.name,p_pin:S.pin};
+ try{const r=await rpc('gf2_guild',a);if(!r){GI.st='err';return gShow()}
+  GI.g=r.g;GI.m=(r.m||[]).filter(Boolean);GI.st='ok';GI.t=Date.now();
+  if(!GI.g){const [l,i]=await Promise.all([rpc('gf_guild_list'),rpc('gf_guild_invites',a).catch(()=>[])]);GI.list=l||[];GI.inv=i||[]}
+  else{const [rd,gv,ad]=await Promise.all([rpc('gf_raid_poll',a).catch(()=>[]),rpc('gf_gvg_state',a).catch(()=>null),GI.g.lead?rpc('gf_guild_admin',a).catch(()=>null):null]);
+   GI.raid=Array.isArray(rd)?rd[0]||null:rd;GI.gvg=gv;GI.adm=ad;
+   if(GI.g.lead&&gv&&(!gv.status||gv.status==='done'||gv.status==='declined'||gv.status==='expired')&&!GI.gl)GI.gl=await rpc('gf_gvg_list',a).catch(()=>[])}
+  D3&&D3.members&&D3.members(GI.m.filter(x=>x.n!==S.name))}
+ catch(e){GI.st=isUpd(e)?'upd':'err'}gShow(quiet)}
+function gShow(quiet){if(TAB!=='gilde'||!$('pg'))return;const ae=document.activeElement;if(quiet&&ae&&ae.tagName==='INPUT'&&$('pg').contains(ae))return;$('pg').innerHTML=vGilde()}
+setInterval(()=>{if(TAB==='gilde'&&S&&S.sbOk&&!K&&GI.g&&document.visibilityState==='visible')gLoad(true)},7000);
+const GERR={auth:'Name oder PIN stimmt nicht',inguild:'Du bist schon in einer Gilde',bad:'Name 3–20 Zeichen, Kürzel 2–4 Buchstaben/Zahlen',taken:'Den Namen gibt es schon',full:'Die Gilde ist voll',none:'Nicht gefunden',notleader:'Nur der Anführer kann das',self:'Das bist du selbst',member:'Ist schon in deiner Gilde',leader:'Nur der Anführer kann das',busy:'Eine der Gilden kämpft schon',noguild:'Du bist in keiner Gilde'};
+async function gMake(){const n=$('gn').value.trim(),t=$('gt').value.trim();try{const r=await rpc('gf_guild_create',{p_name:S.name,p_pin:S.pin,p_gname:n,p_tag:t});if(r==='ok'){toast('Gilde gegründet!');GI.t=0;GI.st='load';render()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gJoin(k){try{const r=await rpc('gf_guild_join',{p_name:S.name,p_pin:S.pin,p_gkey:k});if(r==='ok'){toast('Willkommen in der Gilde!');GI.t=0;GI.st='load';render()}else if(r==='req')toast('Anfrage gesendet – der Anführer muss zustimmen');else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gInv(k,yes){try{const r=await rpc('gf_guild_inv_answer',{p_name:S.name,p_pin:S.pin,p_gkey:k,p_yes:yes});if(r==='ok'){if(yes)toast('Willkommen in der Gilde!');GI.t=0;gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gLeave(){if(!confirm('Gilde wirklich verlassen?'))return;try{await rpc('gf_guild_leave',{p_name:S.name,p_pin:S.pin});GI={st:'load',t:0};D3&&D3.members&&D3.members([]);render()}catch(e){toast('Keine Verbindung')}}
+async function gMan(act,t){if(act==='kick'&&!confirm(t+' aus der Gilde entfernen?'))return;try{const r=await rpc('gf_guild_manage',{p_name:S.name,p_pin:S.pin,p_act:act,p_target:t});if(r==='ok'){toast(act==='accept'?t+' ist jetzt dabei!':'Erledigt');gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gInvite(){const n=($('ginv').value||'').trim();if(!n)return;try{const r=await rpc('gf_guild_invite',{p_name:S.name,p_pin:S.pin,p_target:n});if(r==='ok'){toast('Einladung an '+esc(n)+' geschickt');$('ginv').value=''}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
 
-/* ---------- Arena ---------- */
-function vArena(){return `<h2>Arena</h2><div class="card"><div class="row"><div class="bigic">${svg('arena')}</div><div><b>Live-Duelle gegen andere Spieler</b><div class="sm mut">Kommt im nächsten Schritt – mit dem neuen Kampf im Querformat, runden Skill-Knöpfen, Blocken und Ausweichen.</div></div></div></div>`}
+/* ---------- Raid: alle aus der Gilde gegen einen riesigen Boss ---------- */
+function raidMon(ri,name,L){ri=Math.max(0,Math.min(REG.length-1,ri|0));L=Math.max(1,Math.min(260,L|0));const b=REG[ri].boss;
+ return {type:b[0],n:String(name||b[1]).slice(0,30),L,boss:true,hp:Math.round(30*(20+4*L)*1.05*1.8*8),dmg:Math.round(.12*(140+23*L)*.9),int:2.4,xp:0,gold:0}}
+function vRaid(){const r=GI.raid;if(r&&r.status==='active'){const [ri,nm]=String(r.mon||'0|Raid-Boss').split('|'),parts=Object.values(r.parts||{}),me=r.parts&&Object.values(r.parts).some(p=>p&&p.n===S.name);
+  return `<div class="card raidc"><div class="row"><div class="bigic" style="background:${REG[+ri||0].art}">${svg('atk')}</div><div style="flex:1"><b>Raid: ${esc(nm)}</b><div class="sm mut">Level ${+r.lvl} · ${parts.length} kämpfen mit</div></div></div>
+   <div class="hpb"><i style="width:${Math.max(0,Math.min(100,(+r.hp||0)*100)).toFixed(1)}%"></i></div><div class="sm mut" style="margin:6px 0">${parts.map(p=>esc(p.n)).join(', ')||'Noch niemand'}</div>
+   <button class="btn pri w" onclick="raidGo()">${me?'Weiterkämpfen':'Mitmachen'}</button></div>`}
+ return `<div class="card"><div class="row"><div class="bigic">${svg('atk')}</div><div style="flex:1"><b>Raid</b><div class="sm mut">Ein riesiger Boss für die ganze Gilde. Alle kämpfen gleichzeitig, jeder Treffer zählt für alle.</div></div></div><button class="btn pri w" style="margin-top:10px" onclick="raidGo()">Raid starten</button></div>`}
+async function raidGo(){if(K)return;const a={p_name:S.name,p_pin:S.pin};let ri=0;REG.forEach((R,i)=>{if(S.lvl>=R.lv)ri=i});const L=Math.min(260,S.lvl+3),nm='Ur-'+REG[ri].boss[1];
+ try{const rows=await rpc('gf_raid_start',{...a,p_mon:ri+'|'+nm,p_lvl:L,p_kk:power(),p_look:{fig:S.fig,out:S.out||0}});const row=Array.isArray(rows)?rows[0]:rows;if(!row){toast('Raid konnte nicht starten');return}
+  const [rri,rnm]=String(row.mon||'').split('|'),M=raidMon(+rri,rnm,+row.lvl);GI.raid=row;
+  startBattle({mode:'raid',ri:+rri||0,M,raid:{id:row.id,hp:row.hp},end:(win,k)=>raidEnd(win,row.id,M,k)})}
+ catch(e){toast(String(e.message||'').includes('noguild')?'Du bist in keiner Gilde':'Keine Verbindung')}}
+function raidEnd(win,id,M,k){S.rdone=S.rdone||[];
+ if(win){if(S.rdone.includes(id))return {title:'Raid geschafft!',lines:['Die Belohnung hast du schon bekommen.']};
+  S.rdone.push(id);S.rdone=S.rdone.slice(-30);const xp=Math.round(needXp(Math.min(M.L,MAXLV))*.7),gold=Math.round((8+4*M.L)*8);S.res.gold+=gold;const r=gainXp(xp);save();sbSync(true);
+  return {title:'Raid geschafft!',lines:[`${esc(M.n)} ist besiegt!`,`+${fmt(r.x)} XP · +${fmt(gold)} Gold`,r.up?`Level ${S.lvl}!`:'']}}
+ return {lines:['Du bist gefallen – der Raid läuft weiter.','Geh wieder rein, dein Schaden bleibt.'],again:raidGo,againT:'Wieder rein'}}
+
+/* ---------- Gildenkampf: Gilde gegen Gilde, 10 Minuten ---------- */
+function vGvg(){const v=GI.gvg,lead=GI.g&&GI.g.lead;if(!v)return '';
+ const title=`<div class="row"><div class="bigic">${svg('gilde')}</div><div style="flex:1"><b>Gildenkampf</b>`;
+ if(v.status==='active'){const left=Math.max(0,Math.round((new Date(v.ends)-new Date(v.now))/1000)),mine=v.me===v.ga,pm=mine?v.pa:v.pb,po=mine?v.pb:v.pa,no=mine?v.nb:v.na;
+  return `<div class="card raidc">${title}<div class="sm mut">gegen ${esc(no)} · noch ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} Min.</div></div></div>
+   <div class="gvs"><div><b>${fmt(pm)}</b><small>Ihr</small></div><span>:</span><div><b>${fmt(po)}</b><small>${esc(no)}</small></div></div>
+   <div class="sm mut" style="margin:6px 0">Jeder Sieg gegen einen Kämpfer der anderen Gilde bringt 100 Punkte.</div><button class="btn pri w" onclick="gvgFight()">Kämpfen</button></div>`}
+ if(v.status==='invited'){const toUs=v.me===v.gb;
+  return `<div class="card">${title}<div class="sm mut">${toUs?`${esc(v.na)} fordert euch heraus!`:`Warte auf Antwort von ${esc(v.nb)} …`}</div></div></div>
+   ${lead?`<div class="row" style="gap:8px;margin-top:10px">${toUs?`<button class="btn pri" onclick="gvgAns(${+v.id},true)">Annehmen</button>`:''}<button class="btn" onclick="gvgAns(${+v.id},false)">${toUs?'Ablehnen':'Zurückziehen'}</button></div>`:''}</div>`}
+ const done=v.status==='done'?`<div class="sm" style="margin:6px 0;font-weight:800;color:${v.winner===v.me?'var(--ok)':'var(--bad)'}">Letzter Kampf: ${v.winner===v.me?'Gewonnen!':v.winner?'Verloren':'Unentschieden'} (${fmt(v.pa)} : ${fmt(v.pb)})</div>`:'';
+ return `<div class="card">${title}<div class="sm mut">Fordert eine andere Gilde heraus. 10 Minuten lang kämpfen alle – die Gilde mit mehr Siegen gewinnt.</div></div></div>${done}
+  ${lead?((GI.gl||[]).length?GI.gl.map(o=>`<div class="li"><div style="flex:1"><b>${esc(o.name)}</b> <span class="mut">[${esc(o.tag)}]</span><div class="sm mut">${+o.n} Mitglieder</div></div><button class="btn" style="min-height:34px" onclick="gvgCh('${esc(o.key)}')">Herausfordern</button></div>`).join(''):'<div class="sm mut">Noch keine andere Gilde zum Herausfordern.</div>'):'<div class="sm mut">Nur der Anführer kann herausfordern.</div>'}</div>`}
+async function gvgCh(k){try{const r=await rpc('gf_gvg_challenge',{p_name:S.name,p_pin:S.pin,p_target:k});if(r==='ok'){toast('Herausforderung gesendet!');GI.gl=null;gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gvgAns(id,yes){try{const r=await rpc('gf_gvg_answer',{p_name:S.name,p_pin:S.pin,p_id:id,p_yes:yes});if(r==='ok'){toast(yes?'Der Gildenkampf beginnt!':'Erledigt');GI.gl=null;gLoad()}else toast(GERR[r]||'Fehlgeschlagen')}catch(e){toast('Keine Verbindung')}}
+async function gvgFight(){if(K)return;const v=GI.gvg;if(!v||v.status!=='active'){toast('Kein Gildenkampf aktiv');return}const other=v.me===v.ga?v.gb:v.ga;
+ try{const cards=await rpc('gf2_guild_cards',{p_name:S.name,p_pin:S.pin,p_gkey:other});if(!cards||!cards.length){toast('Die andere Gilde hat noch keine Kämpfer');return}
+  const c=cards[Math.floor(Math.random()*cards.length)],M=heroFoe(c);
+  startBattle({mode:'gvg',ri:0,env:'arena',M,end:async win=>{if(!win)return {lines:[`${esc(M.n)} war stärker.`,'Versuch es nochmal!'],again:gvgFight,againT:'Nächster Kampf'};
+   let r='';try{r=await rpc('gf_gvg_hit',{p_name:S.name,p_pin:S.pin,p_id:v.id})}catch(e){}const xp=gainXp(Math.round(needXp(S.lvl)*.08));save();
+   return {lines:[r==='ok'?'+100 Punkte für eure Gilde!':r==='slow'?'Zu schnell – kurz warten, dann zählt es wieder.':'Der Gildenkampf ist schon vorbei.',`+${fmt(xp.x)} XP`],again:r==='ok'||r==='slow'?gvgFight:null,againT:'Nächster Kampf'}}})}
+ catch(e){toast(isUpd(e)?'Server-Update fehlt (server_neu.sql)':'Keine Verbindung')}}
+
+/* ---------- Arena: Duelle gegen die Helden anderer Spieler ---------- */
+let AR={st:'load'};
+function vArena(){if(!S.sbOk)return `<h2>Arena</h2><div class="card">Für die Arena brauchst du ein Online-Konto.</div>`;
+ if(AR.st==='load')return `<h2>Arena</h2><div class="card mut">Lade …</div>`;if(AR.st==='upd')return `<h2>Arena</h2>${UPDMSG}`;
+ if(AR.st==='err')return `<h2>Arena</h2><div class="card">Keine Verbindung zum Server.<br><button class="btn" style="margin-top:10px" onclick="AR.st='load';render()">Nochmal versuchen</button></div>`;
+ const d=AR.d;return `<h2>Arena</h2>
+ <div class="card"><div class="row"><div class="bigic">${svg('arena')}</div><div style="flex:1"><b>${fmt(d.pts)} Punkte</b> <span class="mut">· Platz ${+d.pos}</span><div class="sm mut">${+d.w} Siege · ${+d.l} Niederlagen · heute noch ${+d.left} Kämpfe</div></div></div>
+  <div class="sm mut" style="margin-top:8px">Kämpfe gegen die Helden anderer Spieler – mit ihren echten Werten, Skills und Outfits. Siege bringen Punkte, Erfahrung und Gold.</div></div>
+ <div class="card"><h3>Gegner</h3>${(d.opps||[]).length?d.opps.map(o=>{const R=rankOf(+o.l||1);return `<div class="li"><span class="rkb" style="background:${R.c}">${R.r}</span><div style="flex:1"><b>${esc(o.n)}</b><div class="sm mut">Level ${+o.l||1} · ${fmt(o.pts)} Punkte</div></div><button class="btn pri" style="min-height:38px" ${d.left?'':'disabled'} onclick="arFight('${esc(o.k)}')">Kämpfen</button></div>`}).join(''):'<div class="sm mut">Noch keine anderen Spieler mit dem neuen Spiel.</div>'}
+  <button class="btn w" style="margin-top:10px" onclick="AR.st='load';render()">Neue Gegner</button></div>
+ <div class="card"><h3>Rangliste</h3>${(d.top||[]).map((t,i)=>`<div class="li"><b style="width:26px">${i+1}.</b><div style="flex:1"><b>${esc(t.n)}</b><div class="sm mut">Level ${+t.l||1}</div></div><b>${fmt(t.pts)}</b></div>`).join('')||'<div class="sm mut">Noch leer – sei der Erste!</div>'}</div>`}
+async function arLoad(){try{const d=await rpc('gf2_arena_list',{p_name:S.name,p_pin:S.pin});if(!d){AR.st='err'}else{AR={st:'ok',d}}}catch(e){AR.st=isUpd(e)?'upd':'err'}if(TAB==='arena'&&$('pg'))$('pg').innerHTML=vArena()}
+async function arFight(k){if(K)return;try{const r=await rpc('gf2_arena_start',{p_name:S.name,p_pin:S.pin,p_opp:k});
+  if(!r||r.e){toast({limit:'Für heute sind alle 20 Kämpfe gemacht',none:'Gegner nicht gefunden',self:'Gegen dich selbst geht nicht'}[r&&r.e]||'Fehlgeschlagen');return}
+  const M=heroFoe(r.c);startBattle({mode:'pvp',ri:0,env:'arena',M,end:async win=>{let e=null;try{e=await rpc('gf2_arena_end',{p_name:S.name,p_pin:S.pin,p_id:r.id,p_win:win})}catch(x){}
+   AR.st='load';const lines=[];if(e&&e.d!=null)lines.push(`${e.d>0?'+':''}${e.d} Arena-Punkte (jetzt ${fmt(e.pts)})`);else if(e&&e.e==='fast')lines.push('Zu schnell gewonnen – zählt nicht.');
+   if(win){const xp=gainXp(Math.round(needXp(S.lvl)*.12)),gold=Math.round(10+3*S.lvl);S.res.gold+=gold;save();sbSync(true);lines.push(`+${fmt(xp.x)} XP · +${fmt(gold)} Gold`);if(xp.up)lines.push(`Level ${S.lvl}!`)}
+   else lines.push(`${esc(M.n)} war diesmal stärker.`);return {lines}}})}
+ catch(e){toast(isUpd(e)?'Server-Update fehlt (server_neu.sql)':'Keine Verbindung')}}
 
 /* ---------- Hilfe ---------- */
 function help(){sfx('click');modal(`<button class="x" onclick="closeModal()">×</button><h2>So funktioniert's</h2>
@@ -541,7 +635,8 @@ function help(){sfx('click');modal(`<button class="x" onclick="closeModal()">×<
  <div class="li">${svg('xp')}<div><b>Level und Rang:</b> Kämpfe geben Erfahrung. Dein Rang kommt nur vom Level: E → D (Lv 10) → C (25) → B (45) → A (70) → S (100) → SS (150) → SSS (200). Jeder Rang öffnet ein neues Gebiet.</div></div>
  <div class="li">${svg('atk')}<div><b>Kampf:</b> Großer Knopf = Angriff. Runde Knöpfe = Skills. Wird der Rand rot, greift der Gegner an: <b>Ausweichen</b> (kein Schaden) oder <b>Blocken</b> gedrückt halten (viel weniger Schaden).</div></div>
  <div class="li">${svg('held')}<div><b>Held:</b> Pro Level 3 Punkte verteilen und bis zu 4 Skills für den Kampf wählen.</div></div>
- <div class="li">${svg('gilde')}<div><b>Gilde:</b> Zusammen spielen. Mitglieder bekommen ein Haus in eurem Gildendorf.</div></div>
+ <div class="li">${svg('gilde')}<div><b>Gilde:</b> Zusammen spielen. Jedes Mitglied wohnt mit eigenem Haus in eurem Wald. <b>Raid:</b> alle zusammen gegen einen riesigen Boss. <b>Gildenkampf:</b> 10 Minuten Gilde gegen Gilde – jeder Sieg bringt 100 Punkte.</div></div>
+ <div class="li">${svg('arena')}<div><b>Arena:</b> Duelle gegen die Helden anderer Spieler mit ihren echten Werten und Skills. Siege bringen Punkte für die Rangliste, Erfahrung und Gold. 20 Kämpfe pro Tag.</div></div>
  <button class="btn w" style="margin-top:12px" onclick="closeModal();TUT.restart()">Einführung nochmal ansehen</button>`)}
 
 /* ---------- Start / Konto ---------- */
@@ -584,7 +679,7 @@ function D3init(el,lab){
  const T=window.GFVRM&&window.GFVRM.THREE;
  if(!T){el.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#e8f0e0;font-weight:700;background:linear-gradient(#6f9fb8,#c9d8a8)">Der Wald lädt …</div>';
   load3D().then(()=>{if($('d3')===el){el.innerHTML='';D3init(el,lab)}}).catch(()=>{el.innerHTML='<div style="padding:30px;text-align:center">3D konnte nicht laden.</div>'});return}
- try{D3=village(el,lab,T)}catch(e){console.error(e);el.innerHTML='<div style="padding:30px;text-align:center">3D wird von diesem Gerät nicht unterstützt.</div>'}
+ try{D3=village(el,lab,T);if(GI&&GI.m&&GI.m.length)D3.members(GI.m.filter(x=>x.n!==S.name))}catch(e){console.error(e);el.innerHTML='<div style="padding:30px;text-align:center">3D wird von diesem Gerät nicht unterstützt.</div>'}
 }
 
 function village(el,lab,T){
@@ -682,8 +777,8 @@ function village(el,lab,T){
  /* Staub-Wolke beim Bauen */
  const dusts=[];function dust(x,z){for(let i=0;i<18;i++){const s=new T.Sprite(smkM.clone());s.material.opacity=.6;s.position.set(x+(rnd()-.5)*2,.3,z+(rnd()-.5)*2);s.scale.setScalar(.6);sc.add(s);dusts.push({s,vx:(rnd()-.5)*2,vy:1+rnd(),vz:(rnd()-.5)*2,t:0})}}
  /* ---------- Labels ---------- */
- function labels(){lab.innerHTML='';BORD.forEach(k=>{const l=bl(k);if(!l&&!bUnlocked(k))return;const d=document.createElement('div');d.className='lab'+(l?'':' new');d.dataset.k=k;
-  d.innerHTML=`<div class="bubw"></div><div class="t">${l?BLD[k].n+'<small>'+l+'</small>':'Bauplatz: '+BLD[k].n}</div>`;d.onclick=e=>{const b=e.target.closest('.bub');if(b){collect(k);topUpd();refresh();return}bldOpen(k)};lab.appendChild(d);LB[k]=d});refresh()}
+ function labels(){lab.innerHTML='';MEM.labs={};BORD.forEach(k=>{const l=bl(k);if(!l&&!bUnlocked(k))return;const d=document.createElement('div');d.className='lab'+(l?'':' new');d.dataset.k=k;
+  d.innerHTML=`<div class="bubw"></div><div class="t">${l?BLD[k].n+'<small>'+l+'</small>':'Bauplatz: '+BLD[k].n}</div>`;d.onclick=e=>{const b=e.target.closest('.bub');if(b){collect(k);topUpd();refresh();return}bldOpen(k)};lab.appendChild(d);LB[k]=d});refresh();memLabels()}
  function refresh(){for(const k of ['holz','stein']){const d=LB[k];if(!d)continue;const v=Math.floor(S.stock[k]||0),w=d.querySelector('.bubw');const h=v>=1?`<div class="bub">${svg(BLD[k].res)}${fmt(v)}${v>=cap()?' voll':''}</div>`:'';if(w.innerHTML!==h)w.innerHTML=h}}
  /* ---------- Eigene Figur ---------- */
  let vrm=null,vrmK='';
@@ -691,6 +786,34 @@ function village(el,lab,T){
   window.GFVRM.parse(k).then(v=>{if(vrmK!==kk)return;vrm=v;v.scene.position.set(1.5,0,1.25);v.scene.scale.setScalar(1.15);v.scene.rotation.y=-.35;v.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
    gfOutfit(v,OUTF[S.out||0].c,k);const H=v.humanoid,n=b=>H.getNormalizedBoneNode(b);try{n('leftUpperArm').rotation.z=1.2;n('rightUpperArm').rotation.z=-1.2;n('leftLowerArm').rotation.z=.15;n('rightLowerArm').rotation.z=-.15}catch(e){}
    sc.add(v.scene)}).catch(()=>{})}
+ /* ---------- Gildenmitglieder: eigenes Haus, Fahne in Outfit-Farbe, Figur ---------- */
+ const MEM={g:new T.Group(),list:[],key:'',labs:{},figs:[],tmpl:{}};sc.add(MEM.g);const treeR=trees.map(([x,z])=>Math.hypot(x,z));
+ function treesClear(R){trees.forEach(([x,z,s,c],i)=>{const k=treeR[i]<R?1e-4:s;q.setFromEuler(new T.Euler(0,c*6,0));mt.compose(v.set(x,.8*s,z),q,new T.Vector3(k,k,k));trunkI.setMatrixAt(i,mt);
+  mt.compose(v.set(x,0,z),q,new T.Vector3(k,k,k));tiers.forEach(t=>t.setMatrixAt(i,mt))});trunkI.instanceMatrix.needsUpdate=true;tiers.forEach(t=>t.instanceMatrix.needsUpdate=true)}
+ function memPos(i,n){const outer=i>=10,idx=outer?i-10:i,cnt=outer?n-10:Math.min(n,10),R=outer?17.5:12.4,sp=Math.min(.84,.12*(cnt-1)),a=cnt<=1?Math.PI*1.5:Math.PI*(1.5-sp/2+sp*idx/(cnt-1));
+  return {x:Math.cos(a)*R,z:Math.sin(a)*R,ry:Math.atan2(-Math.cos(a),-Math.sin(a))}}
+ function skClone(src){const sL=new Map(),cL=new Map(),c=src.clone();const par=(a,b,f)=>{f(a,b);for(let i=0;i<a.children.length;i++)par(a.children[i],b.children[i],f)};
+  par(src,c,(a,b)=>{sL.set(b,a);cL.set(a,b)});c.traverse(n=>{if(!n.isSkinnedMesh)return;const sm=sL.get(n);n.skeleton=sm.skeleton.clone();n.bindMatrix.copy(sm.bindMatrix);n.skeleton.bones=sm.skeleton.bones.map(b=>cL.get(b));n.bind(n.skeleton,n.bindMatrix)});return c}
+ function tmpl(sex){return MEM.tmpl[sex]||(MEM.tmpl[sex]=window.GFVRM.parse(sex).then(v=>{const H=v.humanoid,n=b=>H.getNormalizedBoneNode(b);
+  try{n('leftUpperArm').rotation.z=1.2;n('rightUpperArm').rotation.z=-1.2;n('leftLowerArm').rotation.z=.15;n('rightLowerArm').rotation.z=-.15}catch(e){}v.update(0);v.scene.updateMatrixWorld(true);return v}))}
+ function memFig(m,P,slot){tmpl(m.fig==='f'?'f':'m').then(v=>{if(MEM.key!==slot.key)return;let c;try{c=skClone(v.scene)}catch(e){return}
+   c.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(Array.isArray(o.material))o.material=o.material.map(x=>/TOPS|BOTTOMS|ONEPIECE/i.test(x.name||'')?x.clone():x);else if(/TOPS|BOTTOMS|ONEPIECE/i.test(o.material.name||''))o.material=o.material.clone()}});
+   try{gfOutfit({scene:c},OUTF[Math.max(0,Math.min(OUTF.length-1,+m.out||0))].c,m.fig==='f'?'f':'m')}catch(e){}
+   const dx=-Math.sin(P.ry),dz=-Math.cos(P.ry);c.position.set(P.x-Math.sin(P.ry+Math.PI)*1.9,0,P.z-Math.cos(P.ry+Math.PI)*1.9);c.rotation.y=P.ry;c.scale.setScalar(1.05);c.userData.ry=P.ry;c.userData.mem=m.n;
+   c.traverse(o=>{o.userData.mem=m.n});MEM.g.add(c);MEM.figs.push(c)}).catch(()=>{})}
+ function members(list){list=(list||[]).slice(0,19);const key=JSON.stringify(list.map(m=>[m.n,m.l,m.fig,m.out,m.h]));
+  if(key!==MEM.key){MEM.key=key;MEM.list=list;while(MEM.g.children.length)MEM.g.remove(MEM.g.children[0]);MEM.figs=[];
+   treesClear(list.length?(list.length>10?21.5:16.5):0);const slot={key};const c0=chim;
+   const showFig=list.map((m,i)=>i).sort((a,b)=>(list[b].on-list[a].on)||(list[b].l-list[a].l)).slice(0,5);
+   list.forEach((m,i)=>{const P=memPos(i,list.length),h=mkHuette(Math.max(1,Math.min(8,+m.h||1)));h.scale.multiplyScalar(.62);h.position.set(P.x,0,P.z);h.rotation.y=P.ry;h.traverse(o=>{o.userData.mem=m.n});MEM.g.add(h);
+    const oc=OUTF[Math.max(0,Math.min(OUTF.length-1,+m.out||0))].c,fx=P.x+Math.cos(P.ry)*1.6,fz=P.z-Math.sin(P.ry)*1.6;
+    MEM.g.add(cyl(.05,.05,2.6,M(0x5b3a22),fx,1.3,fz));const fl=box(.75,.5,.03,M(oc),fx+.38*Math.cos(P.ry),2.35,fz-.38*Math.sin(P.ry));fl.rotation.y=P.ry;MEM.g.add(fl);
+    if(showFig.includes(i))memFig(m,P,slot)});chim=c0}
+  else MEM.list=list;memLabels()}
+ function memLabels(){if(!lab)return;Object.values(MEM.labs).forEach(d=>d.remove());MEM.labs={};
+  MEM.list.forEach((m,i)=>{const d=document.createElement('div');d.className='lab mlab';d.innerHTML=`<div class="t"><i class="${m.on?'on':''}"></i>${esc(m.n)}<small>Lv ${+m.l||1}</small></div>`;d.onclick=()=>memInfo(m);lab.appendChild(d);MEM.labs[m.n]=d})}
+ function memInfo(m){const R=rankOf(+m.l||1);sfx('click');modal(`<button class="x" onclick="closeModal()">×</button><h2>${esc(m.n)}</h2><div class="row" style="gap:10px;margin-bottom:10px"><span class="rkb" style="background:${R.c}">${R.r}</span><b>Level ${+m.l||1}</b><span class="mut">${m.on?'· online':''}</span></div>
+  <div class="sm mut">Wohnt in eurem Gildendorf. Hütte Stufe ${+m.h||1}.</div><button class="btn w" style="margin-top:12px" onclick="closeModal();setTab('gilde')">Zur Gilde</button>`)}
  /* ---------- Kamera ---------- */
  const tgt=new T.Vector3(0,.8,2.6);let az=0,el0=.7,rad=23,drag=null,pinch=0,moved=0,lastInt=0;
  function camUpd(){cam.position.set(tgt.x+Math.sin(az)*Math.cos(el0)*rad,tgt.y+Math.sin(el0)*rad,tgt.z+Math.cos(az)*Math.cos(el0)*rad);cam.lookAt(tgt)}
@@ -703,7 +826,7 @@ function village(el,lab,T){
  cv.addEventListener('wheel',e=>{rad=clamp(rad+e.deltaY*.02,12,32);camUpd();e.preventDefault()},{passive:false});
  const rc=new T.Raycaster(),mv=new T.Vector2();
  function pick(e){const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(mv,cam);
-  const hit=rc.intersectObjects(Object.values(G).filter(Boolean),true)[0];if(hit&&hit.object.userData.k)bldOpen(hit.object.userData.k)}
+  const hit=rc.intersectObjects(Object.values(G).filter(Boolean).concat([MEM.g]),true)[0];if(!hit)return;if(hit.object.userData.k)bldOpen(hit.object.userData.k);else if(hit.object.userData.mem){const m=MEM.list.find(x=>x.n===hit.object.userData.mem);m&&memInfo(m)}}
  /* ---------- Schleife ---------- */
  let run=true,raf=0,last=performance.now(),acc=0;const pv=new T.Vector3();
  function size(){const w=el.clientWidth||1,h=el.clientHeight||1;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?56:38;rad=clamp(rad,12,32);cam.updateProjectionMatrix()}
@@ -721,11 +844,13 @@ function village(el,lab,T){
   if(performance.now()-lastInt>4000){az+=Math.sin(s*.15)*.0004;camUpd()}
   R.render(sc,cam);
   const W=el.clientWidth,H=el.clientHeight;for(const k in LB){const d=LB[k],P=PLOT[k];pv.set(P[0],(bl(k)?BH[k]*(k==='huette'?1+.015*bl(k)+(bl(k)>=8?.35:0):1):1.4)+.2,P[1]).project(cam);
-   if(pv.z>1){d.style.display='none';continue}d.style.display='';d.style.left=((pv.x+1)/2*W)+'px';d.style.top=((1-pv.y)/2*H)+'px'}}
+   if(pv.z>1){d.style.display='none';continue}d.style.display='';d.style.left=((pv.x+1)/2*W)+'px';d.style.top=((1-pv.y)/2*H)+'px'}
+  MEM.list.forEach((m,i)=>{const d=MEM.labs[m.n];if(!d)return;const P=memPos(i,MEM.list.length);pv.set(P.x,3.1,P.z).project(cam);if(pv.z>1||Math.abs(pv.x)>1.1){d.style.display='none';return}d.style.display='';d.style.left=((pv.x+1)/2*W)+'px';d.style.top=((1-pv.y)/2*H)+'px'});
+  MEM.figs.forEach((f,i)=>{f.rotation.y=f.userData.ry+Math.sin(s*.6+i*1.7)*.25;f.position.y=Math.abs(Math.sin(s*1.8+i))*.02})}
  raf=requestAnimationFrame(frame);
  BORD.forEach(k=>place(k));labels();figure();
  return {pause(){run=false},resume(){if(!$('d3')||!$('d3').contains(cv)){const e=$('d3');if(e){e.appendChild(cv);el=e;ro.disconnect();ro.observe(e);lab=$('dlab');labels()}}run=true;last=performance.now();size()},
-  refresh,figure,build(k){place(k,true);BORD.forEach(x=>{if(!G[x])place(x)});labels()}}
+  refresh,figure,members,build(k){place(k,true);BORD.forEach(x=>{if(!G[x])place(x)});labels()}}
 }
 
 /* ============================================================
@@ -741,6 +866,7 @@ const ENV={
  vulkan:{sky:['#1c0a06','#76280f','#ff8030'],fog:['#55241a',8,34],gnd:'#33292a',gn2:'#43373a',lava:1,hemi:['#ffc0a0','#2e140c',1.55],sun:['#ffa060',1.6],rim:[.62,.24,.06],pt:{c:'#ff9a3a',n:60,up:.55,sz:.05,glow:1}},
  gipfel:{sky:['#3a8ce8','#a6d4ff','#ffffff'],fog:['#e4f2ff',16,60],gnd:'#cfd4dc',gn2:'#e4e8ee',clouds:1,hemi:['#ffffff','#90a0bc',1.35],sun:['#ffffff',1.8],rim:[.18,.47,.78],pt:{c:'#ffffff',n:40,up:0,sz:.04,wind:2}},
  abgrund:{sky:['#07040e','#211336','#46206a'],fog:['#22163a',7,28],gnd:'#2a2038',gn2:'#362a4a',crystal:1,hemi:['#c8aaff','#1c1428',1.6],sun:['#c49cff',1.2],rim:[.46,.22,.78],pt:{c:'#d0a0ff',n:46,up:.25,sz:.06,glow:1}},
+ arena:{sky:['#f0a45c','#f6cf96','#fbeacb'],fog:['#e8c89a',14,50],gnd:'#c9a878',gn2:'#d6b88a',hemi:['#fff4e0','#7a5a3a',1.35],sun:['#ffe0b0',1.8],rim:[.45,.32,.16],pt:{c:'#ffe2a8',n:36,up:.04,sz:.04,wind:.6}},
  thron:{sky:['#ffffff','#ddd2ff','#8a7ad8'],fog:['#e8e0ff',12,50],gnd:'#e6e4ef',gn2:'#f6f6fb',tiles:1,frag:1,hemi:['#ffffff','#9a8ad8',1.3],sun:['#fff6e6',1.7],rim:[.6,.52,.86],pt:{c:'#ffe8a8',n:46,up:.2,sz:.05,glow:1}}
 };
 /* Farben der alten Monster je Gebiet: h=Kleidung/Panzer, l=Leuchtfarbe, u=Haut | c=Körper, a=Augen (Tiere) */
@@ -804,6 +930,10 @@ function gfEnv(scene){const T=window.GFVRM&&window.GFVRM.THREE;if(!T)return null
   [-1,1].forEach(k=>{add(G.cyl,'#8a7a5a',k*4.4,2,-2.6,0,0,0,.05,4,.05);add(G.box,k>0?'#2a6ad8':'#e8c04a',k*4.4+.65,3.1,-2.6,0,0,0,1.2,1.6,.03)})}
  if(reg==='abgrund'){bg((x,z)=>{const c=rnd()<.5;add(G.oct,c?'#a86aff':'#5ad8ff',x,.8+rnd(),z,0,rnd(),(rnd()-.5)*.6,.4+rnd()*.9,(.4+rnd()*.9)*(1.8+rnd()*1.5),.4+rnd()*.9,1)},20,6,26,34);
   bg((x,z)=>add(G.dod,'#2a2038',x,3+rnd()*5,z,rnd(),rnd(),0,.6+rnd()*1.2,.6+rnd()*1.2,.6+rnd()*1.2),12,7,26,36)}
+ if(reg==='arena'){/* Rund-Arena aus Stein mit Fahnen und Fackeln */
+  for(let i=0;i<26;i++){const a=Math.PI*(.06+i/25*.88),x=Math.cos(a)*-13,z=-Math.sin(a)*11-1;add(G.box,i%2?'#a89276':'#9a846a',x,1.6,z,0,-a+Math.PI/2,0,2.6,3.2,1.2);add(G.box,'#8a765e',x,3.4,z,0,-a+Math.PI/2,0,2.8,.4,1.4);
+   if(i%3===0){add(G.cyl,'#5a4a3a',x*.93,4.4,z*.93,0,0,0,.05,1.8,.05);add(G.box,['#b8342c','#2c5ab8','#e0b040'][(i/3|0)%3],x*.93+.35,4.9,z*.93,0,-a+Math.PI/2,0,.7,1,.03)}}
+  [-1,1].forEach(k=>{add(G.cyl,'#4a3a2a',k*5.2,.7,-2.4,0,0,0,.08,1.4,.08);add(G.sph,'#ffb040',k*5.2,1.5,-2.4,0,0,0,.18,.26,.18,1)})}
  if(reg==='thron'){add(G.box,'#f4f2ff',0,.5,-16,0,0,0,6,1,4);add(G.box,'#f4f2ff',0,5,-17.4,0,0,0,3.2,9,.8);add(G.box,'#f4f2ff',-1.6,2,-16,0,0,0,.8,3,3);add(G.box,'#f4f2ff',1.6,2,-16,0,0,0,.8,3,3);add(G.sph,'#c8a8ff',0,9.8,-17.4,0,0,0,.6,.6,.6,1);
   side((x,z)=>add(G.cyl,'#ecebf6',x,3,z,0,0,0,.5,6,.5),6)}
  /* zusammenfügen */
@@ -823,7 +953,7 @@ window.GF_ENV=gfEnv;
    ============================================================ */
 let K=null;
 window.GF_RIMV=window.GF_RIMV||[.18,.47,.78];
-const MONH={small:.95,beast:.85,spider:.75,caster:1.25,knight:1.35,brute:1.7,dragon:1.9};
+const MONH={small:.95,beast:.85,spider:.75,caster:1.25,knight:1.35,brute:1.7,dragon:1.9,hero:1.25};
 
 /* ---------- Effekt-Engine ---------- */
 const FX={cv:null,g:null,W:0,H:0,ps:[],its:[],shake:0,flash:null,sh0:''};
@@ -955,25 +1085,33 @@ function kButtons(W,H){const u=Math.min(H/390,W/700,1.25),B=(id,x,y,d)=>{const e
  const ax=W-78*u,ay=H-80*u;B('katk',ax,ay,100);
  const ang=[180,215,250,285];(K&&K.sk||[]).forEach((s,i)=>{const a=ang[i]*Math.PI/180,r=118*u;B('ks'+i,ax+Math.cos(a)*r,ay+Math.sin(a)*r*.98,64)});
  B('kblk',78*u,H-80*u,78);B('kdge',170*u,H-60*u,70)}
-function startFight(ri,st){if(K)return;ac();
- const M=monInfo(ri,st),sk=S.lo.map(id=>SKM[id]).filter(s=>s&&S.lvl>=s.lv);
+function startFight(ri,st){startBattle({mode:'mon',ri,st,M:monInfo(ri,st)})}
+/* Gegner aus der Kämpfer-Karte eines anderen Spielers (Arena / Gildenkampf) */
+function heroFoe(c){const n=v=>Math.max(0,Math.min(1000,+v||0)),st=c.st||{},l=Math.max(1,Math.min(250,+c.l||1)),sm=Math.max(0,Math.min(50,+c.sm||0)),b=1+.08*sm;
+ const atk=(8+2.2*l+2.5*n(st.str))*b,hp=(80+14*l+12*n(st.vit))*b,lo=(Array.isArray(c.lo)?c.lo:[]).filter(id=>SKM[id]&&SKM[id].lv<=l&&!SKM[id].heal).slice(0,4);
+ return {type:'hero',n:String(c.n||'Gegner').slice(0,16),L:l,boss:false,hp:Math.round(hp*3),dmg:Math.round(atk*2.6),int:2.3,xp:0,gold:0,card:c,lo:lo.length?lo:['hieb'],fig:c.fig==='f'?'f':'m',out:Math.max(0,Math.min(OUTF.length-1,+c.out||0))}}
+function startBattle(o){if(K)return;ac();const ri=o.ri||0,st=o.st||1,M=o.M,mode=o.mode||'mon',sk=S.lo.map(id=>SKM[id]).filter(s=>s&&S.lvl>=s.lv);
+ const mid=mode==='mon'?`${esc(REG[ri].n)}<br>${st===10?'BOSS':'Kampf '+st+'/10'}`:mode==='pvp'?'Arena<br>Duell':mode==='gvg'?'Gilden-<br>kampf':'Raid<br>BOSS';
  const d=document.createElement('div');d.id='kampf';
  d.innerHTML=`<div id="kls"><div id="kst"></div><canvas id="kfx"></canvas><div id="kpop"></div><div class="kwarn" id="kwarn"></div><div class="ktele" id="ktele"></div>
  <div class="khud"><div class="kside"><div class="kname">${esc(S.name)} · Lv ${S.lvl}</div><div class="kbar"><i id="kmh"></i><b id="kmht"></b></div><div class="kbar mp"><i id="kmm"></i></div></div>
- <div class="kmid">${esc(REG[ri].n)}<br>${st===10?'BOSS':'Kampf '+st+'/10'}</div>
- <div class="kside r"><div class="kname">${esc(M.n)} · Lv ${M.L}</div><div class="kbar foe"><i id="keh"></i><b id="keht"></b></div></div></div>
+ <div class="kmid">${mid}</div>
+ <div class="kside r"><div class="kname">${esc(M.n)} · Lv ${M.L}</div><div class="kbar foe"><i id="keh"></i><b id="keht"></b></div><div class="kraid" id="kraid"></div></div></div>
  <button class="kx" id="kx">Flucht</button>
  <button class="rb blk" id="kblk">${svg('schild','')}<small>Blocken</small></button><button class="rb dge" id="kdge">${svg('dodge','')}<small>Ausweichen</small><span class="cd"></span></button>
  <button class="rb atk" id="katk">${svg('atk','')}</button>
  ${sk.map((s,i)=>`<button class="rb" id="ks${i}" style="--c2:${s.c[1]};--c1:#0b1410">${svg(s.ic,'')}<span class="cd"></span><span class="cdt"></span><small>${s.n}</small></button>`).join('')}</div>`;
  document.body.appendChild(d);D3&&D3.pause();
- K={ri,st,M,sk,hp:pHp(),mhp:pHp(),mp:pMp(),mmp:pMp(),ehp:M.hp,t:0,next:2.4,tele:0,heavy:false,nAtk:0,blk:false,dodge:-9,dodgeCd:0,atkCd:0,busy:0,qAtk:0,cd:{},stun:0,slow:0,burn:[],counter:false,over:false,last:performance.now(),
+ const hpk=mode==='pvp'||mode==='gvg'?3:1;
+ K={ri,st,M,sk,mode,o,hp:pHp()*hpk,mhp:pHp()*hpk,mp:pMp(),mmp:pMp(),ehp:M.hp,t:0,next:2.4,tele:0,heavy:false,nAtk:0,blk:false,dodge:-9,dodgeCd:0,atkCd:0,busy:0,qAtk:0,cd:{},stun:0,slow:0,burn:[],counter:false,over:false,last:performance.now(),
   stats:{hit:0,dodge:0,block:0},ea:null,ehT:-9,hhT:-9,dgT:-9,ha:null,ui:{}};
+ if(mode==='raid'){K.raid={id:o.raid.id,max:M.hp,last:-9,busy:0};K.ehp=Math.max(1,(+o.raid.hp||1)*M.hp)}
  fxInit($('kfx'),1,1);kLayout();addEventListener('resize',kLayout);
  /* alte Gatefrost-Figur mit neuem Outfit, Monster in den Farben des Gebiets */
- window.GF_LKQ=[{t:S.fig==='f'?6:0,h:OUTF[S.out||0].c},null];window.GF_VRMRAW=[];window.GF_DPR=1.5;window.GF_DPRMIN=1;window.GF_PX=1.2e6;
- window.GF_ENVREG=REG[ri].id;window.GF_MONC=ENEMYLOOK(ri);
- const go=()=>{if(!K||K.over)return;try{kHookInstall();window.frost&&window.frost.begin($('kst'),M.type);const E=window.GF_3D&&window.GF_3D.l[1];if(E&&M.boss)E.root.scale.multiplyScalar(1.22)}catch(e){console.warn(e)}};
+ const hero=M.type==='hero';
+ window.GF_LKQ=[{t:S.fig==='f'?6:0,h:OUTF[S.out||0].c},hero?{t:M.fig==='f'?6:0,h:OUTF[M.out].c}:null];window.GF_VRMRAW=[];window.GF_DPR=1.5;window.GF_DPRMIN=1;window.GF_PX=1.2e6;
+ window.GF_ENVREG=o.env||REG[ri].id;window.GF_MONC=hero?null:ENEMYLOOK(ri);
+ const go=()=>{if(!K||K.over)return;try{kHookInstall();window.frost&&window.frost.begin($('kst'),hero?0:M.type);const E=window.GF_3D&&window.GF_3D.l[1];if(E&&M.boss)E.root.scale.multiplyScalar(1.22)}catch(e){console.warn(e)}};
  if(window.frost)go();else load3D().then(go);
  const P=(id,f,up)=>{const e=$(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();e.classList.add('press');f()});const u=()=>{e.classList.remove('press');up&&up()};e.addEventListener('pointerup',u);e.addEventListener('pointercancel',u);e.addEventListener('pointerleave',u)};
  P('katk',kAtk);P('kdge',kDodge);P('kblk',()=>kBlock(true),()=>kBlock(false));sk.forEach((s,i)=>P('ks'+i,()=>kSkill(i)));
@@ -985,7 +1123,7 @@ function kPop(x,y,t,c){const e=document.createElement('div');e.className='kn '+(
 function kSet(k,el,prop,v){if(!K||K.ui[k]===v)return;K.ui[k]=v;const e=$(el);if(!e)return;if(prop==='w')e.style.width=v;else e.textContent=v}
 function kUpd(){if(!K)return;kSet('a','kmh','w',Math.max(0,K.hp/K.mhp*100).toFixed(1)+'%');kSet('b','kmht','t',fmt(Math.max(0,Math.round(K.hp)))+' / '+fmt(K.mhp));kSet('c','kmm','w',(K.mp/K.mmp*100).toFixed(1)+'%');
  kSet('d','keh','w',Math.max(0,K.ehp/K.M.hp*100).toFixed(1)+'%');kSet('e','keht','t',fmt(Math.max(0,Math.round(K.ehp)))+' / '+fmt(K.M.hp))}
-function kHitEnemy(dmg,crit,P){if(!K||K.over||!(dmg>0))return;K.ehp-=dmg;K.stats.hit++;K.ehT=K.t;kPop(P.ex+rr(-20,20),P.ey-P.eh*.4,(crit?'KRIT ':'')+fmt(dmg),crit?'cr':'');sfx('hit');kUpd();if(K.ehp<=0)kWin()}
+function kHitEnemy(dmg,crit,P){if(!K||K.over||!(dmg>0))return;K.ehp-=dmg;K.stats.hit++;K.ehT=K.t;if(K.mode==='raid'){K.racc=(K.racc||0)+dmg;K.dmgSum=(K.dmgSum||0)+dmg}kPop(P.ex+rr(-20,20),P.ey-P.eh*.4,(crit?'KRIT ':'')+fmt(dmg),crit?'cr':'');sfx('hit');kUpd();if(K.ehp<=0){if(K.mode==='raid'){K.ehp=0;kRaidSync(true)}else kWin()}}
 const kVrm=()=>{const G=window.GF_3D;return G&&G.l[0]&&G.l[0].__vrm||null};
 function kAtk(){if(!K||K.over||K.blk)return;if(K.t<K.atkCd||K.t<K.busy){if(Math.max(K.atkCd,K.busy)-K.t<.3)K.qAtk=1;return}K.qAtk=0;K.atkCd=K.t+.72;
  try{window.frost&&window.frost.act('atk',0,400)}catch(e){}sfx('slash');
@@ -1014,9 +1152,10 @@ function kDodge(){if(!K||K.over||K.t<K.dodgeCd)return;K.dodge=K.t;K.dodgeCd=K.t+
 const kDgU=dg=>{const sm=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));return sm(dg/.12)*(1-sm((dg-.5)/.22))};
 function kBlock(on){if(!K||K.over)return;K.blk=on;$('kblk').classList.toggle('press',on);if(on)TUT.fight('block')}
 function kCancelTele(stun){if(!K)return;K.tele=0;if(stun)K.ea=null;$('kwarn').className='kwarn';$('ktele').classList.remove('on')}
-function kTeleLen(){const M=K.M,hv=M.boss&&K.nAtk%3===2,early=REG[K.ri].lv<10?1.2:1;return (hv?1.45:1.05)*early}
-function kFoeCast(){const M=K.M;return M.type==='caster'||M.type==='dragon'}
-function kFoeShot(){const M=K.M,c=M.type==='dragon'?'#ff8a3a':'#e07aff',dr=M.type==='dragon';
+function kTeleLen(){const M=K.M,hv=(M.boss||M.type==='hero')&&K.nAtk%3===2,early=REG[K.ri].lv<10?1.2:1;return (hv?1.45:1.05)*early}
+const FOEMAG=['feuer','blitz','eis','beben','meteor','drache','gericht'];
+function kFoeCast(){const M=K.M;if(M.type==='hero')return !!(K.fSk&&FOEMAG.includes(K.fSk));return M.type==='caster'||M.type==='dragon'}
+function kFoeShot(){const M=K.M,fs=M.type==='hero'&&K.fSk?SKM[K.fSk]:null,c=fs?fs.c[0]:M.type==='dragon'?'#ff8a3a':'#e07aff',dr=M.type==='dragon'||(fs&&(fs.id==='feuer'||fs.id==='drache'||fs.id==='meteor'));
  item((g,p)=>{const P=kPos(),e=p,x=P.ex+(P.hx-P.ex)*e,y=P.ey-P.eh*.1+(P.hy-P.ey+P.eh*.1)*e-Math.sin(e*Math.PI)*24*P.s;g.globalCompositeOperation='lighter';
   const r=(dr?26:16)*P.s;g.globalAlpha=1;g.drawImage(dr?SPR.hot:SPR.cool,x-r,y-r,r*2,r*2);if(dr)fireP(x,y,3,14*P.s,8*P.s);else part({x,y,vx:rr(-30,30),vy:rr(-30,30),life:.3,sz:4*P.s,c})},.3)}
 function kEnemyAttack(){const M=K.M,heavy=K.heavy;K.ea={t0:K.t,T:Math.max(.3,K.t-K.tele),cast:kFoeCast(),heavy,fixed:1};kCancelTele();
@@ -1031,10 +1170,12 @@ function kLoop(ts){if(!K)return;K.raf=requestAnimationFrame(kLoop);const dt=Math
  if(!K.over&&!K.pause){K.t+=dt;K.mp=Math.min(K.mmp,K.mp+K.mmp*.03*dt);
   if(K.q&&K.q.length){const due=K.q.filter(x=>x.t<=K.t);if(due.length){K.q=K.q.filter(x=>x.t>K.t);due.forEach(x=>{try{x.f()}catch(e){console.warn(e)}})}}
   if(K.qAtk&&K.t>=K.atkCd&&K.t>=K.busy)kAtk();
+  if(K.mode==='raid')kRaidSync(false);
   for(let i=K.burn.length-1;i>=0;i--){const b=K.burn[i];if(K.t>=b.nx){b.nx+=1;const P=kPos();fireP(P.ex,P.ey,8,14*P.s,20*P.s);kHitEnemy(b.dps,false,P)}if(K.t>=b.until)K.burn.splice(i,1)}
   if(K.t<K.stun&&K.next<K.stun+.4)K.next=K.stun+.4;
   const M=K.M;
-  if(!K.tele&&!K.over&&K.t>=K.stun){const tl=kTeleLen();if(K.t>=K.next-tl){K.heavy=M.boss&&K.nAtk%3===2;K.tele=K.t;K.ea=null;$('kwarn').className='kwarn on'+(K.heavy?' heavy':'');$('ktele').textContent=K.heavy?'SCHWERER ANGRIFF – AUSWEICHEN!':'ANGRIFF! Ausweichen oder Blocken';$('ktele').classList.add('on');TUT.fight('tele')}}
+  if(!K.tele&&!K.over&&K.t>=K.stun){const tl=kTeleLen();if(K.t>=K.next-tl){K.heavy=(M.boss||M.type==='hero')&&K.nAtk%3===2;K.fSk=M.type==='hero'&&K.heavy?M.lo[Math.floor(Math.random()*M.lo.length)]:null;K.tele=K.t;K.ea=null;$('kwarn').className='kwarn on'+(K.heavy?' heavy':'');
+    $('ktele').textContent=K.fSk?`${M.n}: ${SKM[K.fSk].n}! – AUSWEICHEN!`:K.heavy?'SCHWERER ANGRIFF – AUSWEICHEN!':'ANGRIFF! Ausweichen oder Blocken';$('ktele').classList.add('on');TUT.fight('tele')}}
   if(K.tele&&!K.over){if(kFoeCast()&&!K.shot&&K.t>=K.next-.3){K.shot=1;kFoeShot()}if(K.t>=K.next){K.nAtk++;K.shot=0;kEnemyAttack();K.next=K.t+M.int*(K.t<K.slow?1.4:1)*rr(.9,1.12)}}
   kUpd()}
  for(let i=0;i<K.sk.length;i++){const s=K.sk[i],r=(K.cd[s.id]||0)-K.t,p=r>0?(r/s.cd).toFixed(2):'0',ct=r>0?String(Math.ceil(r)):'',nm=K.mp<s.mp;const u=K.ui['s'+i]||(K.ui['s'+i]={});
@@ -1052,6 +1193,7 @@ function kPost(){if(!K||!K.dgLean)return;const G3=window.GF_3D,T=window.GFVRM&&w
 const KP0={reach:0,push:0,wind:0,hurt:0,guard:0,kick:0,cast:0};
 function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])return;const H=G3.l[0],E=G3.l[1],t=K.t,now=performance.now()/1000;
  const vr=H.__vrm;if(vr&&!vr.__out){vr.__out=1;try{gfOutfit(vr.vrm,OUTF[S.out||0].c,vr.sex)}catch(e){}}
+ const ev=E.__vrm;if(ev&&!ev.__out&&K.M.type==='hero'){ev.__out=1;try{gfOutfit(ev.vrm,OUTF[K.M.out].c,ev.sex)}catch(e){}}
  if(!K.over){let eP=null;const big=K.M.type==='dragon'||K.M.type==='beast'||K.M.type==='spider',Bt=big?1.53:1.37;
   /* Gegner holt sichtbar aus (während der rote Rand leuchtet) und schlägt dann zu */
   let j=null,T=1;if(K.tele){j=t-K.next;T=Math.max(.3,K.next-K.tele)}else if(K.ea&&K.ea.fixed){j=t-K.ea.t0;T=K.ea.T;if(j>.55)K.ea=null}
@@ -1059,7 +1201,7 @@ function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])re
    E.root.position.x=Bt-Y*(Bt*2-1.33);E.root.rotation.y=-(1.12+.36*Y);if(hv)E.root.position.y=.22*ki2(j,-T,-T*.55,-.3,-.04);
    eP=Object.assign({},KP0,{wind:cast?W*.4:W,push:Y,reach:R,cast:C})}
   const eh=t-K.ehT;if(eh>=0&&eh<.3){const k=Math.sin(eh/.3*Math.PI);E.root.position.x+=.17*k;(eP=eP||Object.assign({},KP0)).hurt=k}
-  if(eP)E.pose(now+1,eP)}
+  if(eP){if(E.__vrm&&window.GF_POSE)window.GF_POSE(1,E,now,0,eP,E.__vrm.sh);else E.pose(now+1,eP)}}
  /* Held: Blocken, getroffen werden, Ausweichen, eigene Zauber-Haltungen */
  const hp=Object.assign({},KP0);let any=false;
  if(K.blk&&!K.over){hp.guard=1;any=true}
@@ -1069,11 +1211,13 @@ function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])re
  if(K.ha){const a=t-K.ha.t0;if(a>K.ha.d)K.ha=null;else{const q=K.ha.f(a);for(const k in q)hp[k]=Math.max(hp[k],q[k]);any=true}}
  if(any){if(vr&&window.GF_POSE)window.GF_POSE(0,H,now,0,hp,vr.sh);else H.pose(now,hp)}}
 function kWin(){if(K.over)return;K.over=true;kCancelTele(true);K.ha=null;window.GF_FLYI=1;window.GF_FLY=performance.now();const P=kPos();explode(P.ex,P.ey,P.s,1.2);
+ if(K.mode!=='mon'){sfx('lvl');const k0=K;Promise.resolve().then(()=>K.o.end&&K.o.end(true,K)).catch(()=>null).then(info=>setTimeout(()=>{if(K===k0)kResult2(true,info)},1100));return}
  const M=K.M,G=REG[K.ri],p0=S.prog[G.id]||0,first=K.st>p0;if(first)S.prog[G.id]=K.st;S.wins++;
  const xp=M.xp*(first?3:1),gold=M.gold,extra={};if(Math.random()<.5)extra.holz=Math.round(6+2*M.L);if(Math.random()<.5)extra.stein=Math.round(5+2*M.L);
  S.res.gold+=gold;for(const k in extra)S.res[k]+=extra[k];const r=gainXp(xp);save();sbSync(true);sfx('lvl');
  setTimeout(()=>kResult(true,{xp:r.x,gold,extra,r,first}),1100)}
 function kLose(){if(K.over)return;K.over=true;kCancelTele(true);window.GF_FLYI=0;window.GF_FLY=performance.now();
+ if(K.mode!=='mon'){const k0=K;Promise.resolve().then(()=>K.o.end&&K.o.end(false,K)).catch(()=>null).then(info=>setTimeout(()=>{if(K===k0)kResult2(false,info)},1000));return}
  /* auch eine Niederlage bringt etwas Erfahrung, damit man nie feststeckt */
  const r=gainXp(Math.max(1,Math.round(K.M.xp*.25)));save();sbSync(true);setTimeout(()=>kResult(false,{xp:r.x,r}),1000)}
 function kResult(win,o){if(!K)return;const box=document.createElement('div');box.className='kend';const G=REG[K.ri],nx=K.st<10?K.st+1:null;
@@ -1089,8 +1233,20 @@ function kResult(win,o){if(!K)return;const box=document.createElement('div');box
  $('kls').appendChild(box);const ri=K.ri,st=K.st;
  $('kback').onclick=()=>kEnd(win);if($('knext'))$('knext').onclick=()=>{kEnd(win,true);startFight(ri,st+1)};if($('kagain'))$('kagain').onclick=()=>{kEnd(false,true);startFight(ri,st)};
  TUT.fight(win?'win':'lose')}
+/* Ergebnis für Arena, Gildenkampf und Raid */
+function kResult2(win,info){if(!K)return;info=info||{};const box=document.createElement('div');box.className='kend';
+ box.innerHTML=`<div class="box"><h2 style="color:${win?'var(--acc)':'var(--bad)'}">${info.title||(win?'Sieg!':'Besiegt')}</h2>${(info.lines||[]).map(l=>`<div class="sm" style="font-weight:800;margin:4px 0">${l}</div>`).join('')}
+  <div class="row" style="justify-content:center;margin-top:14px;gap:10px"><button class="btn" id="kback">Zurück</button>${info.again?`<button class="btn pri" id="kagain">${info.againT||'Nochmal'}</button>`:''}</div></div>`;
+ $('kls').appendChild(box);$('kback').onclick=()=>kEnd(win);if(info.again)$('kagain').onclick=()=>{kEnd(win,true);info.again()}}
+/* Raid: gemeinsamer Boss – Schaden zum Server schicken, Stand der anderen holen */
+async function kRaidSync(force){const R=K&&K.raid;if(!R||R.busy||K.over)return;if(!force&&K.t-R.last<1.2)return;R.busy=1;R.last=K.t;const k0=K,acc=K.racc||0;K.racc=0;let row=null;
+ try{const res=acc>0?await rpc('gf_raid_hit',{p_name:S.name,p_pin:S.pin,p_id:R.id,p_frac:acc/R.max,p_sk:''}):await rpc('gf_raid_get',{p_name:S.name,p_pin:S.pin,p_id:R.id});row=Array.isArray(res)?res[0]:res}catch(e){if(K===k0)K.racc+=acc}
+ R.busy=0;if(K!==k0||!row||K.over)return;R.row=row;const others=Object.values(row.parts||{}).filter(p=>p&&p.n!==S.name);
+ K.ehp=Math.max(0,(+row.hp||0)*R.max-(K.racc||0));kUpd();const kr=$('kraid');if(kr)kr.textContent=others.length?'Mit dir: '+others.map(p=>p.n).slice(0,4).join(', '):'Gildenmitglieder können mitmachen';
+ if(row.status==='won')kWin();else if(row.status!=='active'){K.over=true;kCancelTele(true);setTimeout(()=>{if(K===k0)kResult2(false,{title:'Raid vorbei',lines:['Der Raid ist abgelaufen.']})},300)}
+ else if(K.ehp<=0)setTimeout(()=>kRaidSync(true),400)}
 function kEnd(win,again){if(!K)return;cancelAnimationFrame(K.raf);removeEventListener('resize',kLayout);K=null;window.GF_FLY=0;window.GF_MONC=null;$('kampf')&&$('kampf').remove();FX.g=null;
- topUpd();if(!again){if(TAB==='geb'||TAB==='dorf')render();D3&&TAB==='dorf'&&D3.resume();TUT.check()}}
+ topUpd();if(!again){if(TAB==='geb'||TAB==='dorf'||TAB==='arena'||TAB==='gilde')render();D3&&TAB==='dorf'&&D3.resume();TUT.check()}}
 
 /* ============================================================
    Einführung – in 5 Minuten alles verstehen

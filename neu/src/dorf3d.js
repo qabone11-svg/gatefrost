@@ -7,7 +7,7 @@ function D3init(el,lab){
  const T=window.GFVRM&&window.GFVRM.THREE;
  if(!T){el.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#e8f0e0;font-weight:700;background:linear-gradient(#6f9fb8,#c9d8a8)">Der Wald lädt …</div>';
   load3D().then(()=>{if($('d3')===el){el.innerHTML='';D3init(el,lab)}}).catch(()=>{el.innerHTML='<div style="padding:30px;text-align:center">3D konnte nicht laden.</div>'});return}
- try{D3=village(el,lab,T)}catch(e){console.error(e);el.innerHTML='<div style="padding:30px;text-align:center">3D wird von diesem Gerät nicht unterstützt.</div>'}
+ try{D3=village(el,lab,T);if(GI&&GI.m&&GI.m.length)D3.members(GI.m.filter(x=>x.n!==S.name))}catch(e){console.error(e);el.innerHTML='<div style="padding:30px;text-align:center">3D wird von diesem Gerät nicht unterstützt.</div>'}
 }
 
 function village(el,lab,T){
@@ -105,8 +105,8 @@ function village(el,lab,T){
  /* Staub-Wolke beim Bauen */
  const dusts=[];function dust(x,z){for(let i=0;i<18;i++){const s=new T.Sprite(smkM.clone());s.material.opacity=.6;s.position.set(x+(rnd()-.5)*2,.3,z+(rnd()-.5)*2);s.scale.setScalar(.6);sc.add(s);dusts.push({s,vx:(rnd()-.5)*2,vy:1+rnd(),vz:(rnd()-.5)*2,t:0})}}
  /* ---------- Labels ---------- */
- function labels(){lab.innerHTML='';BORD.forEach(k=>{const l=bl(k);if(!l&&!bUnlocked(k))return;const d=document.createElement('div');d.className='lab'+(l?'':' new');d.dataset.k=k;
-  d.innerHTML=`<div class="bubw"></div><div class="t">${l?BLD[k].n+'<small>'+l+'</small>':'Bauplatz: '+BLD[k].n}</div>`;d.onclick=e=>{const b=e.target.closest('.bub');if(b){collect(k);topUpd();refresh();return}bldOpen(k)};lab.appendChild(d);LB[k]=d});refresh()}
+ function labels(){lab.innerHTML='';MEM.labs={};BORD.forEach(k=>{const l=bl(k);if(!l&&!bUnlocked(k))return;const d=document.createElement('div');d.className='lab'+(l?'':' new');d.dataset.k=k;
+  d.innerHTML=`<div class="bubw"></div><div class="t">${l?BLD[k].n+'<small>'+l+'</small>':'Bauplatz: '+BLD[k].n}</div>`;d.onclick=e=>{const b=e.target.closest('.bub');if(b){collect(k);topUpd();refresh();return}bldOpen(k)};lab.appendChild(d);LB[k]=d});refresh();memLabels()}
  function refresh(){for(const k of ['holz','stein']){const d=LB[k];if(!d)continue;const v=Math.floor(S.stock[k]||0),w=d.querySelector('.bubw');const h=v>=1?`<div class="bub">${svg(BLD[k].res)}${fmt(v)}${v>=cap()?' voll':''}</div>`:'';if(w.innerHTML!==h)w.innerHTML=h}}
  /* ---------- Eigene Figur ---------- */
  let vrm=null,vrmK='';
@@ -114,6 +114,34 @@ function village(el,lab,T){
   window.GFVRM.parse(k).then(v=>{if(vrmK!==kk)return;vrm=v;v.scene.position.set(1.5,0,1.25);v.scene.scale.setScalar(1.15);v.scene.rotation.y=-.35;v.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
    gfOutfit(v,OUTF[S.out||0].c,k);const H=v.humanoid,n=b=>H.getNormalizedBoneNode(b);try{n('leftUpperArm').rotation.z=1.2;n('rightUpperArm').rotation.z=-1.2;n('leftLowerArm').rotation.z=.15;n('rightLowerArm').rotation.z=-.15}catch(e){}
    sc.add(v.scene)}).catch(()=>{})}
+ /* ---------- Gildenmitglieder: eigenes Haus, Fahne in Outfit-Farbe, Figur ---------- */
+ const MEM={g:new T.Group(),list:[],key:'',labs:{},figs:[],tmpl:{}};sc.add(MEM.g);const treeR=trees.map(([x,z])=>Math.hypot(x,z));
+ function treesClear(R){trees.forEach(([x,z,s,c],i)=>{const k=treeR[i]<R?1e-4:s;q.setFromEuler(new T.Euler(0,c*6,0));mt.compose(v.set(x,.8*s,z),q,new T.Vector3(k,k,k));trunkI.setMatrixAt(i,mt);
+  mt.compose(v.set(x,0,z),q,new T.Vector3(k,k,k));tiers.forEach(t=>t.setMatrixAt(i,mt))});trunkI.instanceMatrix.needsUpdate=true;tiers.forEach(t=>t.instanceMatrix.needsUpdate=true)}
+ function memPos(i,n){const outer=i>=10,idx=outer?i-10:i,cnt=outer?n-10:Math.min(n,10),R=outer?17.5:12.4,sp=Math.min(.84,.12*(cnt-1)),a=cnt<=1?Math.PI*1.5:Math.PI*(1.5-sp/2+sp*idx/(cnt-1));
+  return {x:Math.cos(a)*R,z:Math.sin(a)*R,ry:Math.atan2(-Math.cos(a),-Math.sin(a))}}
+ function skClone(src){const sL=new Map(),cL=new Map(),c=src.clone();const par=(a,b,f)=>{f(a,b);for(let i=0;i<a.children.length;i++)par(a.children[i],b.children[i],f)};
+  par(src,c,(a,b)=>{sL.set(b,a);cL.set(a,b)});c.traverse(n=>{if(!n.isSkinnedMesh)return;const sm=sL.get(n);n.skeleton=sm.skeleton.clone();n.bindMatrix.copy(sm.bindMatrix);n.skeleton.bones=sm.skeleton.bones.map(b=>cL.get(b));n.bind(n.skeleton,n.bindMatrix)});return c}
+ function tmpl(sex){return MEM.tmpl[sex]||(MEM.tmpl[sex]=window.GFVRM.parse(sex).then(v=>{const H=v.humanoid,n=b=>H.getNormalizedBoneNode(b);
+  try{n('leftUpperArm').rotation.z=1.2;n('rightUpperArm').rotation.z=-1.2;n('leftLowerArm').rotation.z=.15;n('rightLowerArm').rotation.z=-.15}catch(e){}v.update(0);v.scene.updateMatrixWorld(true);return v}))}
+ function memFig(m,P,slot){tmpl(m.fig==='f'?'f':'m').then(v=>{if(MEM.key!==slot.key)return;let c;try{c=skClone(v.scene)}catch(e){return}
+   c.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(Array.isArray(o.material))o.material=o.material.map(x=>/TOPS|BOTTOMS|ONEPIECE/i.test(x.name||'')?x.clone():x);else if(/TOPS|BOTTOMS|ONEPIECE/i.test(o.material.name||''))o.material=o.material.clone()}});
+   try{gfOutfit({scene:c},OUTF[Math.max(0,Math.min(OUTF.length-1,+m.out||0))].c,m.fig==='f'?'f':'m')}catch(e){}
+   const dx=-Math.sin(P.ry),dz=-Math.cos(P.ry);c.position.set(P.x-Math.sin(P.ry+Math.PI)*1.9,0,P.z-Math.cos(P.ry+Math.PI)*1.9);c.rotation.y=P.ry;c.scale.setScalar(1.05);c.userData.ry=P.ry;c.userData.mem=m.n;
+   c.traverse(o=>{o.userData.mem=m.n});MEM.g.add(c);MEM.figs.push(c)}).catch(()=>{})}
+ function members(list){list=(list||[]).slice(0,19);const key=JSON.stringify(list.map(m=>[m.n,m.l,m.fig,m.out,m.h]));
+  if(key!==MEM.key){MEM.key=key;MEM.list=list;while(MEM.g.children.length)MEM.g.remove(MEM.g.children[0]);MEM.figs=[];
+   treesClear(list.length?(list.length>10?21.5:16.5):0);const slot={key};const c0=chim;
+   const showFig=list.map((m,i)=>i).sort((a,b)=>(list[b].on-list[a].on)||(list[b].l-list[a].l)).slice(0,5);
+   list.forEach((m,i)=>{const P=memPos(i,list.length),h=mkHuette(Math.max(1,Math.min(8,+m.h||1)));h.scale.multiplyScalar(.62);h.position.set(P.x,0,P.z);h.rotation.y=P.ry;h.traverse(o=>{o.userData.mem=m.n});MEM.g.add(h);
+    const oc=OUTF[Math.max(0,Math.min(OUTF.length-1,+m.out||0))].c,fx=P.x+Math.cos(P.ry)*1.6,fz=P.z-Math.sin(P.ry)*1.6;
+    MEM.g.add(cyl(.05,.05,2.6,M(0x5b3a22),fx,1.3,fz));const fl=box(.75,.5,.03,M(oc),fx+.38*Math.cos(P.ry),2.35,fz-.38*Math.sin(P.ry));fl.rotation.y=P.ry;MEM.g.add(fl);
+    if(showFig.includes(i))memFig(m,P,slot)});chim=c0}
+  else MEM.list=list;memLabels()}
+ function memLabels(){if(!lab)return;Object.values(MEM.labs).forEach(d=>d.remove());MEM.labs={};
+  MEM.list.forEach((m,i)=>{const d=document.createElement('div');d.className='lab mlab';d.innerHTML=`<div class="t"><i class="${m.on?'on':''}"></i>${esc(m.n)}<small>Lv ${+m.l||1}</small></div>`;d.onclick=()=>memInfo(m);lab.appendChild(d);MEM.labs[m.n]=d})}
+ function memInfo(m){const R=rankOf(+m.l||1);sfx('click');modal(`<button class="x" onclick="closeModal()">×</button><h2>${esc(m.n)}</h2><div class="row" style="gap:10px;margin-bottom:10px"><span class="rkb" style="background:${R.c}">${R.r}</span><b>Level ${+m.l||1}</b><span class="mut">${m.on?'· online':''}</span></div>
+  <div class="sm mut">Wohnt in eurem Gildendorf. Hütte Stufe ${+m.h||1}.</div><button class="btn w" style="margin-top:12px" onclick="closeModal();setTab('gilde')">Zur Gilde</button>`)}
  /* ---------- Kamera ---------- */
  const tgt=new T.Vector3(0,.8,2.6);let az=0,el0=.7,rad=23,drag=null,pinch=0,moved=0,lastInt=0;
  function camUpd(){cam.position.set(tgt.x+Math.sin(az)*Math.cos(el0)*rad,tgt.y+Math.sin(el0)*rad,tgt.z+Math.cos(az)*Math.cos(el0)*rad);cam.lookAt(tgt)}
@@ -126,7 +154,7 @@ function village(el,lab,T){
  cv.addEventListener('wheel',e=>{rad=clamp(rad+e.deltaY*.02,12,32);camUpd();e.preventDefault()},{passive:false});
  const rc=new T.Raycaster(),mv=new T.Vector2();
  function pick(e){const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(mv,cam);
-  const hit=rc.intersectObjects(Object.values(G).filter(Boolean),true)[0];if(hit&&hit.object.userData.k)bldOpen(hit.object.userData.k)}
+  const hit=rc.intersectObjects(Object.values(G).filter(Boolean).concat([MEM.g]),true)[0];if(!hit)return;if(hit.object.userData.k)bldOpen(hit.object.userData.k);else if(hit.object.userData.mem){const m=MEM.list.find(x=>x.n===hit.object.userData.mem);m&&memInfo(m)}}
  /* ---------- Schleife ---------- */
  let run=true,raf=0,last=performance.now(),acc=0;const pv=new T.Vector3();
  function size(){const w=el.clientWidth||1,h=el.clientHeight||1;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?56:38;rad=clamp(rad,12,32);cam.updateProjectionMatrix()}
@@ -144,9 +172,11 @@ function village(el,lab,T){
   if(performance.now()-lastInt>4000){az+=Math.sin(s*.15)*.0004;camUpd()}
   R.render(sc,cam);
   const W=el.clientWidth,H=el.clientHeight;for(const k in LB){const d=LB[k],P=PLOT[k];pv.set(P[0],(bl(k)?BH[k]*(k==='huette'?1+.015*bl(k)+(bl(k)>=8?.35:0):1):1.4)+.2,P[1]).project(cam);
-   if(pv.z>1){d.style.display='none';continue}d.style.display='';d.style.left=((pv.x+1)/2*W)+'px';d.style.top=((1-pv.y)/2*H)+'px'}}
+   if(pv.z>1){d.style.display='none';continue}d.style.display='';d.style.left=((pv.x+1)/2*W)+'px';d.style.top=((1-pv.y)/2*H)+'px'}
+  MEM.list.forEach((m,i)=>{const d=MEM.labs[m.n];if(!d)return;const P=memPos(i,MEM.list.length);pv.set(P.x,3.1,P.z).project(cam);if(pv.z>1||Math.abs(pv.x)>1.1){d.style.display='none';return}d.style.display='';d.style.left=((pv.x+1)/2*W)+'px';d.style.top=((1-pv.y)/2*H)+'px'});
+  MEM.figs.forEach((f,i)=>{f.rotation.y=f.userData.ry+Math.sin(s*.6+i*1.7)*.25;f.position.y=Math.abs(Math.sin(s*1.8+i))*.02})}
  raf=requestAnimationFrame(frame);
  BORD.forEach(k=>place(k));labels();figure();
  return {pause(){run=false},resume(){if(!$('d3')||!$('d3').contains(cv)){const e=$('d3');if(e){e.appendChild(cv);el=e;ro.disconnect();ro.observe(e);lab=$('dlab');labels()}}run=true;last=performance.now();size()},
-  refresh,figure,build(k){place(k,true);BORD.forEach(x=>{if(!G[x])place(x)});labels()}}
+  refresh,figure,members,build(k){place(k,true);BORD.forEach(x=>{if(!G[x])place(x)});labels()}}
 }

@@ -3,7 +3,7 @@
    ============================================================ */
 let K=null;
 window.GF_RIMV=window.GF_RIMV||[.18,.47,.78];
-const MONH={small:.95,beast:.85,spider:.75,caster:1.25,knight:1.35,brute:1.7,dragon:1.9};
+const MONH={small:.95,beast:.85,spider:.75,caster:1.25,knight:1.35,brute:1.7,dragon:1.9,hero:1.25};
 
 /* ---------- Effekt-Engine ---------- */
 const FX={cv:null,g:null,W:0,H:0,ps:[],its:[],shake:0,flash:null,sh0:''};
@@ -135,25 +135,33 @@ function kButtons(W,H){const u=Math.min(H/390,W/700,1.25),B=(id,x,y,d)=>{const e
  const ax=W-78*u,ay=H-80*u;B('katk',ax,ay,100);
  const ang=[180,215,250,285];(K&&K.sk||[]).forEach((s,i)=>{const a=ang[i]*Math.PI/180,r=118*u;B('ks'+i,ax+Math.cos(a)*r,ay+Math.sin(a)*r*.98,64)});
  B('kblk',78*u,H-80*u,78);B('kdge',170*u,H-60*u,70)}
-function startFight(ri,st){if(K)return;ac();
- const M=monInfo(ri,st),sk=S.lo.map(id=>SKM[id]).filter(s=>s&&S.lvl>=s.lv);
+function startFight(ri,st){startBattle({mode:'mon',ri,st,M:monInfo(ri,st)})}
+/* Gegner aus der Kämpfer-Karte eines anderen Spielers (Arena / Gildenkampf) */
+function heroFoe(c){const n=v=>Math.max(0,Math.min(1000,+v||0)),st=c.st||{},l=Math.max(1,Math.min(250,+c.l||1)),sm=Math.max(0,Math.min(50,+c.sm||0)),b=1+.08*sm;
+ const atk=(8+2.2*l+2.5*n(st.str))*b,hp=(80+14*l+12*n(st.vit))*b,lo=(Array.isArray(c.lo)?c.lo:[]).filter(id=>SKM[id]&&SKM[id].lv<=l&&!SKM[id].heal).slice(0,4);
+ return {type:'hero',n:String(c.n||'Gegner').slice(0,16),L:l,boss:false,hp:Math.round(hp*3),dmg:Math.round(atk*2.6),int:2.3,xp:0,gold:0,card:c,lo:lo.length?lo:['hieb'],fig:c.fig==='f'?'f':'m',out:Math.max(0,Math.min(OUTF.length-1,+c.out||0))}}
+function startBattle(o){if(K)return;ac();const ri=o.ri||0,st=o.st||1,M=o.M,mode=o.mode||'mon',sk=S.lo.map(id=>SKM[id]).filter(s=>s&&S.lvl>=s.lv);
+ const mid=mode==='mon'?`${esc(REG[ri].n)}<br>${st===10?'BOSS':'Kampf '+st+'/10'}`:mode==='pvp'?'Arena<br>Duell':mode==='gvg'?'Gilden-<br>kampf':'Raid<br>BOSS';
  const d=document.createElement('div');d.id='kampf';
  d.innerHTML=`<div id="kls"><div id="kst"></div><canvas id="kfx"></canvas><div id="kpop"></div><div class="kwarn" id="kwarn"></div><div class="ktele" id="ktele"></div>
  <div class="khud"><div class="kside"><div class="kname">${esc(S.name)} · Lv ${S.lvl}</div><div class="kbar"><i id="kmh"></i><b id="kmht"></b></div><div class="kbar mp"><i id="kmm"></i></div></div>
- <div class="kmid">${esc(REG[ri].n)}<br>${st===10?'BOSS':'Kampf '+st+'/10'}</div>
- <div class="kside r"><div class="kname">${esc(M.n)} · Lv ${M.L}</div><div class="kbar foe"><i id="keh"></i><b id="keht"></b></div></div></div>
+ <div class="kmid">${mid}</div>
+ <div class="kside r"><div class="kname">${esc(M.n)} · Lv ${M.L}</div><div class="kbar foe"><i id="keh"></i><b id="keht"></b></div><div class="kraid" id="kraid"></div></div></div>
  <button class="kx" id="kx">Flucht</button>
  <button class="rb blk" id="kblk">${svg('schild','')}<small>Blocken</small></button><button class="rb dge" id="kdge">${svg('dodge','')}<small>Ausweichen</small><span class="cd"></span></button>
  <button class="rb atk" id="katk">${svg('atk','')}</button>
  ${sk.map((s,i)=>`<button class="rb" id="ks${i}" style="--c2:${s.c[1]};--c1:#0b1410">${svg(s.ic,'')}<span class="cd"></span><span class="cdt"></span><small>${s.n}</small></button>`).join('')}</div>`;
  document.body.appendChild(d);D3&&D3.pause();
- K={ri,st,M,sk,hp:pHp(),mhp:pHp(),mp:pMp(),mmp:pMp(),ehp:M.hp,t:0,next:2.4,tele:0,heavy:false,nAtk:0,blk:false,dodge:-9,dodgeCd:0,atkCd:0,busy:0,qAtk:0,cd:{},stun:0,slow:0,burn:[],counter:false,over:false,last:performance.now(),
+ const hpk=mode==='pvp'||mode==='gvg'?3:1;
+ K={ri,st,M,sk,mode,o,hp:pHp()*hpk,mhp:pHp()*hpk,mp:pMp(),mmp:pMp(),ehp:M.hp,t:0,next:2.4,tele:0,heavy:false,nAtk:0,blk:false,dodge:-9,dodgeCd:0,atkCd:0,busy:0,qAtk:0,cd:{},stun:0,slow:0,burn:[],counter:false,over:false,last:performance.now(),
   stats:{hit:0,dodge:0,block:0},ea:null,ehT:-9,hhT:-9,dgT:-9,ha:null,ui:{}};
+ if(mode==='raid'){K.raid={id:o.raid.id,max:M.hp,last:-9,busy:0};K.ehp=Math.max(1,(+o.raid.hp||1)*M.hp)}
  fxInit($('kfx'),1,1);kLayout();addEventListener('resize',kLayout);
  /* alte Gatefrost-Figur mit neuem Outfit, Monster in den Farben des Gebiets */
- window.GF_LKQ=[{t:S.fig==='f'?6:0,h:OUTF[S.out||0].c},null];window.GF_VRMRAW=[];window.GF_DPR=1.5;window.GF_DPRMIN=1;window.GF_PX=1.2e6;
- window.GF_ENVREG=REG[ri].id;window.GF_MONC=ENEMYLOOK(ri);
- const go=()=>{if(!K||K.over)return;try{kHookInstall();window.frost&&window.frost.begin($('kst'),M.type);const E=window.GF_3D&&window.GF_3D.l[1];if(E&&M.boss)E.root.scale.multiplyScalar(1.22)}catch(e){console.warn(e)}};
+ const hero=M.type==='hero';
+ window.GF_LKQ=[{t:S.fig==='f'?6:0,h:OUTF[S.out||0].c},hero?{t:M.fig==='f'?6:0,h:OUTF[M.out].c}:null];window.GF_VRMRAW=[];window.GF_DPR=1.5;window.GF_DPRMIN=1;window.GF_PX=1.2e6;
+ window.GF_ENVREG=o.env||REG[ri].id;window.GF_MONC=hero?null:ENEMYLOOK(ri);
+ const go=()=>{if(!K||K.over)return;try{kHookInstall();window.frost&&window.frost.begin($('kst'),hero?0:M.type);const E=window.GF_3D&&window.GF_3D.l[1];if(E&&M.boss)E.root.scale.multiplyScalar(1.22)}catch(e){console.warn(e)}};
  if(window.frost)go();else load3D().then(go);
  const P=(id,f,up)=>{const e=$(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();e.classList.add('press');f()});const u=()=>{e.classList.remove('press');up&&up()};e.addEventListener('pointerup',u);e.addEventListener('pointercancel',u);e.addEventListener('pointerleave',u)};
  P('katk',kAtk);P('kdge',kDodge);P('kblk',()=>kBlock(true),()=>kBlock(false));sk.forEach((s,i)=>P('ks'+i,()=>kSkill(i)));
@@ -165,7 +173,7 @@ function kPop(x,y,t,c){const e=document.createElement('div');e.className='kn '+(
 function kSet(k,el,prop,v){if(!K||K.ui[k]===v)return;K.ui[k]=v;const e=$(el);if(!e)return;if(prop==='w')e.style.width=v;else e.textContent=v}
 function kUpd(){if(!K)return;kSet('a','kmh','w',Math.max(0,K.hp/K.mhp*100).toFixed(1)+'%');kSet('b','kmht','t',fmt(Math.max(0,Math.round(K.hp)))+' / '+fmt(K.mhp));kSet('c','kmm','w',(K.mp/K.mmp*100).toFixed(1)+'%');
  kSet('d','keh','w',Math.max(0,K.ehp/K.M.hp*100).toFixed(1)+'%');kSet('e','keht','t',fmt(Math.max(0,Math.round(K.ehp)))+' / '+fmt(K.M.hp))}
-function kHitEnemy(dmg,crit,P){if(!K||K.over||!(dmg>0))return;K.ehp-=dmg;K.stats.hit++;K.ehT=K.t;kPop(P.ex+rr(-20,20),P.ey-P.eh*.4,(crit?'KRIT ':'')+fmt(dmg),crit?'cr':'');sfx('hit');kUpd();if(K.ehp<=0)kWin()}
+function kHitEnemy(dmg,crit,P){if(!K||K.over||!(dmg>0))return;K.ehp-=dmg;K.stats.hit++;K.ehT=K.t;if(K.mode==='raid'){K.racc=(K.racc||0)+dmg;K.dmgSum=(K.dmgSum||0)+dmg}kPop(P.ex+rr(-20,20),P.ey-P.eh*.4,(crit?'KRIT ':'')+fmt(dmg),crit?'cr':'');sfx('hit');kUpd();if(K.ehp<=0){if(K.mode==='raid'){K.ehp=0;kRaidSync(true)}else kWin()}}
 const kVrm=()=>{const G=window.GF_3D;return G&&G.l[0]&&G.l[0].__vrm||null};
 function kAtk(){if(!K||K.over||K.blk)return;if(K.t<K.atkCd||K.t<K.busy){if(Math.max(K.atkCd,K.busy)-K.t<.3)K.qAtk=1;return}K.qAtk=0;K.atkCd=K.t+.72;
  try{window.frost&&window.frost.act('atk',0,400)}catch(e){}sfx('slash');
@@ -194,9 +202,10 @@ function kDodge(){if(!K||K.over||K.t<K.dodgeCd)return;K.dodge=K.t;K.dodgeCd=K.t+
 const kDgU=dg=>{const sm=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));return sm(dg/.12)*(1-sm((dg-.5)/.22))};
 function kBlock(on){if(!K||K.over)return;K.blk=on;$('kblk').classList.toggle('press',on);if(on)TUT.fight('block')}
 function kCancelTele(stun){if(!K)return;K.tele=0;if(stun)K.ea=null;$('kwarn').className='kwarn';$('ktele').classList.remove('on')}
-function kTeleLen(){const M=K.M,hv=M.boss&&K.nAtk%3===2,early=REG[K.ri].lv<10?1.2:1;return (hv?1.45:1.05)*early}
-function kFoeCast(){const M=K.M;return M.type==='caster'||M.type==='dragon'}
-function kFoeShot(){const M=K.M,c=M.type==='dragon'?'#ff8a3a':'#e07aff',dr=M.type==='dragon';
+function kTeleLen(){const M=K.M,hv=(M.boss||M.type==='hero')&&K.nAtk%3===2,early=REG[K.ri].lv<10?1.2:1;return (hv?1.45:1.05)*early}
+const FOEMAG=['feuer','blitz','eis','beben','meteor','drache','gericht'];
+function kFoeCast(){const M=K.M;if(M.type==='hero')return !!(K.fSk&&FOEMAG.includes(K.fSk));return M.type==='caster'||M.type==='dragon'}
+function kFoeShot(){const M=K.M,fs=M.type==='hero'&&K.fSk?SKM[K.fSk]:null,c=fs?fs.c[0]:M.type==='dragon'?'#ff8a3a':'#e07aff',dr=M.type==='dragon'||(fs&&(fs.id==='feuer'||fs.id==='drache'||fs.id==='meteor'));
  item((g,p)=>{const P=kPos(),e=p,x=P.ex+(P.hx-P.ex)*e,y=P.ey-P.eh*.1+(P.hy-P.ey+P.eh*.1)*e-Math.sin(e*Math.PI)*24*P.s;g.globalCompositeOperation='lighter';
   const r=(dr?26:16)*P.s;g.globalAlpha=1;g.drawImage(dr?SPR.hot:SPR.cool,x-r,y-r,r*2,r*2);if(dr)fireP(x,y,3,14*P.s,8*P.s);else part({x,y,vx:rr(-30,30),vy:rr(-30,30),life:.3,sz:4*P.s,c})},.3)}
 function kEnemyAttack(){const M=K.M,heavy=K.heavy;K.ea={t0:K.t,T:Math.max(.3,K.t-K.tele),cast:kFoeCast(),heavy,fixed:1};kCancelTele();
@@ -211,10 +220,12 @@ function kLoop(ts){if(!K)return;K.raf=requestAnimationFrame(kLoop);const dt=Math
  if(!K.over&&!K.pause){K.t+=dt;K.mp=Math.min(K.mmp,K.mp+K.mmp*.03*dt);
   if(K.q&&K.q.length){const due=K.q.filter(x=>x.t<=K.t);if(due.length){K.q=K.q.filter(x=>x.t>K.t);due.forEach(x=>{try{x.f()}catch(e){console.warn(e)}})}}
   if(K.qAtk&&K.t>=K.atkCd&&K.t>=K.busy)kAtk();
+  if(K.mode==='raid')kRaidSync(false);
   for(let i=K.burn.length-1;i>=0;i--){const b=K.burn[i];if(K.t>=b.nx){b.nx+=1;const P=kPos();fireP(P.ex,P.ey,8,14*P.s,20*P.s);kHitEnemy(b.dps,false,P)}if(K.t>=b.until)K.burn.splice(i,1)}
   if(K.t<K.stun&&K.next<K.stun+.4)K.next=K.stun+.4;
   const M=K.M;
-  if(!K.tele&&!K.over&&K.t>=K.stun){const tl=kTeleLen();if(K.t>=K.next-tl){K.heavy=M.boss&&K.nAtk%3===2;K.tele=K.t;K.ea=null;$('kwarn').className='kwarn on'+(K.heavy?' heavy':'');$('ktele').textContent=K.heavy?'SCHWERER ANGRIFF – AUSWEICHEN!':'ANGRIFF! Ausweichen oder Blocken';$('ktele').classList.add('on');TUT.fight('tele')}}
+  if(!K.tele&&!K.over&&K.t>=K.stun){const tl=kTeleLen();if(K.t>=K.next-tl){K.heavy=(M.boss||M.type==='hero')&&K.nAtk%3===2;K.fSk=M.type==='hero'&&K.heavy?M.lo[Math.floor(Math.random()*M.lo.length)]:null;K.tele=K.t;K.ea=null;$('kwarn').className='kwarn on'+(K.heavy?' heavy':'');
+    $('ktele').textContent=K.fSk?`${M.n}: ${SKM[K.fSk].n}! – AUSWEICHEN!`:K.heavy?'SCHWERER ANGRIFF – AUSWEICHEN!':'ANGRIFF! Ausweichen oder Blocken';$('ktele').classList.add('on');TUT.fight('tele')}}
   if(K.tele&&!K.over){if(kFoeCast()&&!K.shot&&K.t>=K.next-.3){K.shot=1;kFoeShot()}if(K.t>=K.next){K.nAtk++;K.shot=0;kEnemyAttack();K.next=K.t+M.int*(K.t<K.slow?1.4:1)*rr(.9,1.12)}}
   kUpd()}
  for(let i=0;i<K.sk.length;i++){const s=K.sk[i],r=(K.cd[s.id]||0)-K.t,p=r>0?(r/s.cd).toFixed(2):'0',ct=r>0?String(Math.ceil(r)):'',nm=K.mp<s.mp;const u=K.ui['s'+i]||(K.ui['s'+i]={});
@@ -232,6 +243,7 @@ function kPost(){if(!K||!K.dgLean)return;const G3=window.GF_3D,T=window.GFVRM&&w
 const KP0={reach:0,push:0,wind:0,hurt:0,guard:0,kick:0,cast:0};
 function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])return;const H=G3.l[0],E=G3.l[1],t=K.t,now=performance.now()/1000;
  const vr=H.__vrm;if(vr&&!vr.__out){vr.__out=1;try{gfOutfit(vr.vrm,OUTF[S.out||0].c,vr.sex)}catch(e){}}
+ const ev=E.__vrm;if(ev&&!ev.__out&&K.M.type==='hero'){ev.__out=1;try{gfOutfit(ev.vrm,OUTF[K.M.out].c,ev.sex)}catch(e){}}
  if(!K.over){let eP=null;const big=K.M.type==='dragon'||K.M.type==='beast'||K.M.type==='spider',Bt=big?1.53:1.37;
   /* Gegner holt sichtbar aus (während der rote Rand leuchtet) und schlägt dann zu */
   let j=null,T=1;if(K.tele){j=t-K.next;T=Math.max(.3,K.next-K.tele)}else if(K.ea&&K.ea.fixed){j=t-K.ea.t0;T=K.ea.T;if(j>.55)K.ea=null}
@@ -239,7 +251,7 @@ function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])re
    E.root.position.x=Bt-Y*(Bt*2-1.33);E.root.rotation.y=-(1.12+.36*Y);if(hv)E.root.position.y=.22*ki2(j,-T,-T*.55,-.3,-.04);
    eP=Object.assign({},KP0,{wind:cast?W*.4:W,push:Y,reach:R,cast:C})}
   const eh=t-K.ehT;if(eh>=0&&eh<.3){const k=Math.sin(eh/.3*Math.PI);E.root.position.x+=.17*k;(eP=eP||Object.assign({},KP0)).hurt=k}
-  if(eP)E.pose(now+1,eP)}
+  if(eP){if(E.__vrm&&window.GF_POSE)window.GF_POSE(1,E,now,0,eP,E.__vrm.sh);else E.pose(now+1,eP)}}
  /* Held: Blocken, getroffen werden, Ausweichen, eigene Zauber-Haltungen */
  const hp=Object.assign({},KP0);let any=false;
  if(K.blk&&!K.over){hp.guard=1;any=true}
@@ -249,11 +261,13 @@ function kPre(){if(!K)return;const G3=window.GF_3D;if(!G3||!G3.l[0]||!G3.l[1])re
  if(K.ha){const a=t-K.ha.t0;if(a>K.ha.d)K.ha=null;else{const q=K.ha.f(a);for(const k in q)hp[k]=Math.max(hp[k],q[k]);any=true}}
  if(any){if(vr&&window.GF_POSE)window.GF_POSE(0,H,now,0,hp,vr.sh);else H.pose(now,hp)}}
 function kWin(){if(K.over)return;K.over=true;kCancelTele(true);K.ha=null;window.GF_FLYI=1;window.GF_FLY=performance.now();const P=kPos();explode(P.ex,P.ey,P.s,1.2);
+ if(K.mode!=='mon'){sfx('lvl');const k0=K;Promise.resolve().then(()=>K.o.end&&K.o.end(true,K)).catch(()=>null).then(info=>setTimeout(()=>{if(K===k0)kResult2(true,info)},1100));return}
  const M=K.M,G=REG[K.ri],p0=S.prog[G.id]||0,first=K.st>p0;if(first)S.prog[G.id]=K.st;S.wins++;
  const xp=M.xp*(first?3:1),gold=M.gold,extra={};if(Math.random()<.5)extra.holz=Math.round(6+2*M.L);if(Math.random()<.5)extra.stein=Math.round(5+2*M.L);
  S.res.gold+=gold;for(const k in extra)S.res[k]+=extra[k];const r=gainXp(xp);save();sbSync(true);sfx('lvl');
  setTimeout(()=>kResult(true,{xp:r.x,gold,extra,r,first}),1100)}
 function kLose(){if(K.over)return;K.over=true;kCancelTele(true);window.GF_FLYI=0;window.GF_FLY=performance.now();
+ if(K.mode!=='mon'){const k0=K;Promise.resolve().then(()=>K.o.end&&K.o.end(false,K)).catch(()=>null).then(info=>setTimeout(()=>{if(K===k0)kResult2(false,info)},1000));return}
  /* auch eine Niederlage bringt etwas Erfahrung, damit man nie feststeckt */
  const r=gainXp(Math.max(1,Math.round(K.M.xp*.25)));save();sbSync(true);setTimeout(()=>kResult(false,{xp:r.x,r}),1000)}
 function kResult(win,o){if(!K)return;const box=document.createElement('div');box.className='kend';const G=REG[K.ri],nx=K.st<10?K.st+1:null;
@@ -269,5 +283,17 @@ function kResult(win,o){if(!K)return;const box=document.createElement('div');box
  $('kls').appendChild(box);const ri=K.ri,st=K.st;
  $('kback').onclick=()=>kEnd(win);if($('knext'))$('knext').onclick=()=>{kEnd(win,true);startFight(ri,st+1)};if($('kagain'))$('kagain').onclick=()=>{kEnd(false,true);startFight(ri,st)};
  TUT.fight(win?'win':'lose')}
+/* Ergebnis für Arena, Gildenkampf und Raid */
+function kResult2(win,info){if(!K)return;info=info||{};const box=document.createElement('div');box.className='kend';
+ box.innerHTML=`<div class="box"><h2 style="color:${win?'var(--acc)':'var(--bad)'}">${info.title||(win?'Sieg!':'Besiegt')}</h2>${(info.lines||[]).map(l=>`<div class="sm" style="font-weight:800;margin:4px 0">${l}</div>`).join('')}
+  <div class="row" style="justify-content:center;margin-top:14px;gap:10px"><button class="btn" id="kback">Zurück</button>${info.again?`<button class="btn pri" id="kagain">${info.againT||'Nochmal'}</button>`:''}</div></div>`;
+ $('kls').appendChild(box);$('kback').onclick=()=>kEnd(win);if(info.again)$('kagain').onclick=()=>{kEnd(win,true);info.again()}}
+/* Raid: gemeinsamer Boss – Schaden zum Server schicken, Stand der anderen holen */
+async function kRaidSync(force){const R=K&&K.raid;if(!R||R.busy||K.over)return;if(!force&&K.t-R.last<1.2)return;R.busy=1;R.last=K.t;const k0=K,acc=K.racc||0;K.racc=0;let row=null;
+ try{const res=acc>0?await rpc('gf_raid_hit',{p_name:S.name,p_pin:S.pin,p_id:R.id,p_frac:acc/R.max,p_sk:''}):await rpc('gf_raid_get',{p_name:S.name,p_pin:S.pin,p_id:R.id});row=Array.isArray(res)?res[0]:res}catch(e){if(K===k0)K.racc+=acc}
+ R.busy=0;if(K!==k0||!row||K.over)return;R.row=row;const others=Object.values(row.parts||{}).filter(p=>p&&p.n!==S.name);
+ K.ehp=Math.max(0,(+row.hp||0)*R.max-(K.racc||0));kUpd();const kr=$('kraid');if(kr)kr.textContent=others.length?'Mit dir: '+others.map(p=>p.n).slice(0,4).join(', '):'Gildenmitglieder können mitmachen';
+ if(row.status==='won')kWin();else if(row.status!=='active'){K.over=true;kCancelTele(true);setTimeout(()=>{if(K===k0)kResult2(false,{title:'Raid vorbei',lines:['Der Raid ist abgelaufen.']})},300)}
+ else if(K.ehp<=0)setTimeout(()=>kRaidSync(true),400)}
 function kEnd(win,again){if(!K)return;cancelAnimationFrame(K.raf);removeEventListener('resize',kLayout);K=null;window.GF_FLY=0;window.GF_MONC=null;$('kampf')&&$('kampf').remove();FX.g=null;
- topUpd();if(!again){if(TAB==='geb'||TAB==='dorf')render();D3&&TAB==='dorf'&&D3.resume();TUT.check()}}
+ topUpd();if(!again){if(TAB==='geb'||TAB==='dorf'||TAB==='arena'||TAB==='gilde')render();D3&&TAB==='dorf'&&D3.resume();TUT.check()}}

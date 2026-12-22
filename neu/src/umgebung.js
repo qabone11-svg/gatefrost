@@ -11,6 +11,7 @@ const ENV={
  vulkan:{sky:['#1c0a06','#76280f','#ff8030'],fog:['#55241a',8,34],gnd:'#33292a',gn2:'#43373a',lava:1,hemi:['#ffc0a0','#2e140c',1.55],sun:['#ffa060',1.6],rim:[.62,.24,.06],pt:{c:'#ff9a3a',n:60,up:.55,sz:.05,glow:1}},
  gipfel:{sky:['#3a8ce8','#a6d4ff','#ffffff'],fog:['#e4f2ff',16,60],gnd:'#cfd4dc',gn2:'#e4e8ee',clouds:1,hemi:['#ffffff','#90a0bc',1.35],sun:['#ffffff',1.8],rim:[.18,.47,.78],pt:{c:'#ffffff',n:40,up:0,sz:.04,wind:2}},
  abgrund:{sky:['#07040e','#211336','#46206a'],fog:['#22163a',7,28],gnd:'#2a2038',gn2:'#362a4a',crystal:1,hemi:['#c8aaff','#1c1428',1.6],sun:['#c49cff',1.2],rim:[.46,.22,.78],pt:{c:'#d0a0ff',n:46,up:.25,sz:.06,glow:1}},
+ arena:{sky:['#f0a45c','#f6cf96','#fbeacb'],fog:['#e8c89a',14,50],gnd:'#c9a878',gn2:'#d6b88a',hemi:['#fff4e0','#7a5a3a',1.35],sun:['#ffe0b0',1.8],rim:[.45,.32,.16],pt:{c:'#ffe2a8',n:36,up:.04,sz:.04,wind:.6}},
  thron:{sky:['#ffffff','#ddd2ff','#8a7ad8'],fog:['#e8e0ff',12,50],gnd:'#e6e4ef',gn2:'#f6f6fb',tiles:1,frag:1,hemi:['#ffffff','#9a8ad8',1.3],sun:['#fff6e6',1.7],rim:[.6,.52,.86],pt:{c:'#ffe8a8',n:46,up:.2,sz:.05,glow:1}}
 };
 /* Farben der alten Monster je Gebiet: h=Kleidung/Panzer, l=Leuchtfarbe, u=Haut | c=Körper, a=Augen (Tiere) */
@@ -74,6 +75,10 @@ function gfEnv(scene){const T=window.GFVRM&&window.GFVRM.THREE;if(!T)return null
   [-1,1].forEach(k=>{add(G.cyl,'#8a7a5a',k*4.4,2,-2.6,0,0,0,.05,4,.05);add(G.box,k>0?'#2a6ad8':'#e8c04a',k*4.4+.65,3.1,-2.6,0,0,0,1.2,1.6,.03)})}
  if(reg==='abgrund'){bg((x,z)=>{const c=rnd()<.5;add(G.oct,c?'#a86aff':'#5ad8ff',x,.8+rnd(),z,0,rnd(),(rnd()-.5)*.6,.4+rnd()*.9,(.4+rnd()*.9)*(1.8+rnd()*1.5),.4+rnd()*.9,1)},20,6,26,34);
   bg((x,z)=>add(G.dod,'#2a2038',x,3+rnd()*5,z,rnd(),rnd(),0,.6+rnd()*1.2,.6+rnd()*1.2,.6+rnd()*1.2),12,7,26,36)}
+ if(reg==='arena'){/* Rund-Arena aus Stein mit Fahnen und Fackeln */
+  for(let i=0;i<26;i++){const a=Math.PI*(.06+i/25*.88),x=Math.cos(a)*-13,z=-Math.sin(a)*11-1;add(G.box,i%2?'#a89276':'#9a846a',x,1.6,z,0,-a+Math.PI/2,0,2.6,3.2,1.2);add(G.box,'#8a765e',x,3.4,z,0,-a+Math.PI/2,0,2.8,.4,1.4);
+   if(i%3===0){add(G.cyl,'#5a4a3a',x*.93,4.4,z*.93,0,0,0,.05,1.8,.05);add(G.box,['#b8342c','#2c5ab8','#e0b040'][(i/3|0)%3],x*.93+.35,4.9,z*.93,0,-a+Math.PI/2,0,.7,1,.03)}}
+  [-1,1].forEach(k=>{add(G.cyl,'#4a3a2a',k*5.2,.7,-2.4,0,0,0,.08,1.4,.08);add(G.sph,'#ffb040',k*5.2,1.5,-2.4,0,0,0,.18,.26,.18,1)})}
  if(reg==='thron'){add(G.box,'#f4f2ff',0,.5,-16,0,0,0,6,1,4);add(G.box,'#f4f2ff',0,5,-17.4,0,0,0,3.2,9,.8);add(G.box,'#f4f2ff',-1.6,2,-16,0,0,0,.8,3,3);add(G.box,'#f4f2ff',1.6,2,-16,0,0,0,.8,3,3);add(G.sph,'#c8a8ff',0,9.8,-17.4,0,0,0,.6,.6,.6,1);
   side((x,z)=>add(G.cyl,'#ecebf6',x,3,z,0,0,0,.5,6,.5),6)}
  /* zusammenfügen */
