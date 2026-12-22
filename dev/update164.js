@@ -1,0 +1,4 @@
+/* ===== Update 164: Statuspunkte pro Level steigen mit jedem Level um 1 (Level 1: 3, Level 2: 4, Level 3: 5 …) =====
+   Wer schon höher ist, bekommt die fehlenden Punkte einmalig nachgezahlt. */
+function sp164(){if(!S||!S.intro||S.spfix164)return 0;S.spfix164=1;let b=0;for(let l=2;l<=(+S.lvl||1);l++)b+=(l+2)-(5+Math.floor(l/20));b=Math.max(0,b);if(b>0)S.sp=(+S.sp||0)+b;return b}
+{const o=render;render=function(){let n=0;try{n=sp164()}catch(e){}const r=o.apply(this,arguments);try{if(n){save();sys('System-Update',`<p style="text-align:center">Statuspunkte pro Level steigen jetzt mit jedem Level um 1.</p><p style="text-align:center"><b style="color:var(--gold)">+${fmt(n)} Statuspunkte</b> nachgezahlt für deine bisherigen Level.</p>`)}else if(S&&S.spfix164&&!S.sv164){S.sv164=1;save()}}catch(e){}return r}}

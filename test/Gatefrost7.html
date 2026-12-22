@@ -576,7 +576,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12221853';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12221912';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -688,7 +688,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=150;
+const GF_VER=151;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -726,7 +726,7 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
 let S;
 const $=i=>document.getElementById(i);
 const fmt=n=>{n=Math.floor(n);return n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'Mrd':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(n)};
-const spPer=l=>5+Math.floor(l/20);
+const spPer=l=>l+2;
 const needB=()=>Math.floor(25*S.lvl**1.25);
 const need=()=>Math.floor(34*S.lvl**1.25*(S.lvl>50?(S.lvl/50)**.8:1)*(S.lvl>=250?1+((S.lvl-249)/25)**1.3:1));
 const stage=z=>Math.min(3,Math.floor(z.lv/10));
@@ -1281,7 +1281,7 @@ function after(){if(!F)return;F.busy=true;btUpd();
  if(typeof RT57!=='undefined'&&RT57)return rtPD57();setTimeout(foeTurn,450)}
 function nextTurn(){if(!F)return;if(typeof RT57!=='undefined'&&RT57)return rtND57();F.def=false;F.busy=false;drawActs();if(S.set.auto)setTimeout(autoAct,650)}
 async function foeTurn(){if(!F)return;F.turn++;for(const k in F.cd)if(F.cd[k]>0)F.cd[k]--;
- {const on=$('aura')&&$('aura').classList.contains('on'),r=power()/F.rec,pb=auraPress(),extra=on&&r>=1.2?.08*Math.min(r,3)/1.2:0,pct=(pb*(on?2:1)+extra)*(F.boss?.5:1);
+ {const on=$('aura')&&$('aura').classList.contains('on'),r=power()/F.rec,pb=auraPress(),extra=0,pct=(pb*(on?2:1)+extra)*(F.boss?.5:1);
   if(pct>0){const d=Math.max(1,Math.round(F.eMax*pct));F.eHp-=d;crushFx(on);pop(fmt(d),'foe','shd');blog(pb?`<b style="color:var(--acc)">Aura-Druck!</b> Ayos Aura zerquetscht ${F.mon}: ${fmt(d)}`:`Deine Aura lastet auf ${F.mon}: ${fmt(d)} Schaden`);btUpd();if(F.eHp<=0)return after()}}
  if(F.stun>0){F.stun--;blog(`${F.mon} ist wie erstarrt und kann nicht angreifen.`);return nextTurn()}
  if(F.boss&&!F.charge&&F.turn%4===3){F.charge=true;blog(`<b style="color:var(--gold)">${F.mon} holt zu einem mächtigen Schlag aus!</b> Jetzt Abwehr nutzen!`);sparks('foeW','#ffd166',12);return nextTurn()}
@@ -1461,7 +1461,7 @@ function vAyo(){const r=RANKS[S.rank],nx=RANKS[S.rank+1];
  ${S.job?vJobUp():''}${S.job?'':`<div class="card" style="border-color:var(--gold)"><h3 style="color:var(--gold)">Versteckte Quest: Job-Wechsel</h3>${S.lvl>=15?`<p class="mut">Überlebe den Tempel aus schwarzem Eis (empfohlen ${520} KK, Siegchance ${Math.round(chance(520)*100)}%). Danach wählst du deine Klasse und kannst Schatten erwecken.</p><div class="btns"><button class="pri" data-a="jobq" data-fight="1">Quest annehmen</button></div>`:'<p class="mut">Wird ab Level 15 freigeschaltet.</p>'}</div>`}
  <div class="card"><div class="row"><h3>Werte</h3><span class="${S.sp?'done':'mut'}">${S.sp} Punkte frei</span></div>
  ${STATS.map(([k,n])=>`<div class="stat"><span>${n}</span><b>${S.st[k]}</b><span class="stb"><button data-a="st:${k}:10" aria-label="${n} +10" ${S.sp>=10?'':'disabled'}>+10</button><button data-a="st:${k}:100" aria-label="${n} +100" ${S.sp>=100?'':'disabled'}>+100</button><button data-a="st:${k}:1000" aria-label="${n} +1000" ${S.sp>=1000?'':'disabled'}>+1000</button><button data-a="st:${k}:all" aria-label="Alle Punkte in ${n}" ${S.sp?'':'disabled'}>Alle</button></span></div>`).join('')}
- <p class="mut">Intelligenz erhöht MP und MP-Regeneration. Pro Level bekommst du jetzt ${spPer(S.lvl+1)} Punkte (alle 20 Level +1).</p></div>
+ <p class="mut">Intelligenz erhöht MP und MP-Regeneration. Pro Level bekommst du jetzt ${spPer(S.lvl+1)} Punkte (mit jedem Level 1 mehr).</p></div>
  <div class="card"><h3>Rangprüfung</h3>${nx?`<p>Nächster Rang: <b style="color:var(--gold)">${nx.n}</b> · ab Level ${nx.lv}</p><p class="mut">Boss: ${nx.boss[0]} · empfohlene KK ${fmt(nx.boss[1])}${S.lvl>=nx.lv?` · Siegchance ${Math.round(chance(nx.boss[1])*100)}%`:''}</p>
  <div class="btns"><button class="pri" data-a="exam" data-fight="1" data-lock="${S.lvl>=nx.lv?0:1}">${S.lvl>=nx.lv?'Prüfung starten':'Noch Level '+nx.lv+' nötig'}</button></div>`:'<p class="done">Du hast den höchsten Rang erreicht.</p>'}</div>
  <div class="card"><h3>Titel</h3><p class="mut">Ein ausgerüsteter Titel gibt dir einen Bonus.</p>${Object.entries(TITLES).map(([k,t])=>{const own=S.titles.includes(k);return `<div class="it" ${own?'':'style="opacity:.5"'}><div><b>${t.n}</b><p class="mut">${abTxt(t.t,t.v)} · ${own?'freigeschaltet':t.how}</p></div>${S.title===k?'<b class="done">Aktiv</b>':own?`<button data-a="title:${k}">Ausrüsten</button>`:''}</div>`}).join('')}</div>
@@ -1538,7 +1538,7 @@ function vReb(){const ok=S.lvl>=REBREQ.lv&&S.rank>=REBREQ.rank,n=S.reb||0,nxt=SK
  <p>Belohnung: <b style="color:#d38bff">+25% Kampfkraft dauerhaft</b> (jetzt +${n*25}%)${nxt.length?` · neue Erwachens-Skills: <b style="color:#d38bff">${nxt.map(k=>k.n).join(', ')}</b>`:''}${n===0?' · weisse Haare und violette Augen':''}</p>
  <p class="mut">Voraussetzung: Level ${REBREQ.lv} und Rang ${RANKS[REBREQ.rank].n}. Erwachens-Skills funktionieren unabhängig von Level und Rang.</p>
  <div class="btns"><button class="pri" data-a="rebask" style="background:#c77dff;border-color:#c77dff" ${ok?'':'disabled'}>${ok?'Erwachen':'Noch nicht bereit'}</button></div></div>`}
-const auraPress=()=>{const k=S.rank;return k>=15?.15:k>=12?.12:k>=10?.1:k>=9?.07:k>=7?.05:k>=5?.03:0};
+const auraPress=()=>0;
 function crushFx(on){const f=rel('foeW'),fw=$('foeW');if(!fw)return;fw.classList.remove('crush');void fw.offsetWidth;fw.classList.add('crush');ringFx(f.x,f.y+f.w*.48,on?'#7fe6ff':'#5c9dff',f.w*1.3,26);emit(f.x,f.y-f.w*.6,{n:on?26:14,k:'spark',c:'#9fe9ff',spd:6,r:1.6,ang:1.57,spread:.6,jx:f.w*.8,g:.3});emit(f.x,f.y+f.w*.45,{n:16,k:'smoke',c:'#9aa8b8',spd:2,r:6,g:-.01,ang:-1.57,spread:3});ovl(`left:${f.l-10}px;top:${f.y+f.w*.42}px;width:${f.w+20}px;height:10px;background:repeating-linear-gradient(115deg,transparent 0 9px,rgba(160,230,255,.9) 9px 11px);filter:drop-shadow(0 0 4px #7fe6ff);animation:tint .7s ease-out forwards`,700)}
 const HAIRS=['#0e1220','#3a2414','#7a4a24','#d8b45a','#e8edf5','#b8212e','#2a5aa8','#6a3ab8'],TIPS=['#b8d4ea','#ffffff','#7fe6ff','#ffd166','#ff6b78','same'];
 const COATS=[{n:'Nacht',c:['#1a1d26','#07080c','#5cd6ff']},{n:'Frost',c:['#1f3a58','#070d18','#5ce1ff']},{n:'Schatten',c:['#2a1a4a','#08040f','#c77dff']},{n:'Blut',c:['#5a1420','#12040a','#ff6b78']},{n:'Wald',c:['#1e4a32','#06140c','#6ef0b0']},{n:'Gold',c:['#4a3a14','#140e04','#ffd166']},{n:'Schnee',c:['#cfd8e3','#5d6a7a','#5ce1ff']}];
@@ -1723,7 +1723,7 @@ function start(d){let s=null,bk=null;try{s=JSON.parse(localStorage.getItem(KEY))
  S=load((d&&d.st)?d:s);
  const off0=Date.now()-(S.lastSeen||S.last||Date.now());
  const dt=Math.min((Date.now()-S.last)/1000,12*3600);if(dt>0)produce(dt);S.last=Date.now();
- if(!S.spfix){let b=0;for(let l=2;l<=S.lvl;l++)b+=spPer(l)-5;S.spfix=1;if(b>0){S.sp+=b;sys('System-Update',`<p style="text-align:center">Statuspunkte pro Level steigen jetzt mit deinem Level.</p><p style="text-align:center"><b style="color:var(--gold)">+${b} Statuspunkte</b> nachträglich für deine bisherigen Level.</p>`,null,'lvl')}}
+ if(!S.spfix){let b=0;for(let l=2;l<=S.lvl;l++)b+=Math.floor(l/20);S.spfix=1;if(b>0){S.sp+=b;sys('System-Update',`<p style="text-align:center">Statuspunkte pro Level steigen jetzt mit deinem Level.</p><p style="text-align:center"><b style="color:var(--gold)">+${b} Statuspunkte</b> nachträglich für deine bisherigen Level.</p>`,null,'lvl')}}
  if(!S.gifts.includes('mana500k')){S.gifts.push('mana500k');S.res.mana+=500000;sys('Geschenk des Systems',`<p style="text-align:center"><b style="color:var(--mana)">+500 000 Mana</b></p><p class="mut" style="text-align:center">Einmalige Gutschrift.</p>`,null,'lvl')}
  if(!S.gifts.includes('bil1912')){S.gifts.push('bil1912');S.res.holz+=1e9;S.res.erz+=1e9;S.res.mana+=1e9;sys('Geschenk des Systems',`<p style="text-align:center"><b>+1 Mrd. Holz</b><br><b>+1 Mrd. Eis-Erz</b><br><b style="color:var(--mana)">+1 Mrd. Mana</b></p><p class="mut" style="text-align:center">Einmalige Gutschrift.</p>`,null,'lvl');save();setTimeout(()=>cloudSave(true),400)}
  if(!S.gifts.includes('pack1912')){S.gifts.push('pack1912');S.res.gold+=60e6;S.res.erz+=10e6;S.res.mana+=10e6;sys('Geschenk des Systems',`<p style="text-align:center"><b>+15 000 000 XP</b><br><b style="color:var(--gold)">+60 000 000 Gold</b><br><b>+10 000 000 Eis-Erz</b><br><b style="color:var(--mana)">+10 000 000 Mana</b></p><p class="mut" style="text-align:center">Einmalige Gutschrift.</p>`,null,'lvl');setTimeout(()=>{gainXp(15e6);save();cloudSave(true)},300)}
@@ -7719,6 +7719,42 @@ const MY162=pDmg;
 /* Anzeige neben dem Monsternamen und kurzer Hinweis bei den ersten Kämpfen */
 {const o=elTag89;elTag89=function(){const r=o.apply(this,arguments);try{if(base162()){const t=document.querySelector('#emon .el89');if(t&&!/Zäh/.test(t.textContent))t.insertAdjacentHTML('beforeend',' · 🛡️ Zäh')}}catch(e){}return r}}
 {const o=fight;fight=function(){const r=o.apply(this,arguments);try{if(base162()&&(S.z162||0)<3){S.z162=(S.z162||0)+1;setTimeout(()=>{try{if(F)blog('<b style="color:#9fd0ff">🛡️ Zähes Monster:</b> Ab Rang C halten Monster mehrere Treffer aus.')}catch(e){}},900)}}catch(e){}return r}}
+
+/* ===== Update 163: Aura in 5 Stufen (nach Intelligenz) – Aussehen und Schaden pro Sekunde =====
+   Stufe: Schwach (<25 INT) · Normal (25) · Stark (60) · Sehr stark (120) · Ultimativ (250)
+   Schaden pro Sekunde in % der Gegner-HP, nur bei gezeigter Aura. Der alte Aura-Stoss und der Aura-Druck pro Runde entfallen. */
+const AT163=[{n:'Schwache Aura',c:'#dfe8ff',i:0},{n:'Normale Aura',c:'#3aa0ff',i:25},{n:'Starke Aura',c:'#a45cff',i:60},{n:'Sehr starke Aura',c:'#ff3b5c',i:120},{n:'Ultimative Aura',c:'#ffc94a',i:250}];
+const at163=()=>{const v=+(S&&S.st&&S.st.int)||0;let t=0;AT163.forEach((a,k)=>{if(v>=a.i)t=k});return t};
+/* Gegner-Art: 0 schwach (normales Monster unter Rang C), 1 normal, 2 stark (Boss), 3 sehr stark (Raid, Weltboss, Gildenboss, SSS) */
+const foe163=()=>{if(!F)return 1;if(/Raid|Weltboss|Gildenboss|SSS/i.test(String(F.title||''))||F.cap<=.15)return 3;if(F.boss)return 2;return (+F.rec||0)<600?0:1};
+const dps163=()=>{const t=at163(),k=foe163();if(t<=1)return k===0?.01:0;if(t<=3)return k<=1?.05:k===2?.02:0;return k<=1?.15:k===2?.10:.05};
+/* Aura zeigen: kein Sofort-Schaden mehr, schwächere Gegner fürchten sich weiterhin */
+applyAura=function(start){try{const r=power()/F.rec,T=AT163[at163()];waveFx();sfx('arise');shake();
+ if(r>=1.2){F.fear=F.boss?.15:.3;blog(`<b style="color:${T.c}">${T.n} entfesselt!</b> ${F.mon} zittert und greift ${Math.round(F.fear*100)}% schwächer an.`)}
+ else blog(`<b style="color:${T.c}">${T.n} entfesselt!</b>`);btUpd()}catch(e){}return false};
+/* Schaden pro Sekunde (bringt den Gegner höchstens auf 1 HP – den letzten Schlag setzt du selbst) */
+setInterval(()=>{try{if(!F||(typeof DZ!=='undefined'&&DZ)||document.hidden||S.lvl<10||!auraOn()||!(F.eHp>1)||!$('arena'))return;
+ if(!F.av163){F.av163=1;aura163()}
+ const p=dps163();if(!p)return;const d=Math.min(Math.max(1,Math.round(F.eMax*p)),Math.floor(F.eHp-1));if(d<=0)return;F.eHp-=d;
+ try{const f=P146();txt89('-'+fmt(d),f.x+R148(-.3,.3)*f.w,f.y-f.w*.9,AT163[at163()].c,13)}catch(e){}btUpd()}catch(e){}},1000);
+/* Aussehen: Flammen-Aura um die eigene Figur, Farbe und Grösse nach Stufe */
+function aura163(){const f0=F;add148({f(ctx,a,dt){if(F!==f0||!F)return false;if(!auraOn())return true;let A;try{A=P146('ayoW')}catch(e){return true}if(!A||!A.w)return true;
+ const t=at163(),c=AT163[t].c,u=Math.max(A.w*.5,U148(A)*.62),pu=.5+.5*Math.sin(a*3);
+ /* durchsichtig, damit die Figur gut sichtbar bleibt: zarter Schein, Flammen vor allem an den Seiten und über dem Kopf */
+ dot148(ctx,A.x,A.y-u*.15,u*(1.7+t*.4),c,.10+t*.03+pu*.03);dot148(ctx,A.x,A.y+u*.95,u*(1.1+t*.35),c,.14+t*.03);
+ if(t>=1&&V148.P.length<420){let n=dt*(14+t*t*9);n=Math.floor(n)+(Math.random()<n%1?1:0);for(let i=0;i<n;i++){const sd=Math.random()<.5?-1:1,ox=sd*u*(.45+Math.random()*(.35+t*.18));
+  burst148(A.x+ox,A.y+u*(.9-Math.random()*.6),{n:1,k:'g',a:.42,c:Math.random()<.15?'#ffffff':c,ang:-1.57-sd*.18,spread:.5+t*.12,spd:u*(1.7+t*.6),r:u*(.12+t*.04),l:.7+t*.12,g:-u*1.5})}}
+ if(t>=4&&Math.random()<dt*1.5)ring148(A.x,A.y+u*1.05,u*.4,u*2.4,c,.6,2,.35);return true}})}
+/* Erklärung bei der Aura-Kontrolle */
+{const o=vAura;vAura=function(){let h=o.apply(this,arguments);try{if(S.lvl>=10){const t=at163(),T=AT163[t],nx=AT163[t+1];
+ h=h.replace(/<p>Aura-Druck \(passiv[\s\S]*?<\/p>/,`<p>Stufe: <b style="color:${T.c}">${T.n}</b> <span class="mut">(Intelligenz ${S.st.int}${nx?` · nächste Stufe ab ${nx.i}`:''})</span></p>
+ <p class="mut" style="font-size:12px">Gezeigte Aura schadet pro Sekunde (in % der Gegner-HP):<br>Schwach/Normal: nur schwache Gegner 1%<br>Stark/Sehr stark: normale 5%, Bosse 2%<br>Ultimativ: normale 15%, Bosse 10%, Raid und Weltboss 5%</p>`)
+ .replace('Schwächere Gegner zittern und greifen schwächer an, viel schwächere fliehen sofort in Panik.','Schwächere Gegner zittern und greifen schwächer an. Je nach Stufe verlieren Gegner jede Sekunde HP.')}}catch(e){}return h}}
+
+/* ===== Update 164: Statuspunkte pro Level steigen mit jedem Level um 1 (Level 1: 3, Level 2: 4, Level 3: 5 …) =====
+   Wer schon höher ist, bekommt die fehlenden Punkte einmalig nachgezahlt. */
+function sp164(){if(!S||!S.intro||S.spfix164)return 0;S.spfix164=1;let b=0;for(let l=2;l<=(+S.lvl||1);l++)b+=(l+2)-(5+Math.floor(l/20));b=Math.max(0,b);if(b>0)S.sp=(+S.sp||0)+b;return b}
+{const o=render;render=function(){let n=0;try{n=sp164()}catch(e){}const r=o.apply(this,arguments);try{if(n){save();sys('System-Update',`<p style="text-align:center">Statuspunkte pro Level steigen jetzt mit jedem Level um 1.</p><p style="text-align:center"><b style="color:var(--gold)">+${fmt(n)} Statuspunkte</b> nachgezahlt für deine bisherigen Level.</p>`)}else if(S&&S.spfix164&&!S.sv164){S.sv164=1;save()}}catch(e){}return r}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
