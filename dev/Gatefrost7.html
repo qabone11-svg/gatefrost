@@ -536,6 +536,22 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
+<script>/* Update 156: Ein gemeinsamer Takt für alle Hintergrund-Timer – im Menü wacht das Handy viel seltener auf (Akku), im Kampf läuft alles wie gewohnt */
+(function(){if(window.GF_TICK)return;window.GF_TICK=1;var nST=window.setTimeout.bind(window),nCT=window.clearTimeout.bind(window),nCI=window.clearInterval.bind(window);
+ var L=new Map(),seq=5e6,timer=null,timerAt=Infinity,wasFast=false;
+ function fast(){try{if(document.hidden)return false;var b=document.getElementById('bt');if(b&&!b.hidden)return true;var a=document.getElementById('arena');return !!(a&&a.offsetParent)}catch(e){return true}}
+ function plan(){var m=Infinity;L.forEach(function(e){if(e.next<m)m=e.next});if(m===Infinity){if(timer){nCT(timer);timer=null}timerAt=Infinity;return}
+  if(timer&&timerAt<=m)return;if(timer)nCT(timer);timerAt=m;timer=nST(tick,Math.max(4,m-performance.now()))}
+ function tick(){timer=null;timerAt=Infinity;var now=performance.now(),f=fast();
+  if(f&&!wasFast)L.forEach(function(e){e.next=Math.min(e.next,now+e.d)});wasFast=f;
+  L.forEach(function(e,k){if(e.next>now+2)return;var p=(e.ex||f)?e.d:Math.max(e.d,1000);e.next=now+p;if(!f&&!e.ex)e.next=Math.ceil(e.next/250)*250;
+   try{if(typeof e.f==='function')e.f.apply(window,e.a);else(0,eval)(String(e.f))}catch(err){nST(function(){throw err})}});
+  plan()}
+ window.setInterval=function(f,d){var a=Array.prototype.slice.call(arguments,2);d=Math.max(4,+d||0);var k=seq++;L.set(k,{f:f,d:d,a:a,next:performance.now()+d,ex:typeof f==='function'&&f.name==='sched'});plan();return k};
+ window.clearInterval=function(k){if(L.delete(k))return;try{nCI(k)}catch(e){}};
+ window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
+ document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
+})();</script>
 <script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
@@ -648,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=145;
+const GF_VER=146;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5287,7 +5303,7 @@ function opFx104(id){try{if(!id||!SKV31[id]||!$('fx'))return;window.FLIP104=Date
      if(!man&&i>=0&&i<ord.length-1){const nq=ord[i+1];try{localStorage.setItem('gfGfx',nq)}catch(e){}gfxApply54();toast('Grafik automatisch auf „'+GFX54[nq].n+'“ gesenkt, damit es flüssig läuft')}
      else if(!tip&&fps<24){tip=1;toast('Tipp: Unter ⚙️ → Anime-3D-Figuren „Aus“ läuft es auf diesem Handy flüssiger')}}}
    else low=0}catch(e){}}
-  requestAnimationFrame(f)}
+  if(document.hidden||!$('arena')){n=0;setTimeout(()=>{t0=performance.now();requestAnimationFrame(f)},1500)}else requestAnimationFrame(f)}
  requestAnimationFrame(f)})();
 
 /* ===== Update 107: In der Arena zählen die echten HP und MP jedes Spielers (Server rechnet weiter in Anteilen, damit es fair bleibt) ===== */
@@ -5594,7 +5610,7 @@ let DG140=null;
 setInterval(()=>{try{const b=document.querySelector('#acts [data-a="dg140"]');if(!b||!F)return;const r=F.dgCd89?F.dgCd89-Date.now():0;b.disabled=r>0;if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=r>0?'💨 '+Math.ceil(r/1000)+' s':'💨 Ausweichen';const m=b.querySelector('.k141.mp');if(m)m.textContent=r>0?Math.ceil(r/1000)+' s':''}catch(e){}},200);
 
 /* ---------- 5) 3D: Gegner-Ausholen, Seitensprung, Kamera ---------- */
-function mk144(w,o){if(o)['__h140','__h142','__a144','__h144','__t146','__p146'].forEach(k=>{if(o[k])w[k]=1})}
+function mk144(w,o){if(o)['__h140','__h142','__a144','__h144','__t146','__p146','__h159'].forEach(k=>{if(o[k])w[k]=1})}
 let KM140=null;
 function cam140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3||!G3.cam)return;const box=r=>{const b=new T.Box3();r.updateMatrixWorld(true);r.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&(o.layers.mask&1)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return b};
  let be;try{be=box(G3.l[1].root)}catch(e){return}if(be.isEmpty())return;if(F)F.eTop140=Math.min(be.max.y,6);const asp=Math.max(.8,G3.cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),top=Math.max(2.1,Math.min(be.max.y,6)),xr=Math.min(be.max.x,6);
@@ -7500,6 +7516,52 @@ Object.assign(ELS149,{
  klang:{c:t=>{os149(t,110,.4,.12,{type:'sawtooth',lp:700,f2:220})},i:(t,k)=>{os149(t,70,.9,.35,{f2:35});nz149(t,.12,.3,{type:'bandpass',f:1200,q:.7});bell149(t,440,1,.05,{r:1,idx:3,rv:.5})}},
  metall:{c:t=>{for(let i=0;i<6;i++)bell149(t+i*.05,900+Math.random()*700,.15,.04,{r:2.76,idx:3})},i:(t,k)=>{SFX149.clang(t);os149(t,100,.2,.2,{f2:50})}},
  drache:{c:t=>{SFX149.v_dragon(t);whoosh149(t,.6,.12,200,1400)},i:(t,k)=>ELS149.feuer.i(t,k)}});
+
+/* ===== Update 155: Knopf „Aktualisieren“ ganz unten im Dorf ===== */
+{const o=vHome;vHome=function(){let h=o.apply(this,arguments);try{h=h.replace(/<p class="mut" style="text-align:center;font-size:12px;margin:14px 0 4px">Gatefrost · Version \d+<\/p>/,'');
+ h+=`<div class="card" id="upd155" style="margin-top:14px"><div class="row"><div><h3>🔄 Aktualisieren</h3><p class="mut">Lädt sofort die neueste Version des Spiels. Dein Spielstand wird vorher gespeichert.</p></div><button class="pri" data-a="upd155">Aktualisieren</button></div></div>
+ <p class="mut" id="v155" style="text-align:center;font-size:12px;margin:10px 0 4px">Gatefrost · Version ${GF_VER}</p>`}catch(e){}return h}}
+let UPB155=false;
+{const o=act;act=function(a,x,y){if(a!=='upd155')return o(a,x,y);if(UPB155)return;if(F||(typeof DZ!=='undefined'&&DZ)){toast('Erst den Kampf beenden');return}UPB155=true;
+ const b=document.querySelector('[data-a="upd155"]');if(b){b.disabled=true;b.textContent='Lädt …'}
+ (async()=>{try{save()}catch(e){}
+  try{await Promise.race([sbSync(true),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  let nv=0;try{const r=await fetch('Gatefrost7.html?u='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const GF_VER=(\d+);/);nv=m?+m[1]:0}catch(e){}
+  toast(nv>GF_VER?`Neue Version ${nv} wird geladen …`:'Spiel wird neu geladen …');
+  try{sessionStorage.setItem('gfUpdTry',JSON.stringify({v:Math.max(nv,GF_VER),n:0,t:Date.now()}))}catch(e){}
+  setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set('u',String(Date.now()));location.replace(u.toString())}catch(e){location.reload()}},500)})()}}
+
+/* Im Dorf-Reiter ganz unten (und unter Mehr) anzeigen – die Reiter-Sortierung würde die Karte sonst unter Gebäude stecken */
+{const o=tag140;tag140=function(){const r=o.apply(this,arguments);try{['upd155','v155'].forEach(id=>{const e=$(id);if(e&&e.parentElement&&e.parentElement.id==='view')e.setAttribute('data-c140','dorf mehr')})}catch(e){}return r}}
+
+/* ===== Update 157: Balance – seltene Skills steigen schneller auf (Ultimative brauchten sonst tausende Kämpfe) ===== */
+/* Ziel bei normalem Spielen: Normal voll nach ~150 Kämpfen, Stark ~600, Sehr stark ~1500, Legendär ~2500, Ultimativ ~4000, Owner ~1200 */
+(function(){const K={s:.52,v:.38,u:.23,o:.25,l:.32};MR146.forEach(R=>{const k=K[R.k];if(k&&!R.b157){R.b157=1;R.xb=Math.max(12,Math.round(R.xb*k));R.xa=+(R.xa*k).toFixed(3)}});
+ MSL146.forEach(x=>{TOT146[x.id]=total146(x.id)})})();
+/* Bereits gesammelte Skill-XP werden nach der neuen Kurve angerechnet (Level kann nur steigen, nie sinken) */
+{const o=ms146;ms146=function(){const M=o.apply(this,arguments);try{if(M&&!M.b157){M.b157=1;const ids=new Set([].concat(M.set||[],M.gift||[],typeof own147==='function'?own147():[]));
+ ids.forEach(id=>{const X=MS146[id];if(!X)return;const R=X.R;let tx=+M.tx[id]||0,l=1,rest=tx;while(l<R.max&&rest>=need146(id,l)){rest-=need146(id,l);l++}
+  if(l>(M.lv[id]||1)){M.lv[id]=l;M.xp[id]=l>=R.max?0:Math.floor(rest)}});try{save()}catch(e){}}}catch(e){}return M}}
+
+/* ===== Update 158: Sounds angleglichen – jeder Ton gemessen, leise wichtige Töne lauter, laute Zauber leiser ===== */
+function gwrap158(fn,k){return function(){if(!AC||!FX||Math.abs(k-1)<.02)return fn.apply(this,arguments);try{rv149()}catch(e){}const g=AC.createGain();g.gain.value=k;g.connect(FX);const sv=FX;FX=g;
+ try{return fn.apply(this,arguments)}finally{FX=sv;setTimeout(()=>{try{g.disconnect()}catch(e){}},7000)}}}
+(function(){const db=x=>Math.pow(10,x/20);
+ const SG={click:4.5,lvl:5,evo:8,lvup:6,skill:9,v_small:11,v_knight:9,v_caster:7,v_brute:-2.5,v_die:-2.6,swish:3.5,clang:2,coin:3};
+ for(const k in SG)if(SFX149[k]&&!SFX149[k].g158){const f=gwrap158(SFX149[k],db(SG[k]));f.g158=1;SFX149[k]=f}
+ const EG={wind:11.5,licht:4,eis:4,schwert:3.8,wasser:3.5,blitz:1.5,dunkel:-2,erde:-2.7,sand:-3,mond:-3.5,gift:-3.5,seele:-3.5,kristall:-3.4,metall:-3.4,stern:-3.5,natur:-3.8,zeit:-6,klang:-7.6};
+ for(const e in EG){const E=ELS149[e];if(!E||E.g158)continue;E.g158=1;const k=db(EG[e]);E.c=gwrap158(E.c,k);E.i=gwrap158(E.i,k)}})();
+
+/* ===== Update 159: Kampfgefühl – Gegner zucken bei Treffern sichtbar zurück, Treffer-Klänge passend statt Piepsen ===== */
+const HIT159={t:-1e9,k:1};
+{const o=pop;pop=function(t,who,c){const r=o.apply(this,arguments);try{const s=String(t);if(who==='foe'&&window.GF_3D&&/\d/.test(s)&&!/^\+|AUSGEWICHEN|MISS|GEBLOCKT/i.test(s)&&c!=='heal'){const v=num97(s),n=performance.now();
+ const k=(c==='crit'||/KRIT/i.test(s))?1.6:(F&&F.eMax&&v>=F.eMax*.08?1.2:.75);if(n-HIT159.t>140||k>HIT159.k){HIT159.t=n;HIT159.k=k}}}catch(e){}return r}}
+/* 3D: Gegner wird bei jedem Treffer kurz weggestossen und federt zurück (nur Verschiebung, die Grafik setzt sie jedes Bild neu) */
+setInterval(()=>{const o=window.GF_POSE;if(!o||o.__h159)return;const w=function(gt,kt){const r=o.apply(this,arguments);try{const G3=window.GF_3D;if(G3&&G3.l&&kt===G3.l[1]&&kt.root&&!(typeof DZ!=='undefined'&&DZ&&window.FLIP104>Date.now())){
+ const a=(performance.now()-HIT159.t)/260;if(a>=0&&a<1){const e=Math.sin(Math.min(1,a*1.6)*Math.PI*.5)*(1-a)*HIT159.k,dir=kt.root.position.x>=0?1:-1;kt.root.position.x+=dir*.16*e;kt.root.position.y+=.035*e*(1-a)}}}catch(e){}return r};mk144(w,o);w.__h159=1;window.GF_POSE=w},300);
+/* Treffer-Klänge aus Update 97 (alte Piepstöne): normale Treffer klingen schon über sfx('hit'), daher nur bei grossen Treffern ein tiefer Aufprall dazu */
+hitSnd97=function(kind){try{if(kind==='light'||!S||!S.set||!S.set.fx||!ac())return;const n=performance.now();if(n-SN97<55)return;SN97=n;const t=AC.currentTime;
+ if(kind==='crit')gwrap158(SFX149.thud,.8)(t+.01);else gwrap158(SFX149.thud,kind==='hurt'?.75:.6)(t+.01)}catch(e){}};
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

@@ -37,6 +37,9 @@ FROST_PATCH = [
     # Kamera nicht mehr durch Wischen drehen, wenn GF_NOROT gesetzt ist (Wischen = Ausweichen im Querformat)
     ('c.onpointermove=F=>{I!=null&&(w-=(F.clientX-I)*.009,I=F.clientX)}',
      'c.onpointermove=F=>{if(window.GF_NOROT){w=0;I=null;return}I!=null&&(w-=(F.clientX-I)*.009,I=F.clientX)}'),
+    # Speicher: beim Kampfende auch Bilder (Texturen) und Skelette freigeben – sonst wächst der Grafikspeicher mit jedem Kampf
+    ('r.traverse(F=>{try{F.geometry?.dispose&&F.geometry.dispose()}catch(e){}',
+     '(()=>{try{const D=v=>{v&&v.isTexture&&v.dispose();v&&v.isWebGLRenderTarget&&v.dispose()};D(r.environment);D(r.background)}catch(e){}})(),r.traverse(F=>{try{F.skeleton&&F.skeleton.dispose&&F.skeleton.dispose()}catch(e){}try{F.shadow&&F.shadow.map&&F.shadow.map.dispose()}catch(e){}try{(Array.isArray(F.material)?F.material:[F.material]).forEach(m=>{if(!m||m===Ma||m===qo)return;const T=v=>{v&&v.isTexture&&v.dispose()};for(const k in m)T(m[k]);["map","normalMap","emissiveMap","alphaMap","aoMap","envMap","lightMap","bumpMap","roughnessMap","metalnessMap","matcap","gradientMap"].forEach(k=>{try{T(m[k])}catch(e){}});if(m.uniforms)for(const k in m.uniforms){const u=m.uniforms[k];u&&T(u.value)}})}catch(e){}try{F.geometry?.dispose&&F.geometry.dispose()}catch(e){}'),
 ]
 
 def patch_frost(t):
