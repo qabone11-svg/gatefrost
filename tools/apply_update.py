@@ -7,6 +7,7 @@ A, B = '/*U140-START*/', '/*U140-END*/'
 s = open(P, encoding='utf-8').read()
 env = open(os.path.join(ROOT, 'neu', 'src', 'umgebung.js'), encoding='utf-8').read()
 upd = open(os.path.join(ROOT, 'dev', 'update140.js'), encoding='utf-8').read()
+upd += '\n' + open(os.path.join(ROOT, 'dev', 'update146.js'), encoding='utf-8').read()
 blk = A + '\n(function(){\n' + env + '\n})();\n' + upd + '\n' + B
 if A in s:
     i = s.index(A); j = s.index(B) + len(B)

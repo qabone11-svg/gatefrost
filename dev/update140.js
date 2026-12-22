@@ -94,7 +94,7 @@ let DG140=null;
 setInterval(()=>{try{const b=document.querySelector('#acts [data-a="dg140"]');if(!b||!F)return;const r=F.dgCd89?F.dgCd89-Date.now():0;b.disabled=r>0;if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.textContent=r>0?'💨 '+Math.ceil(r/1000)+' s':'💨 Ausweichen';const m=b.querySelector('.k141.mp');if(m)m.textContent=r>0?Math.ceil(r/1000)+' s':''}catch(e){}},200);
 
 /* ---------- 5) 3D: Gegner-Ausholen, Seitensprung, Kamera ---------- */
-function mk144(w,o){if(o)['__h140','__h142','__a144','__h144'].forEach(k=>{if(o[k])w[k]=1})}
+function mk144(w,o){if(o)['__h140','__h142','__a144','__h144','__t146','__p146'].forEach(k=>{if(o[k])w[k]=1})}
 let KM140=null;
 function cam140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3||!G3.cam)return;const box=r=>{const b=new T.Box3();r.updateMatrixWorld(true);r.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&(o.layers.mask&1)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return b};
  let be;try{be=box(G3.l[1].root)}catch(e){return}if(be.isEmpty())return;if(F)F.eTop140=Math.min(be.max.y,6);const asp=Math.max(.8,G3.cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),top=Math.max(2.1,Math.min(be.max.y,6)),xr=Math.min(be.max.x,6);
@@ -184,8 +184,8 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
   else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Blockt…':'Abwehr halten','')}
   else if(a==='dg140'){P(b,L+152*u,H-56*u,70);const r=F.dgCd89?Math.ceil((F.dgCd89-Date.now())/1000):0;deco(b,'💨','Ausweichen',r>0?r+' s':'')}
   else if(!b.classList.contains('skb'))ex.push(b)});
- const n=sk.length,ring1=Math.min(n,4);sk.forEach((b,i)=>{const r1=i<ring1,idx=r1?i:i-ring1,cnt=r1?ring1:n-ring1,R=(r1?128:206)*u,a0=r1?180:178,a1=r1?272:274,ang=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
-  P(b,ax+Math.cos(ang)*R,ay+Math.sin(ang)*R,62);const k=SKM[b.dataset.sk]||{},nmS=(b.childNodes[0]&&b.childNodes[0].textContent)||k.n||'';deco(b,sym141(nmS),nmS.replace(/\p{Extended_Pictographic}/gu,'').trim(),(k.mp||'')+(k.mp?' MP':''))});
+ const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;sk.forEach((b,i)=>{const rg=i<c1?0:i<c1+c2?1:2,idx=rg===0?i:rg===1?i-c1:i-c1-c2,cnt=[c1,c2,c3][rg],R=(big?[118,186,254]:[128,206,282])[rg]*u,few=rg>0&&cnt<=4,a0=few?194:[180,178,184][rg],a1=few?260:[272,274,266][rg],ang=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
+  P(b,ax+Math.cos(ang)*R,ay+Math.sin(ang)*R,big?54:62);const k=SKM[b.dataset.sk]||{},nmS=(b.childNodes[0]&&b.childNodes[0].textContent)||k.n||'';{const t=nmS.replace(/\p{Extended_Pictographic}/gu,'').trim();deco(b,sym141(nmS),t.length>13?t.slice(0,12).trim()+'…':t,(k.mp||'')+(k.mp?' MP':''))}});
  ex.forEach((b,i)=>{const a=b.dataset.a||'',t=b.textContent.trim();P(b,L+(30+i*66)*u,H-176*u,52);
   deco(b,a==='ba:pot'?'🧪':a==='ba:flee'?'🏃':a==='ba:aura'?'✨':a==='ba:as87'?'👑':sym141(t),a==='ba:pot'?'Trank':a==='ba:flee'?'Flucht':a==='ba:aura'?'Aura':a==='ba:as87'?'Sovereignty':t.slice(0,12),a==='ba:pot'?String(S.inv.hp||0):'')})}
 {const o=drawActs;drawActs=function(){o.apply(this,arguments);try{lay141()}catch(e){}}}
