@@ -31,6 +31,9 @@ FROST_PATCH = [
      'e&&(l=r?16733439:16732216,h=a?3424868:r?5515384:5845057,u=s?8365915:n?11363672:a?te:12627950);let MC=e&&window.GF_MONC;MC&&(MC.l!=null&&(l=MC.l),MC.h!=null&&(h=MC.h),MC.u!=null&&!a&&(u=MC.u));'),
     ('u=n?5056102:s?2443128:5729186,f=n?16725638:s?3801087:16729173;',
      'u=n?5056102:s?2443128:5729186,f=n?16725638:s?3801087:16729173;window.GF_MONC&&(window.GF_MONC.c!=null&&(u=window.GF_MONC.c),window.GF_MONC.a!=null&&(f=window.GF_MONC.a));'),
+    # Kamera im Kampf anpassbar (Abstand, Höhe, seitliche Verschiebung), damit grosse Gegner ganz zu sehen sind
+    ('let Se=Math.max(6.22,10.1/a.aspect)*(1-.067*ht),Ut=w+.047*ue(G*.59)+.08*_t*ht,Ft=A?l[0].root.position.x:_t*ht*.44,xt=A?1.56:1.13;',
+     'let Se=Math.max(6.22,10.1/a.aspect)*(1-.067*ht)*(window.GF_CAMK||1),Ut=w+.047*ue(G*.59)+.08*_t*ht,Ft=(A?l[0].root.position.x:_t*ht*.44)+(window.GF_CAMX||0),xt=A?1.56:(window.GF_CAMY||1.13);'),
 ]
 
 def patch_frost(t):
