@@ -12,7 +12,8 @@ function snd160(k,dl){try{if(!S||!S.set||!S.set.fx||!ac())return;const t=AC.curr
  if(S.me&&window.GF_MOVE){try{window.GF_CUTKEEP=false;window.GF_MOVE('dimcut',{n:h,gap:GAP*1000})}catch(e){}}
  /* 1) Welt wird dunkel, Zeit steht still */
  screen148('rgba(6,0,18,1)',TS+.35,.85,'vig');screen148('rgba(30,0,60,1)',TS+.15,.22,'dim');
- const ar=$('arena');if(ar){ar.classList.add('ts160');setTimeout(()=>ar.classList.remove('ts160'),TS*1000)}
+ /* Update 165: kein Grau-Filter mehr über der 3D-Grafik (kostet auf dem iPhone viel Grafikspeicher) – die Welt wird nur noch abgedunkelt */
+ screen148('rgba(10,6,24,1)',TS+.2,.5,'dim');
  /* 2) Aufladen: Lichtfäden ziehen sich im Gegner zusammen */
  const RAY=[...Array(12)].map(()=>[R148(0,6.283),R148(1.6,2.8)]);
  add148({dur:T0+.06,f(ctx,a){const p=Math.min(1,a/T0);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';

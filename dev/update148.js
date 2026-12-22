@@ -1,9 +1,11 @@
+/* Sparsame Effekte nach einem Absturz (Update 165) */
+function LITE165(){try{return (+localStorage.getItem('gfCrash150')||0)>=1}catch(e){return false}}
 /* ===== Update 148: Neue Skill-Animationen – jede Fähigkeit sieht aus wie ihr Name (eigene Zeichen-Engine, ohne Emojis) ===== */
 /* ---------- 1) Zeichen-Engine: eine Leinwand über dem Kampf, läuft nur wenn etwas zu sehen ist ---------- */
 const V148={cv:null,ctx:null,L:[],P:[],run:false,w:0,h:0,d:1,spr:{},last:0};
 function cv148(){const fx=$('fx');if(!fx)return null;let c=V148.cv;
  if(!c||!c.isConnected||c.parentNode!==fx){c=document.createElement('canvas');c.id='v148';c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3';fx.prepend(c);V148.cv=c;V148.ctx=c.getContext('2d');V148.w=0}
- const w=fx.clientWidth||1,h=fx.clientHeight||1,d=Math.min(window.GF_ECO?1.5:2,window.devicePixelRatio||1);
+ const w=fx.clientWidth||1,h=fx.clientHeight||1,d=Math.min((window.GF_ECO||LITE165())?1:1.5,window.devicePixelRatio||1);
  if(w!==V148.w||h!==V148.h||d!==V148.d){c.width=Math.round(w*d);c.height=Math.round(h*d);V148.w=w;V148.h=h;V148.d=d}return V148.ctx}
 function add148(o){o.t0=performance.now()+(o.dl||0)*1000;V148.L.push(o);go148();return o}
 function go148(){if(!V148.run){V148.run=true;V148.last=performance.now();requestAnimationFrame(loop148)}}
