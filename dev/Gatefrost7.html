@@ -5619,7 +5619,7 @@ function post140(){const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE;if(!
  M.w.multiplyMatrices(rm,vr.wrap.matrix);M.p.setFromMatrixPosition(rm);M.p.y+=.45*(vr.Hw||1.6);
  M.r.makeTranslation(M.p.x,M.p.y,M.p.z).multiply(M.t.makeRotationX(M.lean)).multiply(M.i.makeTranslation(-M.p.x,-M.p.y,-M.p.z));M.w.premultiply(M.r);M.i.copy(rm).invert();vr.wrap.matrix.multiplyMatrices(M.i,M.w);vr.wrap.matrixWorldNeedsUpdate=true}
 /* Haken vor jedes 3D-Bild (auch nachdem vrm.js seinen eigenen gesetzt hat) */
-setInterval(()=>{const o=window.GF_PRER;if(!window.frost||(o&&o.__h140))return;const w=function(){try{pre140()}catch(e){}if(o)o();try{post140()}catch(e){}};w.__h140=1;window.GF_PRER=w},400);
+setInterval(()=>{const o=window.GF_PRER;if(!window.frost||(o&&o.__h140))return;const w=function(){try{pre140()}catch(e){}if(o)o();try{post140()}catch(e){}};w.__h140=1;w.__h142=o&&o.__h142;window.GF_PRER=w},400);
 
 /* ---------- 6) Kampf-Umgebung passend zum Gate / Dungeon / Turm ---------- */
 let ENV140P=null;
@@ -5782,11 +5782,41 @@ function post142(){const P=POSE142;if(!P)return;const G3=window.GF_3D,T=window.G
  [['right',Z.R,Z.pr],['left',Z.L,[-Z.pr[0],Z.pr[1],Z.pr[2]]]].forEach(([sd,ks,pr])=>{const hd=hum.getNormalizedBoneNode(sd+'Hand');if(!hd)return;
   hd.updateWorldMatrix(true,false);const tg=hd.getWorldPosition(new T.Vector3()).lerp(H(key142(ks,t)),w);ik142(T,hum,sd,tg,H(pr))});
  hum.update()}
-setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__h142)return;const w=function(){if(o)o();try{post142()}catch(e){}};w.__h142=1;w.__h140=o.__h140;window.GF_PRER=w},300);
+setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__h142)return;const w=function(){if(o)o();try{post142()}catch(e){}try{bar142()}catch(e){}};w.__h142=1;w.__h140=o.__h140;window.GF_PRER=w},300);
 
 /* ---------- 3) Flüssiger: im Kampf keine gedrosselte Bildrate in ruhigen Momenten (ausser im Sparmodus) ---------- */
 {const o=fight;fight=function(){const r=o.apply(this,arguments);try{if(gfxGet54()!=='spar')window.GF_IDLEFPS=0}catch(e){}return r}}
 {const o=endF;endF=function(){try{gfxApply54()}catch(e){}POSE142=null;BLK142=null;BG142.v=0;return o.apply(this,arguments)}}
+
+/* ---------- 4) Blauer Parier-Strich direkt vor dem Helden (statt violettem Kreis) ---------- */
+(function(){const st=document.createElement('style');st.textContent='body.b3d142 .shd57{display:none!important}';document.head.appendChild(st)})();
+const B142={G:null,m:null,v:0,fl:0,br:0,l:0,sup:0};let TX142=null;
+function tex142(T){if(TX142)return TX142;const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d'),gh=g.createLinearGradient(0,0,64,0);
+ gh.addColorStop(0,'rgba(255,255,255,0)');gh.addColorStop(.5,'rgba(255,255,255,1)');gh.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gh;g.fillRect(0,0,64,256);
+ g.globalCompositeOperation='destination-in';const gv=g.createLinearGradient(0,0,0,256);gv.addColorStop(0,'rgba(0,0,0,0)');gv.addColorStop(.2,'rgba(0,0,0,1)');gv.addColorStop(.8,'rgba(0,0,0,1)');gv.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=gv;g.fillRect(0,0,64,256);TX142=new T.CanvasTexture(c);return TX142}
+function mk142(T,G3){const tx=tex142(T),m=(c,o)=>new T.MeshBasicMaterial({map:tx,color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}),grp=new T.Group(),
+  core=new T.Mesh(new T.PlaneGeometry(.1,1.8),m(0xdff6ff,1)),glow=new T.Mesh(new T.PlaneGeometry(.7,2.0),m(0x3a8cff,.55)),hit=new T.Mesh(new T.PlaneGeometry(.12,1.1),m(0xffffff,0));
+ hit.rotation.z=Math.PI/2;[core,glow,hit].forEach(x=>{x.renderOrder=6;x.frustumCulled=false;grp.add(x)});grp.visible=false;G3.scene.add(grp);return {grp,core,glow,hit}}
+function bar142(){const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE,ar=$('arena'),on3=!!(G3&&T&&G3.scene&&ar&&ar.classList.contains('gf3'));
+ if(document.body.classList.contains('b3d142')!==on3)document.body.classList.toggle('b3d142',on3);if(!on3)return;
+ if(B142.G!==G3){B142.G=G3;B142.m=null;B142.v=0;B142.fl=0;B142.br=0}const H=G3.l&&G3.l[0],E=G3.l&&G3.l[1];if(!H||!H.root)return;
+ const now=performance.now(),dt=Math.min(.1,(now-(B142.l||now))/1000);B142.l=now;const hold=!!((F&&F.hold)||(dzOn142()&&DZ.hold));
+ B142.v+=((hold?1:0)-B142.v)*(1-Math.exp(-dt*(hold?18:9)));if(B142.v<.003)B142.v=0;B142.fl=Math.max(0,B142.fl-dt/.45);B142.br=Math.max(0,B142.br-dt/.45);
+ const vis=B142.v>0||B142.br>0;if(!B142.m){if(!vis)return;B142.m=mk142(T,G3)}const M=B142.m;M.grp.visible=vis;if(!vis)return;
+ const hp=H.root.position,ep=E&&E.root?E.root.position:{x:hp.x+2,z:hp.z},dx=ep.x-hp.x,dz=(ep.z||0)-hp.z,dl=Math.hypot(dx,dz)||1,s=Math.abs(H.root.scale.y)||1;
+ M.grp.position.set(hp.x+dx/dl*.6*s,.95*s,hp.z+dz/dl*.6*s);const cp=G3.cam.position;M.grp.rotation.y=Math.atan2(cp.x-M.grp.position.x,cp.z-M.grp.position.z);
+ const v=sm142(B142.v),f=Math.min(1,B142.fl),b=B142.br,sh=.9+.1*Math.sin(now/80);
+ M.grp.scale.set(s*(1+b*1.2),s*Math.max(.02,Math.max(v,b)),s);
+ M.core.material.opacity=Math.min(1,v*sh+f*.6+b);M.core.scale.x=1+f*1.4+b*2;M.core.material.color.setHex(b>0?0xffd6dc:0xdff6ff);
+ M.glow.material.opacity=Math.min(1,.55*v*sh+.6*f+.45*b);M.glow.scale.x=1+f*.9+b;M.glow.material.color.setHex(b>0?0xff4a6a:0x3a8cff);
+ M.hit.material.opacity=f*(1-b);M.hit.scale.set(1+f*.4,1+f*1.4,1);M.hit.position.y=.2}
+/* Parieren: Strich blitzt auf · Perfekter Block: stärker · Schild bricht: rot und weg. Der violette Ring entfällt in 3D */
+{const o=pop;pop=function(t,who,c){try{if(who==='ayo'&&document.body.classList.contains('b3d142')){if(/GEBLOCKT/.test(t)){B142.fl=1;B142.sup=performance.now()}else if(/SCHILD GEBROCHEN/.test(t)){B142.br=1;B142.sup=performance.now()}}}catch(e){}return o.apply(this,arguments)}}
+{const o=txt89;txt89=function(t){try{if(t==='PERFEKT!'&&document.body.classList.contains('b3d142')){B142.fl=1.6;B142.sup=performance.now()}}catch(e){}return o.apply(this,arguments)}}
+{const o=ringFx;ringFx=function(x,y,c){if(c==='#a68bff'&&document.body.classList.contains('b3d142')&&performance.now()-B142.sup<150)return;return o.apply(this,arguments)}}
+/* Effekte rund um die 3D-Figuren an der richtigen Stelle (Zahlen, Ringe, Funken) */
+{const o=rel;rel=function(id){if((id==='ayoW'||id==='foeW')&&F&&!dzOn142()&&document.body.classList.contains('b3d142')){try{const r=p3d98(id==='foeW'?1:0,id==='foeW'?.95:1.1);if(r)return r}catch(e){}}return o.apply(this,arguments)}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
