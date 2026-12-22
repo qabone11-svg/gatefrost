@@ -502,3 +502,13 @@ function aur143(){const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE;if(!G
  M.grp.position.set(H.root.position.x,0,H.root.position.z-.05);M.grp.scale.setScalar(s);const cp=G3.cam.position;M.body.rotation.y=Math.atan2(cp.x-M.grp.position.x,cp.z-M.grp.position.z);
  const p=.5+.5*Math.sin(t*2.4);M.body.material.opacity=.32+.18*p;M.body.scale.set(1+.05*p,1+.04*p,1);M.ring.material.opacity=.35+.2*p;M.ring.scale.setScalar(1+.08*p)}
 setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__a144)return;const w=function(){if(o)o();try{aur143()}catch(e){}};mk144(w,o);w.__a144=1;window.GF_PRER=w},300);
+
+/* ===== Update 145: Neue Versionen automatisch laden (ohne Nachfrage) =====
+   Beim Öffnen/Zurückkehren in die App wird geprüft; ist eine neue Version da, wird gespeichert und sofort neu geladen.
+   Im Kampf oder Duell wird bis nach dem Kampf gewartet. Kein Endlos-Neuladen, falls das Handy noch die alte Datei liefert. */
+let UPD145=null;
+async function upd145(){if(UPD145)return;try{const r=await fetch('Gatefrost7.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=/const GF_VER=(\d+);/.exec(t);if(!m||+m[1]<=GF_VER)return;
+ const v=+m[1];let tried=0;try{tried=+sessionStorage.getItem('gfUpd145')||0}catch(e){}if(tried>=v)return;UPD145={v};go145()}catch(e){}}
+function go145(){const P=UPD145;if(!P||P.go)return;if(F||dzOn142()||document.querySelector('input:focus,textarea:focus')){setTimeout(go145,1500);return}
+ P.go=1;try{sessionStorage.setItem('gfUpd145',String(P.v))}catch(e){}try{save()}catch(e){}try{toast('Neue Version wird geladen …')}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+P.v),350)}
+UPD32=true;updCheck32=upd145;setTimeout(upd145,2500);
