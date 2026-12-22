@@ -576,7 +576,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222028';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222031';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -688,7 +688,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=157;
+const GF_VER=158;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -984,7 +984,7 @@ function genQuest(n){const sh=a=>a.sort(()=>Math.random()-.5);
  return{n,title:QT[n%QT.length],tasks:[{k:tap[0],n:tap[1],m:100+25*n,cur:0,tap:1},...pick.map(([k,nm,m])=>({k,n:nm,m,cur:0}))],rw:genRew(n,false)}}
 const rew=q=>q.n===0?{sp:3,xp:.5,mana:30,gold:100}:{sp:1,xp:.3,mana:20+10*q.n,gold:50+25*q.n};
 function checkDay(){if(S.day.d===today())return;
- if(S.day.done===0&&S.intro){const lh=Math.floor(S.res.holz*.2),le=Math.floor(S.res.erz*.2);S.res.holz-=lh;S.res.erz-=le;
+ if(false){const lh=Math.floor(S.res.holz*.2),le=Math.floor(S.res.erz*.2);S.res.holz-=lh;S.res.erz-=le;
   sys('STRAFZONE',`<p>Du hast gestern keine einzige Quest abgeschlossen.</p><p>Du wurdest in die Strafzone versetzt und hast 4 Stunden gegen Eiswürmer überlebt.</p><p class="mut">Verlust: ${fmt(lh)} Holz, ${fmt(le)} Eis-Erz</p>`,null,'lose')}
  S.day={d:today(),done:0};S.q=daily();S.q.rw=genRew(Math.floor(S.qn/2),true)}
 
@@ -1550,7 +1550,7 @@ const LOOK0={hair:'#e8edf5',tip:'#ffffff',coat:COATS[0].c,scarf:SCARVES[0],eye:'
 let OB=null;
 const OBP=[
  ['Willkommen in GATEFROST',`<p>Vor zehn Jahren öffneten sich überall auf der Welt <b>Gates</b>, Risse zu anderen Dimensionen. Seitdem herrscht ewiger Winter.</p><p>Du bist ein <b>Hunter</b> in einem kleinen Dorf im ewigen Eis. Eines Tages erscheint vor dir ein blaues Fenster: <b>[Du wurdest als Spieler ausgewählt.]</b> Ab jetzt kannst du unbegrenzt stärker werden.</p>`],
- ['So läuft das Spiel',`<p><b>Basis:</b> Gebäude produzieren Holz, Eis-Erz und Mana, auch wenn du offline bist. Mit dem Mana-Kern schaltest du höhere Stufen frei.</p><p><b>Gates:</b> Hier kämpfst du. Ein Gate kostet Mana und gibt XP, Gold und Beute. Der Kampf läuft in Echtzeit: Greif an, so oft du willst, und halte „Abwehr“ gedrückt für einen Schild, wenn der Gegner zuschlägt.</p><p><b>Quest:</b> Erledige jeden Tag mindestens eine Quest, sonst landest du in der Strafzone.</p><p><b>Aufstieg:</b> Verteile Statuspunkte, lerne Skills, bestehe Rangprüfungen (E bis Weltenmonarch), wähle ab Level 15 eine Klasse und erwecke Schatten, die für dich kämpfen.</p>`],
+ ['So läuft das Spiel',`<p><b>Basis:</b> Gebäude produzieren Holz, Eis-Erz und Mana, auch wenn du offline bist. Mit dem Mana-Kern schaltest du höhere Stufen frei.</p><p><b>Gates:</b> Hier kämpfst du. Ein Gate kostet Mana und gibt XP, Gold und Beute. Der Kampf läuft in Echtzeit: Greif an, so oft du willst, und halte „Abwehr“ gedrückt für einen Schild, wenn der Gegner zuschlägt.</p><p><b>Aufstieg:</b> Verteile Statuspunkte, lerne Skills, bestehe Rangprüfungen (E bis Weltenmonarch), wähle ab Level 15 eine Klasse und erwecke Schatten, die für dich kämpfen.</p>`],
  ['Dein Schutz',`<p>Für den Anfang bekommst du <b style="color:var(--ok)">Anfängerschutz</b>: In deinen ersten <b>5 Kämpfen</b> kannst du nicht sterben. Das System rettet dich jedes Mal.</p><p>Danach gilt: Achte auf deine HP, trink Tränke und nutze Abwehr, wenn ein Boss zu einem mächtigen Schlag ausholt.</p><p class="mut">Dein Fortschritt wird automatisch gespeichert.</p>`]];
 function onboard(st){if(!OB)OB=Object.assign({},LOOK0,{name:''});if(!OB.vil){const fr=VILS.filter(([v])=>!vTaken(v));OB.vil=(fr.length?fr:VILS)[Math.floor(Math.random()*(fr.length||VILS.length))][0]}const ob=$('ob');ob.hidden=false;
  if(st<3){ob.innerHTML=`<div class="obw"><div class="tag">SYSTEM</div><h2>${OBP[st][0]}</h2><div class="obt">${OBP[st][1]}</div>${st===0?`<div class="card" style="margin-top:12px"><b>Schon gespielt?</b><p class="mut">Gib deinen Spielernamen und deine PIN ein.</p><div class="btns"><input id="obcp" maxlength="4" inputmode="numeric" placeholder="PIN" autocomplete="off" style="width:80px;flex:none;font:600 16px 'Exo 2',sans-serif;background:#071423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px"><input id="obc" maxlength="20" placeholder="Spielername" autocomplete="off" style="flex:1;min-width:0;font:600 16px 'Exo 2',sans-serif;background:#071423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px"><button data-a="obload">Laden</button></div></div>`:''}<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div><div class="btns" style="justify-content:space-between">${st?`<button data-a="ob:${st-1}">Zurück</button>`:'<span></span>'}<button class="pri" data-a="ob:${st+1}">${st<2?'Weiter':'Charakter erstellen'}</button></div></div>`;return}
@@ -7779,6 +7779,10 @@ function delMsg166(){try{const o=$('del166');if(o)o.remove();const d=document.cr
  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}catch(e){try{toast('Diese Daten sind ungültig, erstellen Sie bitte einen Account.')}catch(x){}}}
 {const o=sbLoad;sbLoad=async function(name,pin){try{const n=String(name||'').trim();if(n&&validPin(pin)){const at=+(await rpc('gf_acc_deleted',{p_name:n}).catch(()=>0))||0;
   if(at){const t=await rpc('gf_load',{p_name:n,p_pin:pin}).catch(()=>'x');if(!t||t==='{}'){delMsg166();return false}}}}catch(e){}return o.apply(this,arguments)}}
+
+/* ===== Update 167: Tägliche Quest (Liegestütze, Sprints, …) und Strafzone entfernt – die Story-Kapitel bleiben ===== */
+{const o=vQuest;vQuest=function(){let h=o.apply(this,arguments);try{h=h.replace(/<h2>(?:Quest #\d+|Tägliche Quest)<\/h2><div class="card sysq">[\s\S]*?Goldenes Siegel\.<\/p>/,'')}catch(e){}return h}}
+{const o=render;render=function(){try{if(typeof DOT2!=='undefined'&&DOT2)DOT2.quest=false}catch(e){}return o.apply(this,arguments)}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
