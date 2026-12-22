@@ -111,7 +111,7 @@ def build_old():
         assert n > 0, 'Server-Adresse nicht gefunden'
     hk = 'window.claude?.hot?.ready?window.claude.hot.ready(start)'
     assert s.count(hk) == 1
-    s = s.replace(hk, "window.__GF={get S(){return S},get F(){return F},act:(...a)=>act(...a),render:()=>render()};\n" + hk)
+    s = s.replace(hk, "window.__GF={get S(){return S},get F(){return F},act:(...a)=>act(...a),render:()=>render(),pose:k=>{try{CUR142={x:'t',k,t:performance.now()};window.frost.act('cast',0,250)}catch(e){return String(e)}}};\n" + hk)
     import time
     assert s.count("frost.js?v=60'") == 1
     s = s.replace("frost.js?v=60'", "frost.js?v=60t" + time.strftime('%m%d%H%M') + "'")

@@ -560,7 +560,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12220337';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12220357';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -1534,7 +1534,7 @@ const LOOK0={hair:'#e8edf5',tip:'#ffffff',coat:COATS[0].c,scarf:SCARVES[0],eye:'
 let OB=null;
 const OBP=[
  ['Willkommen in GATEFROST',`<p>Vor zehn Jahren öffneten sich überall auf der Welt <b>Gates</b>, Risse zu anderen Dimensionen. Seitdem herrscht ewiger Winter.</p><p>Du bist ein <b>Hunter</b> in einem kleinen Dorf im ewigen Eis. Eines Tages erscheint vor dir ein blaues Fenster: <b>[Du wurdest als Spieler ausgewählt.]</b> Ab jetzt kannst du unbegrenzt stärker werden.</p>`],
- ['So läuft das Spiel',`<p><b>Basis:</b> Gebäude produzieren Holz, Eis-Erz und Mana, auch wenn du offline bist. Mit dem Mana-Kern schaltest du höhere Stufen frei.</p><p><b>Gates:</b> Hier kämpfst du. Ein Gate kostet Mana und gibt XP, Gold und Beute. Der Kampf läuft in Echtzeit: Greif an, so oft du willst, und tippe „Abwehr“ für einen Schild, wenn der Gegner zuschlägt.</p><p><b>Quest:</b> Erledige jeden Tag mindestens eine Quest, sonst landest du in der Strafzone.</p><p><b>Aufstieg:</b> Verteile Statuspunkte, lerne Skills, bestehe Rangprüfungen (E bis Weltenmonarch), wähle ab Level 15 eine Klasse und erwecke Schatten, die für dich kämpfen.</p>`],
+ ['So läuft das Spiel',`<p><b>Basis:</b> Gebäude produzieren Holz, Eis-Erz und Mana, auch wenn du offline bist. Mit dem Mana-Kern schaltest du höhere Stufen frei.</p><p><b>Gates:</b> Hier kämpfst du. Ein Gate kostet Mana und gibt XP, Gold und Beute. Der Kampf läuft in Echtzeit: Greif an, so oft du willst, und halte „Abwehr“ gedrückt für einen Schild, wenn der Gegner zuschlägt.</p><p><b>Quest:</b> Erledige jeden Tag mindestens eine Quest, sonst landest du in der Strafzone.</p><p><b>Aufstieg:</b> Verteile Statuspunkte, lerne Skills, bestehe Rangprüfungen (E bis Weltenmonarch), wähle ab Level 15 eine Klasse und erwecke Schatten, die für dich kämpfen.</p>`],
  ['Dein Schutz',`<p>Für den Anfang bekommst du <b style="color:var(--ok)">Anfängerschutz</b>: In deinen ersten <b>5 Kämpfen</b> kannst du nicht sterben. Das System rettet dich jedes Mal.</p><p>Danach gilt: Achte auf deine HP, trink Tränke und nutze Abwehr, wenn ein Boss zu einem mächtigen Schlag ausholt.</p><p class="mut">Dein Fortschritt wird automatisch gespeichert.</p>`]];
 function onboard(st){if(!OB)OB=Object.assign({},LOOK0,{name:''});if(!OB.vil){const fr=VILS.filter(([v])=>!vTaken(v));OB.vil=(fr.length?fr:VILS)[Math.floor(Math.random()*(fr.length||VILS.length))][0]}const ob=$('ob');ob.hidden=false;
  if(st<3){ob.innerHTML=`<div class="obw"><div class="tag">SYSTEM</div><h2>${OBP[st][0]}</h2><div class="obt">${OBP[st][1]}</div>${st===0?`<div class="card" style="margin-top:12px"><b>Schon gespielt?</b><p class="mut">Gib deinen Spielernamen und deine PIN ein.</p><div class="btns"><input id="obcp" maxlength="4" inputmode="numeric" placeholder="PIN" autocomplete="off" style="width:80px;flex:none;font:600 16px 'Exo 2',sans-serif;background:#071423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px"><input id="obc" maxlength="20" placeholder="Spielername" autocomplete="off" style="flex:1;min-width:0;font:600 16px 'Exo 2',sans-serif;background:#071423;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px"><button data-a="obload">Laden</button></div></div>`:''}<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div><div class="btns" style="justify-content:space-between">${st?`<button data-a="ob:${st-1}">Zurück</button>`:'<span></span>'}<button class="pri" data-a="ob:${st+1}">${st<2?'Weiter':'Charakter erstellen'}</button></div></div>`;return}
@@ -1572,7 +1572,7 @@ function vAura(){if(S.lvl<10)return `<div class="card"><h3>Aura-Kontrolle</h3><p
  <div class="btns"><button class="${sh?'pri':''}" data-a="aura:show">Aura zeigen</button><button class="${sh?'':'pri'}" data-a="aura:hide">Aura verbergen</button></div></div>`}
 function vGates(){return `<h2>Gates</h2>${vEvent()}${S.protLeft>0?`<div class="card" style="border-color:var(--ok)"><b class="done">Anfängerschutz aktiv</b><p class="mut">In deinen nächsten ${S.protLeft} Kämpfen kannst du nicht sterben. Das System rettet dich mit 35% HP.</p></div>`:''}${vAura()}${S.inv.kDD?`<div class="card" style="border-color:#ffd166"><h3 style="color:#ffd166">Tempelschlüssel</h3><p class="mut">Öffnet den Doppel-Dungeon (Rang S, 2 Phasen, kein Entkommen). Der Schlüssel verschwindet nach dem Benutzen.${S.ddGift?'':' Beim ersten Sieg wartet eine legendäre System-Belohnung.'}</p><div class="btns"><button class="pri" data-a="dblgo:key" data-fight="1" style="background:#ffd166;border-color:#ffd166">Tempel betreten</button></div></div>`:''}<div class="card">${vitals()}<div class="btns"><button data-a="use:hp" ${S.inv.hp?'':'disabled'}>Heiltrank (${S.inv.hp})</button><button data-a="use:el" ${S.inv.el?'':'disabled'}>Erholungstrank (${S.inv.el})</button></div><p class="mut">Ab 50 Müdigkeit sinkt deine Siegchance. HP und Müdigkeit erholen sich mit der Zeit.</p></div>
  <h3 style="margin-top:16px">Instant Dungeons</h3><p class="mut">Nur du kannst hinein. Kostet einen Schlüssel, gibt viel XP und Gold.</p>`+DUNG.map((d,i)=>{const lock=S.rank<d.r;return `<div class="card gate" style="border-left-color:#e8f4ff">${lock?'':`<div class="pv">${foeSvg(sprKind(d.mon),'#d8ecff')}</div>`}<div class="row"><h3>${d.n}</h3><span class="mut">Schlüssel: ${S.inv[d.k]}</span></div><p class="mut">${d.mon} · Empfohlen ${fmt(dRec(d))} KK${lock?' · ab Rang '+RANKS[d.r].n:` · Siegchance <b style="color:var(--ink)">${Math.round(chance(dRec(d))*100)}%</b>`}</p><p class="mut">Beute: ${fmt(d.xp)} XP · ${fmt(d.g)} Gold</p><div class="btns"><button class="pri" data-a="dun:${i}" data-fight="1" data-lock="${lock||!S.inv[d.k]?1:0}">${lock?'Gesperrt':S.inv[d.k]?'Betreten':'Kein Schlüssel'}</button></div></div>`}).join('')+
- vTower()+`<h3 style="margin-top:16px">Gates</h3><p class="mut">Selten (3%, ab Level 10) verbirgt sich hinter einem Gate ein Doppel-Dungeon auf Rang S. Jedes Gate kostet Mana. Kämpfe laufen in Echtzeit: Der Gegner greift von selbst an. Tippe „Abwehr“ für einen Schild und nochmal zum Ausschalten – zu starke Angriffe brechen ihn.</p>`+GATES.map((g,i)=>{const lock=S.rank<g.rank||(g.lv&&S.lvl<g.lv);
+ vTower()+`<h3 style="margin-top:16px">Gates</h3><p class="mut">Selten (3%, ab Level 10) verbirgt sich hinter einem Gate ein Doppel-Dungeon auf Rang S. Jedes Gate kostet Mana. Kämpfe laufen in Echtzeit: Der Gegner greift von selbst an. Halte „Abwehr“ gedrückt für einen Schild – loslassen schaltet ihn aus. Zu starke Angriffe brechen ihn.</p>`+GATES.map((g,i)=>{const lock=S.rank<g.rank||(g.lv&&S.lvl<g.lv);
  return `<div class="card gate" style="border-left-color:${g.col}">${lock?'':`<div class="pv">${foeSvg(sprKind(g.mon),g.col)}</div>`}<div class="row"><h3 style="color:${g.col}">${g.c}</h3><span class="mut">ab Rang ${RANKS[g.rank].n}${g.lv?' · Level '+g.lv:''}</span></div>
  <p class="mut">Monster: ${g.mon} · Empfohlen ${fmt(gRec(g))} KK${lock?'':` · Siegchance ca. <b style="color:var(--ink)">${Math.round(chance(gRec(g))*100)}%</b>`}</p>${g.el?`<p style="color:var(--red);font-size:14px">Elite-Gate: Gegner wachsen mit deiner Stärke, haben ${g.hpm||3}× HP und fallen nicht mit einem Schlag · +${Math.round((g.dmg-1)*100)}% Gegnerschaden${g.storm?` · Eissturm: -${g.storm*100}% HP pro Runde`:''}</p>`:''}<p class="mut">Beute: ${fmt(Math.min(Math.round(g.xp*gRec(g)/g.rec),Math.round(need()*(g.xcap||.4))))} XP · ${fmt(Math.round(GOLD[i]*gRec(g)/g.rec))} Gold · ${fmt(g.h)} Holz · ${fmt(g.e)} Eis-Erz${g.bon?' · <b style="color:var(--gold)">'+[g.bon.gsig&&g.bon.gsig+' Goldene Siegel',g.bon.kS&&g.bon.kS+' S-Schlüssel'].filter(Boolean).join(' · ')+'</b>':''}</p>
  <div class="btns"><button class="pri" data-a="gate:${i}" data-fight="1" data-cost='{"mana":${g.cost}}' data-lock="${lock?1:0}">${lock?'Gesperrt':'Betreten · '+g.cost+' Mana'}</button></div></div>`}).join('')}
@@ -3427,7 +3427,7 @@ const RT57=true;
 #acts [data-a="ba:def"].hold57{background:#a68bff!important;border-color:#a68bff!important;color:#120a26!important;box-shadow:0 0 18px #a68bff}
 .pst57{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,transparent 40%,rgba(255,60,80,.35));animation:v31fade .9s forwards}`;document.head.appendChild(st)})();
 let SHD57=null;
-function shieldOn57(on){if(!F)return;F.hold=!!on;F.def=!!on;const b=document.querySelector('#acts [data-a="ba:def"]');if(b){b.classList.toggle('hold57',!!on);b.innerHTML=on?'🛡️ Schild AN <small style="display:block;font-size:10px;opacity:.8">tippen = aus</small>':'🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">tippen = Schild</small>'}
+function shieldOn57(on){if(!F)return;F.hold=!!on;F.def=!!on;const b=document.querySelector('#acts [data-a="ba:def"]');if(b){b.classList.toggle('hold57',!!on);b.innerHTML=on?'🛡️ Schild AN <small style="display:block;font-size:10px;opacity:.8">loslassen = aus</small>':'🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">gedrückt halten</small>'}
  if(on){if(!SHD57||!SHD57.isConnected){SHD57=document.createElement('div');SHD57.className='shd57';const fx=$('fx');fx&&fx.appendChild(SHD57)}const A=rel('ayoW');Object.assign(SHD57.style,{left:(A.l-14)+'px',top:(A.y-A.w*.8)+'px',width:(A.w+28)+'px',height:(A.w*1.6)+'px'});try{window.frost?.act('def')}catch(e){}if(!F.hsnd){F.hsnd=1;try{sfx('click')}catch(e){}}}
  else{SHD57&&SHD57.remove();SHD57=null;F.hsnd=0}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#acts [data-a="ba:def"]');if(!b||!F||!RT57)return;e.preventDefault();if(!F.hold&&F.pstun>Date.now())return;shieldOn57(!F.hold);btUpd()},{passive:false});
@@ -3447,7 +3447,7 @@ function rtFoe57(f,waited){if(F!==f||!F)return;
 {const o_b=bAct;bAct=async function(x){if(RT57&&F){if(x==='def')return;if(F.ebusy||F.pstun>Date.now()||F.hold)return}return o_b.apply(this,arguments)}}
 {const o_bu=btUpd;btUpd=function(){o_bu.apply(this,arguments);if(!RT57||!F||!$('acts'))return;const lock=F.ebusy||F.pstun>Date.now();
  $('acts').querySelectorAll('button').forEach(b=>{if(b.dataset.a==='ba:def'){b.disabled=false;return}if(lock||F.hold)b.disabled=true});const fw=$('foeW');fw&&fw.classList.toggle('chg57',!!F.charge)}}
-{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);if(!RT57||!F)return;const b=document.querySelector('#acts [data-a="ba:def"]');if(b){b.innerHTML=F.hold?'🛡️ Schild AN <small style="display:block;font-size:10px;opacity:.8">tippen = aus</small>':'🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">tippen = Schild</small>';b.classList.toggle('hold57',!!F.hold)}}}
+{const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);if(!RT57||!F)return;const b=document.querySelector('#acts [data-a="ba:def"]');if(b){b.innerHTML=F.hold?'🛡️ Schild AN <small style="display:block;font-size:10px;opacity:.8">loslassen = aus</small>':'🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">gedrückt halten</small>';b.classList.toggle('hold57',!!F.hold)}}}
 {const o_ed=eDmg;eDmg=function(){if(!RT57||!F||!F.hold)return o_ed.apply(this,arguments);const wd=F.def;F.def=false;const raw=o_ed.apply(this,arguments);F.def=wd;
  const cap=maxHp()*.3*Math.min(3,Math.max(.4,power()/F.rec));
  if(raw<=cap){F.blk57=1;S.mp=Math.min(maxMp(),S.mp+maxMp()*.04);setTimeout(()=>{try{pop('GEBLOCKT','ayo','miss');const A=rel('ayoW');ringFx(A.x,A.y,'#a68bff',A.w*1.3,22);sfx('shield')}catch(e){}},10);return 0}
@@ -3463,7 +3463,7 @@ setInterval(()=>{if(!RT57||!F)return;if(S.set.auto)S.set.auto=false;if(!F.rtOn&&
 {const o_db=dzBars;dzBars=function(){if(!DZ)return o_db.apply(this,arguments);const r=DZ.r,t=r.turn;r.turn=S.name;try{o_db.apply(this,arguments)}finally{r.turn=t}
  if(r.status!=='active')return;const st=$('dzst');if(st)st.innerHTML='<b style="color:#ff5a6e">● LIVE</b>';
  const a=$('acts');if(!a)return;const d=a.querySelector('[data-a="dzact:def"]');
- if(d){d.setAttribute('data-a','dzhold');d.disabled=false;d.innerHTML=DZ.hold?'🛡️ Schild AN <small style="display:block;font-size:10px;opacity:.8">tippen = aus</small>':'🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">tippen = Schild</small>';d.style.touchAction='none';d.classList.toggle('hold57',!!DZ.hold)}
+ if(d){d.setAttribute('data-a','dzhold');d.disabled=false;d.innerHTML=DZ.hold?'🛡️ Schild AN <small style="display:block;font-size:10px;opacity:.8">loslassen = aus</small>':'🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">gedrückt halten</small>';d.style.touchAction='none';d.classList.toggle('hold57',!!DZ.hold)}
  if(DZ.hold)a.querySelectorAll('button').forEach(b=>{if(b.dataset.a!=='dzhold'&&b.dataset.a!=='dzquit')b.disabled=true});
  if(DZ.stu&&DZ.stu>Date.now())a.querySelectorAll('button').forEach(b=>{if(b.dataset.a!=='dzquit')b.disabled=true});
  const late=Date.now()-(DZ.oppAt||DZ.turnAt||Date.now())>63000;if(late&&!a.querySelector('[data-a="dzact:timeout"]'))a.insertAdjacentHTML('afterbegin','<button class="pri" data-a="dzact:timeout" style="grid-column:1/-1">Gegner reagiert nicht · Sieg einfordern</button>')}}
@@ -5622,17 +5622,16 @@ let KM140=null;
 function cam140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3||!G3.cam)return;const box=r=>{const b=new T.Box3();r.updateMatrixWorld(true);r.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&(o.layers.mask&1)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return b};
  let be;try{be=box(G3.l[1].root)}catch(e){return}if(be.isEmpty())return;if(F)F.eTop140=Math.min(be.max.y,6);const asp=Math.max(.8,G3.cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),top=Math.max(2.1,Math.min(be.max.y,6)),xr=Math.min(be.max.x,6);
  const ls=$('bt')&&$('bt').classList.contains('ls141'),kV=top/.45/Se0,kH=(xr+1.95)/1.78/(.268*asp)/Se0,k=Math.max(ls?1.42:1,Math.min(ls?2:1.7,Math.max(kV,kH,ls?1.42:1))),Se=Se0*k,yt=Math.max(.9,Math.min(.24*Se,top-.2*Se)),x=Math.max(0,(xr-1.95)/2);
- window.GF_CAMK=k;window.GF_CAMY=k>1.001?(ls?Math.max(.9,Math.min(1.25,yt+.15)):yt):0;window.GF_CAMX=x}
-/* Querformat: Grösse der Figuren direkt messen und die Kamera nachregeln (Held etwa ein Drittel der Bildhöhe) */
-let V140=null;
-function camFb140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3.cam)return;const cam=G3.cam,H=G3.l[0].root,E=G3.l[1].root;cam.updateMatrixWorld();V140=V140||new T.Vector3();
- V140.set(H.position.x,0,0).project(cam);const b=V140.y;V140.set(H.position.x,1.9,0).project(cam);const f=(V140.y-b)/2;if(!(f>.01)||!isFinite(f))return;
- const k=window.GF_CAMK||1;let kn=k*f/.31;if(F&&F.eTop140){V140.set(E.position.x,F.eTop140,0).project(cam);if(V140.y>.7)kn=Math.max(kn,k*(1+(V140.y-.7)*.9))}
- kn=Math.max(1,Math.min(3.2,kn));window.GF_CAMK=k+(kn-k)*.45;window.GF_CAMY=1.05}
+ if(F){F.kE140=Math.max(1,kV,kH);F.x140=x}if(ls)return;window.GF_CAMK=k;window.GF_CAMY=k>1.001?yt:0;window.GF_CAMX=x}
+/* Querformat: Kamera so weit weg, dass der Held etwa ein Viertel der Bildhöhe hat; grosse Gegner passen trotzdem ganz hinein. Sanft nachgeführt. */
+const FR142=.24;
+function camLs142(G3,now){const cam=G3.cam;if(!cam)return;const asp=Math.max(.8,cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),tn=Math.tan((cam.fov||45)*Math.PI/360),
+ kT=Math.max(1,Math.min(3.6,Math.max(1.9/(FR142*2*Se0*tn),F.kE140||1))),yT=Math.max(1,Math.min(2.6,Math.max(1.9,F.eTop140||1.9)*.5+.1)),dt=Math.min(.1,(now-(F.l142||now))/1000);F.l142=now;
+ if(!F.k142||!window.GF_CAMK){F.k142=1;window.GF_CAMK=kT;window.GF_CAMY=yT}else{const a=1-Math.exp(-dt*3);window.GF_CAMK+=(kT-window.GF_CAMK)*a;window.GF_CAMY+=(yT-(window.GF_CAMY||yT))*a}window.GF_CAMX=F.x140||0}
 function pre140(){const G3=window.GF_3D;if(!G3||!G3.l||!G3.l[0]||!G3.l[1]||!F||(typeof DZ!=='undefined'&&DZ))return;const H=G3.l[0],E=G3.l[1],now=performance.now();
- if(F.cam140!==G3){F.cam140=G3;F.cam140t=now;window.GF_CAMK=window.GF_CAMY=window.GF_CAMX=0}
+ if(F.cam140!==G3){F.cam140=G3;F.cam140t=now;F.k142=0;window.GF_CAMK=window.GF_CAMY=window.GF_CAMX=0}
  if(F.cam140t&&now-F.cam140t>120){F.cam140t=0;cam140(G3)}
- if($('bt')&&$('bt').classList.contains('ls141')&&now-(F.fb140||0)>180){F.fb140=now;camFb140(G3)}
+ if($('bt')&&$('bt').classList.contains('ls141'))camLs142(G3,now);
  const tl=F.tele140;if(tl&&!tl.hit){const j=(now-tl.t0-tl.T)/1000,T=tl.T/1000,W=ki140(j,-T,-T+.3,-.02,.2),K=F.kind,ranged=K==='caster'||K==='dragon';
   E.root.position.x+=.18*W;try{E.pose(now/1000+1,{reach:0,push:0,wind:ranged?W*.5:W,hurt:0,guard:0,kick:0,cast:ranged?W:0})}catch(e){}
   if(tl.heavy)E.root.position.y+=.15*W}
@@ -5705,7 +5704,7 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
  const ax=W-74*u,ay=H-76*u,btns=[...acts.querySelectorAll('button')],sk=btns.filter(b=>b.classList.contains('skb')),ex=[];
  btns.forEach(b=>{const a=b.dataset.a||'';
   if(a==='ba:atk'){P(b,ax,ay,100);deco(b,'⚔️','','')}
-  else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Schild AN':'Abwehr','')}
+  else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Blockt…':'Abwehr halten','')}
   else if(a==='dg140'){P(b,L+152*u,H-56*u,70);const r=F.dgCd89?Math.ceil((F.dgCd89-Date.now())/1000):0;deco(b,'💨','Ausweichen',r>0?r+' s':'')}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,ring1=Math.min(n,4);sk.forEach((b,i)=>{const r1=i<ring1,idx=r1?i:i-ring1,cnt=r1?ring1:n-ring1,R=(r1?128:206)*u,a0=r1?180:178,a1=r1?272:274,ang=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
@@ -5731,9 +5730,91 @@ let SW141=null;
 document.addEventListener('pointerdown',e=>{try{if(!F||!ROT141()||e.target.closest('button'))return;SW141={x:e.clientX,y:e.clientY,t:Date.now()}}catch(x){}},{passive:true});
 document.addEventListener('pointerup',e=>{try{const s=SW141;SW141=null;if(!s||!F)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dy)>45&&Math.abs(dx)<70&&Date.now()-s.t<500)dodge89()}catch(x){}},{passive:true});
 
+
+/* ===== Update 142: Abwehr gedrückt halten, ruhige Block-Haltung, eigene Zauber-Haltungen ohne Schwert, flüssiger ===== */
+/* ---------- 1) Abwehr: drücken und halten = Schild, loslassen = Schild aus ---------- */
+let BLK142=null;
+const dzOn142=()=>typeof DZ!=='undefined'&&!!DZ;
+function blkSet142(on){const B=BLK142;
+ if(B&&B.dz){if(!dzOn142())return;if(on){if(DZ.hold)return;if(DZ.stu&&DZ.stu>Date.now()){B.wait=1;return}B.wait=0;dzShield58(true)}else if(DZ.hold)dzShield58(false);return}
+ if(!F)return;if(on){if(F.hold)return;if(F.pstun>Date.now()){if(B)B.wait=1;return}if(B)B.wait=0;shieldOn57(true)}else if(F.hold)shieldOn57(false);try{btUpd()}catch(e){}}
+window.addEventListener('pointerdown',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('#acts [data-a="ba:def"],#acts [data-a="dzhold"]');if(!b)return;const dz=b.dataset.a==='dzhold';
+ if(dz?!dzOn142():!(F&&RT57))return;e.preventDefault();e.stopImmediatePropagation();BLK142={id:e.pointerId,dz,t:Date.now()};blkSet142(true)}catch(x){}},{capture:true,passive:false});
+function blkUp142(e){if(!BLK142)return;if(e&&e.pointerId!=null&&e.pointerId!==BLK142.id)return;blkSet142(false);BLK142=null}
+window.addEventListener('pointerup',blkUp142,true);window.addEventListener('pointercancel',blkUp142,true);
+window.addEventListener('touchend',e=>{if(BLK142&&e.touches&&e.touches.length===0)blkUp142()},true);window.addEventListener('touchcancel',e=>{if(BLK142&&e.touches&&e.touches.length===0)blkUp142()},true);
+window.addEventListener('blur',()=>blkUp142());document.addEventListener('visibilitychange',()=>{if(document.hidden)blkUp142()});
+/* Schild gebrochen oder betäubt: sobald es wieder geht, blockt man weiter, solange der Finger noch drauf ist */
+setInterval(()=>{const B=BLK142;if(!B)return;if(B.dz?!dzOn142():!F){BLK142=null;return}if(B.dz?!DZ.hold:!F.hold)blkSet142(true)},120);
+/* Knopf bleibt derselbe, solange man ihn hält (sonst ginge das Loslassen verloren) und ist nie gesperrt */
+{const o=drawActs;drawActs=function(){const old=BLK142&&!BLK142.dz&&document.querySelector('#acts [data-a="ba:def"]');const r=o.apply(this,arguments);
+ try{if(old){const nw=document.querySelector('#acts [data-a="ba:def"]');if(nw&&nw!==old){old.className=nw.className;old.innerHTML=nw.innerHTML;old.style.cssText=nw.style.cssText;nw.replaceWith(old);if($('bt')&&$('bt').classList.contains('ls141'))lay141()}}}catch(e){}return r}}
+{const o=btUpd;btUpd=function(){const r=o.apply(this,arguments);try{if(F&&RT57&&!dzOn142()){const b=document.querySelector('#acts [data-a="ba:def"]');if(b&&b.disabled&&!(F.pstun>Date.now()))b.disabled=false}}catch(e){}return r}}
+
+/* ---------- 2) Held-Haltungen in 3D ---------- */
+let POSE142=null,CUR142=null,PN142=0,LA142=0;
+const BG142={v:0,l:0};
+const sm142=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
+/* Zauber-Haltungen: Hand-Ziele relativ zur Hüfte (rechts, hoch, vorne) */
+const PZ142={
+ shot:{D:1.0,tin:.22,tout:.72,R:[[.22,[.17,.36,-.04]],[.36,[.04,.28,.52]]],L:[[.25,[-.1,.2,.2]]],pr:[.4,-.25,-.25],st:.5},   /* Hand ausstrecken und abfeuern */
+ sky:{D:1.25,tin:.3,tout:.95,R:[[.3,[.07,.58,.05]],[.55,[.07,.6,.05]],[.72,[.05,.3,.5]]],L:[[.3,[-.13,.08,.14]]],pr:[.45,.05,-.15],st:.3}, /* zum Himmel zeigen, dann auf den Gegner */
+ both:{D:1.1,tin:.25,tout:.85,R:[[.25,[.16,.24,.06]],[.42,[.07,.27,.5]]],L:[[.25,[-.16,.24,.06]],[.42,[-.07,.27,.5]]],pr:[.4,-.25,-.25],st:.6}, /* beide Hände nach vorn stossen */
+ heal:{D:1.25,tin:.2,tout:.95,R:[[.2,[.05,.22,.24]],[.5,[.3,.55,.12]]],L:[[.2,[-.05,.22,.24]],[.5,[-.3,.55,.12]]],pr:[.45,-.1,-.2],st:.15}, /* Licht sammeln, Arme heben */
+ ground:{D:1.15,tin:.3,tout:.88,R:[[.3,[.1,.56,0]],[.5,[.06,-.12,.42]]],L:[[.3,[-.13,.3,.1]],[.5,[-.1,-.06,.36]]],pr:[.4,0,-.25],st:.8}  /* ausholen und auf den Boden schlagen */
+};
+const MK142={meteor:'sky',rain:'sky',bolt:'sky',heaven:'sky',rays:'sky',arrow:'sky',fire:'shot',flame:'shot',ice:'shot',bite:'shot',blood:'shot',curse:'shot',chain:'shot',ghostblade:'shot',scythe:'shot',clone:'shot',
+ nova:'both',hole:'both',burst:'both',tornado:'both',fog:'both',fusion:'both',wave:'both',wolves:'both',clock:'both',phantom:'both',omni:'both',quake:'ground',wings:'heal',shield:'heal'};
+const OG142={og_sturm:'both',og_phoenix:'heal',og_mond:'sky',og_donner:'sky',og_stern:'sky',og_blut:'shot',og_geist:'both',og_drache:'both',welt:'sky',absol:'sky',sysx:'both',griff:'shot',domaene:'ground',onehit:'shot'};
+function kind142(id){if(!id)return null;if(OG142[id])return OG142[id];try{const X=X38M[id];if(X&&X.v&&MK142[X.v[0]])return MK142[X.v[0]]}catch(e){}
+ let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return ['shot','sky','both','ground','shot'][h%5]}
+{const o=bAct;bAct=function(x){try{if(x&&!['atk','def','pot','flee','aura'].includes(x))CUR142={x,k:kind142(x),t:performance.now()}}catch(e){}return o.apply(this,arguments)}}
+function startPose142(){const now=performance.now();if(POSE142&&now-POSE142.t0<450)return;
+ const k=CUR142&&now-CUR142.t<3500?CUR142.k:['shot','sky','both'][PN142++%3];CUR142=null;POSE142={k:PZ142[k]?k:'shot',t0:now,w:0}}
+/* frost.act: Block-Zucken weglassen (Haltung bleibt ruhig), Zauber = eigene Haltung, Schwertangriff beendet sie */
+setInterval(()=>{const fr=window.frost;if(!fr||!fr.act||fr.act.__h142)return;const o=fr.act;const w=function(t,side){LA142=performance.now();
+ try{const G3=window.GF_3D,vr=G3&&G3.l&&G3.l[0]&&G3.l[0].__vrm;if(vr&&(side==null||side===0)){
+  if(t==='def'&&((F&&F.hold)||(dzOn142()&&DZ.hold)))return;
+  if(t==='cast')startPose142();else if(t!=='def')POSE142=null}}catch(e){}
+ return o.apply(this,arguments)};w.__h142=1;fr.act=w},300);
+setInterval(()=>{const o=window.GF_MOVE;if(!o||o.__h142)return;const w=function(){POSE142=null;return o.apply(this,arguments)};w.__h142=1;window.GF_MOVE=w},300);
+/* GF_POSE: feste Block-Haltung (weich hinein und heraus), beim Zaubern Schwert weg */
+setInterval(()=>{const o=window.GF_POSE;if(!o||o.__h142)return;const w=function(gt,kt,G,dt,p,sh){let me=false;
+ try{const G3=window.GF_3D;me=!!(G3&&G3.l&&kt===G3.l[0]&&kt.__vrm);if(me){const now=performance.now(),d=Math.min(.1,(now-(BG142.l||now))/1000);BG142.l=now;
+  const on=(F&&F.hold)||(dzOn142()&&DZ.hold);BG142.v+=((on?1:0)-BG142.v)*(1-Math.exp(-d*(on?16:10)));if(BG142.v<.002)BG142.v=0;
+  const g=BG142.v,P=POSE142;if(g>0||P){p=Object.assign({},p||{});
+   if(g>0){p.guard=Math.max(p.guard||0,g);p.push=Math.max(p.push||0,.32*g);p.wind=(p.wind||0)*(1-g);p.reach=(p.reach||0)*(1-g);p.cast=(p.cast||0)*(1-g)}
+   if(P){p.wind=0;p.reach=0;p.cast=0;p.push=Math.max(p.push||0,(PZ142[P.k].st||0)*P.w)}}}}catch(e){}
+ const r=o.call(this,gt,kt,G,dt,p,sh);try{if(me&&POSE142&&kt.__vrm.sw)kt.__vrm.sw.visible=false}catch(e){}return r};w.__h142=1;window.GF_POSE=w},300);
+/* Arme per IK in die Zauber-Haltung führen (nach der normalen Haltung, weich überblendet) */
+let IK142=null;
+function aim142(T,bone,from,to,piv){const r=IK142.a.copy(from).sub(piv),s2=IK142.b.copy(to).sub(piv);if(r.lengthSq()<1e-10||s2.lengthSq()<1e-10)return;r.normalize();s2.normalize();
+ const q=IK142.q.setFromUnitVectors(r,s2);bone.parent.getWorldQuaternion(IK142.pq);bone.getWorldQuaternion(IK142.bq);q.multiply(IK142.bq);bone.quaternion.copy(IK142.pq.invert().multiply(q));bone.updateMatrixWorld(true)}
+function ik142(T,hum,side,tg,pole){const U=hum.getNormalizedBoneNode(side+'UpperArm'),L=hum.getNormalizedBoneNode(side+'LowerArm'),Hd=hum.getNormalizedBoneNode(side+'Hand');if(!U||!L||!Hd)return;
+ U.updateWorldMatrix(true,true);const a=U.getWorldPosition(new T.Vector3()),l=L.getWorldPosition(new T.Vector3()),c=Hd.getWorldPosition(new T.Vector3()),u=a.distanceTo(l),h=l.distanceTo(c);
+ const d=tg.clone().sub(a);let f=d.length();const mx=(u+h)*.995,mn=Math.abs(u-h)*1.05+1e-4;if(f>mx){d.multiplyScalar(mx/f);f=mx}if(f<mn){d.multiplyScalar(mn/f);f=mn}
+ const g=d.clone().normalize(),m=(u*u-h*h+f*f)/(2*f),v=Math.sqrt(Math.max(0,u*u-m*m)),y=pole.clone().sub(a);y.sub(g.clone().multiplyScalar(y.dot(g)));if(y.lengthSq()<1e-8)y.set(0,-1,0);y.normalize();
+ const el=a.clone().add(g.clone().multiplyScalar(m)).add(y.multiplyScalar(v));aim142(T,U,l,el,a);aim142(T,L,Hd.getWorldPosition(new T.Vector3()),a.clone().add(d),L.getWorldPosition(new T.Vector3()))}
+function key142(ks,t){if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<=ks[i][0]){const a=ks[i-1],b=ks[i],q=sm142((t-a[0])/(b[0]-a[0]));return a[1].map((v,j)=>v+(b[1][j]-v)*q)}return ks[ks.length-1][1]}
+function post142(){const P=POSE142;if(!P)return;const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE;if(!G3||!T||!G3.l||!G3.l[0]){POSE142=null;return}
+ const vr=G3.l[0].__vrm;if(!vr||!vr.vrm||!vr.face)return;const Z=PZ142[P.k],t=window.GF_P142T!=null?window.GF_P142T:(performance.now()-P.t0)/1000;if(t>Z.D){POSE142=null;return}
+ if(!IK142)IK142={a:new T.Vector3(),b:new T.Vector3(),q:new T.Quaternion(),pq:new T.Quaternion(),bq:new T.Quaternion()};
+ const w=sm142(t/Z.tin)*(1-sm142((t-Z.tout)/(Z.D-Z.tout)));P.w=w;if(w<.001)return;
+ const hum=vr.vrm.humanoid,hp=hum.getNormalizedBoneNode('hips');if(!hp)return;const r=vr.Hw||1,hips=hp.getWorldPosition(new T.Vector3()),
+  fl=new T.Vector3(vr.face[0],0,vr.face[1]).normalize(),up=new T.Vector3(0,1,0),rt=fl.clone().cross(up).normalize(),
+  H=q=>hips.clone().addScaledVector(rt,q[0]*r).addScaledVector(up,q[1]*r).addScaledVector(fl,q[2]*r);
+ [['right',Z.R,Z.pr],['left',Z.L,[-Z.pr[0],Z.pr[1],Z.pr[2]]]].forEach(([sd,ks,pr])=>{const hd=hum.getNormalizedBoneNode(sd+'Hand');if(!hd)return;
+  hd.updateWorldMatrix(true,false);const tg=hd.getWorldPosition(new T.Vector3()).lerp(H(key142(ks,t)),w);ik142(T,hum,sd,tg,H(pr))});
+ hum.update()}
+setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__h142)return;const w=function(){if(o)o();try{post142()}catch(e){}};w.__h142=1;w.__h140=o.__h140;window.GF_PRER=w},300);
+
+/* ---------- 3) Flüssiger: im Kampf keine gedrosselte Bildrate in ruhigen Momenten (ausser im Sparmodus) ---------- */
+{const o=fight;fight=function(){const r=o.apply(this,arguments);try{if(gfxGet54()!=='spar')window.GF_IDLEFPS=0}catch(e){}return r}}
+{const o=endF;endF=function(){try{gfxApply54()}catch(e){}POSE142=null;BLK142=null;BG142.v=0;return o.apply(this,arguments)}}
+
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
-window.__GF={get S(){return S},get F(){return F},act:(...a)=>act(...a),render:()=>render()};
+window.__GF={get S(){return S},get F(){return F},act:(...a)=>act(...a),render:()=>render(),pose:k=>{try{CUR142={x:'t',k,t:performance.now()};window.frost.act('cast',0,250)}catch(e){return String(e)}}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

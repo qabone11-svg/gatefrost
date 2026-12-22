@@ -98,17 +98,16 @@ let KM140=null;
 function cam140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3||!G3.cam)return;const box=r=>{const b=new T.Box3();r.updateMatrixWorld(true);r.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&(o.layers.mask&1)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return b};
  let be;try{be=box(G3.l[1].root)}catch(e){return}if(be.isEmpty())return;if(F)F.eTop140=Math.min(be.max.y,6);const asp=Math.max(.8,G3.cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),top=Math.max(2.1,Math.min(be.max.y,6)),xr=Math.min(be.max.x,6);
  const ls=$('bt')&&$('bt').classList.contains('ls141'),kV=top/.45/Se0,kH=(xr+1.95)/1.78/(.268*asp)/Se0,k=Math.max(ls?1.42:1,Math.min(ls?2:1.7,Math.max(kV,kH,ls?1.42:1))),Se=Se0*k,yt=Math.max(.9,Math.min(.24*Se,top-.2*Se)),x=Math.max(0,(xr-1.95)/2);
- window.GF_CAMK=k;window.GF_CAMY=k>1.001?(ls?Math.max(.9,Math.min(1.25,yt+.15)):yt):0;window.GF_CAMX=x}
-/* Querformat: Grösse der Figuren direkt messen und die Kamera nachregeln (Held etwa ein Drittel der Bildhöhe) */
-let V140=null;
-function camFb140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3.cam)return;const cam=G3.cam,H=G3.l[0].root,E=G3.l[1].root;cam.updateMatrixWorld();V140=V140||new T.Vector3();
- V140.set(H.position.x,0,0).project(cam);const b=V140.y;V140.set(H.position.x,1.9,0).project(cam);const f=(V140.y-b)/2;if(!(f>.01)||!isFinite(f))return;
- const k=window.GF_CAMK||1;let kn=k*f/.31;if(F&&F.eTop140){V140.set(E.position.x,F.eTop140,0).project(cam);if(V140.y>.7)kn=Math.max(kn,k*(1+(V140.y-.7)*.9))}
- kn=Math.max(1,Math.min(3.2,kn));window.GF_CAMK=k+(kn-k)*.45;window.GF_CAMY=1.05}
+ if(F){F.kE140=Math.max(1,kV,kH);F.x140=x}if(ls)return;window.GF_CAMK=k;window.GF_CAMY=k>1.001?yt:0;window.GF_CAMX=x}
+/* Querformat: Kamera so weit weg, dass der Held etwa ein Viertel der Bildhöhe hat; grosse Gegner passen trotzdem ganz hinein. Sanft nachgeführt. */
+const FR142=.24;
+function camLs142(G3,now){const cam=G3.cam;if(!cam)return;const asp=Math.max(.8,cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),tn=Math.tan((cam.fov||45)*Math.PI/360),
+ kT=Math.max(1,Math.min(3.6,Math.max(1.9/(FR142*2*Se0*tn),F.kE140||1))),yT=Math.max(1,Math.min(2.6,Math.max(1.9,F.eTop140||1.9)*.5+.1)),dt=Math.min(.1,(now-(F.l142||now))/1000);F.l142=now;
+ if(!F.k142||!window.GF_CAMK){F.k142=1;window.GF_CAMK=kT;window.GF_CAMY=yT}else{const a=1-Math.exp(-dt*3);window.GF_CAMK+=(kT-window.GF_CAMK)*a;window.GF_CAMY+=(yT-(window.GF_CAMY||yT))*a}window.GF_CAMX=F.x140||0}
 function pre140(){const G3=window.GF_3D;if(!G3||!G3.l||!G3.l[0]||!G3.l[1]||!F||(typeof DZ!=='undefined'&&DZ))return;const H=G3.l[0],E=G3.l[1],now=performance.now();
- if(F.cam140!==G3){F.cam140=G3;F.cam140t=now;window.GF_CAMK=window.GF_CAMY=window.GF_CAMX=0}
+ if(F.cam140!==G3){F.cam140=G3;F.cam140t=now;F.k142=0;window.GF_CAMK=window.GF_CAMY=window.GF_CAMX=0}
  if(F.cam140t&&now-F.cam140t>120){F.cam140t=0;cam140(G3)}
- if($('bt')&&$('bt').classList.contains('ls141')&&now-(F.fb140||0)>180){F.fb140=now;camFb140(G3)}
+ if($('bt')&&$('bt').classList.contains('ls141'))camLs142(G3,now);
  const tl=F.tele140;if(tl&&!tl.hit){const j=(now-tl.t0-tl.T)/1000,T=tl.T/1000,W=ki140(j,-T,-T+.3,-.02,.2),K=F.kind,ranged=K==='caster'||K==='dragon';
   E.root.position.x+=.18*W;try{E.pose(now/1000+1,{reach:0,push:0,wind:ranged?W*.5:W,hurt:0,guard:0,kick:0,cast:ranged?W:0})}catch(e){}
   if(tl.heavy)E.root.position.y+=.15*W}
@@ -181,7 +180,7 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
  const ax=W-74*u,ay=H-76*u,btns=[...acts.querySelectorAll('button')],sk=btns.filter(b=>b.classList.contains('skb')),ex=[];
  btns.forEach(b=>{const a=b.dataset.a||'';
   if(a==='ba:atk'){P(b,ax,ay,100);deco(b,'⚔️','','')}
-  else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Schild AN':'Abwehr','')}
+  else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Blockt…':'Abwehr halten','')}
   else if(a==='dg140'){P(b,L+152*u,H-56*u,70);const r=F.dgCd89?Math.ceil((F.dgCd89-Date.now())/1000):0;deco(b,'💨','Ausweichen',r>0?r+' s':'')}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,ring1=Math.min(n,4);sk.forEach((b,i)=>{const r1=i<ring1,idx=r1?i:i-ring1,cnt=r1?ring1:n-ring1,R=(r1?128:206)*u,a0=r1?180:178,a1=r1?272:274,ang=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
@@ -206,3 +205,85 @@ setInterval(()=>{try{const b=$('bt');if(!F&&b&&b.classList.contains('ls141'))b.c
 let SW141=null;
 document.addEventListener('pointerdown',e=>{try{if(!F||!ROT141()||e.target.closest('button'))return;SW141={x:e.clientX,y:e.clientY,t:Date.now()}}catch(x){}},{passive:true});
 document.addEventListener('pointerup',e=>{try{const s=SW141;SW141=null;if(!s||!F)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dy)>45&&Math.abs(dx)<70&&Date.now()-s.t<500)dodge89()}catch(x){}},{passive:true});
+
+
+/* ===== Update 142: Abwehr gedrückt halten, ruhige Block-Haltung, eigene Zauber-Haltungen ohne Schwert, flüssiger ===== */
+/* ---------- 1) Abwehr: drücken und halten = Schild, loslassen = Schild aus ---------- */
+let BLK142=null;
+const dzOn142=()=>typeof DZ!=='undefined'&&!!DZ;
+function blkSet142(on){const B=BLK142;
+ if(B&&B.dz){if(!dzOn142())return;if(on){if(DZ.hold)return;if(DZ.stu&&DZ.stu>Date.now()){B.wait=1;return}B.wait=0;dzShield58(true)}else if(DZ.hold)dzShield58(false);return}
+ if(!F)return;if(on){if(F.hold)return;if(F.pstun>Date.now()){if(B)B.wait=1;return}if(B)B.wait=0;shieldOn57(true)}else if(F.hold)shieldOn57(false);try{btUpd()}catch(e){}}
+window.addEventListener('pointerdown',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('#acts [data-a="ba:def"],#acts [data-a="dzhold"]');if(!b)return;const dz=b.dataset.a==='dzhold';
+ if(dz?!dzOn142():!(F&&RT57))return;e.preventDefault();e.stopImmediatePropagation();BLK142={id:e.pointerId,dz,t:Date.now()};blkSet142(true)}catch(x){}},{capture:true,passive:false});
+function blkUp142(e){if(!BLK142)return;if(e&&e.pointerId!=null&&e.pointerId!==BLK142.id)return;blkSet142(false);BLK142=null}
+window.addEventListener('pointerup',blkUp142,true);window.addEventListener('pointercancel',blkUp142,true);
+window.addEventListener('touchend',e=>{if(BLK142&&e.touches&&e.touches.length===0)blkUp142()},true);window.addEventListener('touchcancel',e=>{if(BLK142&&e.touches&&e.touches.length===0)blkUp142()},true);
+window.addEventListener('blur',()=>blkUp142());document.addEventListener('visibilitychange',()=>{if(document.hidden)blkUp142()});
+/* Schild gebrochen oder betäubt: sobald es wieder geht, blockt man weiter, solange der Finger noch drauf ist */
+setInterval(()=>{const B=BLK142;if(!B)return;if(B.dz?!dzOn142():!F){BLK142=null;return}if(B.dz?!DZ.hold:!F.hold)blkSet142(true)},120);
+/* Knopf bleibt derselbe, solange man ihn hält (sonst ginge das Loslassen verloren) und ist nie gesperrt */
+{const o=drawActs;drawActs=function(){const old=BLK142&&!BLK142.dz&&document.querySelector('#acts [data-a="ba:def"]');const r=o.apply(this,arguments);
+ try{if(old){const nw=document.querySelector('#acts [data-a="ba:def"]');if(nw&&nw!==old){old.className=nw.className;old.innerHTML=nw.innerHTML;old.style.cssText=nw.style.cssText;nw.replaceWith(old);if($('bt')&&$('bt').classList.contains('ls141'))lay141()}}}catch(e){}return r}}
+{const o=btUpd;btUpd=function(){const r=o.apply(this,arguments);try{if(F&&RT57&&!dzOn142()){const b=document.querySelector('#acts [data-a="ba:def"]');if(b&&b.disabled&&!(F.pstun>Date.now()))b.disabled=false}}catch(e){}return r}}
+
+/* ---------- 2) Held-Haltungen in 3D ---------- */
+let POSE142=null,CUR142=null,PN142=0,LA142=0;
+const BG142={v:0,l:0};
+const sm142=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
+/* Zauber-Haltungen: Hand-Ziele relativ zur Hüfte (rechts, hoch, vorne) */
+const PZ142={
+ shot:{D:1.0,tin:.22,tout:.72,R:[[.22,[.17,.36,-.04]],[.36,[.04,.28,.52]]],L:[[.25,[-.1,.2,.2]]],pr:[.4,-.25,-.25],st:.5},   /* Hand ausstrecken und abfeuern */
+ sky:{D:1.25,tin:.3,tout:.95,R:[[.3,[.07,.58,.05]],[.55,[.07,.6,.05]],[.72,[.05,.3,.5]]],L:[[.3,[-.13,.08,.14]]],pr:[.45,.05,-.15],st:.3}, /* zum Himmel zeigen, dann auf den Gegner */
+ both:{D:1.1,tin:.25,tout:.85,R:[[.25,[.16,.24,.06]],[.42,[.07,.27,.5]]],L:[[.25,[-.16,.24,.06]],[.42,[-.07,.27,.5]]],pr:[.4,-.25,-.25],st:.6}, /* beide Hände nach vorn stossen */
+ heal:{D:1.25,tin:.2,tout:.95,R:[[.2,[.05,.22,.24]],[.5,[.3,.55,.12]]],L:[[.2,[-.05,.22,.24]],[.5,[-.3,.55,.12]]],pr:[.45,-.1,-.2],st:.15}, /* Licht sammeln, Arme heben */
+ ground:{D:1.15,tin:.3,tout:.88,R:[[.3,[.1,.56,0]],[.5,[.06,-.12,.42]]],L:[[.3,[-.13,.3,.1]],[.5,[-.1,-.06,.36]]],pr:[.4,0,-.25],st:.8}  /* ausholen und auf den Boden schlagen */
+};
+const MK142={meteor:'sky',rain:'sky',bolt:'sky',heaven:'sky',rays:'sky',arrow:'sky',fire:'shot',flame:'shot',ice:'shot',bite:'shot',blood:'shot',curse:'shot',chain:'shot',ghostblade:'shot',scythe:'shot',clone:'shot',
+ nova:'both',hole:'both',burst:'both',tornado:'both',fog:'both',fusion:'both',wave:'both',wolves:'both',clock:'both',phantom:'both',omni:'both',quake:'ground',wings:'heal',shield:'heal'};
+const OG142={og_sturm:'both',og_phoenix:'heal',og_mond:'sky',og_donner:'sky',og_stern:'sky',og_blut:'shot',og_geist:'both',og_drache:'both',welt:'sky',absol:'sky',sysx:'both',griff:'shot',domaene:'ground',onehit:'shot'};
+function kind142(id){if(!id)return null;if(OG142[id])return OG142[id];try{const X=X38M[id];if(X&&X.v&&MK142[X.v[0]])return MK142[X.v[0]]}catch(e){}
+ let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return ['shot','sky','both','ground','shot'][h%5]}
+{const o=bAct;bAct=function(x){try{if(x&&!['atk','def','pot','flee','aura'].includes(x))CUR142={x,k:kind142(x),t:performance.now()}}catch(e){}return o.apply(this,arguments)}}
+function startPose142(){const now=performance.now();if(POSE142&&now-POSE142.t0<450)return;
+ const k=CUR142&&now-CUR142.t<3500?CUR142.k:['shot','sky','both'][PN142++%3];CUR142=null;POSE142={k:PZ142[k]?k:'shot',t0:now,w:0}}
+/* frost.act: Block-Zucken weglassen (Haltung bleibt ruhig), Zauber = eigene Haltung, Schwertangriff beendet sie */
+setInterval(()=>{const fr=window.frost;if(!fr||!fr.act||fr.act.__h142)return;const o=fr.act;const w=function(t,side){LA142=performance.now();
+ try{const G3=window.GF_3D,vr=G3&&G3.l&&G3.l[0]&&G3.l[0].__vrm;if(vr&&(side==null||side===0)){
+  if(t==='def'&&((F&&F.hold)||(dzOn142()&&DZ.hold)))return;
+  if(t==='cast')startPose142();else if(t!=='def')POSE142=null}}catch(e){}
+ return o.apply(this,arguments)};w.__h142=1;fr.act=w},300);
+setInterval(()=>{const o=window.GF_MOVE;if(!o||o.__h142)return;const w=function(){POSE142=null;return o.apply(this,arguments)};w.__h142=1;window.GF_MOVE=w},300);
+/* GF_POSE: feste Block-Haltung (weich hinein und heraus), beim Zaubern Schwert weg */
+setInterval(()=>{const o=window.GF_POSE;if(!o||o.__h142)return;const w=function(gt,kt,G,dt,p,sh){let me=false;
+ try{const G3=window.GF_3D;me=!!(G3&&G3.l&&kt===G3.l[0]&&kt.__vrm);if(me){const now=performance.now(),d=Math.min(.1,(now-(BG142.l||now))/1000);BG142.l=now;
+  const on=(F&&F.hold)||(dzOn142()&&DZ.hold);BG142.v+=((on?1:0)-BG142.v)*(1-Math.exp(-d*(on?16:10)));if(BG142.v<.002)BG142.v=0;
+  const g=BG142.v,P=POSE142;if(g>0||P){p=Object.assign({},p||{});
+   if(g>0){p.guard=Math.max(p.guard||0,g);p.push=Math.max(p.push||0,.32*g);p.wind=(p.wind||0)*(1-g);p.reach=(p.reach||0)*(1-g);p.cast=(p.cast||0)*(1-g)}
+   if(P){p.wind=0;p.reach=0;p.cast=0;p.push=Math.max(p.push||0,(PZ142[P.k].st||0)*P.w)}}}}catch(e){}
+ const r=o.call(this,gt,kt,G,dt,p,sh);try{if(me&&POSE142&&kt.__vrm.sw)kt.__vrm.sw.visible=false}catch(e){}return r};w.__h142=1;window.GF_POSE=w},300);
+/* Arme per IK in die Zauber-Haltung führen (nach der normalen Haltung, weich überblendet) */
+let IK142=null;
+function aim142(T,bone,from,to,piv){const r=IK142.a.copy(from).sub(piv),s2=IK142.b.copy(to).sub(piv);if(r.lengthSq()<1e-10||s2.lengthSq()<1e-10)return;r.normalize();s2.normalize();
+ const q=IK142.q.setFromUnitVectors(r,s2);bone.parent.getWorldQuaternion(IK142.pq);bone.getWorldQuaternion(IK142.bq);q.multiply(IK142.bq);bone.quaternion.copy(IK142.pq.invert().multiply(q));bone.updateMatrixWorld(true)}
+function ik142(T,hum,side,tg,pole){const U=hum.getNormalizedBoneNode(side+'UpperArm'),L=hum.getNormalizedBoneNode(side+'LowerArm'),Hd=hum.getNormalizedBoneNode(side+'Hand');if(!U||!L||!Hd)return;
+ U.updateWorldMatrix(true,true);const a=U.getWorldPosition(new T.Vector3()),l=L.getWorldPosition(new T.Vector3()),c=Hd.getWorldPosition(new T.Vector3()),u=a.distanceTo(l),h=l.distanceTo(c);
+ const d=tg.clone().sub(a);let f=d.length();const mx=(u+h)*.995,mn=Math.abs(u-h)*1.05+1e-4;if(f>mx){d.multiplyScalar(mx/f);f=mx}if(f<mn){d.multiplyScalar(mn/f);f=mn}
+ const g=d.clone().normalize(),m=(u*u-h*h+f*f)/(2*f),v=Math.sqrt(Math.max(0,u*u-m*m)),y=pole.clone().sub(a);y.sub(g.clone().multiplyScalar(y.dot(g)));if(y.lengthSq()<1e-8)y.set(0,-1,0);y.normalize();
+ const el=a.clone().add(g.clone().multiplyScalar(m)).add(y.multiplyScalar(v));aim142(T,U,l,el,a);aim142(T,L,Hd.getWorldPosition(new T.Vector3()),a.clone().add(d),L.getWorldPosition(new T.Vector3()))}
+function key142(ks,t){if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<=ks[i][0]){const a=ks[i-1],b=ks[i],q=sm142((t-a[0])/(b[0]-a[0]));return a[1].map((v,j)=>v+(b[1][j]-v)*q)}return ks[ks.length-1][1]}
+function post142(){const P=POSE142;if(!P)return;const G3=window.GF_3D,T=window.GFVRM&&window.GFVRM.THREE;if(!G3||!T||!G3.l||!G3.l[0]){POSE142=null;return}
+ const vr=G3.l[0].__vrm;if(!vr||!vr.vrm||!vr.face)return;const Z=PZ142[P.k],t=window.GF_P142T!=null?window.GF_P142T:(performance.now()-P.t0)/1000;if(t>Z.D){POSE142=null;return}
+ if(!IK142)IK142={a:new T.Vector3(),b:new T.Vector3(),q:new T.Quaternion(),pq:new T.Quaternion(),bq:new T.Quaternion()};
+ const w=sm142(t/Z.tin)*(1-sm142((t-Z.tout)/(Z.D-Z.tout)));P.w=w;if(w<.001)return;
+ const hum=vr.vrm.humanoid,hp=hum.getNormalizedBoneNode('hips');if(!hp)return;const r=vr.Hw||1,hips=hp.getWorldPosition(new T.Vector3()),
+  fl=new T.Vector3(vr.face[0],0,vr.face[1]).normalize(),up=new T.Vector3(0,1,0),rt=fl.clone().cross(up).normalize(),
+  H=q=>hips.clone().addScaledVector(rt,q[0]*r).addScaledVector(up,q[1]*r).addScaledVector(fl,q[2]*r);
+ [['right',Z.R,Z.pr],['left',Z.L,[-Z.pr[0],Z.pr[1],Z.pr[2]]]].forEach(([sd,ks,pr])=>{const hd=hum.getNormalizedBoneNode(sd+'Hand');if(!hd)return;
+  hd.updateWorldMatrix(true,false);const tg=hd.getWorldPosition(new T.Vector3()).lerp(H(key142(ks,t)),w);ik142(T,hum,sd,tg,H(pr))});
+ hum.update()}
+setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__h142)return;const w=function(){if(o)o();try{post142()}catch(e){}};w.__h142=1;w.__h140=o.__h140;window.GF_PRER=w},300);
+
+/* ---------- 3) Flüssiger: im Kampf keine gedrosselte Bildrate in ruhigen Momenten (ausser im Sparmodus) ---------- */
+{const o=fight;fight=function(){const r=o.apply(this,arguments);try{if(gfxGet54()!=='spar')window.GF_IDLEFPS=0}catch(e){}return r}}
+{const o=endF;endF=function(){try{gfxApply54()}catch(e){}POSE142=null;BLK142=null;BG142.v=0;return o.apply(this,arguments)}}
