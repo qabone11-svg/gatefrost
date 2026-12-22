@@ -34,6 +34,9 @@ FROST_PATCH = [
     # Kamera im Kampf anpassbar (Abstand, Höhe, seitliche Verschiebung), damit grosse Gegner ganz zu sehen sind
     ('let Se=Math.max(6.22,10.1/a.aspect)*(1-.067*ht),Ut=w+.047*ue(G*.59)+.08*_t*ht,Ft=A?l[0].root.position.x:_t*ht*.44,xt=A?1.56:1.13;',
      'let Se=Math.max(6.22,10.1/a.aspect)*(1-.067*ht)*(window.GF_CAMK||1),Ut=w+.047*ue(G*.59)+.08*_t*ht,Ft=(A?l[0].root.position.x:_t*ht*.44)+(window.GF_CAMX||0),xt=A?1.56:(window.GF_CAMY||1.13);'),
+    # Kamera nicht mehr durch Wischen drehen, wenn GF_NOROT gesetzt ist (Wischen = Ausweichen im Querformat)
+    ('c.onpointermove=F=>{I!=null&&(w-=(F.clientX-I)*.009,I=F.clientX)}',
+     'c.onpointermove=F=>{if(window.GF_NOROT){w=0;I=null;return}I!=null&&(w-=(F.clientX-I)*.009,I=F.clientX)}'),
 ]
 
 def patch_frost(t):
@@ -109,6 +112,9 @@ def build_old():
     hk = 'window.claude?.hot?.ready?window.claude.hot.ready(start)'
     assert s.count(hk) == 1
     s = s.replace(hk, "window.__GF={get S(){return S},get F(){return F},act:(...a)=>act(...a),render:()=>render()};\n" + hk)
+    import time
+    assert s.count("frost.js?v=60'") == 1
+    s = s.replace("frost.js?v=60'", "frost.js?v=60t" + time.strftime('%m%d%H%M') + "'")
     s = s[:i] + '\n' + g + s[i:]
     open(os.path.join(dst, 'Gatefrost7.html'), 'w', encoding='utf-8').write(s)
     m = os.path.join(dst, 'manifest.json')

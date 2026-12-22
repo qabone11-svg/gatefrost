@@ -560,7 +560,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
 @media (prefers-reduced-motion:reduce){.chroma .cam{filter:none}.dmg2{animation-duration:.8s}}
 </style>
 <style>.gf3 .cam,.gf3 .ghost,.gf3 .bd,.gf3 .stars,.gf3 .portal,.gf3 .aurora{visibility:hidden!important}.gf3 .cam *{animation:none!important}.gf3 #pxg{display:none}.gf3 .unit.shW,.gf3 .unit.hW{visibility:visible}</style>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12220337';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -5620,12 +5620,19 @@ setInterval(()=>{try{const b=document.querySelector('#acts [data-a="dg140"]');if
 /* ---------- 5) 3D: Gegner-Ausholen, Seitensprung, Kamera ---------- */
 let KM140=null;
 function cam140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3||!G3.cam)return;const box=r=>{const b=new T.Box3();r.updateMatrixWorld(true);r.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry&&(o.layers.mask&1)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld))}});return b};
- let be;try{be=box(G3.l[1].root)}catch(e){return}if(be.isEmpty())return;const asp=Math.max(.8,G3.cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),top=Math.max(2.1,Math.min(be.max.y,6)),xr=Math.min(be.max.x,6);
+ let be;try{be=box(G3.l[1].root)}catch(e){return}if(be.isEmpty())return;if(F)F.eTop140=Math.min(be.max.y,6);const asp=Math.max(.8,G3.cam.aspect||1.5),Se0=Math.max(6.22,10.1/asp),top=Math.max(2.1,Math.min(be.max.y,6)),xr=Math.min(be.max.x,6);
  const ls=$('bt')&&$('bt').classList.contains('ls141'),kV=top/.45/Se0,kH=(xr+1.95)/1.78/(.268*asp)/Se0,k=Math.max(ls?1.42:1,Math.min(ls?2:1.7,Math.max(kV,kH,ls?1.42:1))),Se=Se0*k,yt=Math.max(.9,Math.min(.24*Se,top-.2*Se)),x=Math.max(0,(xr-1.95)/2);
  window.GF_CAMK=k;window.GF_CAMY=k>1.001?(ls?Math.max(.9,Math.min(1.25,yt+.15)):yt):0;window.GF_CAMX=x}
+/* Querformat: Grösse der Figuren direkt messen und die Kamera nachregeln (Held etwa ein Drittel der Bildhöhe) */
+let V140=null;
+function camFb140(G3){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!G3.cam)return;const cam=G3.cam,H=G3.l[0].root,E=G3.l[1].root;cam.updateMatrixWorld();V140=V140||new T.Vector3();
+ V140.set(H.position.x,0,0).project(cam);const b=V140.y;V140.set(H.position.x,1.9,0).project(cam);const f=(V140.y-b)/2;if(!(f>.01)||!isFinite(f))return;
+ const k=window.GF_CAMK||1;let kn=k*f/.31;if(F&&F.eTop140){V140.set(E.position.x,F.eTop140,0).project(cam);if(V140.y>.7)kn=Math.max(kn,k*(1+(V140.y-.7)*.9))}
+ kn=Math.max(1,Math.min(3.2,kn));window.GF_CAMK=k+(kn-k)*.45;window.GF_CAMY=1.05}
 function pre140(){const G3=window.GF_3D;if(!G3||!G3.l||!G3.l[0]||!G3.l[1]||!F||(typeof DZ!=='undefined'&&DZ))return;const H=G3.l[0],E=G3.l[1],now=performance.now();
  if(F.cam140!==G3){F.cam140=G3;F.cam140t=now;window.GF_CAMK=window.GF_CAMY=window.GF_CAMX=0}
  if(F.cam140t&&now-F.cam140t>120){F.cam140t=0;cam140(G3)}
+ if($('bt')&&$('bt').classList.contains('ls141')&&now-(F.fb140||0)>180){F.fb140=now;camFb140(G3)}
  const tl=F.tele140;if(tl&&!tl.hit){const j=(now-tl.t0-tl.T)/1000,T=tl.T/1000,W=ki140(j,-T,-T+.3,-.02,.2),K=F.kind,ranged=K==='caster'||K==='dragon';
   E.root.position.x+=.18*W;try{E.pose(now/1000+1,{reach:0,push:0,wind:ranged?W*.5:W,hurt:0,guard:0,kick:0,cast:ranged?W:0})}catch(e){}
   if(tl.heavy)E.root.position.y+=.15*W}
@@ -5685,6 +5692,7 @@ const LS141=()=>{try{return localStorage.getItem('gfLs141')!=='0'}catch(e){retur
 const ROT141=()=>{const b=$('bt');return !!(b&&!b.hidden&&b.classList.contains('rot'))};
 function sym141(t){const m=String(t||'').match(/\p{Extended_Pictographic}/u);return m?m[0]:String(t||'?').replace(/[^A-Za-zÄÖÜäöü]/g,'').slice(0,2)}
 function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141()&&!(typeof DZ!=='undefined'&&DZ);
+ window.GF_NOROT=on?1:0;
  const rot=on&&innerHeight>innerWidth,was=bt.classList.contains('ls141')+'|'+bt.classList.contains('rot');bt.classList.toggle('ls141',on);bt.classList.toggle('rot',rot);
  if(rot){bt.style.width=innerHeight+'px';bt.style.height=innerWidth+'px';bt.style.transform=`translate(${innerWidth}px,0) rotate(90deg)`}else if(bt.style.transform){bt.style.width=bt.style.height=bt.style.transform=''}
  if(F&&was!==on+'|'+rot)F.cam140t=performance.now();
@@ -5707,7 +5715,7 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
 {const o=drawActs;drawActs=function(){o.apply(this,arguments);try{lay141()}catch(e){}}}
 {const o=btUpd;btUpd=function(){o.apply(this,arguments);try{if($('bt')&&$('bt').classList.contains('ls141'))lay141()}catch(e){}}}
 {const o=fight;fight=function(){const r=o.apply(this,arguments);try{lay141();setTimeout(lay141,60)}catch(e){}return r}}
-{const o=endF;endF=function(){const b=$('bt');if(b)b.classList.remove('ls141','rot');const x=$('lsx141');x&&x.remove();return o.apply(this,arguments)}}
+{const o=endF;endF=function(){window.GF_NOROT=0;const b=$('bt');if(b)b.classList.remove('ls141','rot');const x=$('lsx141');x&&x.remove();return o.apply(this,arguments)}}
 {const o=act;act=function(a,x,y){if(a==='ls141'){try{localStorage.setItem('gfLs141',LS141()?'0':'1')}catch(e){}lay141();setTimeout(lay141,80);return}return o(a,x,y)}}
 addEventListener('resize',()=>{try{lay141()}catch(e){}});
 setInterval(()=>{try{const b=$('bt');if(!F&&b&&b.classList.contains('ls141'))b.classList.remove('ls141','rot');else if(F&&b&&b.classList.contains('ls141'))lay141()}catch(e){}},500);
