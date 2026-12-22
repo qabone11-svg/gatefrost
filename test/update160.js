@@ -8,6 +8,8 @@ function snd160(k,dl){try{if(!S||!S.set||!S.set.fx||!ac())return;const t=AC.curr
 {const o148=RC148.rift;RC148.rift=function(S){if(!S||!S.X||S.X.vis!=='rift')return o148.apply(this,arguments);
  const {T,u,t}=S,h=Math.max(1,Math.min(3,S.h||1)),W=V148.w,H=V148.h,fin=t>=4,ac=fin?'#ff3b6a':'#9a5cff',wc=fin?'#ffd0dc':'#e9f4ff',L=Math.hypot(W,H)*1.15;
  const T0=.16,GAP=.17,TS=T0+(h-1)*GAP+.42+t*.02;
+ /* Figur: Schwerthieb diagonal von unten links nach oben rechts, genau wenn der Riss entsteht (ersetzt den Sprint-Angriff) */
+ if(S.me&&window.GF_MOVE){try{window.GF_CUTKEEP=false;window.GF_MOVE('dimcut',{n:h,gap:GAP*1000})}catch(e){}}
  /* 1) Welt wird dunkel, Zeit steht still */
  screen148('rgba(6,0,18,1)',TS+.35,.85,'vig');screen148('rgba(30,0,60,1)',TS+.15,.22,'dim');
  const ar=$('arena');if(ar){ar.classList.add('ts160');setTimeout(()=>ar.classList.remove('ts160'),TS*1000)}

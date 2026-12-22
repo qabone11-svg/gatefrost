@@ -552,7 +552,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=11';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=147;
+const GF_VER=148;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7573,6 +7573,8 @@ function snd160(k,dl){try{if(!S||!S.set||!S.set.fx||!ac())return;const t=AC.curr
 {const o148=RC148.rift;RC148.rift=function(S){if(!S||!S.X||S.X.vis!=='rift')return o148.apply(this,arguments);
  const {T,u,t}=S,h=Math.max(1,Math.min(3,S.h||1)),W=V148.w,H=V148.h,fin=t>=4,ac=fin?'#ff3b6a':'#9a5cff',wc=fin?'#ffd0dc':'#e9f4ff',L=Math.hypot(W,H)*1.15;
  const T0=.16,GAP=.17,TS=T0+(h-1)*GAP+.42+t*.02;
+ /* Figur: Schwerthieb diagonal von unten links nach oben rechts, genau wenn der Riss entsteht (ersetzt den Sprint-Angriff) */
+ if(S.me&&window.GF_MOVE){try{window.GF_CUTKEEP=false;window.GF_MOVE('dimcut',{n:h,gap:GAP*1000})}catch(e){}}
  /* 1) Welt wird dunkel, Zeit steht still */
  screen148('rgba(6,0,18,1)',TS+.35,.85,'vig');screen148('rgba(30,0,60,1)',TS+.15,.22,'dim');
  const ar=$('arena');if(ar){ar.classList.add('ts160');setTimeout(()=>ar.classList.remove('ts160'),TS*1000)}
