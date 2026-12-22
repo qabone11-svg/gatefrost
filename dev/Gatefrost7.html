@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=159;
+const GF_VER=160;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7759,6 +7759,14 @@ function delMsg166(){try{const o=$('del166');if(o)o.remove();const d=document.cr
 /* ===== Update 167: Tägliche Quest (Liegestütze, Sprints, …) und Strafzone entfernt – die Story-Kapitel bleiben ===== */
 {const o=vQuest;vQuest=function(){let h=o.apply(this,arguments);try{h=h.replace(/<h2>(?:Quest #\d+|Tägliche Quest)<\/h2><div class="card sysq">[\s\S]*?Goldenes Siegel\.<\/p>/,'')}catch(e){}return h}}
 {const o=render;render=function(){try{if(typeof DOT2!=='undefined'&&DOT2)DOT2.quest=false}catch(e){}return o.apply(this,arguments)}}
+
+/* ===== Update 168: Der Owner bekommt seine eigene Nachricht „an alle“ nicht mehr ===== */
+async function skip168(ti,tries){try{const r=await rpc('gf_mail_get',{p_name:S.name,p_pin:S.pin});let hit=0;(r||[]).forEach(m=>{if(String(m.title)===ti&&Date.now()-Date.parse(m.created)<5*60e3&&!S.mailGot.includes(m.id)){S.mailGot.push(m.id);hit=1}});
+  if(hit){if(S.mailGot.length>300)S.mailGot=S.mailGot.slice(-300);try{for(let i=MQ.length-1;i>=0;i--)if(MQ[i].mid&&S.mailGot.includes(MQ[i].mid))MQ.splice(i,1)}catch(e){}save()}else if(tries>0)setTimeout(()=>skip168(ti,tries-1),1500)}catch(e){if(tries>0)setTimeout(()=>skip168(ti,tries-1),1500)}}
+{const o=act;act=function(a,x,y){let ti='',all=false;try{if(a==='omail'&&isOwnerName()&&$('mti')&&$('mto')){ti=$('mti').value.trim().slice(0,60);all=!$('mto').value.trim()}}catch(e){}
+ const r=o(a,x,y);if(ti&&all)setTimeout(()=>skip168(ti,3),700);return r}}
+/* Falls die Post gerade abgerufen wird, während der Owner sendet: eigene Rundnachricht nicht anzeigen */
+{const o=mailLoad;mailLoad=async function(){const r=await o.apply(this,arguments);try{for(let i=MQ.length-1;i>=0;i--)if(MQ[i].mid&&S.mailGot.includes(MQ[i].mid))MQ.splice(i,1)}catch(e){}return r}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
