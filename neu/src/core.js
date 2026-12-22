@@ -49,7 +49,7 @@ const RANKS=[{r:'E',lv:1,c:'#9aa7b4'},{r:'D',lv:10,c:'#7ad17a'},{r:'C',lv:25,c:'
 const MAXLV=250;
 const rankOf=lv=>{let r=RANKS[0];for(const x of RANKS)if(lv>=x.lv)r=x;return r};
 const nextRank=lv=>RANKS.find(x=>x.lv>lv)||null;
-const needXp=l=>Math.round(40*Math.pow(l,1.55)+60);
+const needXp=l=>Math.round(30*Math.pow(l,1.4)+50);
 
 /* ---------- Gebiete ---------- */
 const REG=[
@@ -64,11 +64,11 @@ const REG=[
 ];
 const regOpen=i=>S.lvl>=REG[i].lv;
 function monInfo(ri,st){const R=REG[ri],nx=REG[ri+1]?REG[ri+1].lv:R.lv+50,boss=st===10;
- const L=Math.max(1,R.lv+Math.round((nx-R.lv)*(st-1)/10*.9)+(boss?2:0));
+ const L=Math.max(1,R.lv+Math.round((nx-R.lv)*(st-1)/10*.9)+(boss?1:0)),lps=(nx-R.lv)/10;
  const pick=boss?R.boss:R.mon[(st-1)%R.mon.length];
  const sf=.55+.05*st;
- return {type:pick[0],n:pick[1],L,boss,hp:Math.round(30*(20+4*L)*sf*(boss?3:1)),dmg:Math.round(.12*(140+23*L)*(boss?1.35:1)),int:boss?2.3:2.6,
-  xp:Math.round((15+6*L)*(boss?4:1)),gold:Math.round((8+4*L)*(boss?5:1))}}
+ return {type:pick[0],n:pick[1],L,boss,hp:Math.round(30*(20+4*L)*sf*(boss?1.8:1)),dmg:Math.round(.12*(140+23*L)*(boss?.9:1)),int:boss?2.4:2.6,
+  xp:Math.round(needXp(L)*lps*.33*(boss?2:1)),gold:Math.round((8+4*L)*(boss?5:1))}}
 
 /* ---------- Skills ---------- */
 const SKL=[

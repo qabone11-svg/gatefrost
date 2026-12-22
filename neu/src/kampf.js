@@ -253,7 +253,9 @@ function kWin(){if(K.over)return;K.over=true;kCancelTele(true);K.ha=null;window.
  const xp=M.xp*(first?3:1),gold=M.gold,extra={};if(Math.random()<.5)extra.holz=Math.round(6+2*M.L);if(Math.random()<.5)extra.stein=Math.round(5+2*M.L);
  S.res.gold+=gold;for(const k in extra)S.res[k]+=extra[k];const r=gainXp(xp);save();sbSync(true);sfx('lvl');
  setTimeout(()=>kResult(true,{xp:r.x,gold,extra,r,first}),1100)}
-function kLose(){if(K.over)return;K.over=true;kCancelTele(true);window.GF_FLYI=0;window.GF_FLY=performance.now();setTimeout(()=>kResult(false),1000)}
+function kLose(){if(K.over)return;K.over=true;kCancelTele(true);window.GF_FLYI=0;window.GF_FLY=performance.now();
+ /* auch eine Niederlage bringt etwas Erfahrung, damit man nie feststeckt */
+ const r=gainXp(Math.max(1,Math.round(K.M.xp*.25)));save();sbSync(true);setTimeout(()=>kResult(false,{xp:r.x,r}),1000)}
 function kResult(win,o){if(!K)return;const box=document.createElement('div');box.className='kend';const G=REG[K.ri],nx=K.st<10?K.st+1:null;
  if(win){const r=o.r;box.innerHTML=`<div class="box"><h2 style="color:var(--acc)">Sieg!</h2>${o.first&&K.st===10?`<div style="font-weight:800;color:var(--ok)">${esc(G.n)} geschafft!</div>`:''}
   <div class="rw"><span class="chip" style="color:#ffe39a">${svg('xp')}+${fmt(o.xp)} XP${o.first?' (erstes Mal ×3)':''}</span>${resChip('gold',o.gold)}${Object.entries(o.extra).map(([k,v])=>resChip(k,v)).join('')}</div>
@@ -262,7 +264,7 @@ function kResult(win,o){if(!K)return;const box=document.createElement('div');box
   ${r.regs.map(R=>`<div class="sm" style="color:var(--ok);font-weight:800">Neues Gebiet frei: ${esc(R.n)}</div>`).join('')}
   ${r.skills.map(s=>`<div class="sm" style="color:var(--blue);font-weight:800">Neuer Skill: ${esc(s.n)}</div>`).join('')}
   <div class="row" style="justify-content:center;margin-top:14px;gap:10px"><button class="btn" id="kback">Zurück</button>${nx?`<button class="btn pri" id="knext">Kampf ${nx===10?'Boss':nx}</button>`:''}</div></div>`}
- else box.innerHTML=`<div class="box"><h2 style="color:var(--bad)">Besiegt</h2><div class="sm mut" style="max-width:340px;margin:0 auto">Tipp: Wenn der Rand rot wird, tippe auf <b>Ausweichen</b> oder halte <b>Blocken</b>. Stärker wirst du durch Level, Punkte im Tab Held und die Schmiede im Dorf.</div>
+ else box.innerHTML=`<div class="box"><h2 style="color:var(--bad)">Besiegt</h2>${o?`<div class="rw"><span class="chip" style="color:#ffe39a">${svg('xp')}+${fmt(o.xp)} XP</span></div>${o.r.up?`<div style="font-weight:900;font-size:18px;margin-bottom:4px">Level ${S.lvl}!</div>`:''}`:''}<div class="sm mut" style="max-width:340px;margin:0 auto">Tipp: Wenn der Rand rot wird, tippe auf <b>Ausweichen</b> oder halte <b>Blocken</b>. Stärker wirst du durch Level, Punkte im Tab Held und die Schmiede im Dorf.</div>
   <div class="row" style="justify-content:center;margin-top:14px;gap:10px"><button class="btn" id="kback">Zurück</button><button class="btn pri" id="kagain">Nochmal</button></div></div>`;
  $('kls').appendChild(box);const ri=K.ri,st=K.st;
  $('kback').onclick=()=>kEnd(win);if($('knext'))$('knext').onclick=()=>{kEnd(win,true);startFight(ri,st+1)};if($('kagain'))$('kagain').onclick=()=>{kEnd(false,true);startFight(ri,st)};
