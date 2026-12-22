@@ -16,9 +16,9 @@ setInterval(()=>{try{if(!F||(typeof DZ!=='undefined'&&DZ)||document.hidden||S.lv
  const p=dps163();if(!p)return;const d=Math.min(Math.max(1,Math.round(F.eMax*p)),Math.floor(F.eHp-1));if(d<=0)return;F.eHp-=d;
  try{const f=P146();txt89('-'+fmt(d),f.x+R148(-.3,.3)*f.w,f.y-f.w*.9,AT163[at163()].c,13)}catch(e){}btUpd()}catch(e){}},1000);
 /* Aussehen: echte Flammenzungen um die Figur (halb durchsichtig), Bodenkreis, Glut und – ab Sehr stark – wirbelnde Energiebögen. Farbe und Grösse nach Stufe */
-function aura163(){const f0=F,TG=[...Array(22)].map((_,i)=>({x:-1+2*(i+.5)/22+R148(-.04,.04),w:R148(.34,.6),h:R148(.75,1.25),ph:R148(0,6.28),sp:R148(2.2,4.2),sw:R148(.12,.3)}));let on=0;
- add148({f(ctx,a,dt){if(F!==f0||!F)return false;on+=((auraOn()?1:0)-on)*Math.min(1,dt*5);if(on<.02)return true;let A;try{A=P146('ayoW')}catch(e){return true}if(!A||!A.w)return true;
- const t=at163(),c=AT163[t].c,u=Math.max(A.w*.5,U148(A)*.62),by=A.y+u*1.12,cx=A.x,pu=.5+.5*Math.sin(a*2.6),H=u*(1.15+t*.42),W=u*(.8+t*.2),lite=LITE165()||!!window.GF_ECO,n=lite?[0,4,6,8,10][t]:[0,7,10,13,18][t];
+function aura163(o170){const f0=F,TG=[...Array(22)].map((_,i)=>({x:-1+2*(i+.5)/22+R148(-.04,.04),w:R148(.34,.6),h:R148(.75,1.25),ph:R148(0,6.28),sp:R148(2.2,4.2),sw:R148(.12,.3)}));let on=0;
+ add148({f(ctx,a,dt){if(o170?!o170.alive():(F!==f0||!F))return false;on+=(((o170?o170.on():auraOn())?1:0)-on)*Math.min(1,dt*5);if(on<.02)return true;let A;try{A=o170?rel(o170.who):P146('ayoW')}catch(e){return true}if(!A||!A.w)return true;
+ const t=o170?o170.t():at163(),c=AT163[t].c,u=Math.max(A.w*.5,U148(A)*.62),by=A.y+u*1.12,cx=A.x,pu=.5+.5*Math.sin(a*2.6),H=u*(1.15+t*.42),W=u*(.8+t*.2),lite=LITE165()||!!window.GF_ECO,n=lite?[0,4,6,8,10][t]:[0,7,10,13,18][t];
  ctx.save();ctx.globalCompositeOperation='lighter';
  /* Bodenkreis */
  ctx.save();ctx.translate(cx,by);ctx.scale(1,.28);ctx.globalAlpha=on*(.25+t*.07+pu*.1);ctx.strokeStyle=c;ctx.lineWidth=2+t;ctx.beginPath();ctx.arc(0,0,W*(1.05+pu*.06),0,6.283);ctx.stroke();

@@ -194,7 +194,7 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
 {const o=endF;endF=function(){window.GF_NOROT=0;const b=$('bt');if(b)b.classList.remove('ls141','rot');const x=$('lsx141');x&&x.remove();return o.apply(this,arguments)}}
 {const o=act;act=function(a,x,y){if(a==='ls141'){try{localStorage.setItem('gfLs141',LS141()?'0':'1')}catch(e){}lay141();setTimeout(lay141,80);return}return o(a,x,y)}}
 addEventListener('resize',()=>{try{lay141()}catch(e){}});
-setInterval(()=>{try{const b=$('bt');if(!F&&b&&b.classList.contains('ls141'))b.classList.remove('ls141','rot');else if(F&&b&&b.classList.contains('ls141'))lay141()}catch(e){}},500);
+setInterval(()=>{try{const b=$('bt');if(!F&&!dzOn142()&&b&&b.classList.contains('ls141'))b.classList.remove('ls141','rot');else if(F&&b&&b.classList.contains('ls141'))lay141()}catch(e){}},500);
 /* Effekte: Positionen im gedrehten Kampf richtig umrechnen */
 {const o=rel;rel=function(id){if(!ROT141())return o.apply(this,arguments);const A=$('arena').getBoundingClientRect(),R=$(id).getBoundingClientRect(),vw=innerWidth,al=A.top,at=vw-A.right,rl=R.top,rt=vw-R.right,rw=R.height,rh=R.width;
  return {x:rl-al+rw/2,y:rt-at+rh*.45,w:rw,l:rl-al,r:rl-al+rw}}}
