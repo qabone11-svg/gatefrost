@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut die Testversion von Gatefrost in den Ordner test/ (komplette Kopie aller Spiel-Dateien).
+"""Baut die Testversion in den Ordner test/: das NEUE Spiel aus neu/src plus alle 3D-Dateien.
 
 Die Testversion
   * hat einen eigenen Speicher im Browser (stört den echten Spielstand nicht),
@@ -45,38 +45,45 @@ GUARD = r"""<script>/* ===== TESTVERSION – Schutz für das echte Spiel ===== *
 </script>
 """
 
+def build_new():
+    """Neues Spiel aus neu/src zusammensetzen."""
+    src = os.path.join(ROOT, 'neu', 'src')
+    t = open(os.path.join(src, 'index.html'), encoding='utf-8').read()
+    css = open(os.path.join(src, 'style.css'), encoding='utf-8').read()
+    js = '\n'.join(open(os.path.join(src, f), encoding='utf-8').read() for f in ['core.js', 'dorf3d.js', 'kampf.js', 'tut.js'])
+    return t.replace('/*CSS*/', css).replace('/*JS*/', js)
+
 def main():
     if os.path.isdir(DST):
         shutil.rmtree(DST)
     os.makedirs(DST)
     for f in FILES:
         src = os.path.join(ROOT, f)
-        if os.path.exists(src):
+        if os.path.exists(src) and f != 'Gatefrost7.html':
             shutil.copy2(src, os.path.join(DST, f))
     shutil.copytree(os.path.join(ROOT, 'img'), os.path.join(DST, 'img'))
-    p = os.path.join(DST, 'Gatefrost7.html')
-    s = open(p, encoding='utf-8').read()
+    s = build_new()
     i = s.find('<meta charset="utf-8">')
     assert i > 0
     i += len('<meta charset="utf-8">')
     g = GUARD
     if TEST_SB_URL:
-        # eigener Server: echte Spieler sind sowieso getrennt, kein Namens-Schutz nötig
         g = g.replace("var isTest=function(n){return /^test/i.test(String(n||'').trim())};", "var isTest=function(n){return true};")
-        g = g.replace('🧪 TESTVERSION · Online nur mit Namen „Test…“', '🧪 TESTVERSION · eigener Test-Server')
+        g = g.replace('🧪 TESTVERSION · Online nur mit Namen „Test…“', '🧪 TESTVERSION')
         a = re.search(r"const SB_URL='[^']*',SB_KEY='[^']*'", s)
         assert a, 'SB_URL nicht gefunden'
         s = s[:a.start()] + "const SB_URL='%s',SB_KEY='%s'" % (TEST_SB_URL, TEST_SB_KEY) + s[a.end():]
     s = s[:i] + '\n' + g + s[i:]
-    open(p, 'w', encoding='utf-8').write(s)
+    open(os.path.join(DST, 'Gatefrost7.html'), 'w', encoding='utf-8').write(s)
     m = os.path.join(DST, 'manifest.json')
     j = json.load(open(m, encoding='utf-8'))
     j['name'] = 'Gatefrost TEST'; j['short_name'] = 'GF Test'
     json.dump(j, open(m, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     sw = os.path.join(DST, 'sw.js')
-    t = open(sw, encoding='utf-8').read().replace("const CACHE = 'gatefrost-v2'", "const CACHE = 'gatefrost-test-v1'")
-    open(sw, 'w', encoding='utf-8').write(t)
-    print('Testversion gebaut in', DST)
+    if os.path.exists(sw):
+        t = open(sw, encoding='utf-8').read().replace("const CACHE = 'gatefrost-v2'", "const CACHE = 'gatefrost-test-v2'")
+        open(sw, 'w', encoding='utf-8').write(t)
+    print('Testversion (neues Spiel) gebaut in', DST)
 
 if __name__ == '__main__':
     main()
