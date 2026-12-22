@@ -1,3 +1,8 @@
+-- !!! VERALTET – NICHT MEHR AUSFÜHREN !!!
+-- Diese Datei hat nach dem Skill-Update (146) die Skill-Liste des Servers kaputt gemacht (Endlosschleife, kein Skill ging mehr im Duell).
+-- Stattdessen: arena171.sql ausführen. Die folgende Zeile bricht deshalb sofort ab, ohne etwas zu ändern.
+do $$ begin raise exception 'arena_fix.sql ist veraltet – bitte stattdessen arena171.sql ausführen'; end $$;
+
 -- GATEFROST: ARENA-REPARATUR (alles in einem, in der richtigen Reihenfolge)
 -- Einmal komplett im Supabase SQL Editor ausführen (Run). Kann gefahrlos mehrmals ausgeführt werden.
 -- Enthält: Zuschauer-Modus, Absolute Sovereignty (Arena + Gildenkampf), perfekter Block, Signatur-Skills in der Arena.

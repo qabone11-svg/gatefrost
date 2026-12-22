@@ -21,12 +21,15 @@ function prep170(a){a.querySelectorAll('[data-a="dzact:skill"],[data-a="dzblitz"
  const h=a.querySelector('[data-a="dzact:heal"]');if(h)h.textContent=h.textContent.replace(/^Heilen/,'🧪 Trank');
  const d=a.querySelector('[data-a="dzhold"]');if(d&&DZ170&&DZ170.srv&&!a.querySelector('[data-a="dzdg"]')){const b=document.createElement('button');b.dataset.a='dzdg';b.innerHTML='💨 Ausweichen<small style="display:block;font-size:10px;opacity:.8">zur Seite</small>';d.after(b)}
  const skr=a.querySelector('.skr');if(skr){const ord=eqd146();[...skr.children].sort((x,y)=>{const f=b=>{const i=ord.indexOf(key170(b).slice(9));return i<0?99:i};return f(x)-f(y)}).forEach(b=>skr.appendChild(b))}
+ try{if(typeof prep171==='function')prep171(a)}catch(e){}
  if(DZ&&DZ.r&&DZ.r.status!=='active')a.querySelectorAll('button').forEach(b=>{b.disabled=true})}
 function dg170(b){const r=DZ170&&DZ170.cd?DZ170.cd-Date.now():0,s=!!(DZ&&(DZ.hold||DZ.stu>Date.now()||DZ.r.status!=='active'||dzFrozen4(DZ.r,dzSide(DZ.r))));if(b.disabled!==(r>0||s))b.disabled=r>0||s;
  const t=r>0?'💨 '+Math.ceil(r/1000)+' s':'💨 Ausweichen';if(b.firstChild&&b.firstChild.nodeType===3&&b.firstChild.textContent!==t)b.firstChild.textContent=t;const m=b.querySelector('.k141.mp'),q=r>0?Math.ceil(r/1000)+' s':'';if(m&&m.textContent!==q)m.textContent=q}
 {const o=dzBars;dzBars=function(){const A=$('acts');if(!DZ||!A)return o.apply(this,arguments);
  const T=document.createElement('div');T.className='acts';T.style.display='none';A.id='acts170';T.id='acts';A.before(T);
- try{o.apply(this,arguments);prep170(T)}catch(e){console.warn('dzBars170',e)}
+ const d0=DZ,lv=typeof live171on==='function'&&live171on(),R=d0.r,an=d0.anim,rq=d0.req;
+ try{if(lv){d0.anim=false;d0.req=false;d0.r=hpView171(R)}o.apply(this,arguments);prep170(T)}catch(e){console.warn('dzBars170',e)}
+ finally{if(lv){d0.anim=an;d0.req=rq;if(d0.r&&d0.r.__v171)d0.r=R}}
  T.remove();A.id='acts';
  const nb=[...T.querySelectorAll('button')],ob=[...A.querySelectorAll('button')];
  if(nb.length&&nb.length===ob.length&&nb.every((b,i)=>key170(b)===key170(ob[i])))nb.forEach((n,i)=>{const b=ob[i];if(b.dataset.a!==n.dataset.a)b.dataset.a=n.dataset.a;if(b.className!==n.className)b.className=n.className;if(b.disabled!==n.disabled&&key170(b)!=='dzdg')b.disabled=n.disabled;
@@ -55,7 +58,7 @@ function layDz170(){const bt=$('bt');if(!bt||bt.hidden||!DZ)return;const on=LS14
  const ax=W-74*u,ay=H-76*u,sk=btns.filter(b=>b.classList.contains('skb')),ex=[];
  btns.forEach(b=>{const a=b.dataset.a||'';
   if(a==='dzact:atk'){P(b,ax,ay,100);deco(b,'⚔️')}
-  else if(a==='dzhold'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',DZ.hold?'Blockt…':'Abwehr halten')}
+  else if(a==='dzhold'||a==='dzact:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',DZ.hold?'Blockt…':'Abwehr halten')}
   else if(a==='dzdg'){P(b,L+152*u,H-56*u,70);deco(b,'💨','Ausweichen');dg170(b)}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;

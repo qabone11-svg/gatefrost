@@ -232,7 +232,7 @@ const NQ146=[];let NB146=false;
 function note146(kind,title,name,sub,col){NQ146.push({kind,title,name,sub,col});if(!NB146)nextNote146()}
 function nextNote146(){const q=NQ146.shift();if(!q){NB146=false;return}NB146=true;const d=document.createElement('div');d.className='nt146 '+(q.kind||'');d.style.setProperty('--nc',q.col||'#7fe6ff');
  d.innerHTML=`${q.kind!=='lv'?'<div class="rays"></div>':''}<div class="t">${q.title}</div><div class="n">${escH(q.name)}</div><div class="s">${q.sub}</div>`;
- const par=(F&&$('bt')&&!$('bt').hidden)?$('bt'):document.body;par.appendChild(d);
+ const par=((F||(typeof DZ!=='undefined'&&DZ))&&$('bt')&&!$('bt').hidden)?$('bt'):document.body;par.appendChild(d);
  try{sfx(q.kind==='mx'?'master':q.kind==='ev'?'evo':'lvup')}catch(e){}if(q.kind!=='lv'){try{if(F){const a=fp31('ayoW');emit(a.x,a.y,{n:q.kind==='mx'?50:34,k:'spark',c:q.col,spd:5,r:3});ringFx(a.x,a.y,q.col,a.w*2.4,26)}}catch(e){}}
  const ms=q.kind==='lv'?1700:q.kind==='ev'?3200:3800;setTimeout(()=>{d.style.animation='nt146out .4s ease-in forwards';setTimeout(()=>{d.remove();nextNote146()},380)},ms)}
 /* ---------- 5) Skill-XP und automatisches Aufleveln ---------- */
