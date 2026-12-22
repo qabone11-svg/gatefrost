@@ -648,7 +648,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=142;
+const GF_VER=143;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7217,7 +7217,7 @@ function drive149(T,s,t){const c=T.ch[Math.floor(s/16)%4],st=s%16,g=mus.g,sp=mus
  if(T.snare.includes(st)){nz149(t,.15,.07,{type:'bandpass',f:1900,q:.7,out:g});os149(t,200,.08,.05,{f2:140,out:g})}
  if(T.hat&&st%T.hat===(T.hat>1?T.hat/2:0))nz149(t,.03,.02,{type:'highpass',f:7800,out:g})}
 /* Der Musiktitel-Wechsel im Menü bleibt; die Lautstärke der ruhigen Stücke etwas leiser */
-{const o=startMusic;startMusic=function(){o.apply(this,arguments);try{if(mus&&mus.T&&mus.T.calm){mus.g.gain.cancelScheduledValues(AC.currentTime);mus.g.gain.setValueAtTime(0,AC.currentTime);mus.g.gain.linearRampToValueAtTime(.16,AC.currentTime+3);mus.dl.disconnect()}}catch(e){}}}
+{const o=startMusic;startMusic=function(){o.apply(this,arguments);try{if(mus&&mus.T&&mus.T.calm)mus.dl.disconnect()}catch(e){}}}
 
 /* ===== Update 150: Stabilität – Absturz im Kampf erkennen, Grafik automatisch leichter stellen, verlorenes Mana zurückgeben ===== */
 /* Wenn das Handy während eines Kampfes zu wenig Arbeitsspeicher hat, lädt es die Seite neu (weisser Bildschirm, danach Menü).
@@ -7241,7 +7241,7 @@ function chk150(){const raw=LS150.g('gfFight150');if(!raw)return;LS150.d('gfFigh
  const flat=n>=3&&localStorage.gfFlat!=='1';
  setTimeout(()=>{try{sys('⚠️ Kampf unterbrochen',`<p style="text-align:center">Dein Handy hatte während des Kampfes <b>zu wenig Arbeitsspeicher</b> und hat das Spiel neu geladen.</p>
   <p style="text-align:center">Ich habe die Grafik automatisch <b>etwas leichter</b> eingestellt, damit das nicht mehr passiert.${back?`<br><b style="color:var(--acc)">+${fmt(back)} Mana</b> für den abgebrochenen Kampf zurück.`:''}</p>
-  ${flat?'<p class="mut" style="text-align:center">Wenn es trotzdem nochmal passiert: Schalte die Anime-3D-Figuren aus. Das spart am meisten Speicher.</p>':''}`,flat?[['3D-Figuren aus','flat150'],['So lassen','close']]:null,'sys')}catch(e){}},1800)}
+  ${flat?'<p class="mut" style="text-align:center">Wenn es trotzdem nochmal passiert: Schalte die Anime-3D-Figuren aus. Das spart am meisten Speicher.</p>':''}`,flat?[['3D-Figuren aus','flat150'],['So lassen','close']].concat(isOwnerName()?[['🛠 Diagnose','bb152']]:[]):(isOwnerName()?[['OK','close'],['🛠 Diagnose','bb152']]:null),'sys')}catch(e){}},1800)}
 {const o=act;act=function(a,x,y){if(a==='flat150'){try{localStorage.setItem('gfFlat','1')}catch(e){}toast('Anime-3D-Figuren aus – der Kampf läuft jetzt sparsamer');return o('close')}return o(a,x,y)}}
 setTimeout(chk150,2500);
 /* Nach jedem Kampf den Speicher der Effekte wieder freigeben */
@@ -7257,6 +7257,37 @@ const b10txt151=n=>`<p style="text-align:center">⭐ <b style="color:var(--gold)
  try{if(n){toast(`⭐ +${n} Bonus-Statuspunkte (alle 10 Level)`);save()}
   const h=[...document.querySelectorAll('.card h3')].find(e=>e.textContent.trim()==='Werte');if(h&&!h.closest('.card').querySelector('.b10_151')){const row=h.closest('.row')||h;const nx=(Math.floor((+S.lvl||1)/10)+1)*10;
    row.insertAdjacentHTML('afterend',`<p class="mut b10_151" style="margin:4px 0 6px">⭐ Alle 10 Level bekommst du <b style="color:var(--gold)">+10 Bonus-Punkte</b> · nächster Bonus bei Level <b>${nx}</b></p>`)}}catch(e){}return r}}
+
+/* ===== Update 152: Musik als fertig gerechnete Schleife (viel weniger Arbeit fürs Handy im Kampf) + Fehler-Tagebuch ===== */
+/* Bisher wurden für die Musik pausenlos neue Klang-Bausteine erzeugt (pro Sekunde viele). Auf dem iPhone kann das Speicher fressen.
+   Jetzt wird jedes Stück einmal im Hintergrund fertig gerechnet und dann nur noch als Schleife abgespielt. */
+const MB152=new Map();
+async function mrender152(name){if(MB152.has(name))return MB152.get(name);const T=TRACKS[name];if(!T)return null;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return null;
+ const spb=60/T.bpm/4,bars=4,L=spb*16*bars,sr=22050,n=Math.ceil(sr*L),oc=new OC(1,n*2,sr);
+ const sv=[AC,FX,NB,RV149,MRV149,mus];
+ try{AC=oc;FX=oc.createGain();FX.connect(oc.destination);NB=oc.createBuffer(1,sr,sr);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;RV149=null;MRV149=null;
+  const g=oc.createGain();g.connect(oc.destination);mus={g,T,spb,step:0,next:0,dl:oc.createDelay()};for(let st=0;st<16*bars*2;st++)beat(st,st*spb)}
+ finally{[AC,FX,NB,RV149,MRV149,mus]=sv}
+ const full=await oc.startRendering(),out=AC.createBuffer(1,n,sr);out.getChannelData(0).set(full.getChannelData(0).subarray(n,n*2));
+ while(MB152.size>=5)MB152.delete(MB152.keys().next().value);MB152.set(name,out);return out}
+{const o=startMusic;startMusic=function(){o.apply(this,arguments);try{if(!mus||!AC)return;const m=mus,nm=curTrack;clearInterval(m.timer);m.timer=null;
+ mrender152(nm).then(b=>{if(mus!==m)return;if(!b){m.timer=setInterval(sched,80);return}const src=AC.createBufferSource();src.buffer=b;src.loop=true;src.connect(m.g);src.start(AC.currentTime+.05);m.src=src})
+  .catch(()=>{if(mus===m&&!m.timer)m.timer=setInterval(sched,80)})}catch(e){}}}
+{const o=stopMusic;stopMusic=function(){const m=mus;const r=o.apply(this,arguments);try{if(m&&m.src){const s=m.src;setTimeout(()=>{try{s.stop();s.disconnect()}catch(e){}},2600)}}catch(e){}return r}}
+/* ---------- Fehler-Tagebuch: hilft herauszufinden, was vor einem Absturz passiert ist ---------- */
+const BB152=[];function bb152(s){try{BB152.push(new Date().toTimeString().slice(0,8)+' '+String(s).slice(0,140));if(BB152.length>40)BB152.shift()}catch(e){}}
+addEventListener('error',e=>bb152('Fehler: '+(e.message||'?')+' Z'+(e.lineno||'')));
+addEventListener('unhandledrejection',e=>bb152('Fehler: '+String(e.reason&&e.reason.message||e.reason||'?')));
+document.addEventListener('webglcontextlost',()=>bb152('3D-Grafik verloren'),true);
+document.addEventListener('visibilitychange',()=>bb152(document.hidden?'App im Hintergrund':'App wieder offen'));
+{const o=fight;fight=function(t){bb152('Kampf startet: '+String(t||''));return o.apply(this,arguments)}}
+{const o=endF;endF=function(w,f){bb152('Kampf endet: '+(w?'Sieg':f?'Flucht':'Niederlage'));return o.apply(this,arguments)}}
+{let lt=0;const o=bAct;bAct=async function(x){if(F&&x!=='atk'&&Date.now()-lt>300){lt=Date.now();bb152('Skill: '+((SKM[x]&&SKM[x].n)||x))}return o.apply(this,arguments)}}
+setInterval(()=>{try{if(F||(typeof DZ!=='undefined'&&DZ)){bb152(`Zustand: DOM ${document.getElementsByTagName('*').length} · Effekte ${V148.L.length}/${V148.P.length} · HP ${Math.round(S.hp)}`);localStorage.setItem('gfBB152',JSON.stringify(BB152))}}catch(e){}},5000);
+{const o=hb150;hb150=function(){o.apply(this,arguments);try{if(F)localStorage.setItem('gfBB152',JSON.stringify(BB152))}catch(e){}}}
+/* Nach einem Absturz kann der Owner das Tagebuch ansehen (Bildschirmfoto an Claude schicken) */
+{const o=act;act=function(a,x,y){if(a==='bb152'){let L=[];try{L=JSON.parse(localStorage.getItem('gfBB152old')||'[]')}catch(e){}sys('🛠 Diagnose',`<p class="mut" style="text-align:center">Das passierte kurz vor dem Abbruch. Mach ein Bildschirmfoto und schick es Claude.</p><pre style="white-space:pre-wrap;font-size:11px;line-height:1.35;max-height:52vh;overflow:auto;background:rgba(0,0,0,.35);padding:8px;border-radius:8px">${escH(L.join('\n')||'(leer)')}</pre>`);return}return o(a,x,y)}}
+(function(){try{const old=localStorage.getItem('gfBB152');if(old)localStorage.setItem('gfBB152old',old);localStorage.removeItem('gfBB152')}catch(e){}})();
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

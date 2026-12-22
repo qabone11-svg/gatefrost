@@ -102,4 +102,4 @@ function drive149(T,s,t){const c=T.ch[Math.floor(s/16)%4],st=s%16,g=mus.g,sp=mus
  if(T.snare.includes(st)){nz149(t,.15,.07,{type:'bandpass',f:1900,q:.7,out:g});os149(t,200,.08,.05,{f2:140,out:g})}
  if(T.hat&&st%T.hat===(T.hat>1?T.hat/2:0))nz149(t,.03,.02,{type:'highpass',f:7800,out:g})}
 /* Der Musiktitel-Wechsel im Menü bleibt; die Lautstärke der ruhigen Stücke etwas leiser */
-{const o=startMusic;startMusic=function(){o.apply(this,arguments);try{if(mus&&mus.T&&mus.T.calm){mus.g.gain.cancelScheduledValues(AC.currentTime);mus.g.gain.setValueAtTime(0,AC.currentTime);mus.g.gain.linearRampToValueAtTime(.16,AC.currentTime+3);mus.dl.disconnect()}}catch(e){}}}
+{const o=startMusic;startMusic=function(){o.apply(this,arguments);try{if(mus&&mus.T&&mus.T.calm)mus.dl.disconnect()}catch(e){}}}

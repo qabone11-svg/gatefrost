@@ -20,7 +20,7 @@ function chk150(){const raw=LS150.g('gfFight150');if(!raw)return;LS150.d('gfFigh
  const flat=n>=3&&localStorage.gfFlat!=='1';
  setTimeout(()=>{try{sys('⚠️ Kampf unterbrochen',`<p style="text-align:center">Dein Handy hatte während des Kampfes <b>zu wenig Arbeitsspeicher</b> und hat das Spiel neu geladen.</p>
   <p style="text-align:center">Ich habe die Grafik automatisch <b>etwas leichter</b> eingestellt, damit das nicht mehr passiert.${back?`<br><b style="color:var(--acc)">+${fmt(back)} Mana</b> für den abgebrochenen Kampf zurück.`:''}</p>
-  ${flat?'<p class="mut" style="text-align:center">Wenn es trotzdem nochmal passiert: Schalte die Anime-3D-Figuren aus. Das spart am meisten Speicher.</p>':''}`,flat?[['3D-Figuren aus','flat150'],['So lassen','close']]:null,'sys')}catch(e){}},1800)}
+  ${flat?'<p class="mut" style="text-align:center">Wenn es trotzdem nochmal passiert: Schalte die Anime-3D-Figuren aus. Das spart am meisten Speicher.</p>':''}`,flat?[['3D-Figuren aus','flat150'],['So lassen','close']].concat(isOwnerName()?[['🛠 Diagnose','bb152']]:[]):(isOwnerName()?[['OK','close'],['🛠 Diagnose','bb152']]:null),'sys')}catch(e){}},1800)}
 {const o=act;act=function(a,x,y){if(a==='flat150'){try{localStorage.setItem('gfFlat','1')}catch(e){}toast('Anime-3D-Figuren aus – der Kampf läuft jetzt sparsamer');return o('close')}return o(a,x,y)}}
 setTimeout(chk150,2500);
 /* Nach jedem Kampf den Speicher der Effekte wieder freigeben */
