@@ -26,7 +26,7 @@ const MONPAL={
  thron:{h:0xd8d4ec,l:0xb48aff,u:0xf0eaff,c:0x3a2a5a,a:0xe0c8ff}
 };
 let TOONG2=null;
-function gfEnv(scene){const T=window.GFVRM&&window.GFVRM.THREE;if(!T)return null;const reg=window.GF_ENVREG||'waldrand',E=ENV[reg]||ENV.waldrand;
+function gfEnv(scene){const T=window.GFVRM&&window.GFVRM.THREE;if(!T||!window.GF_ENVREG)return null;const reg=window.GF_ENVREG,E=ENV[reg]||ENV.waldrand;
  /* Himmel als großer Verlauf */
  const cv=document.createElement('canvas');cv.width=4;cv.height=256;{const g=cv.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,E.sky[0]);gr.addColorStop(.55,E.sky[1]);gr.addColorStop(1,E.sky[2]);g.fillStyle=gr;g.fillRect(0,0,4,256)}
  const sk=new T.CanvasTexture(cv);sk.colorSpace=T.SRGBColorSpace;scene.background=sk;scene.fog=new T.Fog(E.fog[0],E.fog[1],E.fog[2]);
@@ -91,4 +91,4 @@ function gfEnv(scene){const T=window.GFVRM&&window.GFVRM.THREE;if(!T)return null
  pg.setAttribute('position',new T.BufferAttribute(pp,3));scene.add(new T.Points(pg,new T.PointsMaterial({color:P.c,size:P.sz,transparent:true,opacity:.85,depthWrite:false,blending:P.glow?T.AdditiveBlending:T.NormalBlending})));
  let t=0;return dt=>{t+=dt;for(let i=0;i<pN;i++){const q=ps[i];q[1]+=P.up*dt;if(P.wind)q[0]+=P.wind*dt*1.2;if(q[1]>6.5)q[1]=0;if(q[0]>8)q[0]=-8;pp[i*3]=q[0]+Math.sin(t*.7+q[3])*.3;pp[i*3+1]=q[1]+Math.sin(t+q[3])*.12;pp[i*3+2]=q[2]}pg.attributes.position.needsUpdate=true;
   ring.material.opacity=.25+.12*Math.sin(t*2);if(extra[0])extra[0].material.color.setRGB(1,.38+.08*Math.sin(t*2.3),.1)}}
-window.GF_ENV=gfEnv;
+window.GF_ENV=gfEnv;window.MONPAL140=MONPAL;

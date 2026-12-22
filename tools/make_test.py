@@ -16,7 +16,7 @@ TEST_SB_URL = 'https://ejvviqgappxjlaxtzxvy.supabase.co'
 TEST_SB_KEY = 'sb_publishable_K_ys4KRGqUtQ9H0cfSVTtw_wjSFiw_d'
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DST = os.path.join(ROOT, 'test')
+DST = os.path.join(ROOT, 'test-neu')
 FILES = ['Gatefrost7.html', 'frost.js', 'vrm.js', 'ayo.vrm', 'frau.vrm', 'sw.js',
          'manifest.json', 'version.json', 'Three-LICENSE.txt']
 
@@ -75,6 +75,51 @@ def build_new():
     js = '\n'.join(open(os.path.join(src, f), encoding='utf-8').read() for f in ['core.js', 'dorf3d.js', 'umgebung.js', 'kampf.js', 'tut.js'])
     return t.replace('/*CSS*/', css).replace('/*JS*/', js)
 
+def build_old():
+    """Echtes Gatefrost aus der Entwicklungs-Kopie dev/Gatefrost7.html (mit Verbesserungen) nach test/."""
+    dst = os.path.join(ROOT, 'test')
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    os.makedirs(dst)
+    for f in ['frost.js', 'vrm.js', 'sq.js', 'ayo.vrm', 'frau.vrm', 'sw.js', 'manifest.json', 'version.json', 'START.html', 'Three-LICENSE.txt']:
+        src = os.path.join(ROOT, f)
+        if os.path.exists(src):
+            shutil.copy2(src, os.path.join(dst, f))
+    for f in os.listdir(os.path.join(ROOT, 'dev')):
+        if f != 'Gatefrost7.html':
+            shutil.copy2(os.path.join(ROOT, 'dev', f), os.path.join(dst, f))
+    shutil.copytree(os.path.join(ROOT, 'img'), os.path.join(dst, 'img'))
+    fj = os.path.join(dst, 'frost.js')
+    ft = patch_frost(open(fj, encoding='utf-8').read())
+    open(fj, 'w', encoding='utf-8').write(ft)
+    s = open(os.path.join(ROOT, 'dev', 'Gatefrost7.html'), encoding='utf-8').read()
+    i = s.find('<meta charset="utf-8">')
+    assert i > 0
+    i += len('<meta charset="utf-8">')
+    g = GUARD.replace("var P='gfT_'", "var P='gfA_'")
+    if TEST_SB_URL:
+        g = g.replace("var isTest=function(n){return /^test/i.test(String(n||'').trim())};", "var isTest=function(n){return true};")
+        g = g.replace('🧪 TESTVERSION · Online nur mit Namen „Test…“', '🧪 TESTVERSION')
+        n = 0
+        for a in re.finditer(r"https://udnppolhnzombmdjkayp\.supabase\.co", s):
+            n += 1
+        s = s.replace('https://udnppolhnzombmdjkayp.supabase.co', TEST_SB_URL)
+        s = re.sub(r"sb_publishable_[A-Za-z0-9_\-]+", TEST_SB_KEY, s)
+        assert n > 0, 'Server-Adresse nicht gefunden'
+    hk = 'window.claude?.hot?.ready?window.claude.hot.ready(start)'
+    assert s.count(hk) == 1
+    s = s.replace(hk, "window.__GF={get S(){return S},get F(){return F},act:(...a)=>act(...a),render:()=>render()};\n" + hk)
+    s = s[:i] + '\n' + g + s[i:]
+    open(os.path.join(dst, 'Gatefrost7.html'), 'w', encoding='utf-8').write(s)
+    m = os.path.join(dst, 'manifest.json')
+    j = json.load(open(m, encoding='utf-8'))
+    j['name'] = 'Gatefrost TEST'; j['short_name'] = 'GF Test'
+    json.dump(j, open(m, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    sw = os.path.join(dst, 'sw.js')
+    t = open(sw, encoding='utf-8').read().replace("const CACHE = 'gatefrost-v2'", "const CACHE = 'gatefrost-test-alt-v1'")
+    open(sw, 'w', encoding='utf-8').write(t)
+    print('Testversion (echtes Gatefrost mit Verbesserungen) gebaut in', dst)
+
 def main():
     if os.path.isdir(DST):
         shutil.rmtree(DST)
@@ -111,4 +156,8 @@ def main():
     print('Testversion (neues Spiel) gebaut in', DST)
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == 'neu':
+        main()
+    else:
+        build_old()
