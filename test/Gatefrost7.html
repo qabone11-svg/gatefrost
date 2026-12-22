@@ -576,7 +576,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222232';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60t12222255';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=12';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -688,7 +688,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=160;
+const GF_VER=161;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7791,6 +7791,11 @@ async function skip168(ti,tries){try{const r=await rpc('gf_mail_get',{p_name:S.n
  const r=o(a,x,y);if(ti&&all)setTimeout(()=>skip168(ti,3),700);return r}}
 /* Falls die Post gerade abgerufen wird, während der Owner sendet: eigene Rundnachricht nicht anzeigen */
 {const o=mailLoad;mailLoad=async function(){const r=await o.apply(this,arguments);try{for(let i=MQ.length-1;i>=0;i--)if(MQ[i].mid&&S.mailGot.includes(MQ[i].mid))MQ.splice(i,1)}catch(e){}return r}}
+
+/* ===== Update 169: Gelöschte Spieler verschwinden überall aus den Spielerlisten =====
+   Die Listen (Gilde einladen, Spielerliste, Arena) wurden zusätzlich aus einem alten Verzeichnis gefüllt, in dem gelöschte Spieler stehen blieben.
+   Jetzt zählt nur noch, wer wirklich ein Konto auf dem Server hat. */
+{const o=mergeList;mergeList=function(){const r=o.apply(this,arguments);try{if(OLIST&&PLIST){const ok=new Set(OLIST.map(x=>String(x.n).toLowerCase()));PLIST=PLIST.filter(x=>ok.has(String(x.n).toLowerCase()));const el=$('plist');if(el)el.innerHTML=vPlist()}}catch(e){}return r}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
