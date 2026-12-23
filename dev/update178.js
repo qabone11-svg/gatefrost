@@ -2,7 +2,7 @@
 /* ===== Update 178: 60 neue Fähigkeiten im Owner-Panel – 50 sehr starke und 10 ultimative (Schwertkunst und Teleport-Magie) =====
    Der Owner gibt sie sich selbst oder anderen Spielern (Owner-Panel → Fähigkeit schenken). Sonst bekommt man sie nirgends.
    Jede hat eine eigene Animation (X178.…) und eine eigene Bewegung der 3D-Figur (GF_MOVE 'script', siehe tools/vrm_script.py).
-   Server: skills181.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
+   Server: skills182.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
 /* ---------- 1) Seltenheiten (eigene Nummern, damit andere Spieler diese Skills nie zufällig bekommen) ---------- */
 const RV178=MR146.push({k:'v',n:'Sehr stark',c:'#b06bff',max:100,ev:[1,25,50,75,100],cd:3,m:6.2,xb:15,xa:1.75,b157:1})-1;TN146.push(['Grundform','Erste Evolution','Zweite Evolution','Dritte Evolution','Finale Evolution']);
 const RU178=MR146.push({k:'u',n:'Ultimativ',c:'#ffc94a',max:250,ev:[1,50,100,150,250],cd:5,m:10.5,xb:12,xa:.41,b157:1})-1;TN146.push(['Erstes Erwachen','Erste Evolution','Zweite Evolution','Dritte Evolution','Absolute Evolution']);
@@ -367,25 +367,25 @@ const TI178={
  V:[[{hits:5,aoe:1,stun:1},{pierce:.4},{hits:7,weak:1},{crit:1},{hits:10,stun:2,pierce:.8}],['Fünf Treffer auf alle, betäubt.','Durchdringt die Abwehr.','Sieben Treffer, schwächt.','Immer kritisch.','Zehn Treffer, 2 Runden betäubt.']],
  W:[[{hits:3,aoe:1,stun:1,steal:.15},{dot:.05,dotN:4},{hits:5,steal:.25},{crit:1},{hits:8,stun:2,steal:.35}],['Drei Treffer auf alle, betäubt, stiehlt Leben.','Schaden über Zeit.','Fünf Treffer, mehr Lebensraub.','Immer kritisch.','Acht Treffer, 2 Runden betäubt.']]};
 const OX178=[];
-function reg178([k,el,ms,mp,n,d,ti,col],u,LI,sw0){const id='ms_gx_x_'+k,r=u?RU178:RV178,vis='x_'+k,sw=sw0||['himmel','arsenal','tanz','daemmerung','yinyang'].includes(k);if(MS146[id])return;
+function reg178([k,el,ms,mp,n,d,ti,col],u,LI,sw0,O){O=O||{};const id=O.id||'ms_gx_x_'+k,r=O.r!=null?O.r:u?RU178:RV178,vis='x_'+k,sw=sw0||['himmel','arsenal','tanz','daemmerung','yinyang'].includes(k);if(MS146[id])return;
  const tiers=TI178[ti][0].map((t,j)=>Object.assign({},t,j?{}:{col}));
- const o={id,el,r,kind:'hit',pose:sw?'dash':'sky',vis,mp,names:[n,n+' II',n+' III',n+' IV',n+' · Vollendet'],d,td:TI178[ti][1],tiers,R:MR146[r],E:ME146[el],gift:1,x178:1,sw178:sw?1:0,ru:u?1:0};
+ const o={id,el,r,kind:'hit',pose:sw?'dash':'sky',vis,mp,names:[n,n+' II',n+' III',n+' IV',n+' · Vollendet'],d,td:TI178[ti][1],tiers,R:MR146[r],E:ME146[el],gift:1,x178:1,sw178:sw?1:0,ru:u?1:0,gd182:O.gd182||0};
  MS146[id]=o;MSL146.push(o);TOT146[id]=total146(id);LI.push(id);TIME148[vis]=ms;IMP146[vis]=ms;RC148[vis]=S=>{cv148();/* Grösse passend zum Bild, damit im Querformat nichts abgeschnitten wird */S=Object.assign({},S,{D:S.T.x>=S.A.x?1:-1,gy:Math.min(V148.h*.93,S.T.y+S.u*.62),u:Math.max(48,Math.min(Math.max(S.u,V148.h*.22),V148.h*.285,V148.w*.215))});return X178[k](S)};
  const c=cfg146(id,1);if(!SKM[id]){const q={id,n,lv:99997,mp,b:.4,bl:.03,ms146:1,gx154:1,d};SK.push(q);SKM[id]=q}
  SKX[id]=[c.m,c.cd,sw?'dash':'cast'];X38M[id]||(X38.push(X38M[id]={id,n,c:col,mp,m:c.m,cd:c.cd,st:sw?'dash':'cast',fx:{},v:['slash',o.E[0]],s:['zap',880,'sine'],hit:500,gap:110,ms146:1}));
  ULT[id]=o.R.c;SKV31[id]=()=>{try{vis146(id)}catch(e){}};SKS30[id]=()=>{};VFX[id]=async()=>{await wait(Math.max(200,ms-60));return false};
- const e=c.dodge?'dodge':c.stun||c.stunC?'stun':c.crit||c.critC?'crit':c.steal?'heal':null;PVP10[id]=Object.assign(u?{m:4.4,c:50,cd:6,x:250}:{m:3.6,c:38,cd:4,x:100},e?{e}:{},e==='heal'?{h:150}:{})}
+ const e=c.dodge?'dodge':c.stun||c.stunC?'stun':c.crit||c.critC?'crit':c.steal?'heal':null;PVP10[id]=O.pvp?Object.assign({},O.pvp):Object.assign(u?{m:4.4,c:50,cd:6,x:250}:{m:3.6,c:38,cd:4,x:100},e?{e}:{},e==='heal'?{h:150}:{})}
 OXRAW178.forEach((q,i)=>reg178(q,i>=50,OX178,i<25));
 /* ---------- 5) Skill-Menü: kompakte Liste, nach Schwert und Magie sortiert ---------- */
 (function(){const st=document.createElement('style');st.textContent=`.x178{border-radius:16px;margin:10px 0;border:1px solid rgba(176,107,255,.5);background:linear-gradient(165deg,rgba(52,28,92,.6),rgba(12,10,28,.94));overflow:hidden}.x178.u{border-color:rgba(255,201,74,.65);background:linear-gradient(165deg,rgba(84,58,10,.6),rgba(16,12,28,.94))}
 .x178>summary{padding:13px 14px;font-weight:900;font-size:16px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;list-style:none}.x178>summary::-webkit-details-marker{display:none}.x178>summary small{font-weight:700;color:#b9c6e4}
 .x178 .r{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid rgba(255,255,255,.07)}.x178 .r .t{flex:1;min-width:0;cursor:pointer}.x178 .r b{display:block;color:var(--c)}.x178 .r small{display:block;color:#a9b8d6;font-size:12px;line-height:1.3}.x178 .r button{min-height:38px;padding:0 12px;font-size:13px;flex:0 0 auto}`;document.head.appendChild(st)})();
-const OPEN178={};document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.x178;if(k)OPEN178[k]=e.target.open},true);
+const OPEN178={mg:1};document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.x178;if(k)OPEN178[k]=e.target.open},true);
 function grp178(k,t,L,u,row){return L.length?`<details class="x178 ${u?'u':''}" data-x178="${k}" ${OPEN178[k]?'open':''}><summary><span>${t}</span><small>${L.length} ▾</small></summary>${L.map(row).join('')}</details>`:''}
 function menu178(){const M=ms146();if(!M)return '';const G=M.gift.filter(id=>MS146[id]&&MS146[id].x178);if(!G.length)return '';
- const st=G.filter(i=>MS146[i].st181),R0=G.filter(i=>!MS146[i].st181);
+ const st=G.filter(i=>MS146[i].st181),gd=G.filter(i=>MS146[i].gd182),R0=G.filter(i=>!MS146[i].st181&&!MS146[i].gd182);
  const row=id=>{const X=MS146[id],c=cfg146(id),eq=M.eq.includes(id);return `<div class="r" style="--c:${X.tiers[0].col}"><div class="t" data-a="ms146d:${id}"><b>${X.E[0]} ${escH(c.n)}</b><small>Level ${c.l}/${X.R.max} · ${c.mp} MP · ${escH(X.d)}</small></div><button data-a="ms146e:${id}" class="${eq?'':'pri'}">${eq?'Ablegen':'Ausrüsten'}</button></div>`};
- return grp178('mt','🌟 Starter-Fähigkeiten',st,1,row)+grp178('mu','👑 Neue ultimative Skills',R0.filter(i=>MS146[i].ru),1,row)+grp178('ms','⚔️ Schwertkunst',R0.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)+grp178('mm','🌀 Teleport-Magie',R0.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}
+ return grp178('mg','⚡ Göttliche Fähigkeiten',gd,1,row)+grp178('mt','🌟 Starter-Fähigkeiten',st,1,row)+grp178('mu','👑 Neue ultimative Skills',R0.filter(i=>MS146[i].ru),1,row)+grp178('ms','⚔️ Schwertkunst',R0.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)+grp178('mm','🌀 Teleport-Magie',R0.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}
 {const o=vSkills;vSkills=function(){let h=o.apply(this,arguments);try{const m=menu178();if(m){const i=h.indexOf('<h3 style="margin:16px 0 4px;');h=i>=0?h.slice(0,i)+m+h.slice(i):h+m}}catch(e){}return h}}
 /* ---------- 6) Owner-Panel: ansehen, sich selbst geben, an Spieler schenken ---------- */
 function own178(id){const M=ms146();return !!(M&&M.gift.includes(id))}

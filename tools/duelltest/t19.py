@@ -1,6 +1,6 @@
 """10 Skills im Kampf (v169): alter Spielstand wird aufgefüllt, Knöpfe überlappen nicht und liegen im Bild, Kampf und Duell"""
 from rig2 import *
-mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills181.sql');db=DB()
+mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills182.sql');db=DB()
 OV="""(()=>{const bt=$('bt'),W=bt.clientWidth,H=bt.clientHeight,b=[...document.querySelectorAll('#acts button')].filter(e=>e.style.left).map(e=>({a:e.dataset.a,x:parseFloat(e.style.left)+parseFloat(e.style.width)/2,y:parseFloat(e.style.top)+parseFloat(e.style.height)/2,r:parseFloat(e.style.width)/2}));let o=[],out=[];b.forEach((p,i)=>{if(p.x-p.r<-1||p.y-p.r<-1||p.x+p.r>W+1||p.y+p.r>H+1)out.push(p.a);b.slice(i+1).forEach(q=>{const d=p.r+q.r-Math.hypot(p.x-q.x,p.y-q.y);if(d>1)o.push(p.a+'/'+q.a+' '+d.toFixed(0)+'px')})});return {skills:document.querySelectorAll('#acts .skb').length,ueberlappt:o,ausserhalb:out,W,H,klein:Math.min(...b.map(p=>p.r*2)).toFixed(0)}})()"""
 def fight(g,n):
     g.ev("S.st.vit=9999;S.hp=maxHp();S.mp=maxMp();runGate(0,true);1");g.pg.wait_for_function("window.__GF.ev('!!F')",timeout=20000);g.pg.wait_for_timeout(5000);g.clean();r=g.ev(OV);g.shot('/tmp/gfrig/'+n+'.png')

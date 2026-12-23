@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=171;
+const GF_VER=172;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7923,7 +7923,7 @@ function srvApply171(){const j=SRV171;if(!j)return;const miss={};
  MISS171=miss}
 function prep171(a){if(!DZ)return;let n=0;const rek=SRVE171==='rek';a.querySelectorAll('[data-a^="dzact:sk:"]').forEach(b=>{if(rek||MISS171[b.dataset.a.slice(9)]){b.remove();n++}});
  if(n&&MISSN171!==DZ.id+(rek?'r':'')){MISSN171=DZ.id+(rek?'r':'');setTimeout(()=>{try{toast(rek?(isOwnerName()?'⚠️ Die Skill-Liste auf dem Server ist kaputt – bitte arena171.sql in Supabase ausführen':'Skills sind gerade gestört – der normale Angriff geht.')
-   :isOwnerName()?`⚠️ ${n} Skill${n>1?'s':''} kennt der Server noch nicht – bitte skills181.sql in Supabase ausführen`:`${n} deiner Skills ${n>1?'sind':'ist'} im Duell noch nicht freigeschaltet`)}catch(e){}},1200)}
+   :isOwnerName()?`⚠️ ${n} Skill${n>1?'s':''} kennt der Server noch nicht – bitte skills182.sql in Supabase ausführen`:`${n} deiner Skills ${n>1?'sind':'ist'} im Duell noch nicht freigeschaltet`)}catch(e){}},1200)}
  const fx=$('dzfx');if(fx&&DZ.stu>Date.now())fx.innerHTML='<b style="color:#ffd166">💫 Betäubt</b>'}
 /* Gegner und Mitspieler sehen die Skills in der richtigen Stufe: eigene Skill-Level, Augenfarbe und gekaufter Mantel gehen im Aussehen mit */
 {const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{const ms={};eqd146().forEach(id=>{ms[id]=lv146(id)});l.ms=ms;
@@ -8215,7 +8215,7 @@ setInterval(()=>{try{if(!DZ)return;if(DZ.hold&&!BLK142){DZ.hw173=(DZ.hw173||0)+1
 let CHK173=0;
 setTimeout(()=>{try{if(!isOwnerName()||!dzOk())return;srvSkills171(true);setTimeout(()=>{try{const n=Object.keys(MISS171).length,rek=SRVE171==='rek';if(CHK173||(!n&&!rek))return;CHK173=1;
    bb152('Server-Check: '+(rek?'Skill-Liste kaputt':n+' Skills fehlen'));if(F||DZ)return;
-   sys('⚠️ SERVER-UPDATE FEHLT',`<p style="text-align:center">${rek?'Die Skill-Liste auf dem Server ist kaputt – im Duell gehen gerade <b>keine Skills</b>.':`Der Server kennt <b>${n} Skill${n>1?'s':''}</b> noch nicht – im Duell fehlen sie bei allen Spielern.`}</p><p class="mut" style="text-align:center">Bitte <b>${rek?'arena171.sql':'skills181.sql'}</b> einmal im SQL-Editor von Supabase ausführen. Das sieht nur der Owner.</p>`)}catch(e){}},6000)}catch(e){}},9000);
+   sys('⚠️ SERVER-UPDATE FEHLT',`<p style="text-align:center">${rek?'Die Skill-Liste auf dem Server ist kaputt – im Duell gehen gerade <b>keine Skills</b>.':`Der Server kennt <b>${n} Skill${n>1?'s':''}</b> noch nicht – im Duell fehlen sie bei allen Spielern.`}</p><p class="mut" style="text-align:center">Bitte <b>${rek?'arena171.sql':'skills182.sql'}</b> einmal im SQL-Editor von Supabase ausführen. Das sieht nur der Owner.</p>`)}catch(e){}},6000)}catch(e){}},9000);
 
 /* ---------- 5) Ohne 3D im Querformat: beide Figuren stehen frei in der Mitte (der Gegner war hinter den Skill-Knöpfen versteckt) ---------- */
 (function(){const st=document.createElement('style');st.textContent=`#bt.dz173.ls141 #arena:not(.gf3) #ayoW{left:20%!important;bottom:16%!important}
@@ -8375,7 +8375,7 @@ function clean177(){if(!S||!S.sk)return;let ch=false;if('frost' in S.sk){delete 
 /* ===== Update 178: 60 neue Fähigkeiten im Owner-Panel – 50 sehr starke und 10 ultimative (Schwertkunst und Teleport-Magie) =====
    Der Owner gibt sie sich selbst oder anderen Spielern (Owner-Panel → Fähigkeit schenken). Sonst bekommt man sie nirgends.
    Jede hat eine eigene Animation (X178.…) und eine eigene Bewegung der 3D-Figur (GF_MOVE 'script', siehe tools/vrm_script.py).
-   Server: skills181.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
+   Server: skills182.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
 /* ---------- 1) Seltenheiten (eigene Nummern, damit andere Spieler diese Skills nie zufällig bekommen) ---------- */
 const RV178=MR146.push({k:'v',n:'Sehr stark',c:'#b06bff',max:100,ev:[1,25,50,75,100],cd:3,m:6.2,xb:15,xa:1.75,b157:1})-1;TN146.push(['Grundform','Erste Evolution','Zweite Evolution','Dritte Evolution','Finale Evolution']);
 const RU178=MR146.push({k:'u',n:'Ultimativ',c:'#ffc94a',max:250,ev:[1,50,100,150,250],cd:5,m:10.5,xb:12,xa:.41,b157:1})-1;TN146.push(['Erstes Erwachen','Erste Evolution','Zweite Evolution','Dritte Evolution','Absolute Evolution']);
@@ -8740,25 +8740,25 @@ const TI178={
  V:[[{hits:5,aoe:1,stun:1},{pierce:.4},{hits:7,weak:1},{crit:1},{hits:10,stun:2,pierce:.8}],['Fünf Treffer auf alle, betäubt.','Durchdringt die Abwehr.','Sieben Treffer, schwächt.','Immer kritisch.','Zehn Treffer, 2 Runden betäubt.']],
  W:[[{hits:3,aoe:1,stun:1,steal:.15},{dot:.05,dotN:4},{hits:5,steal:.25},{crit:1},{hits:8,stun:2,steal:.35}],['Drei Treffer auf alle, betäubt, stiehlt Leben.','Schaden über Zeit.','Fünf Treffer, mehr Lebensraub.','Immer kritisch.','Acht Treffer, 2 Runden betäubt.']]};
 const OX178=[];
-function reg178([k,el,ms,mp,n,d,ti,col],u,LI,sw0){const id='ms_gx_x_'+k,r=u?RU178:RV178,vis='x_'+k,sw=sw0||['himmel','arsenal','tanz','daemmerung','yinyang'].includes(k);if(MS146[id])return;
+function reg178([k,el,ms,mp,n,d,ti,col],u,LI,sw0,O){O=O||{};const id=O.id||'ms_gx_x_'+k,r=O.r!=null?O.r:u?RU178:RV178,vis='x_'+k,sw=sw0||['himmel','arsenal','tanz','daemmerung','yinyang'].includes(k);if(MS146[id])return;
  const tiers=TI178[ti][0].map((t,j)=>Object.assign({},t,j?{}:{col}));
- const o={id,el,r,kind:'hit',pose:sw?'dash':'sky',vis,mp,names:[n,n+' II',n+' III',n+' IV',n+' · Vollendet'],d,td:TI178[ti][1],tiers,R:MR146[r],E:ME146[el],gift:1,x178:1,sw178:sw?1:0,ru:u?1:0};
+ const o={id,el,r,kind:'hit',pose:sw?'dash':'sky',vis,mp,names:[n,n+' II',n+' III',n+' IV',n+' · Vollendet'],d,td:TI178[ti][1],tiers,R:MR146[r],E:ME146[el],gift:1,x178:1,sw178:sw?1:0,ru:u?1:0,gd182:O.gd182||0};
  MS146[id]=o;MSL146.push(o);TOT146[id]=total146(id);LI.push(id);TIME148[vis]=ms;IMP146[vis]=ms;RC148[vis]=S=>{cv148();/* Grösse passend zum Bild, damit im Querformat nichts abgeschnitten wird */S=Object.assign({},S,{D:S.T.x>=S.A.x?1:-1,gy:Math.min(V148.h*.93,S.T.y+S.u*.62),u:Math.max(48,Math.min(Math.max(S.u,V148.h*.22),V148.h*.285,V148.w*.215))});return X178[k](S)};
  const c=cfg146(id,1);if(!SKM[id]){const q={id,n,lv:99997,mp,b:.4,bl:.03,ms146:1,gx154:1,d};SK.push(q);SKM[id]=q}
  SKX[id]=[c.m,c.cd,sw?'dash':'cast'];X38M[id]||(X38.push(X38M[id]={id,n,c:col,mp,m:c.m,cd:c.cd,st:sw?'dash':'cast',fx:{},v:['slash',o.E[0]],s:['zap',880,'sine'],hit:500,gap:110,ms146:1}));
  ULT[id]=o.R.c;SKV31[id]=()=>{try{vis146(id)}catch(e){}};SKS30[id]=()=>{};VFX[id]=async()=>{await wait(Math.max(200,ms-60));return false};
- const e=c.dodge?'dodge':c.stun||c.stunC?'stun':c.crit||c.critC?'crit':c.steal?'heal':null;PVP10[id]=Object.assign(u?{m:4.4,c:50,cd:6,x:250}:{m:3.6,c:38,cd:4,x:100},e?{e}:{},e==='heal'?{h:150}:{})}
+ const e=c.dodge?'dodge':c.stun||c.stunC?'stun':c.crit||c.critC?'crit':c.steal?'heal':null;PVP10[id]=O.pvp?Object.assign({},O.pvp):Object.assign(u?{m:4.4,c:50,cd:6,x:250}:{m:3.6,c:38,cd:4,x:100},e?{e}:{},e==='heal'?{h:150}:{})}
 OXRAW178.forEach((q,i)=>reg178(q,i>=50,OX178,i<25));
 /* ---------- 5) Skill-Menü: kompakte Liste, nach Schwert und Magie sortiert ---------- */
 (function(){const st=document.createElement('style');st.textContent=`.x178{border-radius:16px;margin:10px 0;border:1px solid rgba(176,107,255,.5);background:linear-gradient(165deg,rgba(52,28,92,.6),rgba(12,10,28,.94));overflow:hidden}.x178.u{border-color:rgba(255,201,74,.65);background:linear-gradient(165deg,rgba(84,58,10,.6),rgba(16,12,28,.94))}
 .x178>summary{padding:13px 14px;font-weight:900;font-size:16px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;list-style:none}.x178>summary::-webkit-details-marker{display:none}.x178>summary small{font-weight:700;color:#b9c6e4}
 .x178 .r{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid rgba(255,255,255,.07)}.x178 .r .t{flex:1;min-width:0;cursor:pointer}.x178 .r b{display:block;color:var(--c)}.x178 .r small{display:block;color:#a9b8d6;font-size:12px;line-height:1.3}.x178 .r button{min-height:38px;padding:0 12px;font-size:13px;flex:0 0 auto}`;document.head.appendChild(st)})();
-const OPEN178={};document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.x178;if(k)OPEN178[k]=e.target.open},true);
+const OPEN178={mg:1};document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.x178;if(k)OPEN178[k]=e.target.open},true);
 function grp178(k,t,L,u,row){return L.length?`<details class="x178 ${u?'u':''}" data-x178="${k}" ${OPEN178[k]?'open':''}><summary><span>${t}</span><small>${L.length} ▾</small></summary>${L.map(row).join('')}</details>`:''}
 function menu178(){const M=ms146();if(!M)return '';const G=M.gift.filter(id=>MS146[id]&&MS146[id].x178);if(!G.length)return '';
- const st=G.filter(i=>MS146[i].st181),R0=G.filter(i=>!MS146[i].st181);
+ const st=G.filter(i=>MS146[i].st181),gd=G.filter(i=>MS146[i].gd182),R0=G.filter(i=>!MS146[i].st181&&!MS146[i].gd182);
  const row=id=>{const X=MS146[id],c=cfg146(id),eq=M.eq.includes(id);return `<div class="r" style="--c:${X.tiers[0].col}"><div class="t" data-a="ms146d:${id}"><b>${X.E[0]} ${escH(c.n)}</b><small>Level ${c.l}/${X.R.max} · ${c.mp} MP · ${escH(X.d)}</small></div><button data-a="ms146e:${id}" class="${eq?'':'pri'}">${eq?'Ablegen':'Ausrüsten'}</button></div>`};
- return grp178('mt','🌟 Starter-Fähigkeiten',st,1,row)+grp178('mu','👑 Neue ultimative Skills',R0.filter(i=>MS146[i].ru),1,row)+grp178('ms','⚔️ Schwertkunst',R0.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)+grp178('mm','🌀 Teleport-Magie',R0.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}
+ return grp178('mg','⚡ Göttliche Fähigkeiten',gd,1,row)+grp178('mt','🌟 Starter-Fähigkeiten',st,1,row)+grp178('mu','👑 Neue ultimative Skills',R0.filter(i=>MS146[i].ru),1,row)+grp178('ms','⚔️ Schwertkunst',R0.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)+grp178('mm','🌀 Teleport-Magie',R0.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}
 {const o=vSkills;vSkills=function(){let h=o.apply(this,arguments);try{const m=menu178();if(m){const i=h.indexOf('<h3 style="margin:16px 0 4px;');h=i>=0?h.slice(0,i)+m+h.slice(i):h+m}}catch(e){}return h}}
 /* ---------- 6) Owner-Panel: ansehen, sich selbst geben, an Spieler schenken ---------- */
 function own178(id){const M=ms146();return !!(M&&M.gift.includes(id))}
@@ -8836,6 +8836,131 @@ const inFight181=()=>!!(F||(typeof DZ!=='undefined'&&DZ)||window.GW65F||(typeof 
   return o.call(this,name)})();run.set(name,p);try{return await p}finally{run.delete(name)}}}
 /* nächstes Kampf- und Boss-Stück schon im Menü vorbereiten */
 setInterval(()=>{try{if(document.hidden||inFight181()||!S||!S.intro||!S.set.mu||!AC||AC.state!=='running'||!mus||!mus.src)return;for(const f in FAM175){const L=FAM175[f],n=L[IX175[f]%L.length];if(!MB152.has(n)){mrender152(n).catch(()=>{});return}}}catch(e){}},9000);
+
+
+/* ===== Update 182: 3 göttliche Fähigkeiten nur für den Owner – Blitzschritt, Schattentanz, Dunkler Mond =====
+   Stärker als alle ultimativen. Er bekommt sie automatisch; andere Spieler bekommen und sehen sie nie (IDs ms_ow_…, auch der Server prüft das).
+   Server: skills182.sql einmal ausführen (nur fürs Live-Duell nötig). */
+const RG182=MR146.push({k:'u',n:'Göttlich',c:'#ff5af0',max:100,ev:[1,25,50,75,100],cd:4,m:16,xb:15,xa:1.75,b157:1})-1;TN146.push(['Göttliche Form','Erste Evolution','Zweite Evolution','Dritte Evolution','Allmächtige Form']);
+const GD182=[];
+/* Kino-Balken oben und unten */
+const kino182=(d,col)=>D178(d,(c,a,p)=>{const k=Math.min(1,a/.14,(d-a)/.2),h=V148.h*.085*Math.max(0,k);SO178(c);c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,V148.w,h);c.fillRect(0,V148.h-h,V148.w,h);LI178(c);c.globalAlpha=.8*Math.max(0,k);c.fillStyle=col;c.fillRect(0,h,V148.w,1.5);c.fillRect(0,V148.h-h-1.5,V148.w,1.5)});
+const shk182=ms=>AT178(ms,()=>{try{shake()}catch(e){}});
+Object.assign(X178,{
+ /* 1) Blitzschritt: zehnmal in Blitztempo durch den Gegner, Schwert einstecken – dann brechen alle Schnitte gleichzeitig auf */
+ g_blitz(S){const {A,T,u,D}=S,n=10,t0=.2,dt=.085,te=1.36;
+  /* Endpunkte der Blitzlinien: immer quer durch den Gegner */
+  const L=[...Array(n)].map((_,i)=>{const an=[.12,-.55,.75,-1.1,.35,1.25,-.25,-.85,.5,0][i],q=i%2?-1:1;return [[T.x-Math.cos(an)*u*1.75*q,T.y-Math.sin(an)*u*1.35*q],[T.x+Math.cos(an)*u*1.75*q,T.y+Math.sin(an)*u*1.35*q],an]});
+  dk178('rgba(4,8,34,.98)',te+.55,.8);kino182(te+.6,'#6ad0ff');
+  mv178(S,'B s .18 READY IAID c|FA b .09 IAID IAIE s|FF b .08 HW HE s|UH b .08 D1W D1E s t|SL b .08 RW RE s|FA b .08 D2W D2E s|UP b .08 HW HE s t|FF b .08 IAID IAIE s|SR b .08 D1W D1E s|FA b .09 IAID IAIE s c|FA s .46 IAIE CHIB c|FA s .4 CHIB CHIB c|B b .3 CHIB READY','bolt','#8ae0ff');
+  /* Aufladen: Blitze laufen in die Klinge */
+  D178(.24,(c,a,p)=>{dot148(c,A.x,A.y,u*(.4+p*.9),'#4ab8ff',p*.9);dot148(c,A.x,A.y,u*.35*p,'#ffffff',p)});for(let i=0;i<4;i++)AT178(i*45,()=>bolt148(A.x+R148(-1.3,1.3)*u,A.y-R148(.6,1.6)*u,A.x,A.y,'#8ae0ff',{w:2,br:1,d:.16,flash:false}));
+  L.forEach((q,i)=>{const ms=(t0+i*dt)*1000;AT178(ms,()=>{const [a,b,an]=q,s=i?L[i-1][1]:[A.x,A.y];bolt148(s[0],s[1],a[0],a[1],'#4a9aff',{w:2.4,br:1,d:.22,j:u*.06,flash:false});bolt148(a[0],a[1],b[0],b[1],i%3===2?'#c8a0ff':'#8ae0ff',{w:5,br:2,d:.4,j:u*.05,flash:false});cut148(T.x,T.y,u*3.3,Math.atan2(b[1]-a[1],b[0]-a[0]),'#aee8ff',{w:4,d:.32});
+    burst148(T.x,T.y,{n:9,k:'st',c:'#dff6ff',spd:u*4.2,ang:Math.atan2(b[1]-a[1],b[0]-a[0]),spread:.7,r:3,l:.3});try{sfx('swish')}catch(e){}});
+   /* die Schnitte bleiben als feine Risse in der Luft stehen */
+   D178(te-(t0+i*dt),(c,a,p)=>ln178(c,[q[0],q[1]],'#5ac0ff',1.1+.5*Math.sin(a*40+i),.75),t0+i*dt)});
+  for(let i=0;i<3;i++)shk182(260+i*270);
+  /* Stille: nur ein Funkeln beim Einstecken des Schwerts */
+  D178(.3,(c,a,p)=>{c.save();c.translate(T.x+D*u*1.35,T.y);c.rotate(p*1.2);star148(c,u*.42*Math.sin(p*3.14),'#ffffff',1);c.restore()},te-.24);
+  AT178(te*1000,()=>{screen148('rgba(210,242,255,1)',.35,.95,'add');L.forEach((q,i)=>{cut148(T.x,T.y,u*6.5,Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),i%2?'#ffffff':'#7ad4ff',{w:7,d:.5,dl:i*.014})});for(let i=0;i<9;i++)bolt148(T.x,T.y,T.x+Math.cos(i*.698)*u*3,T.y+Math.sin(i*.698)*u*2.2,i%2?'#8ae0ff':'#c8a0ff',{w:4,br:2,d:.5,flash:false});for(const x of [-1.1,0,1.1])bolt148(T.x+x*u*.5,-10,T.x+x*u,S.gy,'#dff6ff',{w:x?5:10,br:4,d:.45});
+   RC148._crack(T.x,S.gy,u*2.8,'#7ad4ff');ring148(T.x,T.y,u*.3,u*3.4,'#8ae0ff',.7,10,.8);burst148(T.x,T.y,{n:70,k:'st',c:'#c8f0ff',spd:u*6,r:3.4,l:.7})});shk182(te*1000+10);shk182(te*1000+180);bm178(S,te*1000+10,4,'#7ad4ff');return te*1000},
+ /* 2) Schattentanz: neun Teleports rund um den Gegner, jeder mit einem Schnitt aus dunkler Magie */
+ g_schatten(S){const {A,T,u,D}=S,te=1.62,O=[['BH',1,0],['SL',-.55,.45],['UP',0,-1.15],['SR',.6,-.4],['FF',-1.25,.05],['UH',.75,-.85],['FA',1.35,.1],['SL',-.7,.4],['UP',0,-1.2]],n=O.length,dt=.125,t0=.24;
+  const P=O.map(q=>[T.x+q[1]*D*u,T.y+q[2]*u]);dk178('rgba(8,0,18,.98)',te+.55,.88);kino182(te+.6,'#a04cff');
+  mv178(S,'B s .22 READY SKY c|'+O.map((q,i)=>`${q[0]} b ${dt} ${['HW HE','D1W D1E','JODAN LOWF','D2W D2E','IAID IAIE','RW RE','HW HE','D1W D1E','JODAN LOWF'][i]} s${/U/.test(q[0])?' t':''}`).join('|')+'|FF b .32 SKY SKY|FF s .3 JODAN LOWF s|B b .3 LOWF READY','smoke','#a04cff');
+  /* dunkler Magiekreis am Boden, Schatten strömen hinein */
+  D178(te+.1,(c,a,p)=>{const g=E148.o(Math.min(1,a/.3)),al=FD178(p,.08,.1);SO178(c);c.save();c.translate(T.x,S.gy);c.scale(u*2.1*g,u*.55*g);const q=c.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'rgba(0,0,0,.95)');q.addColorStop(.7,'rgba(26,0,52,.85)');q.addColorStop(1,'rgba(120,30,220,0)');c.globalAlpha=al;c.fillStyle=q;c.beginPath();c.arc(0,0,1,0,6.283);c.fill();c.restore();mc178(c,T.x,S.gy,u*1.95*g,'#a04cff',a*1.7,al,.27,7,3);mc178(c,T.x,S.gy,u*1.25*g,'#ff3a9a',-a*2.6,al*.8,.27,5,2);if(Math.random()<.8)burst148(T.x+R148(-1.6,1.6)*u,S.gy,{n:1,k:'d',c:'#000',spd:u*1.6,ang:-1.57,spread:.5,r:u*.16,gr:u*.18,l:.8})});
+  P.forEach((q,i)=>{const ms=(t0+i*dt)*1000,an=Math.atan2(T.y-q[1],T.x-q[0]);AT178(ms,()=>{burst148(q[0],q[1],{n:10,k:'d',c:'#000',spd:u*1.4,r:u*.2,gr:u*.35,l:.6,jy:u*.5});burst148(q[0],q[1],{n:6,k:'g',c:'#a04cff',spd:u*1.8,r:u*.06,l:.4});try{sfx('swish')}catch(e){}if(i%3===2)try{shake()}catch(e){}});
+   /* Nachbild bleibt kurz stehen */
+   D178(.5,(c,a,p)=>sil148(c,q[0],q[1]+u*.55,u*1.2,'rgba(12,0,26,.96)',(1-p)*.85,'#c86aff'),t0+i*dt);
+   /* schwarzer Sichelschnitt mit violettem Rand */
+   D178(.42,(c,a,p)=>{const g=E148.o(Math.min(1,p*2.6)),R=u*(1.05+i*.05),al=1-Math.max(0,(p-.35)/.65);c.save();c.translate(T.x-Math.cos(an)*u*.3,T.y-Math.sin(an)*u*.3);c.rotate(an+(i%2?.5:-.5));const pa=()=>{c.beginPath();c.arc(-R*.35,0,R,-1.25*g,1.25*g);c.quadraticCurveTo(R*.12,0,-R*.35+Math.cos(-1.25*g)*R,Math.sin(-1.25*g)*R);c.closePath()};LI178(c);c.globalAlpha=al*.8;c.strokeStyle='#a03cff';c.lineWidth=16;pa();c.stroke();SO178(c);c.globalAlpha=al;c.fillStyle='#050008';pa();c.fill();LI178(c);c.strokeStyle=i%3===1?'#ff5ab8':'#d8a0ff';c.lineWidth=3;pa();c.stroke();c.restore()},t0+i*dt+.03);
+   cut148(T.x,T.y,u*2.5,an+(i%2?.35:-.35),i%3===1?'#ff5ab8':'#b46aff',{w:3.6,d:.3,dl:t0+i*dt+.03})});
+  /* Finale: Schatten ziehen sich zusammen, dann ein riesiges schwarzes Kreuz */
+  D178(.26,(c,a,p)=>{const R=u*(2.6-2.3*E148.i(p));SO178(c);c.globalAlpha=.55+p*.4;c.strokeStyle='#050009';c.lineWidth=u*.5*p+4;c.beginPath();c.arc(T.x,T.y,R,0,6.283);c.stroke();LI178(c);c.strokeStyle='#b05cff';c.lineWidth=3;c.beginPath();c.arc(T.x,T.y,R*1.1,0,6.283);c.stroke()},te-.26);
+  AT178(te*1000,()=>{for(const s of [-1,1])D178(.75,(c,a,p)=>{const L=V148.w*.75,w=u*.34*(1-p)*Math.min(1,p*14);c.save();c.translate(T.x,T.y);c.rotate(s*.72);LI178(c);c.globalAlpha=1-p;c.drawImage(glow148('#a03cff'),-L,-w*3,L*2,w*6);SO178(c);c.fillStyle='#030006';c.globalAlpha=Math.min(1,(1-p)*2);c.beginPath();c.moveTo(-L,0);c.quadraticCurveTo(0,-w*1.6,L,0);c.quadraticCurveTo(0,w*1.6,-L,0);c.fill();LI178(c);c.strokeStyle='#f0c8ff';c.lineWidth=2.4;c.stroke();c.restore()},s>0?.07:0);
+   burst148(T.x,T.y,{n:34,k:'d',c:'#000',spd:u*3.4,r:u*.26,gr:u*.5,l:1});burst148(T.x,T.y,{n:55,k:'sh',c:'#9a3cff',spd:u*4.6,r:u*.07,l:1,g:u});ring148(T.x,T.y,u*.2,u*3.2,'#b05cff',.7,11,.85);ring148(T.x,T.y,u*.2,u*2.3,'#ff5ab8',.55,6,.85);RC148._crack(T.x,S.gy,u*2.6,'#a04cff');screen148('rgba(170,70,255,1)',.3,.6,'add')});shk182(te*1000+10);shk182(te*1000+170);bm178(S,te*1000+20,4,'#a04cff');return te*1000},
+ /* 3) Fall des dunklen Mondes: der Mond verdunkelt den Himmel und schlägt in Blitztempo ein */
+ g_mond(S){const {A,T,u,D}=S,tf=1.0,fd=.13,te=tf+fd,R=u*1.55,x0=T.x-D*u*1.15,y0=-R*.12,cr=[[-.35,-.3,.24],[.3,-.42,.15],[.15,.2,.3],[-.45,.35,.16],[.52,.12,.13],[-.05,-.62,.12],[-.1,.62,.14]],
+   moon=(c,x,y,r,al,a)=>{c.save();c.translate(x,y);LI178(c);c.globalAlpha=al*.95;c.drawImage(glow148('#8a2cff'),-r*2.1,-r*2.1,r*4.2,r*4.2);for(let i=0;i<16;i++){const an=i*.3927+a*.5,l=r*(1.22+.2*Math.sin(a*11+i*2));c.strokeStyle=i%2?'#c06aff':'#ff4a9a';c.globalAlpha=al*.55;c.lineWidth=2.4;c.beginPath();c.moveTo(Math.cos(an)*r,Math.sin(an)*r);c.quadraticCurveTo(Math.cos(an+.12)*l,Math.sin(an+.12)*l,Math.cos(an+.3)*l*1.04,Math.sin(an+.3)*l*1.04);c.stroke()}SO178(c);c.globalAlpha=al;const g=c.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);g.addColorStop(0,'#4a3466');g.addColorStop(.5,'#1c1030');g.addColorStop(1,'#040108');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,6.283);c.fill();cr.forEach(q=>{c.fillStyle='rgba(2,0,6,.6)';c.beginPath();c.arc(q[0]*r,q[1]*r,q[2]*r,0,6.283);c.fill();c.strokeStyle='rgba(190,130,255,.35)';c.lineWidth=1.4;c.beginPath();c.arc(q[0]*r,q[1]*r,q[2]*r,.4,2.6);c.stroke()});ln178(c,[[-r*.7,-r*.1],[-r*.25,r*.05],[r*.05,-r*.2],[r*.45,-r*.05],[r*.8,-r*.35]],'#ff3a9a',1.6,al*(.6+.4*Math.sin(a*18)));LI178(c);c.globalAlpha=al;c.strokeStyle='#d8a0ff';c.lineWidth=2.8;c.beginPath();c.arc(0,0,r,0,6.283);c.stroke();c.restore()};
+  D178(te+.95,(c,a,p)=>{SO178(c);const g=c.createLinearGradient(0,0,0,V148.h);g.addColorStop(0,'#020006');g.addColorStop(.6,'#1a0634');g.addColorStop(1,'#3a0a4a');c.globalAlpha=Math.min(1,a/.3)*Math.min(1,(1-p)*3.4)*.88;c.fillStyle=g;c.fillRect(0,0,V148.w,V148.h)});kino182(te+.95,'#c06aff');
+  mv178(S,'UB b .35 READY SKY t|UB s .6 SKY SKY t|UB s .2 JODAN LOWF s t|B b .55 LOWF LOWF c|B s .25 LOWF READY','ring','#c06aff');
+  /* der Mond schiebt sich vor den Himmel, alles zittert */
+  D178(tf,(c,a,p)=>{const e=E148.o(Math.min(1,p*1.4));moon(c,x0+(p>.75?R148(-2,2):0),y0-(1-e)*R*2.2,R,Math.min(1,p*3),a);LI178(c);for(let i=0;i<22;i++){const q=(i*.37+a*.9)%1;c.globalAlpha=q*(1-q)*2.6;c.fillStyle=i%3?'#b06aff':'#ff6ab0';c.fillRect(T.x+Math.sin(i*7.3)*u*2.6,S.gy-q*V148.h*.8,2.4,2.4+q*7)}});
+  D178(tf,(c,a,p)=>mc178(c,T.x,S.gy,u*1.9*E148.o(Math.min(1,p*1.8)),'#ff3a9a',a*2.4,Math.min(1,p*2),.26,8,3));shk182(520);shk182(800);
+  /* Absturz in 0,13 Sekunden mit Geschwindigkeitsstreifen */
+  D178(fd,(c,a,p)=>{const e=E148.i(p),xx=x0+(T.x-x0)*e,yy=y0+(T.y-y0)*e;for(let k=4;k>0;k--){const f=Math.max(0,e-k*.17);moon(c,x0+(T.x-x0)*f,y0+(T.y-y0)*f,R*(1-k*.05),.2,a)}LI178(c);const an=Math.atan2(T.y-y0,T.x-x0);for(let i=0;i<16;i++){const o=(i-7.5)*R*.15,L=u*(3+i%4);c.globalAlpha=.75;c.strokeStyle=i%2?'#e0b0ff':'#ffffff';c.lineWidth=2+i%3;c.beginPath();c.moveTo(xx-Math.sin(an)*o,yy+Math.cos(an)*o);c.lineTo(xx-Math.sin(an)*o-Math.cos(an)*L,yy+Math.cos(an)*o-Math.sin(an)*L);c.stroke()}moon(c,xx,yy,R,1,a)},tf);
+  AT178(te*1000,()=>{try{impact()}catch(e){}screen148('rgba(226,180,255,1)',.45,1,'add');
+   /* Mond zerbricht in Brocken */
+   for(let i=0;i<13;i++){const an=-1.57+(i-6)*.27,v=R148(2.4,4.8)*u,sz=R148(.16,.42)*u,x=T.x+R148(-.5,.5)*u,y=T.y+R148(-.2,.4)*u;D178(1.05,(c,a,p)=>{c.save();c.translate(x+Math.cos(an)*v*a,y+Math.sin(an)*v*a+a*a*u*4.6);c.rotate(a*(i%2?5:-5));SO178(c);c.globalAlpha=Math.min(1,(1-p)*2.4);rock148(c,sz,'#24143c',i,'#b46aff');c.restore()})}
+   /* dunkle Säule, Schockwellen, Krater */
+   D178(.9,(c,a,p)=>{const w=u*(1.5*(1-p)+.05);LI178(c);c.globalAlpha=1-p;c.drawImage(glow148('#8a2cff'),T.x-w*2,-u,w*4,S.gy+u*1.6);SO178(c);c.globalAlpha=(1-p)*.9;c.fillStyle='#050009';c.fillRect(T.x-w*.42,0,w*.84,S.gy);LI178(c);c.fillStyle='#f0d0ff';c.fillRect(T.x-w*.46,0,3,S.gy);c.fillRect(T.x+w*.46-3,0,3,S.gy)});
+   for(let k=0;k<4;k++)AT178(k*80,()=>ring148(T.x,S.gy,u*.4,u*(2.6+k*.8),['#ffffff','#c06aff','#ff4a9a','#8a2cff'][k],.75,11-k*2,.28));RC148._crack(T.x,S.gy,u*3.6,'#c06aff');burst148(T.x,S.gy,{n:34,k:'s',c:'#2a183c',spd:u*3.6,ang:-1.57,spread:2.9,r:u*.32,gr:u*.8,l:1.2});burst148(T.x,T.y,{n:60,k:'g',c:'#c06aff',spd:u*5,r:u*.06,l:1.1})});for(const m of [0,140,300])shk182(te*1000+10+m);bm178(S,te*1000+10,4,'#a04cff',{smoke:true,k2:'rk',c2:'#2c1a44'});return te*1000}
+});
+/* ---------- Werte ---------- */
+TI178.X=[[{hits:3,crit:1,pierce:.6,aoe:1},{exec:.15},{hits:5,stun:1},{pierce:.8},{hits:8,stun:2,pierce:1,exec:.3}],['Drei Treffer auf alle, immer kritisch, durchdringt die Abwehr.','Richtet normale Gegner unter 15% HP hin.','Fünf Treffer, betäubt.','Durchdringt fast jede Abwehr.','Acht Treffer, 2 Runden betäubt, ignoriert die Abwehr, Hinrichtung unter 30%.']];
+TI178.Y=[[{hits:4,crit:1,pierce:.5,steal:.15,dodge:1},{weak:1},{hits:6,steal:.25},{pierce:.8},{hits:9,stun:2,pierce:1,steal:.4}],['Vier Treffer, immer kritisch, stiehlt Leben, du weichst dem nächsten Angriff aus.','Schwächt den Gegner.','Sechs Treffer, mehr Lebensraub.','Durchdringt fast jede Abwehr.','Neun Treffer, 2 Runden betäubt, ignoriert die Abwehr, riesiger Lebensraub.']];
+TI178.Z=[[{hits:1,crit:1,pierce:.7,aoe:1,stun:1},{dot:.08,dotN:4},{hits:2,exec:.15},{pierce:.9},{hits:3,stun:2,pierce:1,exec:.3}],['Ein gewaltiger Einschlag auf alle, immer kritisch, betäubt.','Dunkles Feuer brennt weiter.','Zwei Einschläge, richtet unter 15% HP hin.','Durchdringt fast jede Abwehr.','Drei Einschläge, 2 Runden betäubt, ignoriert die Abwehr, Hinrichtung unter 30%.']];
+[['g_blitz','blitz',1360,40,'Blitzschritt der tausend Schnitte','In Blitztempo durchquerst du den Gegner zehnmal. Du steckst das Schwert ein, dann brechen alle Schnitte gleichzeitig auf.','X','#7ad4ff',1],
+ ['g_schatten','dunkel',1620,40,'Schattentanz der Finsternis','Du teleportierst dich neunmal um den Gegner. Jedes Mal trifft ihn ein Schnitt aus dunkler Magie.','Y','#a04cff',1],
+ ['g_mond','mond',1130,42,'Fall des dunklen Mondes','Ein dunkler Mond verdeckt den Himmel und schlägt in Blitztempo auf den Gegner ein.','Z','#c06aff',0]].forEach(q=>reg178(q.slice(0,8),false,GD182,q[8],{id:'ms_ow_'+q[0],r:RG182,gd182:1,pvp:{m:5.4,c:50,cd:5,x:100,e:q[0]==='g_blitz'?'crit':q[0]==='g_mond'?'stun':'heal',...(q[0]==='g_schatten'?{h:200}:{})}}));
+/* nur der Owner: automatisch erhalten; bei allen anderen sofort entfernen */
+{const o=ms146;ms146=function(){const M=o.apply(this,arguments);if(!M||!M.gift)return M;try{if(isOwnerName()){if(!GD182.every(id=>M.gift.includes(id)&&S.sk[id]))GD182.forEach(id=>{S.sk[id]=1;if(!M.gift.includes(id))M.gift.push(id);if(!M.lv[id]){M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0}})}
+ else if(S.intro&&(M.gift.some(id=>GD182.includes(id))||GD182.some(id=>S.sk[id]))&&String(S.name||'').toLowerCase()!=='ayo'){GD182.forEach(id=>{delete S.sk[id]});M.gift=M.gift.filter(id=>!GD182.includes(id));M.eq=M.eq.filter(id=>!GD182.includes(id))}}catch(e){}return M}}
+
+
+/* ===== Update 183: Neues, übersichtliches Skill-Menü =====
+   Oben die 10 Kampf-Plätze als Kacheln, darunter Filter und eine kurze Liste. + rüstet aus, ✓ legt ab, Tippen auf den Namen zeigt Details.
+   Sind alle Plätze voll, wählt man einfach oben den Skill, der ersetzt werden soll. Ersetzt die langen Listen aus Update 146/147/154/178. */
+let FL183='all',SW183=null;
+const GR183=[['gd','⚡','Göttlich','#ff5af0',6],['ul','👑','Ultimativ','#ffc94a',5],['le','🔥','Legendär','#ff8a3d',4],['ss','🟣','Sehr stark','#b06bff',3],['st','🔷','Stark','#5ab4ff',2],['no','⚪','Normal','#c4d0e6',1]],GI183={};GR183.forEach(g=>GI183[g[0]]=g);
+const grp183=id=>{const X=MS146[id];return X.gd182?'gd':X.ru||X.r===3?'ul':X.R.k==='l'?'le':X.x178||X.r===2?'ss':X.r===1?'st':'no'};
+const ult183=id=>MS146[id].r===3||!!MS146[id].ru;
+function all183(M){return [...new Set(M.set.concat(M.gift))].filter(id=>MS146[id]).map((id,i)=>[id,GI183[grp183(id)][4],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(q=>q[0])}
+(function(){const st=document.createElement('style');st.textContent=`
+#sk183{padding:12px}#sk183 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px}#sk183 .hd b{font-size:16px}#sk183 .hd span{font-size:13px;color:#b9c6e4;white-space:nowrap}
+#sk183 .gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#sk183 .tl{position:relative;min-height:74px;padding:7px 3px 5px;border-radius:13px;border:1.5px solid var(--c);background:linear-gradient(170deg,rgba(255,255,255,.09),rgba(6,8,22,.75));color:#eef4ff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;box-shadow:none;letter-spacing:0;text-transform:none;min-width:0;width:100%;margin:0}
+#sk183 .tl i{font-style:normal;font-size:23px;line-height:1.1}#sk183 .tl small{font-size:10.5px;line-height:1.15;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%;text-align:center;overflow-wrap:anywhere;hyphens:auto;color:#dfe8fa}
+#sk183 .tl.em{border:1.5px dashed rgba(160,185,230,.4);background:rgba(255,255,255,.02);justify-content:center;color:#8ea2c8}
+#sk183.swp .tl{animation:sw183 .9s ease-in-out infinite}#sk183.swp .tl.no{animation:none;opacity:.28}@keyframes sw183{50%{box-shadow:0 0 14px var(--c);transform:scale(1.045)}}
+#sk183 .ask{margin:0 0 9px;padding:9px 11px;border-radius:11px;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.5);font-size:14px;line-height:1.35}
+#sk183 .bt{display:flex;gap:8px;margin-top:10px}#sk183 .bt button{flex:1;margin:0;min-height:42px;font-size:14px}
+.fl183{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 8px;scrollbar-width:none}.fl183::-webkit-scrollbar{display:none}
+.fl183 button{flex:0 0 auto;margin:0;min-height:38px;padding:0 13px;border-radius:19px;font-size:13.5px;font-weight:800;background:rgba(20,28,58,.85);border:1px solid rgba(140,165,215,.35);color:#cfdbf3;box-shadow:none}.fl183 button.on{background:#e9f2ff;color:#0c1430;border-color:#fff}
+.gh183{display:flex;justify-content:space-between;align-items:center;margin:15px 3px 6px;font-weight:900;font-size:15.5px;color:var(--c)}.gh183 span{font-size:12.5px;color:#9fb0d2;font-weight:700}
+.rw183{display:flex;align-items:center;gap:11px;padding:8px 9px;margin:6px 0;border-radius:14px;border:1px solid rgba(140,165,215,.2);border-left:4px solid var(--c);background:rgba(13,18,42,.82)}.rw183.on{background:linear-gradient(90deg,rgba(60,190,130,.2),rgba(13,18,42,.85));border-color:rgba(90,225,160,.5);border-left-color:var(--c)}
+.rw183 .ic{flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.07)}.rw183 .tx{flex:1;min-width:0;cursor:pointer}.rw183 .tx b{display:block;font-size:15px;line-height:1.2;color:#f2f6ff}.rw183 .tx small{display:block;margin-top:2px;font-size:12px;color:#a6b6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw183 button{flex:0 0 46px;width:46px;height:44px;min-height:44px;margin:0;padding:0;border-radius:13px;font-size:23px;font-weight:900;line-height:1}.rw183.on button{background:#3fd08a;color:#04240f;border-color:#8ff0bd;box-shadow:none}
+.mo183{width:100%;margin:4px 0 0;min-height:42px;font-size:14px}.im183{border-radius:16px;margin:18px 0 10px;border:1px solid rgba(255,209,102,.45);background:rgba(13,18,42,.82);padding:0 12px}.im183>summary{padding:14px 2px;font-weight:900;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.im183>summary::-webkit-details-marker{display:none}`;document.head.appendChild(st)})();
+function row183(id,M){const X=MS146[id],c=cfg146(id),on=M.eq.includes(id),g=GI183[grp183(id)];return `<div class="rw183 ${on?'on':''}" style="--c:${g[3]}"><div class="ic" data-a="ms146d:${id}">${X.E[0]}</div><div class="tx" data-a="ms146d:${id}"><b>${escH(c.n)}</b><small>Lv ${c.l} · ${c.mp} MP · ${escH(X.E[1])}</small></div><button data-a="ms146e:${id}" class="${on?'':'pri'}" aria-label="${on?'Ablegen':'Ausrüsten'}">${on?'✓':'+'}</button></div>`}
+let IM183=false;document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='im183')IM183=e.target.open},true);
+function menu183(){const M=ms146();if(!M)return '<h2>Skills</h2>';const A=all183(M),ue=ultEq146(M);if(SW183&&(!A.includes(SW183)||M.eq.includes(SW183)))SW183=null;
+ const onlyU=SW183&&ult183(SW183)&&ue>=ULTM146,E=M.eq.filter(id=>MS146[id]);
+ const tiles=[...Array(SLOT146)].map((_,i)=>{const id=E[i];if(!id)return `<button class="tl em" style="--c:#8ea2c8" data-a="${SW183?'sw183no':'fl183:all'}"><i>+</i><small>frei</small></button>`;const g=GI183[grp183(id)],no=SW183&&onlyU&&!ult183(id);return `<button class="tl ${no?'no':''}" style="--c:${g[3]}" data-a="${SW183?(no?'sw183u':'sw183:'+id):'ms146d:'+id}"><i>${MS146[id].E[0]}</i><small lang="de">${escH(cfg146(id).n)}</small></button>`}).join('');
+ const top=`<h2>Skills</h2><div class="card ${SW183?'swp':''}" id="sk183"><div class="hd"><b>⚔️ Im Kampf</b><span><b style="color:var(--acc);font-size:14px">${E.length}/${SLOT146}</b> · 👑 ${ue}/${ULTM146}</span></div>
+  ${SW183?`<div class="ask">Welchen ${onlyU?'<b>ultimativen</b> ':''}Skill soll <b>${escH(cfg146(SW183).n)}</b> ersetzen? Tippe ihn an.</div>`:''}<div class="gr">${tiles}</div>
+  <div class="bt">${SW183?'<button data-a="sw183no">Abbrechen</button>':'<button class="pri" data-a="best183">✨ Beste 10 wählen</button><button data-a="leer183">Alle ablegen</button>'}</div></div>`;
+ const by={};A.forEach(id=>(by[grp183(id)]=by[grp183(id)]||[]).push(id));const xs=A.filter(id=>MS146[id].x178&&MS146[id].sw178),xm=A.filter(id=>MS146[id].x178&&!MS146[id].sw178),big=xs.length+xm.length>12;
+ const C=[['all','Alle',A.length]].concat(GR183.filter(g=>by[g[0]]).map(g=>[g[0],g[1]+' '+g[2],by[g[0]].length]));if(big)C.push(['sw','⚔️ Schwert',xs.length],['tp','🌀 Teleport',xm.length]);if(!C.some(c=>c[0]===FL183))FL183='all';
+ const chips=`<div class="fl183" id="fl183">${C.map(c=>`<button data-a="fl183:${c[0]}" class="${FL183===c[0]?'on':''}">${c[1]} ${c[2]}</button>`).join('')}</div>`;
+ let list='';if(FL183==='all'){const cut=A.length>20?4:99;GR183.forEach(g=>{const L=by[g[0]];if(!L)return;list+=`<div class="gh183" style="--c:${g[3]}">${g[1]} ${g[2]}<span>${L.length}</span></div>${L.slice(0,cut).map(id=>row183(id,M)).join('')}${L.length>cut?`<button class="mo183" data-a="fl183:${g[0]}">Alle ${L.length} zeigen</button>`:''}`})}
+ else list=(FL183==='sw'?xs:FL183==='tp'?xm:by[FL183]).map(id=>row183(id,M)).join('');
+ const O=isOwnerName()?own147():[],own=O.length?`<details class="im183" id="im183" ${IM183?'open':''}><summary><span>👑 Immer dabei</span><span class="mut">▾</span></summary><p class="mut" style="margin:0 0 6px">Diese Skills hast nur du. Sie sind im Kampf immer zusätzlich dabei.</p>${O.map(id=>{const X=MS146[id],c=cfg146(id);return `<div class="rw183" style="--c:#ffd166" data-a="ms146d:${id}"><div class="ic">${X.E[0]}</div><div class="tx"><b>${escH(c.n)}</b><small>Lv ${c.l} · ${c.mp} MP · ${escH(X.E[1])}</small></div></div>`}).join('')}<div id="as183"></div></details>`:'';
+ return top+chips+`<div id="ls183">${list}</div>`+own+'<p class="mut" style="text-align:center;margin:14px 6px">Skills werden stärker, je öfter du sie benutzt. Höchstens '+ULTM146+' ultimative gleichzeitig.</p>'}
+vSkills=function(){return menu183()};
+{const o=render;render=function(){const f=$('fl183'),x0=f?f.scrollLeft:0,r=o.apply(this,arguments);try{const n=$('fl183');if(n)n.scrollLeft=x0;const c=$('as87c'),t=$('as183');if(c&&t)t.appendChild(c)}catch(e){}return r}}
+function full183(){return F||dzOn142()}
+{const o=act;act=function(a,x,y){
+ if(a==='fl183'){FL183=x;render();const n=$('fl183'),b=n&&n.querySelector('.on');if(b)n.scrollLeft=Math.max(0,b.offsetLeft-n.offsetLeft-90);return}
+ if(a==='sw183no'){SW183=null;render();return}
+ if(a==='sw183u'){toast('Tippe auf einen ultimativen Skill (👑)');return}
+ if(a==='sw183'){const M=ms146(),i=M?M.eq.indexOf(x):-1;if(i<0||!SW183||full183())return;const n=SW183;M.eq[i]=n;SW183=null;save();render();toast('Ausgerüstet: '+cfg146(n).n);return}
+ if(a==='leer183'){if(full183()){toast('Im Kampf kannst du nicht wechseln');return}const M=ms146();M.eq=[];SW183=null;save();render();return}
+ if(a==='best183'){if(full183()){toast('Im Kampf kannst du nicht wechseln');return}const M=ms146(),L=[];let u=0;all183(M).map((id,i)=>[id,GI183[grp183(id)][4],M.lv[id]||1,i]).sort((p,q)=>q[1]-p[1]||q[2]-p[2]||p[3]-q[3]).forEach(q=>{if(L.length>=SLOT146)return;if(ult183(q[0])){if(u>=ULTM146)return;u++}L.push(q[0])});M.eq=L;SW183=null;save();render();toast('Deine stärksten Skills sind ausgerüstet');return}
+ if(a==='ms146e'&&MS146[x]&&!full183()){const M=ms146();if(M&&!M.eq.includes(x)&&!isOw147(x)&&(M.eq.length>=SLOT146||(ult183(x)&&ultEq146(M)>=ULTM146))){SW183=x;const d=document.querySelector('.md146');if(d)d.remove();render();const k=$('sk183');if(k)k.scrollIntoView({behavior:'smooth',block:'center'});return}}
+ if(a==='tab'||a==='sub')SW183=null;
+ return o(a,x,y)}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

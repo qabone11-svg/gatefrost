@@ -33,6 +33,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t18 | 60 neue Fähigkeiten (v168): Owner-Panel, schenken, ausrüsten, Kampf, Duell mit und ohne skills178.sql, andere Spieler bekommen sie nie zufällig |
 | t19 | 10 Skills im Kampf: Auffüllen alter Spielstände, keine überlappenden Knöpfe (auch kleines Handy), Duell |
 | t21 | Starter-Fähigkeiten: neue und heute angemeldete Spieler bekommen sie, ältere nicht; Duell |
+| t22 | 3 göttliche Owner-Fähigkeiten, neues Skill-Menü |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind
