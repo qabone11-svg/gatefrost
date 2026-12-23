@@ -50,7 +50,7 @@ class DB:
         try:
             cur.execute('begin');cur.execute('set local role anon')
             if retset or typ=='c':
-                cur.execute("select coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) from "+call+" t",vals);val=cur.fetchone()[0]
+                cur.execute("select coalesce(jsonb_agg(to_jsonb(zz_r)),'[]'::jsonb) from "+call+" zz_r",vals);val=cur.fetchone()[0]
                 if not retset:val=val[0] if val else None
             elif rett=='void':cur.execute('select '+call,vals);val=''
             else:cur.execute('select to_jsonb('+call+')',vals);val=cur.fetchone()[0]
