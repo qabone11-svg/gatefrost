@@ -37,6 +37,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t23 | Jeder Spieler genau ein eigener göttlicher Skill (ohne und mit skills184.sql, Fremdes wird entfernt), Duell, Blitz-Aura |
 | t24 | Blitz-Aura an/aus, Blitztempo des Owners (Dauer der Aktionen gemessen), Duell |
 | t25 | Chat: Spieler markieren, Vorschläge, Push-Eintrag (chat187.sql), Banner, Hervorhebung, Sonderfälle |
+| t26 | Gilden-Raid: alle Mitkämpfer sichtbar (3D, Sparmodus nach Absturz, ohne 3D, falsche Handy-Uhr) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

@@ -552,7 +552,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=16';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=17';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=176;
+const GF_VER=177;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -2236,7 +2236,7 @@ function vGM21(){
  h=h.replace('<button class="pri" data-a="gboss"','<button data-a="gsub21:raid">⚔️ Live zusammen kämpfen</button><button class="pri" data-a="gboss"');
  return head+nav+h}
 
-function vRaid21(){const r=G21.raid,on=(GINFO.members||[]).filter(m=>gOn21(m.t)),now=Date.now()/1000;
+function vRaid21(){const r=G21.raid,on=(GINFO.members||[]).filter(m=>gOn21(m.t)),now=rnow188(r);
  const P=r?Object.values(r.parts||{}).filter(p=>now-(+p.t||0)<30):[];
  const live=r&&r.status==='active'?`<div class="card" style="border:2px solid #ff6b3d;box-shadow:0 0 20px rgba(255,107,61,.3)"><h3 style="color:#ff9a6b">🔥 Raid läuft: ${escH(r.mon)} · Lv ${+r.lvl}</h3><div class="bar hp"><i style="width:${Math.max(0,Math.min(100,r.hp*100))}%"></i></div><p class="mut">${Math.ceil(r.hp*100)}% HP übrig · gestartet von ${escH(r.starter||'?')}</p><p>Im Kampf: ${P.length?P.map(p=>'<b>'+escH(p.n)+'</b>').join(', '):'<span class="mut">gerade niemand</span>'}</p><div class="btns"><button class="pri" data-a="raid21" style="background:#ff6b3d;border-color:#ff6b3d">⚔️ Mitkämpfen</button></div></div>`:'';
  return `${live}<div class="card"><h3>⚔️ Live-Raid</h3><p>Kämpft zusammen live gegen ein riesiges Monster. Alle Gildenmitglieder, die gerade online sind, bekommen eine Nachricht und können dazukommen.</p>
@@ -2273,8 +2273,10 @@ async function raidGo21(){if(F||DZ||R21)return;if(!S.gld){toast('Du bist in kein
  const lv=GINFO?GINFO.boss_lvl||1:1,mon=(G21.raid&&G21.raid.status==='active')?G21.raid.mon:RAIDM21[Math.floor(Math.random()*RAIDM21.length)];
  let r;try{r=dzRow(await dzRpc('gf_raid_start',{p_name:S.name,p_pin:S.pin,p_mon:mon,p_lvl:lv,p_kk:Math.min(power(),9e15),p_look:ayoLook()}))}catch(e){toast('⚠️ '+gE21(e));return}
  if(!r||r.status!=='active'){toast('Raid nicht verfügbar');return}
+ /* Zwei starten im selben Moment: beide in denselben Raid holen (Update 188) */
+ if(Object.keys(r.parts||{}).length<2)try{await wait(900);const q=dzRow(await dzRpc('gf_raid_poll',{p_name:S.name,p_pin:S.pin}));if(q&&q.status==='active'&&q.id!==r.id){const ol=r.id;r=dzRow(await dzRpc('gf_raid_start',{p_name:S.name,p_pin:S.pin,p_mon:q.mon,p_lvl:lv,p_kk:Math.min(power(),9e15),p_look:ayoLook()}));if(r.id!==ol)dzRpc('gf_raid_leave',{p_name:S.name,p_pin:S.pin,p_id:ol}).catch(()=>{})}else if(q&&q.id===r.id)r=q;if(F||DZ)return}catch(e){}
  G21.raid=r;G21.raidSeen.add(r.id);
- const others=Object.values(r.parts||{}).filter(p=>!gMe21(p.n)&&Date.now()/1000-(+p.t||0)<30);
+ const others=Object.values(r.parts||{}).filter(p=>!gMe21(p.n)&&rnow188(r)-(+p.t||0)<30);
  const rec=Math.max(60,Math.round(power()*1.1));
  const go=battle({title:`Gilden-Raid · ${r.mon}`,mon:r.mon,boss:1,col:'#ff6b3d',rec,fat:6,hpMul:7,cap:.12,noFlee:false,
   lines:[others.length?`Ayo kämpft zusammen mit ${others.map(p=>p.n).join(', ')}!`:'Ayo kämpft allein. Gildenmitglieder können jederzeit dazukommen.',`${r.mon} (Raid Lv ${+r.lvl}) brüllt!`],
@@ -8116,22 +8118,22 @@ setInterval(()=>{const fr=window.frost;if(!fr||!fr.begin||!fr.__raw82||!fr.begin
 /* ---------- 7) Gilden-Raid: Mitspieler als echte 3D-Figuren mit ihrem Aussehen – ihre Skills sind zu sehen ---------- */
 (function(){const st=document.createElement('style');st.textContent=`.rp21.a171{display:none!important}
 .al171{position:absolute;transform:translate(-50%,-100%);font-size:11px;font-weight:800;color:#ffd7c2;text-shadow:0 0 4px #000,0 1px 2px #000;white-space:nowrap;pointer-events:none;z-index:5}`;document.head.appendChild(st)})();
-const AL171={G:null,m:{}},ALD171=[],SLOT171=[[1.35,.42,-.95],[2.35,.7,.6],[3.3,.95,-.3]];let RSK171=null;
+const AL171={G:null,m:{}},ALD171=[],SLOT171=[[1.35,.42,-.95],[2.35,.7,.6],[3.3,.95,-.3],[2.1,.62,-1.9],[3.1,.9,1.35]];let RSK171=null;
 const al3d171=()=>{try{const ar=$('arena'),G3=window.GF_3D;return !!(F&&F.raid&&G3&&G3.scene&&G3.cam&&ar&&ar.classList.contains('gf3')&&window.GFVRM&&GFVRM.add&&!window.GF_VRMOFF&&G3.l&&G3.l[0]&&G3.l[0].__vrm)}catch(e){return false}};
 function disp171(o){try{o.traverse(n=>{try{n.geometry&&n.geometry.dispose&&n.geometry.dispose()}catch(e){}try{(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(!m)return;for(const q in m){const v=m[q];if(v&&v.isTexture)v.dispose()}if(m.uniforms)for(const q in m.uniforms){const v=m.uniforms[q]&&m.uniforms[q].value;if(v&&v.isTexture)v.dispose()}m.dispose&&m.dispose()})}catch(e){}})}catch(e){}}
 function alDrop171(k){const a=AL171.m[k];if(!a)return;delete AL171.m[k];try{a.lab.remove()}catch(e){}try{const G3=AL171.G;G3.scene.remove(a.node.root);G3.scene.remove(a.sh);a.sh.geometry.dispose();a.sh.material.dispose()}catch(e){}ALD171.push(a.node)}
 function alSync171(r){if(!al3d171())return;const G3=window.GF_3D,T=GFVRM.THREE;if(AL171.G!==G3){AL171.G=G3;AL171.m={}}
- const now=Date.now()/1000,max=LITE165()?1:2,used=new Set(Object.values(AL171.m).map(a=>a.slot)),hx=-(['dragon','beast','spider'].includes(F.kind)?1.53:1.37);
+ const now=rnow188(r),max=LITE165()?3:5,used=new Set(Object.values(AL171.m).map(a=>a.slot)),hx=-(['dragon','beast','spider'].includes(F.kind)?1.53:1.37);
  Object.entries(r.parts||{}).forEach(([k,p])=>{if(!p||gMe21(p.n))return;const act=now-(+p.t||0)<20,a=AL171.m[k];
   if(!act){if(a)alDrop171(k);return}if(a||Object.keys(AL171.m).length>=max)return;
+  /* nacheinander laden, sonst wird der Speicher kurz knapp */if(Object.values(AL171.m).some(q=>!q.node.__vrm&&Date.now()-q.t0<6000))return;
   let slot=0;while(used.has(slot))slot++;used.add(slot);const Q=SLOT171[slot]||SLOT171[0],P=[hx-Q[0]-2.2,Q[2]],L=p.look||{},hero=G3.l[0].__vrm;
   const node={root:new T.Group()};node.root.position.set(P[0],0,P[1]);G3.scene.add(node.root);
   const sh=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x090d21,transparent:true,opacity:.55}));sh.rotation.x=-Math.PI/2;sh.scale.set(.6,.3,1);sh.position.set(P[0],.013,P[1]);G3.scene.add(sh);
   try{GFVRM.add(G3,node,lk3d59(L.look),skinRaw171(L),hero.Hw/(hero.hg||1)/(1.02*.86))}catch(e){console.warn('ally171',e)}
   const lab=document.createElement('div');lab.className='al171';lab.textContent=p.n;lab.style.display='none';const fx=$('fx');fx&&fx.appendChild(lab);
-  AL171.m[k]={k,n:p.n,node,sh,slot,x0:P[0],z0:P[1],hx,look:L,a:null,lab,l:0}});
- for(const k in AL171.m)if(!(r.parts||{})[k])alDrop171(k);
- document.querySelectorAll('#cam .rp21').forEach(el=>el.classList.add('a171'))}
+  AL171.m[k]={k,n:p.n,node,sh,slot,x0:P[0],z0:P[1],hx,look:L,a:null,lab,l:0,t0:Date.now()}});
+ for(const k in AL171.m)if(!(r.parts||{})[k])alDrop171(k);}
 function alPre171(){const G3=window.GF_3D;if(!G3||AL171.G!==G3)return;const now=performance.now(),t=now/1000;let av=9;
  try{for(const k in AL171.m){const hx=AL171.m[k].hx,h=proj171(G3,hx,0,0),h1=proj171(G3,hx-1,0,0);if(h&&h1&&h.x-h1.x>4)av=Math.max(.6,(h.x-10)/(h.x-h1.x));break}}catch(e){}
  for(let i=ALD171.length-1;i>=0;i--){const n=ALD171[i];if(n.__vrm){n.__vrm.G=null;disp171(n.root);ALD171.splice(i,1)}}
@@ -8148,13 +8150,13 @@ function alRel171(a){const G3=AL171.G,p=a.node.root.position,hw=(a.node.__vrm&&a
 function alPost171(){const G3=window.GF_3D;if(!G3||AL171.G!==G3)return;for(const k in AL171.m){const a=AL171.m[k],vr=a.node.__vrm,lab=a.lab;if(!lab)continue;if(!vr){lab.style.display='none';continue}
   const p=a.node.root.position,q=proj171(G3,p.x,(vr.Hw||1.75)+.14,p.z);if(!q){lab.style.display='none';continue}lab.style.display='';lab.style.left=q.x.toFixed(1)+'px';lab.style.top=q.y.toFixed(1)+'px'}}
 let RNEW172=false;
-{const o=raidFig21;raidFig21=function(r){const x=o.apply(this,arguments);try{RNEW172=Object.values((r&&r.parts)||{}).every(p=>!p||gMe21(p.n)||(+((p.look||{}).v)||0)>=164)}catch(e){RNEW172=false}
- try{alSync171(r)}catch(e){console.warn('alSync171',e)}return x}}
+{raidFig21=function(r){let x;try{fig188(r)}catch(e){console.warn('fig188',e)}try{RNEW172=Object.values((r&&r.parts)||{}).every(p=>!p||gMe21(p.n)||(+((p.look||{}).v)||0)>=164)}catch(e){RNEW172=false}
+ try{alSync171(r)}catch(e){console.warn('alSync171',e)}try{show188()}catch(e){}return x}}
 {const o=endF;endF=function(){try{for(const k in AL171.m){try{AL171.m[k].lab.remove()}catch(e){}}AL171.m={};AL171.G=null;ALD171.length=0;RSK171=null}catch(e){}return o.apply(this,arguments)}}
 /* Welcher Skill es war, geht als Kennung mit (vorher nur der Name als Text) – so können die anderen den Effekt in der richtigen Stufe sehen */
 {const o=bAct;bAct=function(x){try{if(F&&F.raid&&x&&!['atk','def','pot','flee','aura'].includes(x)&&SKM[x]&&!SKM[x].sssk)RSK171={x,t:Date.now()}}catch(e){}return o.apply(this,arguments)}}
 {const o=raidSend21;raidSend21=function(sk){try{const L=RSK171;if(sk&&L&&Date.now()-L.t<9000){RSK171=null;if(RNEW172){const id=L.x,v=MS146[id]?id+'~'+cfg146(id).t:id;if(v.length<=30)sk=v}}}catch(e){}return o.call(this,sk)}}
-function skDec171(sk){sk=String(sk||'');const m=/^([a-z][a-z0-9_]{1,27})(?:~(\d))?$/.exec(sk);if(!m||!SKM[m[1]])return {name:sk};const id=m[1];
+function skDec171(sk){sk=String(sk||'');try{const g=/^ms_gp_\d+/.exec(sk);if(g)reg184(g[0])}catch(e){}const m=/^([a-z][a-z0-9_]{1,27})(?:~(\d))?$/.exec(sk);if(!m||!SKM[m[1]])return {name:sk};const id=m[1];
  try{if(MS146[id]){const X=MS146[id],t=Math.max(0,Math.min(X.R.ev.length-1,+m[2]||0)),c=cfg146(id,X.R.ev[t]||1);return {id,cfg:c,name:c.n,X}}}catch(e){}
  return {id,name:String(skN(SKM[id])).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,'')}}
 {const o=raidHitFx21;raidHitFx21=async function(n,k,f,sk){const D=skDec171(sk),a=AL171.m[k];
@@ -9257,6 +9259,39 @@ try{const h=/^#chat-([wg])$/.exec(location.hash);if(h){history.replaceState(null
 setInterval(()=>{const w=$('chat48');if(w&&w.querySelector('.pu187'))try{push187(w)}catch(e){}},1500);
 /* Owner: merken, wenn die Server-Datei fehlt */
 setTimeout(()=>{try{if(!isOwnerName()||!dzOk())return;dzRpc('gf_chat187',{}).catch(e=>{if(!/404|PGRST202/.test(String(e&&e.message)))return;sys('⚠️ SERVER-UPDATE FEHLT','<p style="text-align:center">Damit markierte Spieler sofort eine <b>Handy-Benachrichtigung</b> bekommen, führe bitte <b>chat187.sql</b> einmal im SQL-Editor von Supabase aus.</p><p class="mut" style="text-align:center">Im Spiel geht das Markieren schon. Das sieht nur der Owner.</p>')})}catch(e){}},12000);
+
+
+/* ===== Update 188: Gilden-Raid – jeder Mitkämpfer ist zu sehen =====
+   Vorher: höchstens 2 Mitspieler in 3D (nach einem gezählten Absturz nur 1), alle weiteren waren unsichtbar.
+   Jetzt: bis zu 5 in 3D (3 im Sparmodus) mit kleinen Bildern; alle weiteren – und wer sich nicht laden lässt – stehen als gezeichnete Figur dabei.
+   Ob jemand noch dabei ist, richtet sich nach der Uhr des Servers, nicht nach der des Handys (falsch gestellte Uhr = unsichtbar).
+   Oben steht immer, wer gerade mitkämpft. */
+const rnow188=r=>Math.max(0,...Object.values((r&&r.parts)||{}).map(p=>+(p&&p.t)||0));
+const FIG188=[[2,34],[10,41],[-5,28],[-1,47],[7,24],[13,33],[-8,40],[4,53]],id188=k=>'rp21_'+k.replace(/[^a-z0-9]/gi,'_');
+let RP188=[];
+(function(){const st=document.createElement('style');st.textContent=`#rl188{position:absolute;left:50%;top:46px;transform:translateX(-50%);max-width:46%;z-index:6;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+#rl188 span{font-size:11.5px;font-weight:800;line-height:1.2;padding:3px 8px;border-radius:11px;background:rgba(40,14,8,.72);border:1px solid rgba(255,154,107,.6);color:#ffe2d2;white-space:nowrap}
+#bt:not(.ls141) #rl188{top:auto;bottom:4px;max-width:96%;gap:3px}#bt:not(.ls141) #rl188 span{font-size:10px;padding:1px 6px}
+.gf3 #cam:has(.p188){z-index:2;pointer-events:none}
+.rp21.p188{left:0!important;bottom:auto!important;transition:none!important;z-index:1}`;document.head.appendChild(st)})();
+function fig188(r){const cam=$('cam');if(!cam||!R21)return;const now=rnow188(r),L=[];
+ Object.entries(r.parts||{}).forEach(([k,p])=>{if(!p||gMe21(p.n))return;const act=now-(+p.t||0)<20;if(!act){if(R21.parts[k]){delete R21.parts[k];blog(`${escH(p.n)} hat den Raid verlassen.`)}return}
+  L.push([k,p]);if(!R21.parts[k]){R21.parts[k]=1;blog(`<b style="color:#ff9a6b">${escH(p.n)} kämpft jetzt mit!</b>`);sfx('arise')}});
+ for(const k in R21.parts)if(!(r.parts||{})[k])delete R21.parts[k];
+ RP188=L;const ids=new Set(L.map(q=>id188(q[0])));cam.querySelectorAll('.rp21').forEach(e=>{if(!ids.has(e.id))e.remove()});
+ const ar=$('arena');let b=$('rl188');if(!L.length){if(b)b.remove();return}if(ar){if(!b){b=document.createElement('div');b.id='rl188';ar.appendChild(b)}const t='⚔️ '+L.map(q=>q[1].n).join('\n');if(b.__t!==t){b.__t=t;b.textContent='';L.forEach(q=>{const s=document.createElement('span');s.textContent='⚔️ '+q[1].n;b.appendChild(s)})}}}
+/* Wer keine 3D-Figur hat, bekommt eine gezeichnete */
+function show188(){const cam=$('cam');if(!cam||!R21)return;const d3=al3d171();let n=0;for(const [k,p] of RP188){const a=AL171.m[k],id=id188(k);let el=$(id);
+  /* 3D fertig oder lädt gerade: keine gezeichnete Figur */if(d3&&a&&(a.node.__vrm||Date.now()-a.t0<9000)){if(el)el.remove();continue}
+  if(d3&&!a&&Object.keys(AL171.m).length<(LITE165()?3:5)&&Object.values(AL171.m).some(q=>!q.node.__vrm&&Date.now()-q.t0<6000))continue;
+  const i=n++;if(!el){const q=FIG188[i%FIG188.length];cam.insertAdjacentHTML('beforeend',`<div class="unit hW rp21" id="${id}" style="left:${q[0]}%;bottom:${q[1]}%;transform:translateX(-140%);transition:transform .6s ease-out">${dzSvg(p.look)}<div class="nm188" style="position:absolute;left:0;right:0;top:-14px;text-align:center;font-size:11px;font-weight:800;color:#ffd7c2;text-shadow:0 0 4px #000"></div></div>`);el=$(id);el.querySelector('.nm188').textContent=p.n;requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$(id);if(e)e.style.transform=''}))}
+  el.__i188=i;if(d3!==el.classList.contains('p188'))el.classList.toggle('p188',d3)}}
+/* gezeichnete Figuren in der 3D-Arena: Platz und Grösse wie die 3D-Figuren */
+const XT188=[[.97,.9],[.45,-3.4],[.55,-3.4],[.85,-3.4],[.68,1.9],[.15,-3],[.9,.4],[.45,1.6]];
+function post188(){if(!R21||!F||!F.raid)return;const G3=window.GF_3D,E=document.querySelectorAll('#cam .rp21.p188');if(!E.length||!G3||!al3d171())return;const hx=-(['dragon','beast','spider'].includes(F.kind)?1.53:1.37),h=proj171(G3,hx,0,0),h1=proj171(G3,hx-1,0,0);if(!h||!h1)return;const av=Math.min(3.4,h.x-h1.x>4?Math.max(.6,(h.x-10)/(h.x-h1.x)):3);
+ E.forEach(e=>{const q=XT188[(e.__i188||0)%XT188.length],x=hx-av*q[0],f=proj171(G3,x,0,q[1]),t=proj171(G3,x,1.75,q[1]);if(!f||!t)return;const H=Math.abs(f.y-t.y),w=H*.82,cr=$('cam').getBoundingClientRect(),ar=$('arena').getBoundingClientRect();e.style.setProperty('width',w.toFixed(1)+'px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('top',(t.y-H*.05).toFixed(1)+'px','important');e.style.marginLeft=(f.x-w/2).toFixed(1)+'px'})}
+{const o=alPost171;alPost171=function(){const r=o.apply(this,arguments);try{post188()}catch(e){}return r}}
+{const o=endF;endF=function(){try{const b=$('rl188');if(b)b.remove();RP188=[]}catch(e){}return o.apply(this,arguments)}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
