@@ -20,7 +20,7 @@ function srvApply171(){const j=SRV171;if(!j)return;const miss={};
  MISS171=miss}
 function prep171(a){if(!DZ)return;let n=0;const rek=SRVE171==='rek';a.querySelectorAll('[data-a^="dzact:sk:"]').forEach(b=>{if(rek||MISS171[b.dataset.a.slice(9)]){b.remove();n++}});
  if(n&&MISSN171!==DZ.id+(rek?'r':'')){MISSN171=DZ.id+(rek?'r':'');setTimeout(()=>{try{toast(rek?(isOwnerName()?'⚠️ Die Skill-Liste auf dem Server ist kaputt – bitte arena171.sql in Supabase ausführen':'Skills sind gerade gestört – der normale Angriff geht.')
-   :isOwnerName()?`⚠️ ${n} Skill${n>1?'s':''} kennt der Server noch nicht – bitte skills178.sql in Supabase ausführen`:`${n} deiner Skills ${n>1?'sind':'ist'} im Duell noch nicht freigeschaltet`)}catch(e){}},1200)}
+   :isOwnerName()?`⚠️ ${n} Skill${n>1?'s':''} kennt der Server noch nicht – bitte skills181.sql in Supabase ausführen`:`${n} deiner Skills ${n>1?'sind':'ist'} im Duell noch nicht freigeschaltet`)}catch(e){}},1200)}
  const fx=$('dzfx');if(fx&&DZ.stu>Date.now())fx.innerHTML='<b style="color:#ffd166">💫 Betäubt</b>'}
 /* Gegner und Mitspieler sehen die Skills in der richtigen Stufe: eigene Skill-Level, Augenfarbe und gekaufter Mantel gehen im Aussehen mit */
 {const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{const ms={};eqd146().forEach(id=>{ms[id]=lv146(id)});l.ms=ms;

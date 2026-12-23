@@ -552,7 +552,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=62';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=14';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=62';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=15';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=170;
+const GF_VER=171;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7923,7 +7923,7 @@ function srvApply171(){const j=SRV171;if(!j)return;const miss={};
  MISS171=miss}
 function prep171(a){if(!DZ)return;let n=0;const rek=SRVE171==='rek';a.querySelectorAll('[data-a^="dzact:sk:"]').forEach(b=>{if(rek||MISS171[b.dataset.a.slice(9)]){b.remove();n++}});
  if(n&&MISSN171!==DZ.id+(rek?'r':'')){MISSN171=DZ.id+(rek?'r':'');setTimeout(()=>{try{toast(rek?(isOwnerName()?'⚠️ Die Skill-Liste auf dem Server ist kaputt – bitte arena171.sql in Supabase ausführen':'Skills sind gerade gestört – der normale Angriff geht.')
-   :isOwnerName()?`⚠️ ${n} Skill${n>1?'s':''} kennt der Server noch nicht – bitte skills178.sql in Supabase ausführen`:`${n} deiner Skills ${n>1?'sind':'ist'} im Duell noch nicht freigeschaltet`)}catch(e){}},1200)}
+   :isOwnerName()?`⚠️ ${n} Skill${n>1?'s':''} kennt der Server noch nicht – bitte skills181.sql in Supabase ausführen`:`${n} deiner Skills ${n>1?'sind':'ist'} im Duell noch nicht freigeschaltet`)}catch(e){}},1200)}
  const fx=$('dzfx');if(fx&&DZ.stu>Date.now())fx.innerHTML='<b style="color:#ffd166">💫 Betäubt</b>'}
 /* Gegner und Mitspieler sehen die Skills in der richtigen Stufe: eigene Skill-Level, Augenfarbe und gekaufter Mantel gehen im Aussehen mit */
 {const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{const ms={};eqd146().forEach(id=>{ms[id]=lv146(id)});l.ms=ms;
@@ -8215,7 +8215,7 @@ setInterval(()=>{try{if(!DZ)return;if(DZ.hold&&!BLK142){DZ.hw173=(DZ.hw173||0)+1
 let CHK173=0;
 setTimeout(()=>{try{if(!isOwnerName()||!dzOk())return;srvSkills171(true);setTimeout(()=>{try{const n=Object.keys(MISS171).length,rek=SRVE171==='rek';if(CHK173||(!n&&!rek))return;CHK173=1;
    bb152('Server-Check: '+(rek?'Skill-Liste kaputt':n+' Skills fehlen'));if(F||DZ)return;
-   sys('⚠️ SERVER-UPDATE FEHLT',`<p style="text-align:center">${rek?'Die Skill-Liste auf dem Server ist kaputt – im Duell gehen gerade <b>keine Skills</b>.':`Der Server kennt <b>${n} Skill${n>1?'s':''}</b> noch nicht – im Duell fehlen sie bei allen Spielern.`}</p><p class="mut" style="text-align:center">Bitte <b>${rek?'arena171.sql':'skills178.sql'}</b> einmal im SQL-Editor von Supabase ausführen. Das sieht nur der Owner.</p>`)}catch(e){}},6000)}catch(e){}},9000);
+   sys('⚠️ SERVER-UPDATE FEHLT',`<p style="text-align:center">${rek?'Die Skill-Liste auf dem Server ist kaputt – im Duell gehen gerade <b>keine Skills</b>.':`Der Server kennt <b>${n} Skill${n>1?'s':''}</b> noch nicht – im Duell fehlen sie bei allen Spielern.`}</p><p class="mut" style="text-align:center">Bitte <b>${rek?'arena171.sql':'skills181.sql'}</b> einmal im SQL-Editor von Supabase ausführen. Das sieht nur der Owner.</p>`)}catch(e){}},6000)}catch(e){}},9000);
 
 /* ---------- 5) Ohne 3D im Querformat: beide Figuren stehen frei in der Mitte (der Gegner war hinter den Skill-Knöpfen versteckt) ---------- */
 (function(){const st=document.createElement('style');st.textContent=`#bt.dz173.ls141 #arena:not(.gf3) #ayoW{left:20%!important;bottom:16%!important}
@@ -8331,7 +8331,7 @@ function beat175(T,s,t){const bar=Math.floor(s/16)%16,st=s%16,sec=bar>>2,c=T.ch[
   for(let st=0;st<16*T.bars;st++)beat(st,st*spb)}
  finally{[AC,FX,NB,RV149,MRV149,mus]=sv}
  const x=(await oc.startRendering()).getChannelData(0);for(let i=0;i<tail;i++)x[i]+=x[n+i];
- const out=AC.createBuffer(1,n,sr);out.getChannelData(0).set(x.subarray(0,n));while(MB152.size>=3)MB152.delete(MB152.keys().next().value);MB152.set(name,out);return out}}
+ const out=AC.createBuffer(1,n,sr);out.getChannelData(0).set(x.subarray(0,n));while(MB152.size>=4)MB152.delete(MB152.keys().next().value);MB152.set(name,out);return out}}
 /* Stück wechselt von Kampf zu Kampf, nie mitten im Kampf */
 const FAM175={battle:['battle','battle2','battle3'],boss:['boss','boss2']},IX175={battle:Math.floor(Math.random()*3),boss:Math.floor(Math.random()*2)};
 {const o=setMusic;setMusic=function(name){const L=FAM175[name];if(L){if(L.includes(curTrack)){if(mus)return;name=curTrack}else name=L[IX175[name]++%L.length]}return o.call(this,name)}}
@@ -8375,7 +8375,7 @@ function clean177(){if(!S||!S.sk)return;let ch=false;if('frost' in S.sk){delete 
 /* ===== Update 178: 60 neue Fähigkeiten im Owner-Panel – 50 sehr starke und 10 ultimative (Schwertkunst und Teleport-Magie) =====
    Der Owner gibt sie sich selbst oder anderen Spielern (Owner-Panel → Fähigkeit schenken). Sonst bekommt man sie nirgends.
    Jede hat eine eigene Animation (X178.…) und eine eigene Bewegung der 3D-Figur (GF_MOVE 'script', siehe tools/vrm_script.py).
-   Server: skills178.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
+   Server: skills181.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
 /* ---------- 1) Seltenheiten (eigene Nummern, damit andere Spieler diese Skills nie zufällig bekommen) ---------- */
 const RV178=MR146.push({k:'v',n:'Sehr stark',c:'#b06bff',max:100,ev:[1,25,50,75,100],cd:3,m:6.2,xb:15,xa:1.75,b157:1})-1;TN146.push(['Grundform','Erste Evolution','Zweite Evolution','Dritte Evolution','Finale Evolution']);
 const RU178=MR146.push({k:'u',n:'Ultimativ',c:'#ffc94a',max:250,ev:[1,50,100,150,250],cd:5,m:10.5,xb:12,xa:.41,b157:1})-1;TN146.push(['Erstes Erwachen','Erste Evolution','Zweite Evolution','Dritte Evolution','Absolute Evolution']);
@@ -8740,14 +8740,15 @@ const TI178={
  V:[[{hits:5,aoe:1,stun:1},{pierce:.4},{hits:7,weak:1},{crit:1},{hits:10,stun:2,pierce:.8}],['Fünf Treffer auf alle, betäubt.','Durchdringt die Abwehr.','Sieben Treffer, schwächt.','Immer kritisch.','Zehn Treffer, 2 Runden betäubt.']],
  W:[[{hits:3,aoe:1,stun:1,steal:.15},{dot:.05,dotN:4},{hits:5,steal:.25},{crit:1},{hits:8,stun:2,steal:.35}],['Drei Treffer auf alle, betäubt, stiehlt Leben.','Schaden über Zeit.','Fünf Treffer, mehr Lebensraub.','Immer kritisch.','Acht Treffer, 2 Runden betäubt.']]};
 const OX178=[];
-OXRAW178.forEach(([k,el,ms,mp,n,d,ti,col],i)=>{const id='ms_gx_x_'+k,u=i>=50,r=u?RU178:RV178,vis='x_'+k,sw=i<25||['himmel','arsenal','tanz','daemmerung','yinyang'].includes(k);if(MS146[id])return;
+function reg178([k,el,ms,mp,n,d,ti,col],u,LI,sw0){const id='ms_gx_x_'+k,r=u?RU178:RV178,vis='x_'+k,sw=sw0||['himmel','arsenal','tanz','daemmerung','yinyang'].includes(k);if(MS146[id])return;
  const tiers=TI178[ti][0].map((t,j)=>Object.assign({},t,j?{}:{col}));
  const o={id,el,r,kind:'hit',pose:sw?'dash':'sky',vis,mp,names:[n,n+' II',n+' III',n+' IV',n+' · Vollendet'],d,td:TI178[ti][1],tiers,R:MR146[r],E:ME146[el],gift:1,x178:1,sw178:sw?1:0,ru:u?1:0};
- MS146[id]=o;MSL146.push(o);TOT146[id]=total146(id);OX178.push(id);TIME148[vis]=ms;IMP146[vis]=ms;RC148[vis]=S=>{cv148();/* Grösse passend zum Bild, damit im Querformat nichts abgeschnitten wird */S=Object.assign({},S,{D:S.T.x>=S.A.x?1:-1,gy:Math.min(V148.h*.93,S.T.y+S.u*.62),u:Math.max(48,Math.min(Math.max(S.u,V148.h*.22),V148.h*.285,V148.w*.215))});return X178[k](S)};
+ MS146[id]=o;MSL146.push(o);TOT146[id]=total146(id);LI.push(id);TIME148[vis]=ms;IMP146[vis]=ms;RC148[vis]=S=>{cv148();/* Grösse passend zum Bild, damit im Querformat nichts abgeschnitten wird */S=Object.assign({},S,{D:S.T.x>=S.A.x?1:-1,gy:Math.min(V148.h*.93,S.T.y+S.u*.62),u:Math.max(48,Math.min(Math.max(S.u,V148.h*.22),V148.h*.285,V148.w*.215))});return X178[k](S)};
  const c=cfg146(id,1);if(!SKM[id]){const q={id,n,lv:99997,mp,b:.4,bl:.03,ms146:1,gx154:1,d};SK.push(q);SKM[id]=q}
  SKX[id]=[c.m,c.cd,sw?'dash':'cast'];X38M[id]||(X38.push(X38M[id]={id,n,c:col,mp,m:c.m,cd:c.cd,st:sw?'dash':'cast',fx:{},v:['slash',o.E[0]],s:['zap',880,'sine'],hit:500,gap:110,ms146:1}));
  ULT[id]=o.R.c;SKV31[id]=()=>{try{vis146(id)}catch(e){}};SKS30[id]=()=>{};VFX[id]=async()=>{await wait(Math.max(200,ms-60));return false};
- const e=c.dodge?'dodge':c.stun||c.stunC?'stun':c.crit||c.critC?'crit':c.steal?'heal':null;PVP10[id]=Object.assign(u?{m:4.4,c:50,cd:6,x:250}:{m:3.6,c:38,cd:4,x:100},e?{e}:{},e==='heal'?{h:150}:{})});
+ const e=c.dodge?'dodge':c.stun||c.stunC?'stun':c.crit||c.critC?'crit':c.steal?'heal':null;PVP10[id]=Object.assign(u?{m:4.4,c:50,cd:6,x:250}:{m:3.6,c:38,cd:4,x:100},e?{e}:{},e==='heal'?{h:150}:{})}
+OXRAW178.forEach((q,i)=>reg178(q,i>=50,OX178,i<25));
 /* ---------- 5) Skill-Menü: kompakte Liste, nach Schwert und Magie sortiert ---------- */
 (function(){const st=document.createElement('style');st.textContent=`.x178{border-radius:16px;margin:10px 0;border:1px solid rgba(176,107,255,.5);background:linear-gradient(165deg,rgba(52,28,92,.6),rgba(12,10,28,.94));overflow:hidden}.x178.u{border-color:rgba(255,201,74,.65);background:linear-gradient(165deg,rgba(84,58,10,.6),rgba(16,12,28,.94))}
 .x178>summary{padding:13px 14px;font-weight:900;font-size:16px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;list-style:none}.x178>summary::-webkit-details-marker{display:none}.x178>summary small{font-weight:700;color:#b9c6e4}
@@ -8755,18 +8756,19 @@ OXRAW178.forEach(([k,el,ms,mp,n,d,ti,col],i)=>{const id='ms_gx_x_'+k,u=i>=50,r=u
 const OPEN178={};document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.x178;if(k)OPEN178[k]=e.target.open},true);
 function grp178(k,t,L,u,row){return L.length?`<details class="x178 ${u?'u':''}" data-x178="${k}" ${OPEN178[k]?'open':''}><summary><span>${t}</span><small>${L.length} ▾</small></summary>${L.map(row).join('')}</details>`:''}
 function menu178(){const M=ms146();if(!M)return '';const G=M.gift.filter(id=>MS146[id]&&MS146[id].x178);if(!G.length)return '';
+ const st=G.filter(i=>MS146[i].st181),R0=G.filter(i=>!MS146[i].st181);
  const row=id=>{const X=MS146[id],c=cfg146(id),eq=M.eq.includes(id);return `<div class="r" style="--c:${X.tiers[0].col}"><div class="t" data-a="ms146d:${id}"><b>${X.E[0]} ${escH(c.n)}</b><small>Level ${c.l}/${X.R.max} · ${c.mp} MP · ${escH(X.d)}</small></div><button data-a="ms146e:${id}" class="${eq?'':'pri'}">${eq?'Ablegen':'Ausrüsten'}</button></div>`};
- return grp178('mu','👑 Neue ultimative Skills',G.filter(i=>MS146[i].ru),1,row)+grp178('ms','⚔️ Schwertkunst',G.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)+grp178('mm','🌀 Teleport-Magie',G.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}
+ return grp178('mt','🌟 Starter-Fähigkeiten',st,1,row)+grp178('mu','👑 Neue ultimative Skills',R0.filter(i=>MS146[i].ru),1,row)+grp178('ms','⚔️ Schwertkunst',R0.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)+grp178('mm','🌀 Teleport-Magie',R0.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}
 {const o=vSkills;vSkills=function(){let h=o.apply(this,arguments);try{const m=menu178();if(m){const i=h.indexOf('<h3 style="margin:16px 0 4px;');h=i>=0?h.slice(0,i)+m+h.slice(i):h+m}}catch(e){}return h}}
 /* ---------- 6) Owner-Panel: ansehen, sich selbst geben, an Spieler schenken ---------- */
 function own178(id){const M=ms146();return !!(M&&M.gift.includes(id))}
 function panel178(){const row=id=>{const X=MS146[id],h=own178(id);return `<div class="r" style="--c:${X.tiers[0].col}"><div class="t"><b>${X.E[0]} ${escH(X.names[0])}</b><small>${escH(X.d)}</small></div><div style="display:flex;flex-direction:column;gap:5px"><button data-a="x178me:${id}" class="${h?'':'pri'}" ${h?'disabled':''}>${h?'✓ hast du':'Mir geben'}</button><button data-a="x178to:${id}">Schenken</button></div></div>`};
  const n=OX178.filter(own178).length;return `<h3 style="margin:0 0 4px;color:#ffd166">✨ 60 neue Fähigkeiten</h3><p class="mut" style="margin:0 0 8px">50 sehr starke und 10 ultimative, jede mit eigener Animation. Du hast <b>${n}/60</b>. Ausrüsten unter Held → Skills.</p>${n<60?'<button class="pri" data-a="x178all" style="width:100%">Alle 60 mir geben</button>':''}
- ${grp178('pu','👑 Ultimativ',OX178.filter(i=>MS146[i].ru),1,row)}${grp178('ps','⚔️ Schwertkunst',OX178.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)}${grp178('pm','🌀 Teleport-Magie',OX178.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}`}
+ ${grp178('pt','🌟 Starter-Fähigkeiten',ST181,1,row)}${grp178('pu','👑 Ultimativ',OX178.filter(i=>MS146[i].ru),1,row)}${grp178('ps','⚔️ Schwertkunst',OX178.filter(i=>!MS146[i].ru&&MS146[i].sw178),0,row)}${grp178('pm','🌀 Teleport-Magie',OX178.filter(i=>!MS146[i].ru&&!MS146[i].sw178),0,row)}`}
 function pdraw178(){const e=$('p178');if(e)e.innerHTML=panel178()}
 {const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{const sel=$('gs37k');if(!sel||!isOwnerName())return r;const opt=id=>{const X=MS146[id];return `<option value="${id}">${X.E[0]} ${escH(X.names[0])}</option>`};
-  sel.innerHTML=`<optgroup label="Ultimativ (neu)">${OX178.filter(i=>MS146[i].ru).map(opt).join('')}</optgroup><optgroup label="Schwertkunst (neu)">${OX178.filter(i=>!MS146[i].ru&&MS146[i].sw178).map(opt).join('')}</optgroup><optgroup label="Teleport-Magie (neu)">${OX178.filter(i=>!MS146[i].ru&&!MS146[i].sw178).map(opt).join('')}</optgroup><optgroup label="Legendär">${GX154.map(opt).join('')}</optgroup>`;
-  const card=sel.closest('.card');if(card){const h=card.querySelector('h3'),p=card.querySelector('p.mut');if(h)h.textContent='🎁 Fähigkeit schenken';if(p)p.innerHTML='Gib einem Spieler eine von <b>85 besonderen Fähigkeiten</b>, die man sonst nirgends bekommt. Er erhält sie per Post.';
+  sel.innerHTML=`<optgroup label="Ultimativ (neu)">${OX178.filter(i=>MS146[i].ru).map(opt).join('')}</optgroup><optgroup label="Schwertkunst (neu)">${OX178.filter(i=>!MS146[i].ru&&MS146[i].sw178).map(opt).join('')}</optgroup><optgroup label="Teleport-Magie (neu)">${OX178.filter(i=>!MS146[i].ru&&!MS146[i].sw178).map(opt).join('')}</optgroup><optgroup label="Starter-Fähigkeiten">${ST181.map(opt).join('')}</optgroup><optgroup label="Legendär">${GX154.map(opt).join('')}</optgroup>`;
+  const card=sel.closest('.card');if(card){const h=card.querySelector('h3'),p=card.querySelector('p.mut');if(h)h.textContent='🎁 Fähigkeit schenken';if(p)p.innerHTML='Gib einem Spieler eine von <b>90 besonderen Fähigkeiten</b>, die man sonst nirgends bekommt. Er erhält sie per Post.';
    if(!$('p178')){const d=document.createElement('div');d.className='card';d.id='p178';d.style.borderColor='#ffd166';card.insertAdjacentElement('beforebegin',d)}pdraw178()}
   const ds=$('gs37d'),upd=()=>{const X=MS146[sel.value];if(ds&&X)ds.innerHTML=`${escH(X.d)}<br><span style="color:${X.R.c}">${X.R.n} · bis Level ${X.R.max}</span>`};sel.onchange=upd;upd()}catch(e){console.warn(e)}return r}}
 function give178(L){const M=ms146();if(!M||!isOwnerName())return 0;let n=0;L.forEach(id=>{if(M.gift.includes(id))return;S.sk[id]=1;M.gift.push(id);M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0;n++});if(n){save();try{sfx('evo')}catch(e){}}return n}
@@ -8777,15 +8779,63 @@ function give178(L){const M=ms146();if(!M||!isOwnerName())return 0;let n=0;L.for
  return o(a,x,y)}}
 
 
-/* ===== Update 180: Neue Spieler bekommen zu ihren 10 Standard-Skills noch 5 zufällige aus dem Owner-Panel =====
-   Nur bei einer neuen Anmeldung, nicht beim Einloggen mit einem bestehenden Konto. Höchstens 1 davon ist ultimativ. */
-const START180=5;
-function start180(){if(!S||!S.intro||S.x5||String(S.name||'').toLowerCase()==='ayo')return[];const M=ms146();if(!M)return[];S.x5=1;
- const u=OX178.filter(i=>MS146[i].ru),pool=GX154.concat(OX178).filter(i=>!M.gift.includes(i)),got=[];
- for(const id of pick146(pool,pool.length)){if(got.length>=START180)break;if(u.includes(id)&&got.some(x=>u.includes(x)))continue;got.push(id)}
- got.forEach(id=>{S.sk[id]=1;M.gift.push(id);M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0});save();return got}
-{const o=obFinish;obFinish=async function(){const was=!!(S&&S.intro),r=await o.apply(this,arguments);try{if(!was&&S&&S.intro){const L=start180();
- if(L.length){sys('🎁 5 BONUS-FÄHIGKEITEN',`<p style="text-align:center">Als neuer Spieler bekommst du zu deinen 10 Fähigkeiten noch <b>5 besondere</b> dazu:</p>${L.map(id=>{const X=MS146[id];return `<div style="display:flex;justify-content:space-between;gap:8px;margin:6px 0"><span>${X.E[0]} <b style="color:${X.R.c}">${escH(X.names[0])}</b></span><span class="mut" style="font-size:12px">${X.R.n}</span></div>`}).join('')}<p class="mut" style="text-align:center">Du kannst 10 im Kampf benutzen. Tauschen geht unter <b>Held → Skills</b>.</p>`,null,'evo');try{sbSync(true)}catch(e){}}}}catch(e){console.warn(e)}return r}}
+/* ===== Update 180/181: 5 Starter-Fähigkeiten für jeden neuen Spieler =====
+   Jeder, der sich ab dem 23.12.2026 anmeldet, bekommt sie zu seinen 10 Standard-Skills dazu (einmalig, auch rückwirkend für diesen Tag). */
+const ST181=[];
+Object.assign(X178,{
+ /* Phantom-Samurai: ein riesiger Geisterkrieger erhebt sich hinter dir und führt den Hieb */
+ samurai(S){const {A,T,u,D}=S,H=u*2.7,x=A.x-D*u*.35,y=S.gy;dk178('rgba(0,10,34,.96)',1.35,.65);mv178(S,'B s .55 READY JODAN c|B s .25 JODAN LOWF s|FA b .3 IAIE CHIB|B b .3 CHIB READY','line','#5ac8ff');
+  D178(1.3,(c,a,p)=>{const g=E148.o(Math.min(1,a/.35)),al=FD178(p,.12,.22)*.92,sw=a<.6?-2.35:-2.35+3.0*E148.i(Math.min(1,(a-.6)/.16));c.save();c.translate(x,y+H*.25*(1-g));c.scale(D,1);LI178(c);c.globalAlpha=al*.6;c.drawImage(glow148('#2a8aff'),-H*.7,-H*1.15,H*1.4,H*1.3);SO178(c);c.globalAlpha=al*.8;const gr=c.createLinearGradient(0,-H,0,0);gr.addColorStop(0,'#bfeaff');gr.addColorStop(.45,'#2a6ae0');gr.addColorStop(1,'rgba(10,30,90,0)');c.fillStyle=gr;c.strokeStyle='#dff6ff';c.lineWidth=2;
+   c.beginPath();c.moveTo(-H*.12,-H*.72);c.lineTo(-H*.34,-H*.66);c.lineTo(-H*.38,-H*.46);c.lineTo(-H*.2,-H*.5);c.lineTo(-H*.3,0);c.lineTo(H*.3,0);c.lineTo(H*.2,-H*.5);c.lineTo(H*.38,-H*.46);c.lineTo(H*.34,-H*.66);c.lineTo(H*.12,-H*.72);c.closePath();c.fill();c.stroke();
+   c.beginPath();c.arc(0,-H*.8,H*.1,0,6.283);c.fill();c.stroke();c.beginPath();c.moveTo(-H*.17,-H*.79);c.quadraticCurveTo(0,-H*1,H*.17,-H*.79);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(0,-H*.88);c.quadraticCurveTo(-H*.12,-H*1.02,-H*.17,-H*1.12);c.quadraticCurveTo(-H*.03,-H*1.02,0,-H*.93);c.quadraticCurveTo(H*.03,-H*1.02,H*.17,-H*1.12);c.quadraticCurveTo(H*.12,-H*1.02,0,-H*.88);c.fillStyle='#ffe08a';c.fill();dot148(c,-H*.035,-H*.79,H*.035,'#ffffff',al);dot148(c,H*.045,-H*.79,H*.035,'#ffffff',al);
+   for(let k=a>.6&&a<.82?4:0;k>=0;k--){c.save();c.translate(H*.2,-H*.55);c.rotate(sw-k*.16);kt178(c,H*1.05,'#7adcff',al*(k?.22:1),H*.04);c.restore()}c.restore()});
+  AT178(740,()=>{arc148(T.x-D*u*.3,T.y,u*1.35,D>0?-2:-1.1,D>0?.9:4.2,u*.34,'#7adcff',.45);RC148._crack(T.x,S.gy,u*1.9,'#7adcff');try{shake()}catch(e){}});wh178('rgba(200,240,255,1)',750,.5);bm178(S,755,4,'#5ac8ff');return 740},
+ /* Weisser Tiger: springt aus Licht und reisst mit den Krallen */
+ tiger(S){const {A,T,u,D}=S;mv178(S,'FF r .3 READY RW c|UP j .28 RW JODAN t|FR f .15 JODAN LOWF s|BH b .3 HW HE s|B b .3 IAIE READY','petal','#ffffff');
+  D178(.62,(c,a,p)=>{const e=E148.io(p),x=A.x+(T.x-D*u*.1-A.x)*e,y=A.y-Math.sin(e*3.14)*u*1.35,z=u*(1+e*.35),st=Math.sin(a*14)*.12;c.save();c.translate(x,y);c.scale(D,1);c.rotate(-.5+e*.95);LI178(c);c.globalAlpha=FD178(p,.12,.12);c.drawImage(glow148('#8ad8ff'),-z*1.6,-z,z*3.2,z*2);SO178(c);c.fillStyle='#f6fbff';c.strokeStyle='#5a7a9a';c.lineWidth=1.6;
+   c.beginPath();c.moveTo(z*.55,-z*.2);c.quadraticCurveTo(0,-z*.42,-z*.75,-z*.22);c.quadraticCurveTo(-z*1.05,-z*.5,-z*1.35,-z*.35-st*z);c.quadraticCurveTo(-z*1.05,-z*.28,-z*.85,z*.02);c.lineTo(-z*1,z*.38);c.lineTo(-z*.8,z*.38);c.lineTo(-z*.55,z*.12);c.lineTo(z*.25,z*.12);c.lineTo(z*.75,z*.34);c.lineTo(z*.92,z*.24);c.lineTo(z*.6,z*.02);c.closePath();c.fill();c.stroke();
+   c.beginPath();c.ellipse(z*.72,-z*.24,z*.27,z*.22,.15,0,6.283);c.fill();c.stroke();for(const q of [.58,.8]){c.beginPath();c.moveTo(z*(q-.07),-z*.4);c.lineTo(z*q,-z*.56);c.lineTo(z*(q+.08),-z*.4);c.fill();c.stroke()}c.fillStyle='#5a0a14';c.beginPath();c.moveTo(z*.78,-z*.16);c.lineTo(z*1.02,-z*.2);c.lineTo(z*.96,-z*.02);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(z*.9,-z*.19);c.lineTo(z*.93,-z*.1);c.lineTo(z*.96,-z*.19);c.fill();
+   c.strokeStyle='#1c2430';c.lineWidth=z*.045;c.lineCap='round';for(let i=0;i<6;i++){c.beginPath();c.moveTo(-z*.6+i*z*.19,-z*.29);c.quadraticCurveTo(-z*.55+i*z*.19,-z*.14,-z*.62+i*z*.19,-z*.02);c.stroke()}dot148(c,z*.78,-z*.29,z*.09,'#3ad0ff',1);c.restore();burst148(x,y,{n:2,k:'g',c:'#cfefff',spd:u*.5,r:u*.07,l:.45})},.05);
+  for(let s=0;s<2;s++)for(let k=-1;k<=2;k++)D178(.5,(c,a,p)=>{const L=u*1.9,g=Math.min(1,a/.09);c.save();c.translate(T.x+(k-.5)*u*.27,T.y);c.rotate((s?-.6:.6)*D);LI178(c);c.fillStyle='#fff';c.globalAlpha=FD178(p,.02,.5);c.drawImage(glow148('#5ad0ff'),-u*.16,-L/2,u*.32,L*g);c.beginPath();c.moveTo(0,-L/2);c.quadraticCurveTo(u*.09,-L/2+L*g*.5,0,-L/2+L*g);c.quadraticCurveTo(-u*.03,-L/2+L*g*.5,0,-L/2);c.fill();c.restore()},.62+s*.16+k*.012);
+  bm178(S,660,2,'#8ad8ff');bm178(S,820,3,'#ffffff',{k2:'sh',c2:'#e8f8ff'});return 800},
+ /* Hammer des Donners: Teleport in den Himmel, ein riesiger Hammer schlägt ein */
+ hammer(S){const {T,u,D}=S;dk178('rgba(12,8,30,.96)',1.3,.6);mv178(S,'UB b .3 READY SKY t|UP b .35 SKY JODAN t|FR f .15 JODAN LOWF s|FR s .4 LOWF LOWF c|B j .35 LOWF READY','bolt','#ffd84a');
+  D178(1.2,(c,a,p)=>{const f=a<.55?0:E148.i(Math.min(1,(a-.55)/.17)),al=FD178(p,.1,.2),z=u*1.05,an=(-1.15+1.15*f)*D,px=T.x-D*u*1.75,py=S.gy-u*.35-(1-f)*u*.5;c.save();c.translate(px,py);c.rotate(an);c.scale(D,1);LI178(c);c.globalAlpha=al*.75;c.drawImage(glow148('#ffd84a'),z*.6,-z*1.5,z*2.3,z*2.6);SO178(c);c.globalAlpha=al;c.fillStyle='#5a3a1e';c.fillRect(0,-z*.07,z*1.5,z*.14);c.fillStyle='#e8b84a';for(let k=0;k<4;k++)c.fillRect(z*(.1+k*.35),-z*.09,z*.07,z*.18);const g=c.createLinearGradient(z*1.3,0,z*2.1,0);g.addColorStop(0,'#eef4ff');g.addColorStop(.5,'#8a98b8');g.addColorStop(1,'#3e4866');c.fillStyle=g;c.strokeStyle='#ffe98a';c.lineWidth=2.4;c.beginPath();c.moveTo(z*1.35,-z*.72);c.lineTo(z*2.05,-z*.72);c.lineTo(z*2.14,-z*.55);c.lineTo(z*2.14,z*.4);c.lineTo(z*2.05,z*.56);c.lineTo(z*1.35,z*.56);c.lineTo(z*1.26,z*.4);c.lineTo(z*1.26,-z*.55);c.closePath();c.fill();c.stroke();ln178(c,[[z*1.75,-z*.5],[z*1.55,-z*.05],[z*1.82,-z*.1],[z*1.62,z*.36]],'#ffe34d',2.4,al);c.restore();if(a<.6&&Math.random()<.35)bolt148(px+D*u*R148(.6,1.8),0,px+D*u*1.2,py-u*1.1,'#ffe34d',{w:2,br:1,d:.14,flash:false})});
+  AT178(725,()=>{for(let i=0;i<6;i++)bolt148(T.x,S.gy,T.x+(i-2.5)*u*.85,S.gy-R148(.2,1.5)*u,'#ffe34d',{w:3,br:2,d:.38,flash:false});bolt148(T.x,-10,T.x,S.gy,'#fff2a0',{w:8,br:4,d:.4});RC148._crack(T.x,S.gy,u*2.4,'#ffe34d');ring148(T.x,S.gy,u*.3,u*2.7,'#ffe34d',.6,9,.3)});wh178('rgba(255,244,180,1)',725,.6);bm178(S,730,4,'#ffd84a',{smoke:true,k2:'rk',c2:'#5a5460'});return 725},
+ /* Glocke der Mitternacht: eine Glocke stülpt sich über den Gegner und läutet, bis sie zerspringt */
+ glocke(S){const {T,u}=S;dk178('rgba(18,6,36,.97)',1.5,.65);mv178(S,'FF b .5 READY POINT|SL b .22 HW HE s|SR b .22 D1W D1E s|UP b .22 JODAN LOWF s t|B b .3 LOWF READY','ring','#c89aff');
+  D178(1.22,(c,a,p)=>{const f=E148.i(Math.min(1,a/.28)),hit=[.5,.72,.94].map(q=>Math.max(0,1-Math.abs(a-q)*9)),sh=hit.reduce((x,y)=>x+y,0)*Math.sin(a*90)*.05,al=FD178(p,.06,.03),W=u*.95,H=u*2,y=S.gy-(1-f)*u*4;c.save();c.translate(T.x,y-H);c.rotate(sh);LI178(c);c.globalAlpha=al*.55;c.drawImage(glow148('#a86aff'),-W*1.8,-u*.4,W*3.6,H*1.4);SO178(c);c.globalAlpha=al*.95;const g=c.createLinearGradient(-W,0,W,0);g.addColorStop(0,'#2e1c4a');g.addColorStop(.3,'#c8a4f0');g.addColorStop(.5,'#7a52b4');g.addColorStop(1,'#1a0e30');c.fillStyle=g;c.strokeStyle='#ffd98a';c.lineWidth=2.6;c.beginPath();c.moveTo(-W,H);c.quadraticCurveTo(-W*.72,H*.85,-W*.68,H*.45);c.quadraticCurveTo(-W*.62,0,0,0);c.quadraticCurveTo(W*.62,0,W*.68,H*.45);c.quadraticCurveTo(W*.72,H*.85,W,H);c.closePath();c.fill();c.stroke();for(const q of [.32,.4,.8,.88]){c.beginPath();c.moveTo(-W*(q>.6?.76:.66),H*q);c.quadraticCurveTo(0,H*(q+.07),W*(q>.6?.76:.66),H*q);c.stroke()}c.beginPath();c.arc(0,-u*.1,u*.13,0,6.283);c.stroke();c.fillStyle='#ffd98a';c.font=`bold ${u*.42}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('XII',0,H*.62);c.restore()});
+  AT178(285,()=>{RC148._crack(T.x,S.gy,u*1.6,'#c89aff')});[500,720,940].forEach((ms,i)=>AT178(ms,()=>{for(let k=0;k<3;k++)AT178(k*55,()=>ring148(T.x,T.y,u*.5,u*(2+i*.5),k%2?'#ffd98a':'#c89aff',.55,6,.85));try{sfx('clang')}catch(e){}}));AT178(1200,()=>burst148(T.x,T.y,{n:50,k:'sh',c:'#b48ae8',spd:u*3.4,r:u*.08,l:1.1,g:u*2}));bm178(S,1205,3,'#c89aff');return 1190},
+ /* Höllenfaust: Teleport um den Gegner, brennende Fäuste hageln auf ihn ein */
+ faust(S){const {T,u,D}=S,n=7,P=[...Array(n)].map((_,i)=>{const an=i*2.4;return [Math.cos(an)*u*2,Math.sin(an)*u*1.25]});mv178(S,'SL b .16 THRB THR s|UP b .16 THRB THR s t|SR b .16 THRB THR s|BH b .16 THRB THR s|FF b .3 THRB THRB c|FR r .25 THR THR|B b .3 THR READY','fire','#ff5a1a');
+  const fist=(c,R)=>{LI178(c);c.globalAlpha=1;c.drawImage(glow148('#ff4a0a'),-R*3.2,-R*1.7,R*4.8,R*3.4);SO178(c);const g=c.createLinearGradient(-R*1.4,0,R*1.1,0);g.addColorStop(0,'rgba(255,70,0,.15)');g.addColorStop(.45,'#ff6a1a');g.addColorStop(1,'#ffe9a0');c.fillStyle=g;c.strokeStyle='#8a1a00';c.lineWidth=1.8;c.beginPath();c.moveTo(-R*1.7,-R*.4);c.lineTo(-R*.4,-R*.6);c.quadraticCurveTo(R*.9,-R*.9,R,-R*.1);c.quadraticCurveTo(R*1.05,R*.65,R*.4,R*.75);c.lineTo(-R*.4,R*.65);c.lineTo(-R*1.7,R*.4);c.closePath();c.fill();c.stroke();for(let k=0;k<4;k++){c.beginPath();c.ellipse(R*.74,-R*.5+k*R*.34,R*.27,R*.17,0,0,6.283);c.fill();c.stroke()}};
+  P.forEach((q,i)=>shot148({a:{x:T.x+q[0],y:T.y+q[1]},b:{x:T.x,y:T.y},dur:.13,dl:.08+i*.085,ease:E148.i,trail:(x,y,r)=>burst148(x,y,{n:3,k:'g',c:'#ff6a1a',spd:u*.8,ang:r+3.14,spread:.8,r:u*.12,l:.35}),draw:(c,x,y,r)=>{c.save();c.translate(x,y);c.rotate(r);if(q[0]>0)c.scale(1,-1);fist(c,u*.32);c.restore()},hit:(x,y)=>burst148(x,y,{n:8,k:'st',c:'#ffd27a',spd:u*2.8,r:3,l:.3})}));
+  D178(.3,(c,a,p)=>{c.save();c.translate(T.x-D*u*2.3,T.y);LI178(c);c.globalAlpha=1;const R=u*.4*(1+p);c.drawImage(glow148('#ff3a0a'),-R*2,-R*2,R*4,R*4);c.restore()},.68);
+  shot148({a:{x:T.x-D*u*2.6,y:T.y},b:{x:T.x,y:T.y},dur:.17,dl:.92,ease:E148.i,trail:(x,y,r)=>burst148(x,y,{n:6,k:'g',c:Math.random()<.4?'#ffd06a':'#ff4a0a',spd:u*1.2,ang:r+3.14,spread:1.1,r:u*.26,l:.5}),draw:(c,x,y,r)=>{c.save();c.translate(x,y);if(D<0)c.scale(-1,1);fist(c,u*.95);c.restore()},hit:(x,y)=>{RC148._crack(x,S.gy,u*2,'#ff6a1a');try{impact()}catch(e){}}});bm178(S,1100,4,'#ff4a0a',{smoke:true});return 1090}
+});
+[['samurai','seele',700,24,'Phantom-Samurai','Ein riesiger Geisterkrieger erhebt sich hinter dir und führt den Hieb mit dir.','A','#5ac8ff',1],
+ ['tiger','licht',760,23,'Weisser Tiger','Du springst mit einem Tiger aus Licht. Seine Krallen zerreissen den Gegner.','C','#8ad8ff',1],
+ ['hammer','blitz',685,25,'Hammer des Donners','Du teleportierst dich in den Himmel und schlägst mit einem riesigen Donnerhammer zu.','B','#ffd84a',0],
+ ['glocke','klang',1150,24,'Glocke der Mitternacht','Eine gewaltige Glocke fällt über den Gegner und läutet, bis sie zerspringt.','F','#c89aff',0],
+ ['faust','feuer',1050,24,'Höllenfaust','Du teleportierst dich um den Gegner. Brennende Fäuste hageln auf ihn ein.','D','#ff5a1a',0]].forEach(q=>{reg178(q.slice(0,8),false,ST181,q[8]);MS146['ms_gx_x_'+q[0]].st181=1});
+/* Wer bekommt sie: alle, die sich ab dem 23.12.2026 (Schweizer Zeit) angemeldet haben oder noch anmelden */
+const AB181=Date.UTC(2026,11,22,23,0);
+function start181(){if(!S||!S.intro||S.x181||!(+S.joined>=AB181)||String(S.name||'').toLowerCase()==='ayo')return;const M=ms146();if(!M)return;S.x181=1;
+ const neu=ST181.filter(id=>!M.gift.includes(id));neu.forEach(id=>{S.sk[id]=1;M.gift.push(id);M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0});save();if(!neu.length)return;
+ sys('🎁 5 STARTER-FÄHIGKEITEN',`<p style="text-align:center">Als neuer Spieler bekommst du zu deinen 10 Fähigkeiten noch <b>5 sehr starke</b> dazu:</p>${neu.map(id=>{const X=MS146[id];return `<p style="margin:7px 0"><b style="color:${X.tiers[0].col}">${X.E[0]} ${escH(X.names[0])}</b><br><span class="mut" style="font-size:12.5px">${escH(X.d)}</span></p>`}).join('')}<p class="mut" style="text-align:center">Du kannst 10 im Kampf benutzen. Tauschen geht unter <b>Held → Skills</b>.</p>`,null,'evo');try{sbSync(true)}catch(e){}}
+setInterval(()=>{try{if(S&&S.intro&&!S.x181&&!F&&!DZ&&!window.GW65F&&$('ob')&&$('ob').hidden)start181()}catch(e){}},1500);
+
+
+/* ===== Update 181a: Abstürze im Kampf – Speicher wirklich freigeben =====
+   1) Pro Kampf blieben ~48 MB Bilder der 3D-Figur offen (siehe tools/vrm_free.py) – jetzt werden sie kurz nach dem Kampf freigegeben.
+   2) Die Kampfmusik wurde genau dann berechnet, wenn die 3D-Figur lädt. Jetzt passiert das vorher in Ruhe im Menü, sonst erst nach dem Laden. */
+{let had=null;setInterval(()=>{try{const G=window.GF_3D||null;if(G!==had){had=G;setTimeout(()=>{try{window.GFVRM&&GFVRM.free&&GFVRM.free()}catch(e){}},G?900:500)}}catch(e){}},700)}
+const inFight181=()=>!!(F||(typeof DZ!=='undefined'&&DZ)||window.GW65F||(typeof GW65!=='undefined'&&GW65));
+{const o=mrender152,run=new Map();mrender152=async function(name){if(MB152.has(name)){const b=MB152.get(name);MB152.delete(name);MB152.set(name,b);return b}if(run.has(name))return run.get(name);
+ const p=(async()=>{if(TRACKS[name]&&TRACKS[name].gen&&inFight181()&&localStorage.gfFlat!=='1'){const t0=performance.now();while(performance.now()-t0<7000){const G=window.GF_3D;if(G&&G.l&&G.l[0]&&(G.l[0].__vrm||window.GF_VRMOFF))break;await wait(250)}await wait(1200)}
+  return o.call(this,name)})();run.set(name,p);try{return await p}finally{run.delete(name)}}}
+/* nächstes Kampf- und Boss-Stück schon im Menü vorbereiten */
+setInterval(()=>{try{if(document.hidden||inFight181()||!S||!S.intro||!S.set.mu||!AC||AC.state!=='running'||!mus||!mus.src)return;for(const f in FAM175){const L=FAM175[f],n=L[IX175[f]%L.length];if(!MB152.has(n)){mrender152(n).catch(()=>{});return}}}catch(e){}},9000);
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

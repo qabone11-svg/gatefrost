@@ -39,7 +39,7 @@ function beat175(T,s,t){const bar=Math.floor(s/16)%16,st=s%16,sec=bar>>2,c=T.ch[
   for(let st=0;st<16*T.bars;st++)beat(st,st*spb)}
  finally{[AC,FX,NB,RV149,MRV149,mus]=sv}
  const x=(await oc.startRendering()).getChannelData(0);for(let i=0;i<tail;i++)x[i]+=x[n+i];
- const out=AC.createBuffer(1,n,sr);out.getChannelData(0).set(x.subarray(0,n));while(MB152.size>=3)MB152.delete(MB152.keys().next().value);MB152.set(name,out);return out}}
+ const out=AC.createBuffer(1,n,sr);out.getChannelData(0).set(x.subarray(0,n));while(MB152.size>=4)MB152.delete(MB152.keys().next().value);MB152.set(name,out);return out}}
 /* Stück wechselt von Kampf zu Kampf, nie mitten im Kampf */
 const FAM175={battle:['battle','battle2','battle3'],boss:['boss','boss2']},IX175={battle:Math.floor(Math.random()*3),boss:Math.floor(Math.random()*2)};
 {const o=setMusic;setMusic=function(name){const L=FAM175[name];if(L){if(L.includes(curTrack)){if(mus)return;name=curTrack}else name=L[IX175[name]++%L.length]}return o.call(this,name)}}

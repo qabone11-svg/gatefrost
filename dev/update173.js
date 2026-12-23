@@ -42,7 +42,7 @@ setInterval(()=>{try{if(!DZ)return;if(DZ.hold&&!BLK142){DZ.hw173=(DZ.hw173||0)+1
 let CHK173=0;
 setTimeout(()=>{try{if(!isOwnerName()||!dzOk())return;srvSkills171(true);setTimeout(()=>{try{const n=Object.keys(MISS171).length,rek=SRVE171==='rek';if(CHK173||(!n&&!rek))return;CHK173=1;
    bb152('Server-Check: '+(rek?'Skill-Liste kaputt':n+' Skills fehlen'));if(F||DZ)return;
-   sys('⚠️ SERVER-UPDATE FEHLT',`<p style="text-align:center">${rek?'Die Skill-Liste auf dem Server ist kaputt – im Duell gehen gerade <b>keine Skills</b>.':`Der Server kennt <b>${n} Skill${n>1?'s':''}</b> noch nicht – im Duell fehlen sie bei allen Spielern.`}</p><p class="mut" style="text-align:center">Bitte <b>${rek?'arena171.sql':'skills178.sql'}</b> einmal im SQL-Editor von Supabase ausführen. Das sieht nur der Owner.</p>`)}catch(e){}},6000)}catch(e){}},9000);
+   sys('⚠️ SERVER-UPDATE FEHLT',`<p style="text-align:center">${rek?'Die Skill-Liste auf dem Server ist kaputt – im Duell gehen gerade <b>keine Skills</b>.':`Der Server kennt <b>${n} Skill${n>1?'s':''}</b> noch nicht – im Duell fehlen sie bei allen Spielern.`}</p><p class="mut" style="text-align:center">Bitte <b>${rek?'arena171.sql':'skills181.sql'}</b> einmal im SQL-Editor von Supabase ausführen. Das sieht nur der Owner.</p>`)}catch(e){}},6000)}catch(e){}},9000);
 
 /* ---------- 5) Ohne 3D im Querformat: beide Figuren stehen frei in der Mitte (der Gegner war hinter den Skill-Knöpfen versteckt) ---------- */
 (function(){const st=document.createElement('style');st.textContent=`#bt.dz173.ls141 #arena:not(.gf3) #ayoW{left:20%!important;bottom:16%!important}
