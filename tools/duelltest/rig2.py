@@ -102,7 +102,7 @@ class Game:
         rt.abort()
     def ev(g,c):return g.pg.evaluate('c=>window.__GF.ev(c)',c)
     def clean(g):
-        g.pg.evaluate("()=>{for(const e of [...document.body.children]){const c=getComputedStyle(e);if(c.position==='fixed'&&!['bt','ov'].includes(e.id)&&!e.querySelector('[data-a^=\\\"tab:\\\"]')&&+c.zIndex>50)e.remove()}}");g.ev("$('ov').hidden=true;open=false;MQ=[];1")
+        g.pg.evaluate("()=>{for(const e of [...document.body.children]){const c=getComputedStyle(e);if(c.position==='fixed'&&!['bt','ov','toast'].includes(e.id)&&!e.querySelector('[data-a^=\\\"tab:\\\"]')&&+c.zIndex>50)e.remove()}}");g.ev("$('ov').hidden=true;open=false;MQ=[];1")
     def sync(g):g.ev("sbAt=0;sbSync(true)");g.pg.wait_for_timeout(500)
     def btn(g,a):
         return g.pg.evaluate("a=>{const b=document.querySelector(`#acts [data-a^=\"${a}\"]`);if(!b)return null;const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,b.disabled,b.dataset.a]}",a)
