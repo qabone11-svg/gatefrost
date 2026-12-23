@@ -31,6 +31,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t16 | XP im Live-Duell: Sieg, Niederlage, Aufgeben, Wiederholung, Level-Aufstieg, Neuladen |
 | t17 | Owner-Inhalte sieht nur der Owner (alle Seiten durchsucht), Frostschritt ist überall weg |
 | t18 | 60 neue Fähigkeiten (v168): Owner-Panel, schenken, ausrüsten, Kampf, Duell mit und ohne skills178.sql, andere Spieler bekommen sie nie zufällig |
+| t19 | 10 Skills im Kampf: Auffüllen alter Spielstände, keine überlappenden Knöpfe (auch kleines Handy), Duell |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

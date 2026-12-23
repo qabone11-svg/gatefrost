@@ -172,14 +172,17 @@ const MS146_RAW=[
 const MS146={},MSL146=[];
 MS146_RAW.forEach(([id,el,r,kind,pose,vis,mp,names,d,td,tiers])=>{const o={id,el,r,kind,pose,vis,mp,names,d,td,tiers,R:MR146[r],E:ME146[el]};MS146[id]=o;MSL146.push(o)});
 const isMS146=id=>!!MS146[id];
-/* ---------- 3) Spielstand: 10 Skills, Level, XP, Einsätze, 7 ausgerüstet ---------- */
+/* ---------- 3) Spielstand: 10 Skills, Level, XP, Einsätze, 10 ausgerüstet (Update 179, vorher 7) ---------- */
+const SLOT146=10,ULTM146=3;
 function rnd146(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 function pick146(list,k){const a=list.slice(),o=[];while(o.length<k&&a.length)o.push(a.splice(rnd146(a.length),1)[0]);return o}
 function ms146(){if(!S)return null;let M=S.ms146;if(!M||typeof M!=='object'||!Array.isArray(M.set)||M.set.length!==10||M.set.some(id=>!MS146[id])){
   const by=r=>MSL146.filter(x=>x.r===r).map(x=>x.id),set=[...pick146(by(0),1),...pick146(by(1),3),...pick146(by(2),3),...pick146(by(3),3)];
-  M={v:1,set,lv:{},xp:{},tx:{},uses:{},eq:[set[0],set[1],set[2],set[3],set[4],set[5],set[7]],seen:{}};set.forEach(id=>{M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0});S.ms146=M}
+  M={v:1,set,lv:{},xp:{},tx:{},uses:{},eq:set.slice(0,SLOT146),s10:1,seen:{}};set.forEach(id=>{M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0});S.ms146=M}
  for(const k of ['lv','xp','tx','uses','seen'])if(!M[k]||typeof M[k]!=='object')M[k]={};
- if(!Array.isArray(M.eq))M.eq=[];M.eq=M.eq.filter((id,i,a)=>(M.set.includes(id)||(Array.isArray(M.gift)&&M.gift.includes(id)&&MS146[id]))&&a.indexOf(id)===i).slice(0,7);
+ if(!Array.isArray(M.eq))M.eq=[];M.eq=M.eq.filter((id,i,a)=>(M.set.includes(id)||(Array.isArray(M.gift)&&M.gift.includes(id)&&MS146[id]))&&a.indexOf(id)===i).slice(0,SLOT146);
+ /* einmalig: die neuen freien Plätze mit den eigenen Skills füllen (der Owner wählt selbst) */
+ if(!M.s10){M.s10=1;if(!isOwnerName())M.set.forEach(id=>{if(M.eq.length<SLOT146&&!M.eq.includes(id)&&(MS146[id].r!==3||ultEq146(M)<ULTM146))M.eq.push(id)})}
  M.set.forEach(id=>{M.lv[id]=Math.max(1,Math.min(MS146[id].R.max,(+M.lv[id])|0||1));if(!(M.xp[id]>=0))M.xp[id]=0;if(!(M.tx[id]>=0))M.tx[id]=0;if(!(M.uses[id]>=0))M.uses[id]=0;if(S.sk&&S.sk[id]!==1)S.sk[id]=1});
  return M}
 const lv146=id=>{const M=ms146();return M&&M.lv[id]||1};
@@ -551,8 +554,8 @@ function card146(id){const M=ms146(),X=MS146[id],c=cfg146(id),l=c.l,R=X.R,mx=l>=
  <div class="ln"><span>${nt?`Nächste Evolution: Lv ${nt} – <b>${escH(X.names[c.t+1])}</b>`:'<b style="color:#ffd166">Finale Evolution erreicht</b>'}</span><span>${M.uses[id]||0} Einsätze</span></div>
  <div class="bt"><button data-a="ms146e:${id}" class="${eq?'':'pri'}">${eq?'Ablegen':'Ausrüsten'}</button><button data-a="ms146d:${id}">Details</button></div></div>`}
 function vMS146(){const M=ms146();if(!M)return '<h2>Skills</h2>';const ue=ultEq146(M),sec=(r,t)=>{const L=M.set.filter(id=>MS146[id].r===r);return L.length?`<h3 style="margin:16px 0 4px;color:${MR146[r].c}">${t}</h3>${L.map(card146).join('')}`:''};
- let h=`<h2>Skills</h2><div class="card sysq"><div class="row"><b>Deine 10 Fähigkeiten</b><span>Ausgerüstet <b style="color:var(--acc)">${M.eq.length}/7</b> · Ultimativ <b style="color:#ffc94a">${ue}/2</b></span></div>
- <p class="mut" style="margin:6px 0 0">Jeder Spieler hat sein eigenes Skill-Set. Fähigkeiten werden durch Benutzen stärker, steigen im Level auf und entwickeln sich automatisch weiter. Du kannst 7 davon im Kampf benutzen, davon höchstens 2 ultimative.</p></div>
+ let h=`<h2>Skills</h2><div class="card sysq"><div class="row"><b>Deine 10 Fähigkeiten</b><span>Ausgerüstet <b style="color:var(--acc)">${M.eq.length}/${SLOT146}</b> · Ultimativ <b style="color:#ffc94a">${ue}/${ULTM146}</b></span></div>
+ <p class="mut" style="margin:6px 0 0">Jeder Spieler hat sein eigenes Skill-Set. Fähigkeiten werden durch Benutzen stärker, steigen im Level auf und entwickeln sich automatisch weiter. Du kannst ${SLOT146} Fähigkeiten im Kampf benutzen, davon höchstens ${ULTM146} ultimative.</p></div>
  ${sec(3,'👑 Ultimativ')}${sec(2,'🟣 Sehr stark')}${sec(1,'🔷 Stark')}${sec(0,'⚪ Normal')}`;
  return h}
 vSkills=function(){return vMS146()};
@@ -570,7 +573,7 @@ function det146(id){const M=ms146(),X=MS146[id];if(!M||!X)return;const c=cfg146(
  if(a==='ms146d'){det146(x);return}
  if(a==='ms146x'){const d=document.querySelector('.md146');d&&d.remove();return}
  if(a==='ms146e'){const M=ms146();if(!M||!MS146[x])return;if(F||dzOn142()){toast('Im Kampf kannst du nicht wechseln');return}
-  if(M.eq.includes(x))M.eq=M.eq.filter(i=>i!==x);else{if(M.eq.length>=7){toast('Maximal 7 Fähigkeiten – lege zuerst eine ab');return}if((MS146[x].r===3||MS146[x].ru)&&ultEq146(M)>=2){toast('Maximal 2 ultimative Fähigkeiten gleichzeitig');return}M.eq.push(x)}
+  if(M.eq.includes(x))M.eq=M.eq.filter(i=>i!==x);else{if(M.eq.length>=SLOT146){toast(`Maximal ${SLOT146} Fähigkeiten – lege zuerst eine ab`);return}if((MS146[x].r===3||MS146[x].ru)&&ultEq146(M)>=ULTM146){toast(`Maximal ${ULTM146} ultimative Fähigkeiten gleichzeitig`);return}M.eq.push(x)}
   save();const md=document.querySelector('.md146');render();if(md)det146(x);return}
  if(a==='lo146'||a==='lo81'){if(isMS146(x))return;const O=OWNSK146();let L=load81().filter(i=>O.includes(i));if(L.includes(x))L=L.filter(i=>i!==x);else{if(L.length>=8){toast('Maximal 8 Owner-Skills im Kampf');return}L.push(x)}S.lo=L;S.lo146=1;save();render();return}
  return o(a,x,y)}}

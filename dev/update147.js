@@ -44,7 +44,7 @@ gain146=function(id,xp){const M=ms146();if(!has147(M,id)||!(xp>0))return;const X
   if(l>=R.max){if(X.r>=3)note146('mx','ABSOLUTE MASTERY ACHIEVED!',X.names[t1],`LEVEL ${R.max} / ${R.max}`,'#ffd166');else note146('mx','SKILL FULLY MASTERED!',X.names[t1],'MAX LEVEL REACHED','#ffd166')}
   try{if(F)drawActs()}catch(e){}}
  try{save()}catch(e){}};
-/* Owner-Skills sind immer zusätzlich zu den 7 ausgerüsteten dabei (vorne, nah am Angriffsknopf) */
+/* Owner-Skills sind immer zusätzlich zu den 10 ausgerüsteten dabei (vorne, nah am Angriffsknopf) */
 eqd146=function(){const M=ms146();return M?own147().concat(M.eq):[]};
 /* ---------- 4) Kampf: einsetzen, danach Feld und Verwandlung (Winterkaiser) ---------- */
 {const o=bAct;bAct=async function(x){
