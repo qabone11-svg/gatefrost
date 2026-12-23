@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=169;
+const GF_VER=170;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -7403,7 +7403,7 @@ GX154.forEach(id=>{const X=MS146[id],c=cfg146(id,1),st=X.pose.startsWith('dash')
   if(got.length){save();setTimeout(()=>sys('🎁 Legendäre Fähigkeiten',`<p style="text-align:center">Du hast <b>${got.length}</b> legendäre Fähigkeit${got.length>1?'en':''} bekommen:</p>${got.map(x=>`<p style="text-align:center">${MS146[x].E[0]} <b style="color:#ff8a3d">${escH(MS146[x].names[0])}</b></p>`).join('')}<p class="mut" style="text-align:center">Unter Held → Skills ausrüsten.</p>`,null,'evo'),400)}}}catch(e){}return r}}
 /* ---------- 4) Skill-Menü: eigener Bereich für legendäre Fähigkeiten ---------- */
 (function(){const st=document.createElement('style');st.textContent=`.mc146.rl{background:linear-gradient(165deg,rgba(110,44,8,.55),rgba(16,12,30,.92))}#acts button.ms146.rl{background:radial-gradient(circle at 50% 35%,rgba(255,138,61,.35),rgba(50,20,4,.9))!important;box-shadow:0 0 14px rgba(255,138,61,.75)!important}`;document.head.appendChild(st)})();
-{const o=vSkills;vSkills=function(){let h=o.apply(this,arguments);try{const M=ms146();const GL=M?M.gift.filter(id=>!MS146[id].x178):[];if(GL.length){const sec=`<h3 style="margin:16px 0 4px;color:#ff8a3d">🎁 Legendär · Geschenke vom Owner</h3>${GL.map(id=>card146(id).replace('class="mc146 ','class="mc146 rl ')).join('')}`;
+{const o=vSkills;vSkills=function(){let h=o.apply(this,arguments);try{const M=ms146();const GL=M?M.gift.filter(id=>!MS146[id].x178):[];if(GL.length){const sec=`<h3 style="margin:16px 0 4px;color:#ff8a3d">🎁 Legendäre Fähigkeiten</h3>${GL.map(id=>card146(id).replace('class="mc146 ','class="mc146 rl ')).join('')}`;
  const i=h.indexOf('<h3 style="margin:16px 0 4px;color:#ffc94a">');h=i>=0?h.slice(0,i)+sec+h.slice(i):h+sec}}catch(e){}return h}}
 /* ---------- 5) Animationen ---------- */
 function star148(ctx,r,col,al){ctx.globalAlpha=al;ctx.globalCompositeOperation='lighter';ctx.drawImage(glow148(col),-r*2.4,-r*2.4,r*4.8,r*4.8);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fffbe8';ctx.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.42:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
@@ -8775,6 +8775,17 @@ function give178(L){const M=ms146();if(!M||!isOwnerName())return 0;let n=0;L.for
  if(a==='x178all'){const n=give178(OX178);toast(n+' neue Fähigkeiten für dich – ausrüsten unter Held → Skills');pdraw178();render();return}
  if(a==='x178to'){const s=$('gs37k');if(s){s.value=x;s.onchange&&s.onchange();s.closest('.card').scrollIntoView({behavior:'smooth',block:'center'});toast('Wähle jetzt den Spieler')}return}
  return o(a,x,y)}}
+
+
+/* ===== Update 180: Neue Spieler bekommen zu ihren 10 Standard-Skills noch 5 zufällige aus dem Owner-Panel =====
+   Nur bei einer neuen Anmeldung, nicht beim Einloggen mit einem bestehenden Konto. Höchstens 1 davon ist ultimativ. */
+const START180=5;
+function start180(){if(!S||!S.intro||S.x5||String(S.name||'').toLowerCase()==='ayo')return[];const M=ms146();if(!M)return[];S.x5=1;
+ const u=OX178.filter(i=>MS146[i].ru),pool=GX154.concat(OX178).filter(i=>!M.gift.includes(i)),got=[];
+ for(const id of pick146(pool,pool.length)){if(got.length>=START180)break;if(u.includes(id)&&got.some(x=>u.includes(x)))continue;got.push(id)}
+ got.forEach(id=>{S.sk[id]=1;M.gift.push(id);M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0});save();return got}
+{const o=obFinish;obFinish=async function(){const was=!!(S&&S.intro),r=await o.apply(this,arguments);try{if(!was&&S&&S.intro){const L=start180();
+ if(L.length){sys('🎁 5 BONUS-FÄHIGKEITEN',`<p style="text-align:center">Als neuer Spieler bekommst du zu deinen 10 Fähigkeiten noch <b>5 besondere</b> dazu:</p>${L.map(id=>{const X=MS146[id];return `<div style="display:flex;justify-content:space-between;gap:8px;margin:6px 0"><span>${X.E[0]} <b style="color:${X.R.c}">${escH(X.names[0])}</b></span><span class="mut" style="font-size:12px">${X.R.n}</span></div>`}).join('')}<p class="mut" style="text-align:center">Du kannst 10 im Kampf benutzen. Tauschen geht unter <b>Held → Skills</b>.</p>`,null,'evo');try{sbSync(true)}catch(e){}}}}catch(e){console.warn(e)}return r}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
