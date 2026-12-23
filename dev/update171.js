@@ -3,7 +3,8 @@
    – Der eigene Angriff ist sofort zu sehen (nicht erst nach der Antwort des Servers); beide Figuren bewegen sich unabhängig voneinander.
    – Knöpfe sind nicht mehr gesperrt, während ein Angriff des Gegners gezeigt wird. Zu schnelle Tipps werden gemerkt und nachgeholt.
    – Kosten und Abklingzeiten der Skills kommen vom Server (bei den neuen Skills zeigte das Spiel bisher nur die halben Kosten an).
-   – Klare Meldung, wenn der Server einen Skill nicht kennt (statt „Keine Verbindung zur Arena“). */
+   – Klare Meldung, wenn der Server einen Skill nicht kennt (statt „Keine Verbindung zur Arena“).
+   – Gilt für JEDEN Spieler: mit 3D-Figuren und ohne (gezeichnete Figuren) – das alte Duell mit gesperrten Knöpfen gibt es nicht mehr. */
 const ki171=(x,a,b,c,d)=>{const s=v=>(v=Math.max(0,Math.min(1,v)),v*v*(3-2*v));return s((x-a)/(b-a))*(1-s((x-c)/(d-c)))};
 mk144=function(w,o){if(o)['__h140','__h142','__a144','__h144','__t146','__p146','__h159','__h171','__r171'].forEach(k=>{if(o[k])w[k]=1})};
 
@@ -29,8 +30,15 @@ function prep171(a){if(!DZ)return;let n=0;const rek=SRVE171==='rek';a.querySelec
 const FG171=[{a:null,h:0,p:0,gv:0},{a:null,h:0,p:0,gv:0}];let FPS171=null,FPSOFF171=0;
 function live171(ms){FPSOFF171=Math.max(FPSOFF171,performance.now()+(ms||1200));if(FPS171===null&&window.GF_IDLEFPS){FPS171=window.GF_IDLEFPS;window.GF_IDLEFPS=0}}
 setInterval(()=>{try{if(FPS171!==null&&performance.now()>FPSOFF171){if(!window.GF_IDLEFPS&&(DZ||F))window.GF_IDLEFPS=FPS171;FPS171=null}}catch(e){}},500);
-function fgAct171(i,m,ct,l){FG171[i].a={m,at:performance.now(),ct:ct||240,l:l==null?1:l};live171((ct||240)+900)}
-function fgHurt171(i){FG171[i].h=performance.now();live171(800)}
+function is3d171(){try{const ar=$('arena');return !!(ar&&ar.classList.contains('gf3')&&window.GF_3D&&window.GF_3D.l)}catch(e){return false}}
+/* Ohne 3D (Anime-3D-Figuren aus oder 3D noch nicht geladen): dieselben Bewegungen mit den gezeichneten Figuren */
+function fg2d171(i,m,ct){const who=i?'foeW':'ayoW',tgt=i?'ayoW':'foeW',w=$(who),d0=DZ;if(!w||!$(tgt))return;const tok=w.__t171=(w.__t171||0)+1;
+ if(m==='cast'||m==='ready'){cls(who,'cast',true);setTimeout(()=>{try{if(w.__t171===tok)cls(who,'cast',false)}catch(e){}},ct+420);return}
+ cls(who,'cast',false);const a=rel(who),t=rel(tgt),dx=i?-Math.max(0,a.l-t.r+a.w*.35):Math.max(0,t.l-a.r+a.w*.35);cls(who,'back',false);cls(who,'run',true);w.style.transform=`translateX(${dx}px)`;
+ setTimeout(()=>{try{if(DZ!==d0||w.__t171!==tok||!w.isConnected)return;cls(who,'run',false);cls(who,'slash');
+  setTimeout(()=>{try{if(w.__t171!==tok||!w.isConnected)return;cls(who,'back',true);w.style.transform='';setTimeout(()=>{try{if(w.__t171===tok)cls(who,'back',false)}catch(e){}},270)}catch(e){}},210)}catch(e){}},ct)}
+function fgAct171(i,m,ct,l){if(!is3d171()){try{fg2d171(i,m,ct||240)}catch(e){}return}FG171[i].a={m,at:performance.now(),ct:ct||240,l:l==null?1:l};live171((ct||240)+900)}
+function fgHurt171(i){if(!is3d171()){try{const w=i?'foeW':'ayoW';cls(w,i?'ehit':'hurt');cls(w,'hurt')}catch(e){}return}FG171[i].h=performance.now();live171(800)}
 function fgCalc171(i,now){const f=FG171[i],o={reach:0,push:0,wind:0,hurt:0,kick:0,cast:0,guard:0,on:0},a=f.a;
  if(a){const u=(now-a.at-a.ct)/1000,ph=u<0?u*400/a.ct:u;if(u>.5)f.a=null;else{o.on=1;
   if(a.m==='cast')o.cast=ki171(ph,-.286,-.018,.085,.407);else if(a.m==='ready')o.wind=.7*ki171(ph,-.4,-.2,.02,.3);
@@ -115,6 +123,9 @@ function sched171(e,r,inner){const V=LV171,d0=DZ,now=performance.now(),me=dzLow(
   const once=()=>{if(done)return;done=true;if(ok()){V.settle=Math.max(V.settle,performance.now()+80);hit171(V,e,r,me)}};
   if(p&&p.then)p.then(once,once);setTimeout(once,p&&p.then?est+900:Math.min(est,500))},st-now)}
 function jump171(w){try{if(DZ170&&!DZ170.dodge[w])side170(w)}catch(e){}}
+function hop2d171(w){try{const e=$(w==='foe'?'foeW':'ayoW');if(!e||e.__hop171)return;e.__hop171=1;const sp=e.querySelector('svg.sp')||e.firstElementChild;if(!sp){e.__hop171=0;return}
+ const tr=sp.style.transition,tf=sp.style.transform;sp.style.transition='transform .13s ease-out';sp.style.transform=(tf?tf+' ':'')+'translateY(-46px)';
+ setTimeout(()=>{try{sp.style.transform=tf}catch(x){}setTimeout(()=>{try{sp.style.transition=tr}catch(x){}e.__hop171=0},150)},260)}catch(x){}}
 {const o=dzAnim;dzAnim=function(e,r){if(!e||!r||!live171on())return o.apply(this,arguments);
  try{sched171(e,r,o)}catch(x){console.warn('sched171',x)}
  const L=r.log||[];if(r.status!=='active'&&e===L[L.length-1])return wait(Math.max(0,Math.min(3200,LV171.settle-performance.now()))+250);
@@ -132,22 +143,31 @@ function can171(x,y,say){const d0=DZ,r=d0.r,m=dzSide(r),n=Date.now();if(r.status
  if(x==='sk'){const p=PVP10[y];if(!p||MISS171[y])return false;if(+((r[m+'_cd']||{})[y]||0)>0){if(say)toast('Der Skill lädt noch auf.');return false}if(+(r[m+'_mp']??100)<p.c){if(say)toast('Zu wenig MP.');return false}}
  if(x==='heal'&&!((+r[m+'_he']||0)>0&&+r[m+'_hp']<1000))return false;
  return true}
+/* Eine Anfrage, die länger als 1,6 s unterwegs ist (schlechtes Netz), hält die nächste Aktion nicht mehr auf */
+const BUSY171=1600,busy171=V=>!!V.busy&&performance.now()-V.busy<BUSY171;
 function tap171(x,y){const V=LV171;if(!V||!DZ)return;if(!can171(x,y,true))return;
- if(V.busy||performance.now()<V.next){V.buf={x,y,t:performance.now(),n:0};flush171();return}send171(x,y,0)}
-function flush171(){const V=LV171;if(!V||!V.buf||V.busy||!live171on())return;const now=performance.now();if(now-V.buf.t>1300){V.buf=null;return}
- if(now<V.next){clearTimeout(V.ft);V.ft=setTimeout(flush171,V.next-now+4);return}const b=V.buf;V.buf=null;if(can171(b.x,b.y,false))send171(b.x,b.y,b.n||0)}
-function send171(x,y,n){const V=LV171,d0=DZ,t0=performance.now(),T={x,y,t0,ct:0,n};V.busy=true;V.next=t0+LIM171;V.opt.push(T);
- try{if(x==='atk'){T.ct=250;fgAct171(0,['blade','kick','blade'][V.cb[0]++%3],250);try{sfx('swish')}catch(e){}}else if(x==='sk')pose171(0,y)}catch(e){}
- dzRpc('gf_duel_act',{p_name:S.name,p_pin:S.pin,p_id:d0.id,p_act:x==='sk'?'sk:'+y:x}).then(row=>{V.busy=false;if(DZ!==d0)return;row=dzRow(row);if(row&&row.id)dzSync(row);
+ if(busy171(V)||performance.now()<V.next){V.buf={x,y,t:performance.now(),n:0};flush171();return}send171(x,y,0)}
+function flush171(){const V=LV171;if(!V||!V.buf||!live171on())return;const now=performance.now();if(now-V.buf.t>1900){V.buf=null;return}
+ if(busy171(V)){clearTimeout(V.ft);V.ft=setTimeout(flush171,Math.max(20,V.busy+BUSY171-now+5));return}
+ if(now<V.next){clearTimeout(V.ft);V.ft=setTimeout(flush171,V.next-now+4);return}const b=V.buf;V.buf=null;if(can171(b.x,b.y,false))send171(b.x,b.y,b.n||0,b.ns)}
+function send171(x,y,n,ns){const V=LV171,d0=DZ,t0=performance.now(),T={x,y,t0,ct:0,n,ns:ns?1:0};V.busy=t0;V.next=t0+LIM171;V.opt.push(T);
+ /* Bewegung sofort beim Tipp; wird dieselbe Aktion nur nachgeholt (Server war noch nicht so weit), nicht nochmal ausholen */
+ try{if(!n){if(x==='atk'){T.ct=250;fgAct171(0,['blade','kick','blade'][V.cb[0]++%3],250);try{sfx('swish')}catch(e){}}else if(x==='sk')pose171(0,y)}}catch(e){}
+ dzRpc('gf_duel_act',{p_name:S.name,p_pin:S.pin,p_id:d0.id,p_act:x==='sk'?'sk:'+y:x}).then(row=>{if(V.busy===t0)V.busy=0;if(DZ!==d0)return;row=dzRow(row);if(row&&row.id)dzSync(row);
    const i=V.opt.indexOf(T);if(i>=0)setTimeout(()=>{const j=V.opt.indexOf(T);if(j>=0)V.opt.splice(j,1)},1500);flush171()})
-  .catch(e=>{V.busy=false;const i=V.opt.indexOf(T);if(i>=0)V.opt.splice(i,1);if(DZ!==d0)return;try{err171(e,T)}catch(z){}flush171()})}
+  .catch(e=>{if(V.busy===t0)V.busy=0;const i=V.opt.indexOf(T);if(i>=0)V.opt.splice(i,1);if(DZ!==d0)return;try{err171(e,T)}catch(z){}flush171()})}
 function err171(e,T){const V=LV171,m=String(e&&e.message||e),x=T.x,y=T.y;let j=null;try{j=JSON.parse(m.slice(m.indexOf('{')))}catch(_){}const k=j&&j.message?String(j.message):'';
- if(k==='slow'){if(T.n<2&&V&&!V.buf){V.next=performance.now()+200;V.buf={x,y,t:performance.now(),n:T.n+1}}return}
- if(k==='stunned'){DZ.stu=Math.max(DZ.stu||0,Date.now()+500);toast('Du bist betäubt!');dzBars();return}
+ if(k==='slow'){if(T.n<4&&V&&!V.buf){V.next=performance.now()+180;V.buf={x,y,t:performance.now(),n:T.n+1,ns:T.ns}}return}
+ if(k==='stunned'){/* Server betäubt noch etwas länger als gedacht: kurz warten und die Aktion von selbst nachholen */
+  const d0=DZ;d0.stu=Math.max(d0.stu||0,Date.now()+330);dzBars();if(T.n<8)setTimeout(()=>{try{if(DZ===d0&&live171on()&&!LV171.buf&&!busy171(LV171)&&can171(x,y,false))send171(x,y,T.n+1,T.ns)}catch(_){}},370);
+  setTimeout(()=>{try{if(DZ===d0)dzBars()}catch(_){}},360);return}
  if(k==='frozen'){toast('Du bist vom Aura-Druck gelähmt!');return}
  if(k==='cooldown'){toast('Der Skill lädt noch auf.');dzPoll();return}
  if(k==='mana'){if(!SRV171)for(const id in PVP10){const p=PVP10[id];if(/^ms_/.test(id)&&p&&!p.d171){p.d171=1;p.c=Math.min(100,p.c*2)}}toast('Zu wenig MP.');dzPoll();return}
- if(k==='noskill'){toast('Diesen Skill hast du online noch nicht gespeichert. Kurz warten und nochmal versuchen.');try{sbAt=0;sbSync(true)}catch(_){}return}
+ if(k==='noskill'){/* Online-Spielstand war noch nicht aktuell: sofort sichern und denselben Skill von selbst nochmal schicken */
+  if(!T.ns&&x==='sk'){const d0=DZ;(async()=>{try{for(let i=0;i<12&&sbBusy;i++)await wait(150);sbAt=0;await sbSync(true)}catch(_){}
+    try{if(DZ===d0&&live171on()&&LV171&&!LV171.buf&&can171(x,y,false)){LV171.buf={x,y,t:performance.now(),n:0,ns:1};flush171()}}catch(_){}})();return}
+  bb152('Duell: Skill fehlt im Online-Spielstand: '+y);toast('Dieser Skill ist online noch nicht gespeichert – bitte Internet prüfen.');return}
  if(k==='act'&&x==='sk'){MISS171[y]=1;MISSN171=0;bb152('Duell: Server kennt Skill nicht: '+y);dzBars();return}
  if(k==='none'||k==='gone'||k==='notyours'){dzPoll();return}
  if(/stack depth/.test(k)||(j&&j.code==='54001')){SRVE171='rek';MISSN171=0;bb152('Duell: Skill-Liste auf dem Server kaputt');dzBars();return}
@@ -163,13 +183,13 @@ document.addEventListener('pointerdown',e=>{try{if(!DZ||!live171on())return;cons
  const a=b.dataset.a||'',q=a.split(':');if(q[0]!=='dzact'||!(q[1]==='atk'||q[1]==='heal'||(q[1]==='sk'&&q[2])))return;FAST171={a,t:performance.now()};tap171(q[1],q[2])}catch(x){}},{capture:true,passive:true});
 
 /* ---------- 5) Start und Ende ---------- */
-function init171(d0){if(DZ!==d0||LV171)return;const ar=$('arena');if(!ar||!ar.classList.contains('gf3')||!window.GF_3D)return;const r=d0.r;
- FG171.forEach(f=>{f.a=null;f.h=0;f.p=0;f.gv=0});LV171={d:d0,free:[0,0],opt:[],settle:0,hp:{a:+r.a_hp,b:+r.b_hp},buf:null,busy:false,next:0,cb:[0,0],ft:0};try{dzBars()}catch(e){}}
-function late171(d0,n){try{if(DZ!==d0||LV171)return;const ar=$('arena');if(!ar||localStorage.gfFlat==='1')return;
- if(ar.classList.contains('gf3')&&window.GF_3D){init171(d0);try{lay141()}catch(e){}return}
+function init171(d0){if(DZ!==d0||LV171||!$('arena'))return;const r=d0.r;
+ FG171.forEach(f=>{f.a=null;f.h=0;f.p=0;f.gv=0});LV171={d:d0,free:[0,0],opt:[],settle:0,hp:{a:+r.a_hp,b:+r.b_hp},buf:null,busy:0,next:0,cb:[0,0],ft:0};try{dzBars()}catch(e){}}
+function late171(d0,n){try{if(DZ!==d0)return;const ar=$('arena');if(!ar||localStorage.gfFlat==='1')return;
+ if(ar.classList.contains('gf3')&&window.GF_3D){try{lay141()}catch(e){}return}
  if(window.frost&&window.frost.__raw82&&n>1&&!d0.l171){d0.l171=1;const r=d0.r,f=(r[dzO(r)+'_look']||{}).figur3;env170(true);try{window.frost.begin(ar,[0,1,2,3,4,5,6,7,8,9].includes(f)?f:1)}catch(e){}}
  if(n<80)setTimeout(()=>late171(d0,n+1),250)}catch(e){}}
-{const o=dzStart;dzStart=function(r){const had=DZ,x=o.apply(this,arguments);try{if(DZ&&DZ!==had){LV171=null;srvSkills171();init171(DZ);if(!LV171)late171(DZ,0)}}catch(e){console.warn(e)}return x}}
+{const o=dzStart;dzStart=function(r){const had=DZ,x=o.apply(this,arguments);try{if(DZ&&DZ!==had){LV171=null;srvSkills171();init171(DZ);late171(DZ,0)}}catch(e){console.warn(e)}return x}}
 setInterval(()=>{try{if(LV171&&(!DZ||LV171.d!==DZ)){clearTimeout(LV171.ft);LV171=null;FAST171=null;FG171.forEach(f=>{f.a=null;f.h=0;f.p=0;f.gv=0})}}catch(e){}},200);
 setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__r171)return;const w=function(){try{if(typeof alPre171==='function')alPre171()}catch(e){}if(o)o();try{fbar171()}catch(e){}try{if(typeof alPost171==='function')alPost171()}catch(e){}};mk144(w,o);w.__r171=1;window.GF_PRER=w},300);
 

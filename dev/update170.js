@@ -94,7 +94,7 @@ function dodge170(){const st=DZ170,d0=DZ;if(!st||!d0||!st.srv||d0.r.status!=='ac
  const send=on=>dzRpc('gf_duel_dodge',{p_name:S.name,p_pin:S.pin,p_id:d0.id,p_on:on});
  send(true).then(r=>{r=dzRow(r);if(DZ===d0&&r&&r.id)dzSync(r)}).catch(e=>{if(DZ===d0&&/stunned|frozen/.test(String(e&&e.message||e)))toast(dzErr(e))});
  setTimeout(()=>{if(DZ===d0&&st.tok===n)send(false).catch(()=>{})},1500)}
-function side170(w){if(!DZ170)return;const p=DZ170.dodge[w];DZ170.dodge[w]={t0:performance.now(),side:p&&p.side===1?-1:1}}
+function side170(w){if(!DZ170)return;if(typeof is3d171==='function'&&!is3d171()){if(typeof hop2d171==='function')hop2d171(w);return}const p=DZ170.dodge[w];DZ170.dodge[w]={t0:performance.now(),side:p&&p.side===1?-1:1}}
 {const o=act;act=function(a,x,y){if(a==='dzdg'){dodge170();return}if(a==='ls141'&&DZ){try{localStorage.setItem('gfLs141',LS141()?'0':'1')}catch(e){}if(DZ170)DZ170.k=0;const A=$('acts');lay141();setTimeout(()=>{if(DZ)lay141()},80);return}
  if(a==='dzact'&&DZ&&x==='sk'&&y&&!DZ.anim&&!DZ.req&&!DZ.hold){try{CUR142={x:y,k:ms170(y)?(MS146[y].pose.startsWith('dash')?'both':MS146[y].pose):kind142(y),t:performance.now()};if(DZ170&&PVP10[y]&&PVP10[y].e==='dodge')DZ170.tok=0}catch(e){}}
  return o(a,x,y)}}
