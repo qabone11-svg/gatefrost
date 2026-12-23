@@ -1,0 +1,40 @@
+# Duell- und Raid-Prüfung (vor jedem Update ausführen)
+
+Spielt echte Duelle und einen Gilden-Raid automatisch durch: zwei echte Spiel-Fenster (Handy-Format) gegen den
+echten Server-Code aus diesem Repo in einer lokalen Test-Datenbank. Der echte Supabase-Server wird nie berührt.
+
+**Warum es das gibt:** Mehrmals ging ein Duell nur bei einem der beiden Spieler – weil der andere ohne 3D spielte,
+eine ältere Version offen hatte oder dem Server ein Update fehlte. Diese Fälle werden hier alle nachgestellt.
+
+## Starten
+Braucht: PostgreSQL 16, Python mit `psycopg2` und `playwright` (Chromium), `git`.
+
+    tools/duelltest/runall.sh        # alles, ca. 15 Minuten; Ergebnisse in /tmp/gfrig/out_*.txt
+    PYTHONPATH=tools/duelltest python3 tools/duelltest/t11.py neu flat   # ein einzelner Test
+
+Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py`).
+
+## Was die Tests abdecken
+| Test | Inhalt |
+|---|---|
+| t1, t2 | Angriff sofort sichtbar, Doppel-Tipp, Betäubung, Schild (eigener und der des Gegners), Kosten vom Server, Ausweichen |
+| t4, t5 | Tipp schon beim Berühren, Aura, Absolute Sovereignty, Sieg/Niederlage, Hochformat, Aufgeben, Duell ohne 3D |
+| t7 | Owner- und Geschenk-Skills, Aussehen des Gegners |
+| t9 | zwei echte Spieler: jeder sieht die Skills des anderen |
+| t10 `voll`/`ohne` | starker Owner gegen schwächeren Spieler mit Geschenk-Skills; Server mit und ohne Owner-/Geschenk-Skills; Aura-Druck |
+| t11 `neu` / `neu flat` / `v163` | **beide tippen gleichzeitig**: kommt jeder Tipp an? Mit 3D, ohne 3D, Gegner mit alter Version |
+| t12 | Aura-Druck bei beiden sichtbar, Duell ohne 3D im Querformat, hängendes Schild löst sich |
+| t13 | Gegner mit alter Version → Hinweis; neue Version kurz vor dem Annehmen → erst Update, dann Duell |
+| t14 | Betäubung; Skill fehlt im Online-Spielstand → wird von selbst gesichert und nachgeholt |
+| t15 | 3D mit alten Figuren („Anime-3D-Figuren aus“); Server meldet „noch betäubt“ → Aktion wird nachgeholt |
+| t6 | Gilden-Raid: Mitspieler als 3D-Figuren, ihre Skills, Beitreten/Verlassen |
+| t8 | normaler Gate-Kampf läuft unverändert |
+
+## Regeln, die daraus entstanden sind
+1. Neues im Kampf muss **mit 3D, mit alten 3D-Figuren und ohne 3D** laufen (`is3d171()` entscheidet zur Laufzeit).
+2. Ändert sich, was zwei Spieler austauschen, `MINV173` in `dev/update173.js` auf die neue Version setzen –
+   dann sieht man im Duell, wenn der Gegner noch eine alte Version hat.
+3. Braucht ein Update etwas Neues auf dem Server, muss das Spiel das selbst merken und dem Owner klar sagen
+   (wie `srvSkills171` / „SERVER-UPDATE FEHLT“) – nie still scheitern.
+4. Alte SQL-Dateien nie nochmal ausführen. `arena_fix.sql` ist gesperrt; der Test holt sich die alte Fassung nur
+   für die lokale Test-Datenbank aus der Git-Historie.
