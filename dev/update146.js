@@ -540,7 +540,7 @@ vLoad81=function(){return ''};
 .md146 .ev .dt{grid-row:1/3;font-size:18px;display:grid;place-items:center}.md146 .ev b{font-size:14px}.md146 .ev small{grid-column:2;color:#9fb6d6;font-size:12px}
 .md146 .st{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.md146 .st div{padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px;color:#9fb6d6}.md146 .st b{display:block;color:#fff;font-size:15px}
 `;document.head.appendChild(st)})();
-const ultEq146=M=>M.eq.filter(id=>MS146[id].r===3).length;
+const ultEq146=M=>M.eq.filter(id=>MS146[id].r===3||MS146[id].ru).length;
 function card146(id){const M=ms146(),X=MS146[id],c=cfg146(id),l=c.l,R=X.R,mx=l>=R.max,nd=need146(id,l),eq=M.eq.includes(id),mast=Math.min(100,Math.floor((M.tx[id]||0)/TOT146[id]*100)),nt=R.ev[c.t+1];
  return `<div class="mc146 ${eq?'eq':''} ${X.r===3?'ru':''}" style="--rc:${R.c};--ec:${X.E[2]}" data-a="ms146d:${id}"><div class="ic">${X.E[0]}</div>
  <div><div class="nm">${escH(c.n)}</div><div class="tg"><span class="r">${R.n}</span><span>${X.E[1]}</span>${eq?'<span class="e">✓ ausgerüstet</span>':''}</div></div>
@@ -570,7 +570,7 @@ function det146(id){const M=ms146(),X=MS146[id];if(!M||!X)return;const c=cfg146(
  if(a==='ms146d'){det146(x);return}
  if(a==='ms146x'){const d=document.querySelector('.md146');d&&d.remove();return}
  if(a==='ms146e'){const M=ms146();if(!M||!MS146[x])return;if(F||dzOn142()){toast('Im Kampf kannst du nicht wechseln');return}
-  if(M.eq.includes(x))M.eq=M.eq.filter(i=>i!==x);else{if(M.eq.length>=7){toast('Maximal 7 Fähigkeiten – lege zuerst eine ab');return}if(MS146[x].r===3&&ultEq146(M)>=2){toast('Maximal 2 ultimative Fähigkeiten gleichzeitig');return}M.eq.push(x)}
+  if(M.eq.includes(x))M.eq=M.eq.filter(i=>i!==x);else{if(M.eq.length>=7){toast('Maximal 7 Fähigkeiten – lege zuerst eine ab');return}if((MS146[x].r===3||MS146[x].ru)&&ultEq146(M)>=2){toast('Maximal 2 ultimative Fähigkeiten gleichzeitig');return}M.eq.push(x)}
   save();const md=document.querySelector('.md146');render();if(md)det146(x);return}
  if(a==='lo146'||a==='lo81'){if(isMS146(x))return;const O=OWNSK146();let L=load81().filter(i=>O.includes(i));if(L.includes(x))L=L.filter(i=>i!==x);else{if(L.length>=8){toast('Maximal 8 Owner-Skills im Kampf');return}L.push(x)}S.lo=L;S.lo146=1;save();render();return}
  return o(a,x,y)}}
