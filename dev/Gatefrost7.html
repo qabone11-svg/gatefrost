@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=177;
+const GF_VER=178;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -1756,7 +1756,7 @@ const dzSide=r=>dzLow(r.a)===dzLow(S.name)?'a':'b',dzO=r=>dzSide(r)==='a'?'b':'a
 const dzOppName=r=>r[dzO(r)];
 const dzN=v=>escH(v).replace(/Ayo/g,'A\u200Byo');
 const dzRow=x=>Array.isArray(x)?x[0]:x;
-const dzErr=e=>{const m=String(e&&e.message||e);return /cooldown/.test(m)?'Abklingzeit läuft noch.':/mana/.test(m)?'Nicht genug MP.':/stunned|frozen/.test(m)?'Du bist gerade betäubt oder eingefroren.':/slow/.test(m)?'Etwas zu schnell – kurz warten.':/noskill/.test(m)?'Den Skill kennt der Server noch nicht – Spiel neu laden.':/owner/.test(m)?'Nur der Owner – im Owner-Panel einloggen.':/does not exist|column|gf_duel_psk|gf_duel_as|gf_duel_gold|Could not find|PGRST202|undefined function/.test(m)?'Server-Update fehlt: arena171.sql in Supabase ausführen.':/busy/.test(m)?'Einer von euch ist schon in einem Duell oder hat eine offene Einladung.':/gone/.test(m)?'Diese Einladung gibt es nicht mehr.':/turn/.test(m)?'Du bist gerade nicht am Zug.':/auth/.test(m)?'Name oder PIN passen nicht.':/404|PGRST/.test(m)?'Die Arena ist online noch nicht eingerichtet.':'Keine Verbindung zur Arena.'};
+const dzErr=e=>{const m=String(e&&e.message||e);return /gesperrt/.test(m)?'Einer von euch ist für Duelle gesperrt.':/cooldown/.test(m)?'Abklingzeit läuft noch.':/mana/.test(m)?'Nicht genug MP.':/stunned|frozen/.test(m)?'Du bist gerade betäubt oder eingefroren.':/slow/.test(m)?'Etwas zu schnell – kurz warten.':/noskill/.test(m)?'Den Skill kennt der Server noch nicht – Spiel neu laden.':/owner/.test(m)?'Nur der Owner – im Owner-Panel einloggen.':/does not exist|column|gf_duel_psk|gf_duel_as|gf_duel_gold|Could not find|PGRST202|undefined function/.test(m)?'Server-Update fehlt: arena171.sql in Supabase ausführen.':/busy/.test(m)?'Einer von euch ist schon in einem Duell oder hat eine offene Einladung.':/gone/.test(m)?'Diese Einladung gibt es nicht mehr.':/turn/.test(m)?'Du bist gerade nicht am Zug.':/auth/.test(m)?'Name oder PIN passen nicht.':/404|PGRST/.test(m)?'Die Arena ist online noch nicht eingerichtet.':'Keine Verbindung zur Arena.'};
 const OPPPAL={c1:'#5a1424',c2:'#1a0408',sc1:'#ff3b4e',sc2:'#7a0a18',eye:'#ff6b78',bl:'#ffd0d6',dk:'#10040a',arm:'#3a0a14',face:1,hair:'#2a2a33',skin:'#e8c4a0',wk:'blade',w:'kurz'};
 function dzSvg(look){try{if(look&&typeof look==='object')return ayoSvg(null,look)}catch(e){}return ayoSvg(OPPPAL)}
 async function dzPoll(){if(!dzOk()||DZbusy)return;DZbusy=true;
@@ -3030,12 +3030,12 @@ setInterval(auraTick44,140);
 .oc44{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.oi44{border:2px solid var(--c);border-radius:12px;padding:8px 6px;text-align:center;background:rgba(255,255,255,.03);font-size:12px;line-height:1.25}.oi44.on{box-shadow:0 0 14px var(--c);background:rgba(255,255,255,.08)}.oi44 .sw{width:34px;height:34px;border-radius:50%;margin:0 auto 6px;box-shadow:0 0 10px var(--c)}.oi44.lock{opacity:.5;border-style:dashed}`;document.head.appendChild(st)}
 {const o_va=vAyo;vAyo=function(){let h=o_va.apply(this,arguments);try{const W=wear44(),A=OUTM44[W.aura];if(A)h=h.replace('<div class="portrait">',`<div class="portrait"><div class="aur44" style="background:radial-gradient(circle,${A.c}aa,transparent 65%)"></div>`);h=h.replace('<h2>Status</h2>','<h2>Status</h2>')+vOut44()}catch(e){}return h}}
 function vOut44(){const W=wear44();const sw=o=>o.t==='coat'?`background:linear-gradient(135deg,${o.h} 50%,${o.l} 50%)`:o.t==='scarf'?`background:linear-gradient(135deg,${o.s[0]},${o.s[1]})`:`background:radial-gradient(circle,${o.c},transparent 70%)`;
- const sec=(t,lab)=>{const L=OUT44.filter(o=>o.t===t);return `<h3 style="margin:12px 0 6px;font-size:15px">${lab}</h3><div class="oc44">${L.map(o=>{const own=W.own.includes(o.id),on=W[t]===o.id,R=RAR44[o.r];
+ const sec=(t,lab)=>{const L=OUT44.filter(o=>o.t===t&&(!o.ns||W.own.includes(o.id)));return `<h3 style="margin:12px 0 6px;font-size:15px">${lab}</h3><div class="oc44">${L.map(o=>{const own=W.own.includes(o.id),on=W[t]===o.id,R=RAR44[o.r];
   return own?`<button class="oi44 ${on?'on':''}" style="--c:${R.col}" data-a="wear44:${t}:${on?'':o.id}"><div class="sw" style="${sw(o)}"></div><b>${escH(o.n)}</b><br><span style="color:${R.col}">${R.n}</span>${on?'<br>✅ an':''}</button>`
   :`<div class="oi44 lock" style="--c:${R.col}"><div class="sw" style="background:#1a2433"></div><b>???</b><br><span style="color:${R.col}">${R.n}</span></div>`}).join('')}</div>`};
  const n=W.own.length;return `<div class="card" style="border-color:#b48cff"><div class="row"><h3>👕 Outfits</h3><span class="mut">${n}/${OUT44.length} gefunden</span></div><p class="mut">Seltene Outfits findest du nur bei <b>Bossen</b> (Story, Rangprüfungen, Turm-Bosse, Dungeons, Raids). Man kann sie nicht kaufen.</p>${sec('coat','🧥 Mäntel')}${sec('scarf','🧣 Schals')}${sec('aura','✨ Auren')}</div>`}
 /* Fund bei Boss-Siegen */
-function outRoll44(){const W=wear44(),miss=OUT44.filter(o=>!W.own.includes(o.id));if(!miss.length)return null;
+function outRoll44(){const W=wear44(),miss=OUT44.filter(o=>!W.own.includes(o.id)&&!o.ns);if(!miss.length)return null;
  for(const r of ['l','e','r','c']){if(Math.random()<RAR44[r].p){const L=miss.filter(o=>o.r===r);if(L.length)return L[Math.floor(Math.random()*L.length)]}}return null}
 function outGive44(o,src){const W=wear44();if(!o||W.own.includes(o.id))return;W.own.push(o.id);save();const R=RAR44[o.r];try{sfx('arise')}catch(e){}
  setTimeout(()=>sys('✨ Seltenes Outfit gefunden!',`<p style="text-align:center">${src||'Der Boss hat etwas fallen gelassen…'}</p><p style="text-align:center;font-size:20px"><b style="color:${R.col}">${escH(o.n)}</b></p><p style="text-align:center;color:${R.col}">${R.n} · ${o.t==='coat'?'Mantel':o.t==='scarf'?'Schal':'Aura'}</p><p class="mut" style="text-align:center">Anziehen im Tab „Ayo“ unter „Outfits“.</p>`,[['Jetzt anziehen','wear44:'+o.t+':'+o.id],['Später','close']],'lvl'),400)}
@@ -5311,7 +5311,7 @@ function opFx104(id){try{if(!id||!SKV31[id]||!$('fx'))return;window.FLIP104=Date
 
 /* ===== Update 107: In der Arena zählen die echten HP und MP jedes Spielers (Server rechnet weiter in Anteilen, damit es fair bleibt) ===== */
 {const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{l.mhp=Math.round(maxHp());l.mmp=Math.round(maxMp())}catch(e){}return l}}
-const mx107=(r,side)=>{try{if(r&&DZ&&side===dzSide(r))return{h:Math.round(maxHp()),m:Math.round(maxMp())};const L=r&&r[side+'_look'];return{h:+(L&&L.mhp)||1000,m:+(L&&L.mmp)||100}}catch(e){return{h:1000,m:100}}};
+const mx107=(r,side)=>{try{if(r&&+r.tn>0)return{h:10000,m:1000};if(r&&DZ&&side===dzSide(r))return{h:Math.round(maxHp()),m:Math.round(maxMp())};const L=r&&r[side+'_look'];return{h:+(L&&L.mhp)||1000,m:+(L&&L.mmp)||100}}catch(e){return{h:1000,m:100}}};
 const hpS107=(r,side,v)=>Math.round((+v||0)/1000*mx107(r,side).h);
 {const o=dzBars;dzBars=function(){o.apply(this,arguments);try{if(!DZ||!DZ.r)return;const r=DZ.r,m=dzSide(r),o2=dzO(r),M=mx107(r,m),O=mx107(r,o2);
  const mh=Math.max(0,+r[m+'_hp']||0),oh=Math.max(0,+r[o2+'_hp']||0),mp=+(r[m+'_mp']??100);
@@ -5322,7 +5322,7 @@ const hpS107=(r,side,v)=>Math.round((+v||0)/1000*mx107(r,side).h);
   e=Object.assign({},e);if(+e.dmg)e.dmg=hpS107(r,tg,e.dmg);if(+e.heal)e.heal=hpS107(r,by,e.heal)}}catch(x){}return o.call(this,e,r)}}
 {const o=spAnim90;spAnim90=async function(e,st){try{if(e&&st){const A=e.by===st.a,tg=A?'b':'a',by=A?'a':'b',mh=s=>+(st[s+'_look']&&st[s+'_look'].mhp)||1000;
   e=Object.assign({},e);if(+e.dmg)e.dmg=Math.round(e.dmg/1000*mh(tg));if(+e.heal)e.heal=Math.round(e.heal/1000*mh(by))}}catch(x){}return o.call(this,e,st)}}
-{const o=spUpd90;spUpd90=function(st){o.apply(this,arguments);try{['a','b'].forEach(k=>{const L=st[k+'_look']||{},H=+L.mhp||1000,M=+L.mmp||100,el=$('sp90t'+k);
+{const o=spUpd90;spUpd90=function(st){o.apply(this,arguments);try{['a','b'].forEach(k=>{const L=st[k+'_look']||{},tq=+st.a_kk===1000&&+st.b_kk===1000/* Turnier: alle gleich */,H=tq?10000:+L.mhp||1000,M=tq?1000:+L.mmp||100,el=$('sp90t'+k);
   if(el)el.textContent=`HP ${fmt(Math.round(Math.max(0,+st[k+'_hp']||0)/1000*H))} · MP ${fmt(Math.round((+st[k+'_mp']||0)/100*M))}`})}catch(e){}}}
 
 /* ===== Update 108: Owner stärkt einen Spieler per Post (Level, Werte, sehr starke einzigartige Skills) ===== */
@@ -5976,10 +5976,10 @@ function vShop143(){const c=S.c143||'waffen',W=wear44(),E=eyes143();
  const gear=t=>Object.entries(GEAR).filter(([k,g])=>g.t===t&&(S.own.includes(k)||(!g.ns&&g.pr>0&&!(g.r>=RANKS.length)))).sort((a,b)=>a[1].pr-b[1].pr).map(([k,g])=>{const own=S.own.includes(k);
   return tile143({n:g.n,rar:RG143[k]||'c',pr:g.pr,r:g.r,lock:S.rank<g.r,own,eq:S.eq[t]===k,buy:'shb143:g:'+k,wear:'eq:'+k,pv:t==='w'?wsvg143(WL143[k],k):`<div style="font-size:54px;filter:drop-shadow(0 0 10px ${(RAR143[RG143[k]||'c']||RAR143.c)[1]})">🛡️</div>`,
    sv:`+${fmt(fgKK(k))} KK${g.hp?' · +'+fmt(Math.round(g.hp*(1+.1*fgL(k))))+' HP':''}`})}).join('');
- const outs=t=>OUT44.filter(o=>o.t===t).map(o=>{const own=W.own.includes(o.id);
+ const outs=t=>OUT44.filter(o=>o.t===t&&(!o.ns||W.own.includes(o.id))).map(o=>{const own=W.own.includes(o.id);
   return tile143({n:o.n,rar:o.r,pr:OPR143[o.r]||6000,r:0,own,eq:W[t]===o.id,buy:'shb143:o:'+o.id,wear:`wear44:${t}:${o.id}`,off:`wear44:${t}:`,
    pv:t==='coat'?csvg143(o.h,o.l):t==='scarf'?`<svg viewBox="0 0 60 60" class="pv143"><path d="M14 14q16 10 32 0l-2 10q-14 8-28 0zM30 22l-6 30 8-2 2-26" fill="${o.s[0]}" stroke="${o.s[1]}" stroke-width="2.5" stroke-linejoin="round"/></svg>`:asvg143(o.c),
-   sv:o.id==='a_blitz'?'Blitze zucken über deinen Körper':t==='aura'?'Leuchtet im Kampf um dich':t==='coat'?'Färbt deinen Mantel':'Im Porträt sichtbar'})}).join('');
+   sv:o.id==='a_blitz'?'Blitze zucken über deinen Körper':o.id==='a_champ'?'Goldene Blitze · Turnier-Sieger':t==='aura'?'Leuchtet im Kampf um dich':t==='coat'?'Färbt deinen Mantel':'Im Porträt sichtbar'})}).join('');
  if(c==='waffen')h+=`<div class="sg143">${gear('w')}</div><p class="mut">Waffen erhöhen deine Kampfkraft und ändern das Schwert deiner 3D-Figur. Dolche sind kurz, Grossschwerter breit und lang.</p>`;
  else if(c==='ruestung')h+=`<div class="sg143">${gear('a')}</div><p class="mut">Rüstungen geben Kampfkraft und mehr HP.</p>`;
  else if(c==='mantel')h+=`<h3 style="margin:14px 0 0">Mäntel</h3><div class="sg143">${outs('coat')}</div><h3 style="margin:14px 0 0">Schals</h3><div class="sg143">${outs('scarf')}</div>`;
@@ -8932,7 +8932,7 @@ function all183(M){return [...new Set(M.set.concat(M.gift))].filter(id=>MS146[id
 .rw183 .ic{flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.07)}.rw183 .tx{flex:1;min-width:0;cursor:pointer}.rw183 .tx b{display:block;font-size:15px;line-height:1.2;color:#f2f6ff}.rw183 .tx small{display:block;margin-top:2px;font-size:12px;color:#a6b6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rw183 button{flex:0 0 46px;width:46px;height:44px;min-height:44px;margin:0;padding:0;border-radius:13px;font-size:23px;font-weight:900;line-height:1}.rw183.on button{background:#3fd08a;color:#04240f;border-color:#8ff0bd;box-shadow:none}
 .mo183{width:100%;margin:4px 0 0;min-height:42px;font-size:14px}.im183{border-radius:16px;margin:18px 0 10px;border:1px solid rgba(255,209,102,.45);background:rgba(13,18,42,.82);padding:0 12px}.im183>summary{padding:14px 2px;font-weight:900;font-size:15.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.im183>summary::-webkit-details-marker{display:none}`;document.head.appendChild(st)})();
-function row183(id,M){const X=MS146[id],c=cfg146(id),on=M.eq.includes(id),g=GI183[grp183(id)];return `<div class="rw183 ${on?'on':''}" style="--c:${g[3]}"><div class="ic" data-a="ms146d:${id}">${X.E[0]}</div><div class="tx" data-a="ms146d:${id}"><b>${escH(c.n)}</b><small>Lv ${c.l} · ${c.mp} MP · ${escH(X.E[1])}</small></div><button data-a="ms146e:${id}" class="${on?'':'pri'}" aria-label="${on?'Ablegen':'Ausrüsten'}">${on?'✓':'+'}</button></div>`}
+function row183(id,M){const X=MS146[id],c=cfg146(id),on=M.eq.includes(id),g=GI183[grp183(id)];return `<div class="rw183 ${on?'on':''}" style="--c:${g[3]}"><div class="ic" data-a="ms146d:${id}">${X.E[0]}</div><div class="tx" data-a="ms146d:${id}"><b>${escH(c.n)}</b><small>Lv ${c.l} · ${c.mp} MP · ${escH(X.E[1])}${rol190(id)?' · '+rol190(id)[0]:''}</small></div><button data-a="ms146e:${id}" class="${on?'':'pri'}" aria-label="${on?'Ablegen':'Ausrüsten'}">${on?'✓':'+'}</button></div>`}
 let IM183=false;document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='im183')IM183=e.target.open},true);
 function menu183(){const M=ms146();if(!M)return '<h2>Skills</h2>';const A=all183(M),ue=ultEq146(M);if(SW183&&(!A.includes(SW183)||M.eq.includes(SW183)))SW183=null;
  const onlyU=SW183&&ult183(SW183)&&ue>=ULTM146,E=M.eq.filter(id=>MS146[id]);
@@ -9105,9 +9105,10 @@ setInterval(()=>{try{gott184()}catch(e){}},3000);
    Kleine, schnelle Blitze laufen direkt über die Körperkontur und zucken unkontrolliert weg – kein leuchtender Kreis mehr.
    In 3D hängen die Blitze an echten Punkten der Figur (Haut, Haare, Kleidung) und machen jede Bewegung mit; ohne 3D laufen sie um die gezeichnete Figur.
    Trägt man als Aura „Blitzaura“ (Shop → Auren); der Owner bekommt sie einmal geschenkt und angezogen. Auch im Duell zu sehen, beim Gegner ebenso (look.el). */
-const EL185={T:null,tx:null,f:{}},COL185=[[.1,.42,1],[.2,.62,1],[.45,.3,1]];
+const EL185={T:null,tx:null,f:{}},COL185=[[.1,.42,1],[.2,.62,1],[.45,.3,1]],GOL185=[[1,.5,.05],[1,.72,.18],[1,.34,.04]];/* Gold: Champion-Aura (Update 192) */
 const wears185=()=>{const W=wear44();return !!(W&&W.aura==='a_blitz')};
-const side185=i=>{try{if(DZ&&DZ.r)return i?!!(DZ.r[dzO(DZ.r)+'_look']||{}).el:wears185();return !i&&!!F&&wears185()}catch(e){return false}};
+/* 0 keine, 1 Blitz-Aura (blau), 2 Champion-Aura (gold) */
+const kind185=()=>{const a=(wear44()||{}).aura;return a==='a_blitz'?1:a==='a_champ'?2:0},side185=i=>{try{if(DZ&&DZ.r)return i?+(DZ.r[dzO(DZ.r)+'_look']||{}).el||0:kind185();return !i&&F?kind185():0}catch(e){return 0}};
 {const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{if(l&&wears185())l.el=1}catch(e){}return l}}
 /* Punkte gleichmässig über den ganzen Körper verteilen (Raster 9 cm) und Nachbarn suchen */
 function pts185(vr){const T=EL185.T,G=new Map(),p=new T.Vector3();vr.vrm.scene.updateMatrixWorld(true);const base=vr.vrm.scene.matrixWorld.clone().invert();
@@ -9128,7 +9129,7 @@ function el185(k,G3,H,on){const T=EL185.T=window.GFVRM.THREE,vr=H&&H.__vrm;let f
  f.m.visible=H.root.visible!==false&&(!vr.root||vr.root.visible!==false)&&(!vr.wrap||vr.wrap.visible!==false);if(!f.m.visible)return;
  const now=performance.now(),dt=Math.min(.1,(now-f.l)/1000),lite=LITE165()||!!window.GF_ECO,P=f.P,sc=Math.abs(H.root.scale.y)||1,cam=G3.cam.position;f.l=now;
  /* neue Blitze: ungleichmässig, ab und zu eine heftige Entladung */
- f.A=f.A.filter(a=>(a.t+=dt)<a.d);f.nx-=dt;const add=(n,big)=>{const L=walk185(P,n);if(L.length<2)return;f.A.push({L,t:0,d:R148(.07,big?.24:.17),big,c:COL185[Math.random()<.2?2:Math.random()<.5?1:0],w:big?R148(1.15,1.6):R148(.6,1.05),sd:0,J:null,sp:Math.random()<(big?.95:.45)?[R148(.12,big?.5:.28),R148(-1,1),R148(-.6,1),R148(-1,1)]:null})};
+ f.A=f.A.filter(a=>(a.t+=dt)<a.d);f.nx-=dt;const add=(n,big)=>{const L=walk185(P,n);if(L.length<2)return;f.A.push({L,t:0,d:R148(.07,big?.24:.17),big,c:(on===2?GOL185:COL185)[Math.random()<.2?2:Math.random()<.5?1:0],w:big?R148(1.15,1.6):R148(.6,1.05),sd:0,J:null,sp:Math.random()<(big?.95:.45)?[R148(.12,big?.5:.28),R148(-1,1),R148(-.6,1),R148(-1,1)]:null})};
  /* Anzahl schwankt ständig, hängt aber nicht von der Bildrate ab */if(f.nx<=0){f.nx=R148(.03,.12);f.mx=lite?R148(9,17):R148(12,24);f.bg=1}while(f.A.length<(f.mx||9))add(3+Math.floor(Math.random()*4),false);if(f.bg&&!(f.bg=0)&&Math.random()<.13)for(let i=0;i<(lite?2:5);i++)add(6+Math.floor(Math.random()*4),true)
  const po=f.m.geometry.attributes.position,co=f.m.geometry.attributes.color,X=po.array,C=co.array,[v,nn,q0,q1,dir,see,sd,pt]=f.V;let q=0;
  const quad=(a,b,w,c,al)=>{if(q>=MX185)return;dir.subVectors(b,a);see.subVectors(cam,a);sd.crossVectors(dir,see);const l=sd.length();if(l<1e-9)return;sd.multiplyScalar(w/l);const o=q*12;X[o]=a.x-sd.x;X[o+1]=a.y-sd.y;X[o+2]=a.z-sd.z;X[o+3]=a.x+sd.x;X[o+4]=a.y+sd.y;X[o+5]=a.z+sd.z;X[o+6]=b.x-sd.x;X[o+7]=b.y-sd.y;X[o+8]=b.z-sd.z;X[o+9]=b.x+sd.x;X[o+10]=b.y+sd.y;X[o+11]=b.z+sd.z;for(let i=0;i<4;i++){C[o+i*3]=c[0]*al;C[o+i*3+1]=c[1]*al;C[o+i*3+2]=c[2]*al}q++},W=[1,1,1];
@@ -9144,23 +9145,23 @@ function el185(k,G3,H,on){const T=EL185.T=window.GFVRM.THREE,vr=H&&H.__vrm;let f
 function all185(){const G3=window.GF_3D;if(!G3||!G3.scene||!G3.l||!window.GFVRM||!S)return;for(const i of [0,1]){try{el185(i,G3,G3.l[i],side185(i))}catch(e){if(!EL185.er){EL185.er=1;console.warn('el185',e)}drop185(i)}}}
 setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__a185)return;const w=function(){if(o)o();all185()};mk144(w,o);w.__a144=1;w.__a185=1;window.GF_PRER=w},300);
 /* der alte weiche Schein entfällt bei der Blitzaura */
-{const o=aur143;aur143=function(){const r=o.apply(this,arguments);if(AU143.m&&wears185())AU143.m.grp.visible=false;return r}}
+{const o=aur143;aur143=function(){const r=o.apply(this,arguments);if(AU143.m&&kind185())AU143.m.grp.visible=false;return r}}
 /* nach dem Kampf alles freigeben */
 setInterval(()=>{try{if(!F&&!DZ)for(const k in EL185.f)drop185(k)}catch(e){}},1500);
 /* ---------- Gezeichnete Figur: dieselben Blitze entlang ihres Umrisses (Punkte: Mitte 0, Füsse 0, Scheitel 1) ---------- */
 const UM185=(()=>{const R=[[.05,1.0],[.13,.95],[.17,.87],[.14,.79],[.1,.73],[.17,.67],[.22,.58],[.27,.47],[.3,.38],[.24,.33],[.21,.24],[.23,.13],[.17,.05],[.08,.01]];return R.concat(R.slice().reverse().map(p=>[-p[0],p[1]]))})();
-function flat185(g,st,cx,by,H,dt,lite){st.A=(st.A||[]).filter(a=>(a.t+=dt)<a.d);st.nx=(st.nx||0)-dt;const N=UM185.length;if(st.nx<=0){st.nx=R148(.015,.06);const nw=(big)=>st.A.push({i:Math.floor(Math.random()*N),n:big?5+Math.floor(Math.random()*4):2+Math.floor(Math.random()*3),s:Math.random()<.5?-1:1,t:0,d:R148(.07,big?.22:.16),w:big?1.25:R148(.5,.9),c:Math.random()<.2?'#a878ff':Math.random()<.5?'#6ad0ff':'#3a9dff',x:Math.random()<.35,sp:Math.random()<(big?.9:.4)?[R148(-.8,.8),R148(.07,big?.24:.14)]:null,sd:0,P:null});for(let n=lite?R148(4,7):R148(7,14);st.A.length<n;)nw(false);if(Math.random()<.05)for(let i=0;i<3;i++)nw(true)}
+function flat185(g,st,cx,by,H,dt,lite,gold){st.A=(st.A||[]).filter(a=>(a.t+=dt)<a.d);st.nx=(st.nx||0)-dt;const N=UM185.length;if(st.nx<=0){st.nx=R148(.015,.06);const nw=(big)=>st.A.push({i:Math.floor(Math.random()*N),n:big?5+Math.floor(Math.random()*4):2+Math.floor(Math.random()*3),s:Math.random()<.5?-1:1,t:0,d:R148(.07,big?.22:.16),w:big?1.25:R148(.5,.9),c:gold?(Math.random()<.2?'#ff8a2a':Math.random()<.5?'#ffe07a':'#ffb52a'):Math.random()<.2?'#a878ff':Math.random()<.5?'#6ad0ff':'#3a9dff',x:Math.random()<.35,sp:Math.random()<(big?.9:.4)?[R148(-.8,.8),R148(.07,big?.24:.14)]:null,sd:0,P:null});for(let n=lite?R148(4,7):R148(7,14);st.A.length<n;)nw(false);if(Math.random()<.05)for(let i=0;i<3;i++)nw(true)}
  g.save();g.globalCompositeOperation='lighter';g.lineCap=g.lineJoin='round';for(const a of st.A){if(!a.P||a.t-a.sd>.034){a.sd=a.t;const j=H*.016,P=[],at=k=>{const p=UM185[((a.i+k*a.s)%N+N)%N];return a.x?[p[0]*.45,p[1]*.96]:p};for(let k=0;k<=a.n;k++){const p=at(k),q=at(k+1);for(let s=0;s<(k<a.n?3:1);s++){const u=s/3;P.push([(p[0]+(q[0]-p[0])*u)*H+R148(-j,j),-(p[1]+(q[1]-p[1])*u)*H+R148(-j,j)])}}a.P=[P];if(a.sp){const e=P[P.length-1],an=Math.atan2(e[1]+H*.5,e[0])+a.sp[0],E=[e];for(let k=1;k<5;k++)E.push([e[0]+Math.cos(an)*H*a.sp[1]*k/4+R148(-j,j)*1.4,e[1]+Math.sin(an)*H*a.sp[1]*k/4+R148(-j,j)*1.4]);a.P.push(E)}}
   const al=(1-Math.pow(a.t/a.d,3))*R148(.65,1),b=Math.max(.7,H*.0062)*a.w;for(const L of a.P){g.beginPath();L.forEach((p,i)=>i?g.lineTo(cx+p[0],by+p[1]):g.moveTo(cx+p[0],by+p[1]));for(const [w,c,q] of [[7,a.c,.2],[3.2,a.c,.55],[1.1,'#ffffff',1]]){g.globalAlpha=al*q;g.strokeStyle=c;g.lineWidth=b*w;g.stroke()}}}g.restore()}
 /* im Kampf und Duell ohne 3D */
 const FL185={};
-setInterval(()=>{try{if(!F&&!DZ)return;for(const i of [0,1]){const who=i?'foeW':'ayoW',d=DZ||F;if(FL185[i]===d||!side185(i)||!$(who)||is3d171())continue;FL185[i]=d;const st={};add148({k:1,f(ctx,a,dt){if((DZ||F)!==d){FL185[i]=null;return false}if(is3d171()||!side185(i)){FL185[i]=null;return false}const w=$(who),fx=$('arena');if(!w)return true;const el=w.querySelector('svg:not(.aura):not(.baura),img')||w,R=box185(el);if(R)flat185(ctx,st,R.x,R.b,R.h,dt,LITE165()||!!window.GF_ECO);return true}})}}catch(e){}},500);
+setInterval(()=>{try{if(!F&&!DZ)return;for(const i of [0,1]){const who=i?'foeW':'ayoW',d=DZ||F;if(FL185[i]===d||!side185(i)||!$(who)||is3d171())continue;FL185[i]=d;const st={};add148({k:1,f(ctx,a,dt){if((DZ||F)!==d){FL185[i]=null;return false}if(is3d171()||!side185(i)){FL185[i]=null;return false}const w=$(who),fx=$('arena');if(!w)return true;const el=w.querySelector('svg:not(.aura):not(.baura),img')||w,R=box185(el);if(R)flat185(ctx,st,R.x,R.b,R.h,dt,LITE165()||!!window.GF_ECO,side185(i)===2);return true}})}}catch(e){}},500);
 /* Lage der Figur im Effekt-Bild (auch im gedrehten Querformat): über dieselbe Umrechnung wie alle Effekte */
 function box185(el){try{const P=P146(el.closest('.unit').id);return {x:P.x,b:P.y+P.w*.66,h:P.w*1.25}}catch(e){return null}}
 /* ---------- Held-Seite: die Blitze laufen auch um das Bild deiner Figur ---------- */
 let HL185=null;
-setInterval(()=>{try{const p=document.querySelector('.portrait');if(!p||F||DZ||!S||!wears185()||document.hidden){if(HL185&&!(p&&p.contains(HL185.c)))HL185=null;return}if(HL185&&p.contains(HL185.c))return;const r=p.getBoundingClientRect();if(r.width<20)return;const c=document.createElement('canvas'),k=Math.min(2,devicePixelRatio||1),W=r.width*1.7,H=r.height*1.24;c.width=W*k;c.height=H*k;c.style.cssText=`position:absolute;left:${-r.width*.35}px;top:${-r.height*.14}px;width:${W}px;height:${H}px;pointer-events:none;z-index:3`;p.appendChild(c);const au=p.querySelector('.aur44');if(au)au.style.display='none';
- const h={c,st:{},l:performance.now()},g=c.getContext('2d');HL185=h;const tick=n=>{if(HL185!==h||!c.isConnected){if(HL185===h)HL185=null;return}const dt=(n-h.l)/1000;if(dt>.03&&!document.hidden){h.l=n;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);flat185(g,h.st,W/2,r.height*1.12,r.height*.98,Math.min(.1,dt),false)}requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){}},400);
+setInterval(()=>{try{const p=document.querySelector('.portrait');if(!p||F||DZ||!S||!kind185()||document.hidden){if(HL185&&!(p&&p.contains(HL185.c)))HL185=null;return}if(HL185&&p.contains(HL185.c))return;const r=p.getBoundingClientRect();if(r.width<20)return;const c=document.createElement('canvas'),k=Math.min(2,devicePixelRatio||1),W=r.width*1.7,H=r.height*1.24;c.width=W*k;c.height=H*k;c.style.cssText=`position:absolute;left:${-r.width*.35}px;top:${-r.height*.14}px;width:${W}px;height:${H}px;pointer-events:none;z-index:3`;p.appendChild(c);const au=p.querySelector('.aur44');if(au)au.style.display='none';
+ const h={c,st:{},l:performance.now()},g=c.getContext('2d');HL185=h;const tick=n=>{if(HL185!==h||!c.isConnected){if(HL185===h)HL185=null;return}const dt=(n-h.l)/1000;if(dt>.03&&!document.hidden){h.l=n;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);flat185(g,h.st,W/2,r.height*1.12,r.height*.98,Math.min(.1,dt),false,kind185()===2)}requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){}},400);
 /* ---------- Owner: einmal geschenkt und gleich angezogen ---------- */
 setInterval(()=>{try{if(!S||!S.intro||S.x185||F||DZ||!isOwnerName())return;const W=wear44();S.x185=1;if(!Array.isArray(W.own))W.own=[];if(!W.own.includes('a_blitz'))W.own.push('a_blitz');W.aura='a_blitz';save();if(S.tab==='ayo')render()}catch(e){}},2000);
 
@@ -9292,6 +9293,129 @@ function post188(){if(!R21||!F||!F.raid)return;const G3=window.GF_3D,E=document.
  E.forEach(e=>{const q=XT188[(e.__i188||0)%XT188.length],x=hx-av*q[0],f=proj171(G3,x,0,q[1]),t=proj171(G3,x,1.75,q[1]);if(!f||!t)return;const H=Math.abs(f.y-t.y),w=H*.82,cr=$('cam').getBoundingClientRect(),ar=$('arena').getBoundingClientRect();e.style.setProperty('width',w.toFixed(1)+'px','important');e.style.setProperty('max-width','none','important');e.style.setProperty('top',(t.y-H*.05).toFixed(1)+'px','important');e.style.marginLeft=(f.x-w/2).toFixed(1)+'px'})}
 {const o=alPost171;alPost171=function(){const r=o.apply(this,arguments);try{post188()}catch(e){}return r}}
 {const o=endF;endF=function(){try{const b=$('rl188');if(b)b.remove();RP188=[]}catch(e){}return o.apply(this,arguments)}}
+
+
+/* ===== Update 190a: Duelle – jede Skill-Art hat ihre Stärke (Server: gross190.sql, Teil 1) =====
+   Duelle dauern länger; ob ein Skill Schaden macht, betäubt, ausweicht oder heilt, sieht man jetzt am Zeichen auf dem Knopf. */
+const ROL190={crit:['💥','Krit','trifft oft kritisch'],stun:['💫','Betäubung','etwas weniger Schaden, Gegner kann kurz nichts tun'],dodge:['🌀','Ausweichen','wenig Schaden, der nächste Angriff geht ins Leere'],heal:['💚','Heilung','weniger Schaden, heilt dich'],mp:['🔷','Mana','weniger Schaden, gibt Mana zurück'],'':['⚔️','Schaden','macht verlässlich am meisten Schaden']};
+const rol190=id=>{const p=PVP10[id];return p?ROL190[p.e||'']||ROL190['']:null};
+PVPE10.crit='oft kritisch';PVPE10.absol='20% der Gegner-HP';
+(function(){const st=document.createElement('style');st.textContent=`#acts .r190{position:absolute;top:-5px;right:-5px;width:19px;height:19px;border-radius:50%;background:rgba(6,10,26,.95);border:1px solid rgba(190,215,255,.65);font-size:11px;line-height:18px;text-align:center;z-index:2;pointer-events:none}#bt.ls141 #acts button>.r190.r190{display:block!important}#bt:not(.ls141) #acts .skb{position:relative}
+.rt190{display:grid;grid-template-columns:28px 1fr;gap:5px 6px;font-size:13.5px;align-items:center;margin-top:8px}`;document.head.appendChild(st)})();
+{const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);try{document.querySelectorAll('#acts [data-a^="dzact:sk:"]').forEach(b=>{if(b.querySelector('.r190'))return;const R=rol190(b.dataset.a.slice(9));if(!R)return;const s=document.createElement('span');s.className='r190';s.textContent=R[0];b.appendChild(s)})}catch(e){}return r}}
+{const o=det146;det146=function(id){const r=o.apply(this,arguments);try{const R=rol190(id),w=document.querySelector('.md146 .w'),h=w&&w.querySelector('h3');if(R&&h){const d=document.createElement('div');d.style.cssText='font-size:13px;color:#cfe0ff;margin:4px 0 10px';d.innerHTML=`<b>Im Duell:</b> ${R[0]} ${R[1]} – ${R[2]}`;h.before(d)}}catch(e){}return r}}
+{const o=vArena;vArena=function(){return o.apply(this,arguments).replace(/Ihr kämpft live und abwechselnd\. Wer länger als 60 Sekunden nicht zieht, verliert\./,'Ihr kämpft live gegeneinander. Wer länger als 60 Sekunden nichts macht, verliert.').replace('<div id="dzc">',`<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:800">🎯 Welche Skills soll ich mitnehmen?</summary><div class="rt190">${['','crit','stun','dodge','heal'].map(k=>`<span style="font-size:19px">${ROL190[k][0]}</span><span><b>${ROL190[k][1]}</b>: ${ROL190[k][2]}</span>`).join('')}</div><p class="mut" style="margin:8px 0 0">Am besten mischen. Ein Schild hält normale Angriffe ganz auf, starke Skills zerbrechen ihn. Nach einer Betäubung ist man 5 Sekunden sicher vor der nächsten.</p></details><div id="dzc">`)}}
+
+/* ===== Update 190b: Schutz vor Schummlern (Server: Teil 2) =====
+   Der Server meldet unmögliche Sprünge; der Owner sieht sie im Owner-Panel, kann einen älteren Spielstand zurückholen oder jemanden für Duelle sperren. */
+const st190={go:false,t:0,gesperrt:false};
+async function stand190(){if(!dzOk()||!S.intro||F||DZ||document.hidden)return;const n=dzLow(S.name),k='gfRid:'+n;let rid=0;try{rid=+localStorage.getItem(k)||0}catch(e){}
+ try{const r=await dzRpc('gf_mein_stand',{p_name:S.name,p_pin:S.pin,p_rid:rid});if(!r||dzLow(S.name)!==n)return;st190.go=true;st190.gesperrt=!!r.gesperrt;
+  if(r.save&&r.rid>rid){if(F||DZ||open)return;const o=JSON.parse(r.save);if(!o||!o.intro)return;const pin=S.pin,tab=S.tab,got=S.mailGot;S=load(o);S.tab=tab;S.pin=pin;S.sbOk=true;S.lastSeen=Date.now();S.last=Date.now();if(Array.isArray(got))S.mailGot=[...new Set([...(S.mailGot||[]),...got])];forceBest=true;save();backup();try{localStorage.setItem(k,String(r.rid))}catch(e){}sbAt=0;sbSync(true);MQ=[];render();
+   sys('⏪ Spielstand zurückgesetzt','<p style="text-align:center">Der <b>Owner</b> hat deinen Spielstand auf einen früheren Tag zurückgesetzt.</p>')}}catch(e){if(/404|PGRST202/.test(String(e&&e.message)))st190.go=false}}
+setTimeout(stand190,7000);setInterval(stand190,150000);
+let WA190=null;const oSec190=()=>localStorage.getItem(OKEY)||'';
+function wa190(act,n,x){return dzRpc('gf_owner_wache',{p_secret:oSec190(),p_act:act||'liste',p_name:n||'',p_x:x||''}).then(r=>{WA190=r;waDraw190()}).catch(e=>{const m=String(e&&e.message||e);WA190={err:/404|PGRST202/.test(m)?'gross190.sql fehlt noch in Supabase':/owner/.test(m)?'Owner-Passwort stimmt nicht':'Keine Verbindung'};waDraw190()})}
+function waDraw190(){const e=$('wa190');if(!e)return;const W=WA190;let b;if(!W)b='<p class="mut">Lade …</p>';else if(W.err)b=`<p class="mut">⚠️ ${escH(W.err)}</p>`;else{const by=new Map();(W.v||[]).forEach(v=>{if(!by.has(v.k))by.set(v.k,{n:v.n,L:[]});by.get(v.k).L.push(v)});const G=new Set(W.g||[]);
+  b=by.size?[...by].map(([k,p])=>`<div class="it" style="display:block"><b>${escH(p.n)}</b>${G.has(k)?' <span style="color:var(--red)">🚫 gesperrt</span>':''}${p.L.map(v=>`<p class="mut" style="margin:3px 0">${new Date(v.at).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${escH(v.txt)}</p>`).join('')}
+   <div class="btns" style="flex-wrap:wrap">${(W.s&&W.s[k]||[]).slice(0,4).map(s=>`<button data-a="wa190:zurueck|${encodeURIComponent(k)}|${s.d}">⏪ ${s.d.slice(8,10)}.${s.d.slice(5,7)}. (Lv ${s.l})</button>`).join('')}<button data-a="wa190:${G.has(k)?'frei':'sperre'}|${encodeURIComponent(k)}|">${G.has(k)?'✅ Entsperren':'🚫 Duell-Sperre'}</button><button data-a="wa190:ok|${encodeURIComponent(k)}|">Alles gut</button></div></div>`).join(''):'<p class="done">✅ Nichts Auffälliges.</p>';
+  const fr=(W.g||[]).filter(k=>!by.has(k));if(fr.length)b+=`<p class="mut" style="margin-top:8px">Gesperrt:</p>${fr.map(k=>`<div class="it"><b>${escH(k)}</b><button data-a="wa190:frei|${encodeURIComponent(k)}|">Entsperren</button></div>`).join('')}`}
+ e.innerHTML=`<div class="row"><h3>🔒 Schummel-Schutz</h3><button data-a="wa190:liste||">↻</button></div><p class="mut">Der Server meldet Spieler, deren Level, Gold oder Kampfkraft unmöglich schnell gestiegen ist. Eine Meldung ist kein Beweis: Auch ein grosses Geschenk von dir kann auffallen.</p>${b}`}
+{const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&OWN&&!$('wa190')){const c=$('opl')&&$('opl').closest('.card');if(c){const d=document.createElement('div');d.className='card';d.id='wa190';c.before(d);waDraw190();wa190()}}}catch(e){}return r}}
+{const o=act;act=function(a,x,y){if(a==='wa190'){const [k,n,d]=String(x).split('|'),nm=decodeURIComponent(n||'');if(k==='zurueck'&&!confirm(`${nm} auf den Stand vom ${d.slice(8,10)}.${d.slice(5,7)}. zurücksetzen? Alles danach geht verloren.`))return;if(k==='sperre'&&!confirm(nm+' für Duelle und Turniere sperren?'))return;wa190(k,nm,d);if(k==='zurueck')toast('Wird zurückgesetzt, sobald '+nm+' das Spiel öffnet');return}return o(a,x,y)}}
+/* Owner: merken, wenn die Server-Datei fehlt */
+setTimeout(()=>{try{if(!isOwnerName()||!dzOk())return;dzRpc('gf_v190',{}).catch(e=>{if(!/404|PGRST202/.test(String(e&&e.message)))return;sys('⚠️ SERVER-UPDATE FEHLT','<p style="text-align:center">Für die neuen Duelle, den Schummel-Schutz und das Sonntags-Turnier führe bitte <b>gross190.sql</b> einmal im SQL-Editor von Supabase aus.</p><p class="mut" style="text-align:center">Das sieht nur der Owner.</p>')})}catch(e){}},14000);
+
+
+/* ===== Update 191: Einstieg für neue Spieler =====
+   Nach der Charakter-Erstellung geht es sofort in einen Übungskampf: angreifen, Skill, Abwehr, ausweichen – und am Ende erwacht der eigene göttliche Skill.
+   Willkommens-Fenster, Rundgang und Update-Hinweise entfallen für Neue. Verlieren kann man nicht. */
+let TR191=null,GN191='';
+const TS191=[{t:'Tippe auf <b>⚔️ Angriff</b>!',q:'[data-a="ba:atk"]',n:2},{t:'Stark! Jetzt ein <b>Skill</b>.',q:'.skb',n:1},{t:'Der Golem schlägt zu! <b>Halte 🛡️ Abwehr gedrückt</b>.',q1:'[data-a="ba:def"]',n:1,foe:1},{t:'Und jetzt <b>💨 Ausweichen</b>, sobald er angreift!',q1:'[data-a="dg140"]',n:1,foe:1},{t:'',n:1}];
+(function(){const st=document.createElement('style');st.textContent=`#tr191{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:9;width:min(88%,430px);padding:10px 14px;border-radius:16px;text-align:center;font-size:17px;line-height:1.35;color:#f3f8ff;background:rgba(8,18,40,.93);border:2px solid #7fe6ff;box-shadow:0 0 24px rgba(127,230,255,.45)}#tr191.g{border-color:#ffd166;box-shadow:0 0 30px rgba(255,209,102,.6)}
+#tr191 .p{display:flex;gap:5px;justify-content:center;margin-top:7px;align-items:center}#tr191 .p i{width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}#tr191 .p i.on{background:#7fe6ff}#tr191 .p button{margin:0 0 0 10px;min-height:28px;padding:0 10px;font-size:12px;opacity:.75}
+@keyframes hl191{50%{box-shadow:0 0 0 9px rgba(127,230,255,.35),0 0 26px #7fe6ff}}.hl191{animation:hl191 .8s ease-in-out infinite!important;outline:3px solid #7fe6ff!important;opacity:1!important}`;document.head.appendChild(st)})();
+/* Popup des göttlichen Skills erst nach dem Übungskampf zeigen */
+{const o=neu184;neu184=function(id){if(TR191){GN191=id;return}return o.apply(this,arguments)}}
+{const o=obFinish;obFinish=async function(){const neu=OB&&!OB.edit&&!(S&&S.intro);if(neu){try{localStorage.setItem('gfAnn','sss-info-1')}catch(e){}S.ogGift=true;S.ann89=1;S.ann91=1;S.msg146=2;S.tut89=99}const r=await o.apply(this,arguments);
+ if(neu&&S&&S.intro&&S.name){try{localStorage.setItem(tutKey50(),'1')}catch(e){}MQ=[];CURM=null;open=false;$('ov').hidden=true;TR191={pre:1};try{await Promise.race([(async()=>{if(!S.sbOk)await sbSync(true);await gott184()})(),wait(3500)])}catch(e){}train191()}return r}}
+function train191(){const p0=S.protLeft;S.tab='gates';S.hp=maxHp();S.mp=maxMp();TR191={s:0,c:0,p0,fa:0};
+ const ok=battle({title:'Dein erster Kampf',mon:'Kristallgolem',col:'#8ac8ff',rec:Math.max(30,Math.round(power()*.6)),fat:0,hpMul:4,cap:.14,noFlee:true,lines:['Das System testet dich.','Ein Kristallgolem stellt sich dir in den Weg!'],
+  win(){const g=2000;S.res.gold+=g;S.res.mana+=60;addL(`<b>Geschafft!</b> +${fmt(g)} Gold · +60 Mana`,'color:var(--ok)');$('mf').innerHTML='<button class="pri" data-a="close">Weiter</button>';ende191()},onLose(){ende191()}});
+ if(!ok){TR191=null;return}}
+function ende191(){const t=TR191;TR191=null;if(!t)return;S.protLeft=(t.p0||5)+1;S.hp=maxHp();S.mp=maxMp();S.fat=0;S.tut89=2;const n=S.name;try{const b=$('tr191');if(b)b.remove()}catch(e){}
+ setTimeout(()=>{try{if(GN191){const id=GN191;GN191='';neu184(id)}
+  sys('Willkommen, '+n+'!',`<p style="text-align:center;font-size:17px">Du bist bereit, Hunter. ⚔️</p><p style="text-align:center">Dein Backup-Code: Name <b class="done">${escH(n)}</b> + deine PIN.<br><span class="mut">Merk dir beides! Damit lädst du deinen Spielstand auf jedem Handy.</span></p><p style="text-align:center">Als Nächstes: Betritt das <b style="color:#4aa8ff">Blaue Gate</b>.</p>`,[['Los geht’s!','tr191go']],'lvl');save()}catch(e){}},60)}
+{const o=act;act=function(a,x,y){if(a==='tr191go'){nextM();S.tab='gates';render();try{scrollTo(0,0)}catch(e){}return}if(a==='tr191x'){if(TR191&&F){TR191.s=9;F.eHp=0;after()}return}return o(a,x,y)}}
+const nx191=()=>{const t=TR191;t.s++;t.c=0;t.fa=0;try{sfx('coin')}catch(e){}if(F&&TS191[t.s]&&TS191[t.s].foe){clearTimeout(F.rtT);rtSched57(1500)}
+ if(t.s===4){const my=S.gp184?'ms_gp_'+S.gp184:null;if(my&&MS146[my]){const M=ms146();if(!M.eq.includes(my))M.eq=[my].concat(M.eq).slice(0,SLOT146);t.my=my;F.cd={};S.mp=maxMp();try{sfx('evo');waveFx()}catch(e){}}if(!F.busy)drawActs()}};
+{const o=bAct;bAct=function(x){const t=TR191,go=t&&t.s!=null&&F&&!F.busy;if(go&&x!=='pot'&&x!=='def'&&x!=='flee'){if(t.s===0&&x==='atk')t.c++;else if(t.s===1&&MS146[x])t.c++;else if(t.s===4&&(t.my?x===t.my:1)){F.eHp=Math.max(1,Math.min(F.eHp,F.eMax*.02));t.s=5}}return o.apply(this,arguments)}}
+{const o=foeTurn;foeTurn=async function(){const t=TR191,s=t&&t.s,f0=F;const r=await o.apply(this,arguments);if(t&&TR191===t&&F===f0&&F&&t.s===s){if(s===2){t.fa++;if(F.hold||t.held||t.fa>=4)t.c++}else if(s===3&&++t.fa>=5)t.c++}return r}}
+{const o=shieldOn57;shieldOn57=function(on){if(on&&TR191)TR191.held=1;return o.apply(this,arguments)}}
+{const o=dodge89;dodge89=function(){const c=F&&F.dgCd89,r=o.apply(this,arguments);if(TR191&&TR191.s===3&&F&&F.dgCd89!==c)TR191.c++;return r}}
+setInterval(()=>{try{const t=TR191;if(!t||t.s==null)return;if(!F){if(t.on)TR191=null;return}t.on=1;const ar=$('arena');if(!ar)return;if(t.s>4){const b=$('tr191');if(b)b.remove();document.querySelectorAll('.hl191').forEach(e=>e.classList.remove('hl191'));return}
+ /* Leben und Mana gehen nicht aus, der Golem fällt erst am Schluss */
+ S.hp=Math.max(S.hp,maxHp()*.45);S.mp=Math.max(S.mp,maxMp()*.6);F.eHp=Math.max(F.eHp,F.eMax*(t.s<4?.3:.05));const T=TS191[t.s];if(!T.foe)clearTimeout(F.rtT);
+ if(t.c>=T.n&&!F.busy){nx191();return}
+ let b=$('tr191');if(!b){b=document.createElement('div');b.id='tr191';ar.appendChild(b)}const tx=t.s===4?(t.my?`✨ Dein <b style="color:#ffd166">göttlicher Skill</b> erwacht!<br><b>${escH(MS146[t.my].names[0])}</b> – tippe ihn an!`:'Gib ihm den Rest!'):T.t;
+ if(b.__s!==t.s){b.__s=t.s;b.className=t.s===4?'g':'';b.innerHTML=`<div>${tx}</div><div class="p">${TS191.map((_,i)=>`<i class="${i<=t.s?'on':''}"></i>`).join('')}<button data-a="tr191x">Überspringen</button></div>`}
+ const q=t.s===4?(t.my?`[data-a="ba:${t.my}"]`:'[data-a="ba:atk"]'):T.q1||T.q,e=document.querySelector('#acts '+q);document.querySelectorAll('.hl191').forEach(v=>{if(v!==e)v.classList.remove('hl191')});if(e)e.classList.add('hl191')}catch(e){}},160);
+
+
+/* ===== Update 192: Sonntags-Turnier (Server: gross190.sql, Teil 3) =====
+   Jeden Sonntag 19 Uhr: die ersten 8 Angemeldeten kämpfen im K.-o.-System. Alle haben dieselbe Kampfkraft und Skill-Level 1. Sieger bekommt Titel und Champion-Aura. */
+let TN192=null,TNE192=0,TNB192=false,TNJ192='';const TNS192=new Set();
+Object.assign(TITLES,{turnier:{n:'Turnier-Champion',t:'chance',v:.05,how:'Sonntags-Turnier gewinnen'}});
+if(!OUTM44.a_champ){const o={id:'a_champ',t:'aura',n:'Champion-Aura',r:'l',c:'#ffd24a',k:'spark',ns:1};OUT44.push(o);OUTM44.a_champ=o}
+/* Champion-Aura: goldene Blitze am Körper – nur für Sieger, nicht kaufbar und nicht als Beute */
+const now192=()=>Date.now()/1000+TNE192,me192=n=>dzLow(n)===dzLow(S&&S.name);
+const mine192=()=>TN192&&(TN192.m||[]).find(m=>m.s!=='fertig'&&(me192(m.a)||me192(m.b)));
+async function tnLoad192(fn,args){if(!dzOk()||TNB192)return;TNB192=true;try{const r=await dzRpc(fn||'gf_turnier_get',Object.assign({p_name:S.name,p_pin:S.pin},args||{}));if(r&&r.id){TN192=r;TNE192=(+r.now||Date.now()/1000)-Date.now()/1000;TN192.ok=1;tnSieg192(r);tnRuf192()}else if(r===null)TN192={leer:1}}
+ catch(e){const m=String(e&&e.message||e);if(/404|PGRST202/.test(m))TN192={fehlt:1};else if(fn)toast(/gesperrt/.test(m)?'Du bist für Duelle und Turniere gesperrt.':/zu/.test(m)?'Die Anmeldung ist gerade geschlossen.':'Keine Verbindung')}
+ finally{TNB192=false}tnDraw192()}
+function tnSieg192(r){if(!(+r.siege>0)||F||DZ)return;const W=wear44();if(!Array.isArray(W.own))W.own=[];const neu=!W.own.includes('a_champ');if(neu){W.own.push('a_champ');if(W.aura&&W.aura!=='a_champ')S.au186=null;W.aura='a_champ';if(!S.titles.includes('turnier'))S.titles.push('turnier');S.title='turnier';S.tnS=+r.siege;S.res.gold+=500000;save();
+  sys('👑 TURNIER-CHAMPION!','<p style="text-align:center;font-size:18px">Du hast das <b style="color:#ffd166">Sonntags-Turnier</b> gewonnen!</p><p style="text-align:center">🏅 Titel <b style="color:#ffd166">„Turnier-Champion“</b><br>✨ <b style="color:#ffd166">Champion-Aura</b>: goldene Blitze, die es nur hier gibt<br>🪙 +500’000 Gold</p>',null,'lvl')}
+ else if(+r.siege>(+S.tnS||0)){S.tnS=+r.siege;S.res.gold+=500000;save();sys('👑 WIEDER CHAMPION!',`<p style="text-align:center">Das ist dein <b>${+r.siege}.</b> Turnier-Sieg! 🪙 +500’000 Gold</p>`,null,'lvl')}}
+/* Dein Kampf ist dran */
+function tnRuf192(){const m=mine192();if(!m||m.s!=='wartet'||F||DZ)return;const da=me192(m.a)?m.ad:m.bd;if(da||TNS192.has(m.id))return;TNS192.add(m.id);const g=me192(m.a)?m.b:m.a;try{sfx('alarm')}catch(e){}
+ sys('🏆 DEIN TURNIER-KAMPF',`<p style="text-align:center">${rn192(m.r)}: Du gegen <b style="color:var(--gold)">${escH(g)}</b></p><p class="mut" style="text-align:center">Tippe auf „Ich bin bereit“. Wer nicht rechtzeitig da ist, scheidet aus.</p>`,[['⚔️ Ich bin bereit','tn192da:'+m.id],['Gleich','close']],'alarm')}
+const rn192=r=>{const n=(TN192&&TN192.runden)||3,k=n-r;return k<=0?'Finale':k===1?'Halbfinale':'Viertelfinale'};
+const zt192=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} T ${h} Std`:h?`${h} Std ${m} Min`:`${m}:${String(s%60).padStart(2,'0')} Min`};
+function vTn192(){const T=TN192;if(!dzOk()||(T&&T.fehlt))return '<div id="tn192"></div>';let b;
+ if(!T)b='<p class="mut">Lade …</p>';else if(T.leer)b='<p class="mut">Das nächste Turnier wird gerade vorbereitet.</p>';
+ else if(T.status==='offen'){const L=T.tn||[],on=L.some(me192),i=L.findIndex(me192);b=`<p>Nächstes Turnier: <b>${new Date((T.start-TNE192)*1000).toLocaleString('de-CH',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr</b><br><span class="mut">Start in <b id="tnz192">${zt192(T.start-now192())}</b></span></p>
+  <p>Angemeldet: <b>${Math.min(8,L.length)}/8</b>${L.length?' · '+L.slice(0,8).map(n=>`<b style="color:${me192(n)?'var(--gold)':'var(--ink)'}">${escH(n)}</b>`).join(', '):''}${L.length>8?`<br><span class="mut">Nachrücker: ${L.slice(8).map(escH).join(', ')}</span>`:''}</p>${on&&i>=8?'<p class="mut">Du rückst nach, wenn sich jemand abmeldet.</p>':''}
+  <div class="btns"><button class="${on?'':'pri'}" data-a="tn192an:${on?0:1}">${on?'Abmelden':'🏆 Ich mache mit'}</button></div>`}
+ else{const M=T.m||[],mm=mine192();b=T.status==='fertig'?`<p style="text-align:center;font-size:19px;margin:6px 0">${T.sieger?`👑 <b style="color:var(--gold)">${escH(T.sieger)}</b> hat gewonnen!`:'Das Turnier endete ohne Sieger.'}</p>`:`<p><b style="color:#ff9a6b">🔴 LIVE</b> · ${rn192(T.runde)}</p>`;
+  if(mm&&mm.s==='wartet'){const da=me192(mm.a)?mm.ad:mm.bd;b+=`<div class="tnm me"><b>Dein Kampf gegen ${escH(me192(mm.a)?mm.b:mm.a)}</b><p class="mut" style="margin:4px 0">Noch <b class="tnf192" data-f="${mm.f}">${zt192(mm.f-now192())}</b> Zeit</p>${da?'<p class="done" style="margin:0">✅ Du bist bereit. Warte auf deinen Gegner …</p>':`<button class="pri" data-a="tn192da:${mm.id}" style="width:100%">⚔️ Ich bin bereit</button>`}</div>`}
+  for(let r=T.runden;r>=1;r--){const L=M.filter(m=>m.r===r);if(!L.length)continue;b+=`<h4 style="margin:12px 0 4px;color:#ffd166">${rn192(r)}</h4>`+L.map(m=>{if(!m.a)return '<div class="tnm"><span class="mut">Niemand angetreten</span></div>';const N=(n,h)=>n?`<span class="${m.s==='fertig'?(m.w===n?'w':'l'):''}">${m.w===n&&m.s==='fertig'?'✅ ':''}${escH(n)}${m.s==='laeuft'?` <small>${Math.max(0,h==null?1000:h)/10|0}%</small>`:''}</span>`:'<span class="mut">Freilos</span>';
+   return `<div class="tnm"><div class="v">${N(m.a,m.ah)}<i>vs</i>${N(m.b,m.bh)}</div>${m.s==='laeuft'&&!me192(m.a)&&!me192(m.b)?`<button data-a="sp90o:${+m.d}">👁 Zuschauen</button>`:m.s==='wartet'?`<small class="mut">Warte auf ${[m.ad?'':m.a,m.bd?'':m.b].filter(Boolean).map(escH).join(' und ')||'Start'}</small>`:''}</div>`}).join('')}}
+ return `<div class="card" id="tn192" style="border:2px solid #ffd166;box-shadow:0 0 22px rgba(255,209,102,.25)"><div class="row"><h3 style="color:#ffd166;margin:0">🏆 Sonntags-Turnier</h3><button data-a="tn192r">↻</button></div>${T&&T.champ&&T.status!=='fertig'?`<p class="mut" style="margin:4px 0">Titelverteidiger: 👑 <b style="color:var(--gold)">${escH(T.champ)}</b></p>`:''}${b}
+ <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">So funktioniert es</summary><p class="mut">Jeden Sonntag um 19 Uhr. Die ersten 8 Angemeldeten sind dabei. Wer verliert, scheidet aus. <b>Alle sind gleich stark</b>: gleiche Kampfkraft, alle Skills auf Level 1. Es zählt nur, wie gut du spielst. Der Sieger bekommt den Titel „Turnier-Champion“, die goldene Champion-Aura und 500’000 Gold.</p></details>
+ ${isOwnerName()&&T&&/offen|laeuft/.test(T.status)?`<div class="btns" style="margin-top:8px">${T.status==='offen'?'<button data-a="tn192o:start">👑 Jetzt sofort starten</button>':'<button data-a="tn192o:ab">👑 Turnier abbrechen</button>'}</div>`:''}</div>`}
+(function(){const st=document.createElement('style');st.textContent=`.tnm{border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin:6px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tnm.me{display:block;border:2px solid #ffd166;background:rgba(255,209,102,.1)}.tnm .v{flex:1;display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-weight:800}.tnm .v i{font-style:normal;color:#ff6b78;font-size:12px}.tnm .v .w{color:#ffd166}.tnm .v .l{opacity:.45;text-decoration:line-through}.tnm button{margin:0;min-height:36px;padding:4px 12px}
+#tnb192{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;z-index:29;padding:11px 14px;border-radius:15px;background:rgba(30,22,6,.96);border:1.5px solid #ffd166;color:#fff3d0;font-weight:800;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.55);cursor:pointer}`;document.head.appendChild(st)})();
+function tnDraw192(){try{const e=$('tn192');if(e){const h=vTn192(),d=e.querySelector&&e.querySelector('details');if(TNJ192!==h){TNJ192=h;const op=d&&d.open;e.outerHTML=h;if(op){const n=$('tn192').querySelector('details');if(n)n.open=true}}}tnBan192()}catch(x){console.warn('tn192',x)}}
+/* Banner, wenn das Turnier läuft und man woanders im Spiel ist */
+function tnBan192(){const T=TN192,m=T&&T.ok&&mine192(),wait=m&&m.s==='wartet'&&!(me192(m.a)?m.ad:m.bd),live=T&&T.status==='laeuft';let b=$('tnb192');if(F||DZ||!live||S.tab==='gates'||(typeof SP90!=='undefined'&&SP90)||($('ov')&&!$('ov').hidden)){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='tnb192';b.dataset.a='tn192go';document.body.appendChild(b)}const t=wait?'🏆 Du bist dran! Tippe hier und tritt an':'🏆 Das Turnier läuft: jetzt live zuschauen';if(b.textContent!==t)b.textContent=t}
+{const o=vArena;vArena=function(){const h=vTn192();TNJ192=h;return h+o.apply(this,arguments)}}
+{const o=act;act=function(a,x,y){
+ if(a==='tn192r'){tnLoad192();return}if(a==='tn192an'){tnLoad192('gf_turnier_an',{p_on:x==='1'}).then(()=>{if(x==='1'&&TN192&&(TN192.tn||[]).some(me192))toast(pushOn24()?'Du bist dabei! Du bekommst eine Nachricht, wenn es losgeht.':'Du bist dabei! Sei am Sonntag um 19 Uhr im Spiel.')});return}
+ if(a==='tn192da'){if(CURM&&/TURNIER-KAMPF/.test(CURM.t))nextM();if(F){toast('Beende zuerst deinen Kampf');TNS192.delete(+x);return}tnLoad192('gf_turnier_da',{p_mid:+x,p_look:ayoLook()}).then(()=>{DZhot=Date.now();dzPoll()});return}
+ if(a==='tn192go'){S.tab='gates';render();const e=$('tn192');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});tnLoad192();return}
+ if(a==='tn192o'){dzRpc('gf_turnier_owner',{p_secret:oSec190(),p_act:x}).then(r=>{toast(r==='ok'?(x==='start'?'Turnier gestartet!':'Turnier abgebrochen'):r==='wenig'?'Mindestens 2 Spieler müssen angemeldet sein':'Melde dich zuerst im Owner-Panel an');if(r==='ok'){pingPush24();tnLoad192()}}).catch(()=>toast('Keine Verbindung'));return}
+ if(a==='wear44'&&y==='a_champ'&&!(wear44().own||[]).includes('a_champ'))return;
+ return o(a,x,y)}}
+/* Takt: im laufenden Turnier alle 4 s (Teilnehmer) bzw. 8 s, sonst selten */
+let TK192=0;setInterval(()=>{try{TK192++;if(document.hidden||!S||!S.intro||!dzOk()||F)return;document.querySelectorAll('.tnf192').forEach(e=>{e.textContent=zt192(+e.dataset.f-now192())});const z=$('tnz192');if(z&&TN192&&TN192.start)z.textContent=zt192(TN192.start-now192());
+ const T=TN192,live=T&&T.status==='laeuft',on=S.tab==='gates',nah=T&&T.status==='offen'&&T.start-now192()<90,p=T&&(T.fehlt?600:live?(mine192()?4:on?6:20):nah&&(T.tn||[]).some(me192)?5:on?25:240);if(!T||TK192%p===0){if(DZ&&TK192%12)return;tnLoad192()}tnBan192()}catch(e){}},1000);
+/* Im Turnier gelten für alle dieselben Regeln: keine Owner-Knöpfe */
+const tnD192=()=>!!(DZ&&DZ.r&&+DZ.r.tn>0);
+{const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);try{if(tnD192()){document.querySelectorAll('#acts button').forEach(b=>{const a=b.dataset.a||'';if(!/^(dzact:|dzhold|dzdg|dzquit|el186)/.test(a)||a==='dzact:sk:onehit')b.remove()});try{lay141()}catch(e){}}}catch(e){}return r}}
+{const o=dzEnd;dzEnd=function(r){if(r&&+r.tn>0)setTimeout(()=>tnLoad192(),2500);return o.apply(this,arguments)}}
+/* Champion-Aura: dieselben Körper-Blitze wie die Blitz-Aura, aber in Gold */
+{const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{if(l&&wear44().aura==='a_champ')l.el=2}catch(e){}return l}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

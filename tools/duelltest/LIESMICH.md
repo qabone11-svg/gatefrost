@@ -38,6 +38,8 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t24 | Blitz-Aura an/aus, Blitztempo des Owners (Dauer der Aktionen gemessen), Duell |
 | t25 | Chat: Spieler markieren, Vorschläge, Push-Eintrag (chat187.sql), Banner, Hervorhebung, Sonderfälle |
 | t26 | Gilden-Raid: alle Mitkämpfer sichtbar (3D, Sparmodus nach Absturz, ohne 3D, falsche Handy-Uhr) |
+| t27 | Einstieg für neue Spieler: Übungskampf, göttlicher Skill als Finale, keine Fenster-Flut |
+| t28 | Sonntags-Turnier komplett (3 Spieler, Zuschauer, Sieger-Belohnung), Duell-Zeichen, Schummel-Schutz mit Zurückholen |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind
