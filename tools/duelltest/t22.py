@@ -1,6 +1,6 @@
 """3 göttliche Owner-Fähigkeiten (v172) und neues Skill-Menü"""
 from rig2 import *
-mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills182.sql');db=DB()
+mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills184.sql');db=DB()
 G=['ms_ow_g_blitz','ms_ow_g_schatten','ms_ow_g_mond']
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52);A.sync();B=Game(br,db,'Ahmet',stats=300,lvl=52,flat=True)

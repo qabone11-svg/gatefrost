@@ -1,6 +1,6 @@
 """5 Starter-Fähigkeiten (Update 181)"""
 from rig2 import *
-mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills182.sql');db=DB()
+mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills184.sql');db=DB()
 def info(g):return g.ev("[S.ms146.set.length,S.ms146.gift.map(i=>MS146[i].names[0]),S.ms146.eq.length]")
 with sync_playwright() as p:
     br=launch(p)

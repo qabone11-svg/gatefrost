@@ -459,7 +459,7 @@ function vShop143(){const c=S.c143||'waffen',W=wear44(),E=eyes143();
  const outs=t=>OUT44.filter(o=>o.t===t).map(o=>{const own=W.own.includes(o.id);
   return tile143({n:o.n,rar:o.r,pr:OPR143[o.r]||6000,r:0,own,eq:W[t]===o.id,buy:'shb143:o:'+o.id,wear:`wear44:${t}:${o.id}`,off:`wear44:${t}:`,
    pv:t==='coat'?csvg143(o.h,o.l):t==='scarf'?`<svg viewBox="0 0 60 60" class="pv143"><path d="M14 14q16 10 32 0l-2 10q-14 8-28 0zM30 22l-6 30 8-2 2-26" fill="${o.s[0]}" stroke="${o.s[1]}" stroke-width="2.5" stroke-linejoin="round"/></svg>`:asvg143(o.c),
-   sv:t==='aura'?'Leuchtet im Kampf um dich':t==='coat'?'Färbt deinen Mantel':'Im Porträt sichtbar'})}).join('');
+   sv:o.id==='a_blitz'?'Blitze zucken über deinen Körper':t==='aura'?'Leuchtet im Kampf um dich':t==='coat'?'Färbt deinen Mantel':'Im Porträt sichtbar'})}).join('');
  if(c==='waffen')h+=`<div class="sg143">${gear('w')}</div><p class="mut">Waffen erhöhen deine Kampfkraft und ändern das Schwert deiner 3D-Figur. Dolche sind kurz, Grossschwerter breit und lang.</p>`;
  else if(c==='ruestung')h+=`<div class="sg143">${gear('a')}</div><p class="mut">Rüstungen geben Kampfkraft und mehr HP.</p>`;
  else if(c==='mantel')h+=`<h3 style="margin:14px 0 0">Mäntel</h3><div class="sg143">${outs('coat')}</div><h3 style="margin:14px 0 0">Schals</h3><div class="sg143">${outs('scarf')}</div>`;

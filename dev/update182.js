@@ -1,7 +1,7 @@
 
 /* ===== Update 182: 3 göttliche Fähigkeiten nur für den Owner – Blitzschritt, Schattentanz, Dunkler Mond =====
    Stärker als alle ultimativen. Er bekommt sie automatisch; andere Spieler bekommen und sehen sie nie (IDs ms_ow_…, auch der Server prüft das).
-   Server: skills182.sql einmal ausführen (nur fürs Live-Duell nötig). */
+   Server: skills184.sql einmal ausführen (nur fürs Live-Duell nötig). */
 const RG182=MR146.push({k:'u',n:'Göttlich',c:'#ff5af0',max:100,ev:[1,25,50,75,100],cd:4,m:16,xb:15,xa:1.75,b157:1})-1;TN146.push(['Göttliche Form','Erste Evolution','Zweite Evolution','Dritte Evolution','Allmächtige Form']);
 const GD182=[];
 /* Kino-Balken oben und unten */

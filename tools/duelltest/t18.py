@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # Duell ohne und mit Server-Datei
     for lab in('ohne SQL','mit SQL'):
         if lab=='mit SQL':
-            for _ in range(2):r=db.file(ROOT+'/skills182.sql')
+            for _ in range(2):r=db.file(ROOT+'/skills184.sql')
             print('SQL',r or 'ok','Skills:',db.q("select count(*) from jsonb_object_keys(gf_duel_skills())")[0][0]);A.ev("SRV171=null;SRVT171=0;srvSkills171(true);1");A.pg.wait_for_timeout(800)
         i=duel(A,B);A.pg.wait_for_timeout(1500);b=A.ev("[...document.querySelectorAll('#acts [data-a^=\"dzact:sk:ms_gx_x\"]')].map(b=>b.dataset.a.slice(17))");print(lab,'Knöpfe:',b)
         for k in b[:2]:

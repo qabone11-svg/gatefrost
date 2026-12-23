@@ -2,7 +2,7 @@
 /* ===== Update 178: 60 neue Fähigkeiten im Owner-Panel – 50 sehr starke und 10 ultimative (Schwertkunst und Teleport-Magie) =====
    Der Owner gibt sie sich selbst oder anderen Spielern (Owner-Panel → Fähigkeit schenken). Sonst bekommt man sie nirgends.
    Jede hat eine eigene Animation (X178.…) und eine eigene Bewegung der 3D-Figur (GF_MOVE 'script', siehe tools/vrm_script.py).
-   Server: skills182.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
+   Server: skills184.sql einmal ausführen (sonst fehlen sie nur im Live-Duell). */
 /* ---------- 1) Seltenheiten (eigene Nummern, damit andere Spieler diese Skills nie zufällig bekommen) ---------- */
 const RV178=MR146.push({k:'v',n:'Sehr stark',c:'#b06bff',max:100,ev:[1,25,50,75,100],cd:3,m:6.2,xb:15,xa:1.75,b157:1})-1;TN146.push(['Grundform','Erste Evolution','Zweite Evolution','Dritte Evolution','Finale Evolution']);
 const RU178=MR146.push({k:'u',n:'Ultimativ',c:'#ffc94a',max:250,ev:[1,50,100,150,250],cd:5,m:10.5,xb:12,xa:.41,b157:1})-1;TN146.push(['Erstes Erwachen','Erste Evolution','Zweite Evolution','Dritte Evolution','Absolute Evolution']);
