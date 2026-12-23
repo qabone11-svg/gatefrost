@@ -552,7 +552,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=15';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=60';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=16';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=173;
+const GF_VER=174;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5701,11 +5701,12 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
   if(a==='ba:atk'){P(b,ax,ay,100);deco(b,'⚔️','','')}
   else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Blockt…':'Abwehr halten','')}
   else if(a==='dg140'){P(b,L+152*u,H-56*u,70);const r=F.dgCd89?Math.ceil((F.dgCd89-Date.now())/1000):0;deco(b,'💨','Ausweichen',r>0?r+' s':'')}
+  else if(a==='el186'){P(b,L+230*u,H-50*u,58);deco(b,'⚡',wears185()?'Blitz an':'Blitz aus','')}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;sk.forEach((b,i)=>{const rg=i<c1?0:i<c1+c2?1:2,idx=rg===0?i:rg===1?i-c1:i-c1-c2,cnt=[c1,c2,c3][rg],R=(big?[118,186,254]:[128,206,282])[rg]*u,few=rg>0&&cnt<=4,a0=few?194:[180,178,184][rg],a1=few?260:[272,274,266][rg],ang=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
   P(b,ax+Math.cos(ang)*R,ay+Math.sin(ang)*R,big?54:62);const k=SKM[b.dataset.sk]||{},nmS=(b.childNodes[0]&&b.childNodes[0].textContent)||k.n||'';{const t=nmS.replace(/\p{Extended_Pictographic}/gu,'').trim();deco(b,sym141(nmS),t.length>13?t.slice(0,12).trim()+'…':t,(k.mp||'')+(k.mp?' MP':''))}});
  ex.forEach((b,i)=>{const a=b.dataset.a||'',t=b.textContent.trim();P(b,L+(30+i*66)*u,H-176*u,52);
-  deco(b,a==='ba:pot'?'🧪':a==='ba:flee'?'🏃':a==='ba:aura'?'✨':a==='ba:as87'?'👑':sym141(t),a==='ba:pot'?'Trank':a==='ba:flee'?'Flucht':a==='ba:aura'?'Aura':a==='ba:as87'?'Sovereignty':t.slice(0,12),a==='ba:pot'?String(S.inv.hp||0):'')})}
+  deco(b,a==='ba:pot'?'🧪':a==='ba:flee'?'🏃':a==='ba:aura'?'✨':a==='ba:as87'?'👑':sym141(t),a==='ba:pot'?'Trank':a==='ba:flee'?'Flucht':a==='ba:aura'?'Aura':a==='ba:as87'?'Sovereignty':a==='auraoff4'?'Aura aus':t.slice(0,12),a==='ba:pot'?String(S.inv.hp||0):'')})}
 {const o=drawActs;drawActs=function(){o.apply(this,arguments);try{lay141()}catch(e){}}}
 {const o=btUpd;btUpd=function(){o.apply(this,arguments);try{if($('bt')&&$('bt').classList.contains('ls141'))lay141()}catch(e){}}}
 {const o=fight;fight=function(){const r=o.apply(this,arguments);try{lay141();setTimeout(lay141,60)}catch(e){}return r}}
@@ -6781,12 +6782,13 @@ function cv148(){const fx=$('fx');if(!fx)return null;let c=V148.cv;
  if(!c||!c.isConnected||c.parentNode!==fx){c=document.createElement('canvas');c.id='v148';c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3';fx.prepend(c);V148.cv=c;V148.ctx=c.getContext('2d');V148.w=0}
  const w=fx.clientWidth||1,h=fx.clientHeight||1,d=Math.min((window.GF_ECO||LITE165())?1:1.5,window.devicePixelRatio||1);
  if(w!==V148.w||h!==V148.h||d!==V148.d){c.width=Math.round(w*d);c.height=Math.round(h*d);V148.w=w;V148.h=h;V148.d=d}return V148.ctx}
-function add148(o){o.t0=performance.now()+(o.dl||0)*1000;V148.L.push(o);go148();return o}
+/* o.k: Tempo dieses Effekts (Blitz-Aura, Update 186) */
+function add148(o){if(!o.k)o.k=window.GF_SPD||1;o.t0=performance.now()+(o.dl||0)*1000/o.k;V148.L.push(o);go148();return o}
 function go148(){if(!V148.run){V148.run=true;V148.last=performance.now();requestAnimationFrame(loop148)}}
 function loop148(t){const ctx=cv148();if(!ctx||(!F&&!(typeof DZ!=='undefined'&&DZ))){V148.L=[];V148.P=[];V148.run=false;if(ctx)ctx.clearRect(0,0,V148.cv.width,V148.cv.height);return}
  const dt=Math.min(.05,(t-V148.last)/1000);V148.last=t;ctx.setTransform(V148.d,0,0,V148.d,0,0);ctx.clearRect(0,0,V148.w,V148.h);
- V148.L=V148.L.filter(o=>{const a=(t-o.t0)/1000;if(a<0)return true;if(o.dur&&a>o.dur)return false;let r;try{r=o.f(ctx,a,dt)}catch(e){r=false}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';return r!==false});
- drawP148(ctx,dt);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ V148.L=V148.L.filter(o=>{const a=(t-o.t0)/1000*o.k;if(a<0)return true;if(o.dur&&a>o.dur)return false;let r;try{r=o.f(ctx,a,dt*o.k)}catch(e){r=false}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';return r!==false});
+ drawP148(ctx,dt*(window.GF_SPD||1));ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  if(V148.L.length||V148.P.length)requestAnimationFrame(loop148);else{V148.run=false;ctx.clearRect(0,0,V148.w,V148.h)}}
 /* Farben und leuchtende Bausteine (einmal gezeichnet, dann nur noch kopiert = schnell) */
 const rgb148=c=>{c=String(c||'#fff');if(c[0]==='#'){if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const n=parseInt(c.slice(1,7),16);return [n>>16&255,n>>8&255,n&255]}const m=c.match(/\d+(\.\d+)?/g);return m?[+m[0],+m[1],+m[2]]:[255,255,255]};
@@ -7211,7 +7213,7 @@ function skSnd149(X,c,ms){if(!S||!S.set.fx||!ac()||!X)return;const t=AC.currentT
   const ti=t+Math.max(.08,(ms||400)/1000-.03);if(X.kind==='hit'||X.kind==='field'){for(let i=0;i<h;i++)E.i(ti+i*.07,k);if(k>=3)boom149(ti,.4,60)}}catch(e){}}
 /* ---------- 3) Einhängen ---------- */
 {const o=sfx;sfx=function(k){if(k==='skill'&&typeof SK30!=='undefined'&&SK30&&isMS146(SK30.id))return;const f=SFX149[k];if(f){if(!S||!S.set.fx||!ac())return;try{f(AC.currentTime)}catch(e){}return}return o.apply(this,arguments)}}
-{const o=vis146;vis146=function(id,c,support){const X=MS146[id];try{if(X)skSnd149(X,c||cfg146(id),IMP146[X.vis]||450)}catch(e){}return o.apply(this,arguments)}}
+{const o=vis146;vis146=function(id,c,support){const X=MS146[id];try{if(X)skSnd149(X,c||cfg146(id),(IMP146[X.vis]||450)/(window.GF_SPD||1))}catch(e){}return o.apply(this,arguments)}}
 MSL146.forEach(X=>{try{SKS30[X.id]=()=>{}}catch(e){}});
 /* ---------- 4) Musik: ruhige Menü-Stücke (weiche Flächen, Harfe, Hall), Kampfmusik weicher ---------- */
 Object.assign(TRACKS,{
@@ -7719,15 +7721,11 @@ setInterval(()=>{try{if(!F||(typeof DZ!=='undefined'&&DZ)||document.hidden||S.lv
  if(!F.av163){F.av163=1;aura163()}
  const p=dps163();if(!p)return;const d=Math.min(Math.max(1,Math.round(F.eMax*p)),Math.floor(F.eHp-1));if(d<=0)return;F.eHp-=d;
  try{const f=P146();txt89('-'+fmt(d),f.x+R148(-.3,.3)*f.w,f.y-f.w*.9,AT163[at163()].c,13)}catch(e){}btUpd()}catch(e){}},1000);
-/* Aussehen: echte Flammenzungen um die Figur (halb durchsichtig), Bodenkreis, Glut und – ab Sehr stark – wirbelnde Energiebögen. Farbe und Grösse nach Stufe */
+/* Aussehen: echte Flammenzungen um die Figur (halb durchsichtig) und Glut. Kreise und Ringe sind seit Update 186 weg; mit Blitz-Aura sieht man nur die Blitze. Farbe und Grösse nach Stufe */
 function aura163(o170){const f0=F,TG=[...Array(22)].map((_,i)=>({x:-1+2*(i+.5)/22+R148(-.04,.04),w:R148(.34,.6),h:R148(.75,1.25),ph:R148(0,6.28),sp:R148(2.2,4.2),sw:R148(.12,.3)}));let on=0;
- add148({f(ctx,a,dt){if(o170?!o170.alive():(F!==f0||!F))return false;on+=(((o170?o170.on():auraOn())?1:0)-on)*Math.min(1,dt*5);if(on<.02)return true;let A;try{A=o170?rel(o170.who):P146('ayoW')}catch(e){return true}if(!A||!A.w)return true;
+ add148({k:1,f(ctx,a,dt){if(o170?!o170.alive():(F!==f0||!F))return false;on+=(((o170?o170.on():auraOn())&&!side185(o170&&o170.who==='foeW'?1:0)?1:0)-on)*Math.min(1,dt*5);if(on<.02)return true;let A;try{A=o170?rel(o170.who):P146('ayoW')}catch(e){return true}if(!A||!A.w)return true;
  const t=o170?o170.t():at163(),c=AT163[t].c,u=Math.max(A.w*.5,U148(A)*.62),by=A.y+u*1.12,cx=A.x,pu=.5+.5*Math.sin(a*2.6),H=u*(1.15+t*.42),W=u*(.8+t*.2),lite=LITE165()||!!window.GF_ECO,n=lite?[0,4,6,8,10][t]:[0,7,10,13,18][t];
  ctx.save();ctx.globalCompositeOperation='lighter';
- /* Bodenkreis */
- ctx.save();ctx.translate(cx,by);ctx.scale(1,.28);ctx.globalAlpha=on*(.25+t*.07+pu*.1);ctx.strokeStyle=c;ctx.lineWidth=2+t;ctx.beginPath();ctx.arc(0,0,W*(1.05+pu*.06),0,6.283);ctx.stroke();
- if(t>=2){ctx.globalAlpha=on*.35;ctx.lineWidth=1.5;ctx.setLineDash([W*.25,W*.18]);ctx.beginPath();ctx.arc(0,0,W*1.3,a*.8,a*.8+6.283);ctx.stroke();ctx.setLineDash([])}ctx.restore();
- dot148(ctx,cx,by,W*(1.2+t*.15),c,on*(.14+t*.03));
  /* Umrandung des Körpers: zarter Schein (das ist bei „Schwach“ alles) */
  for(let k=0;k<3;k++)dot148(ctx,cx,A.y-u*.75+k*u*.75,u*(.95+pu*.08),c,on*(.13+(t?0:.07)+pu*.05));ctx.globalCompositeOperation='lighter';
  /* Flammenzungen: aussen hoch und kräftig, über der Figur niedrig und fast durchsichtig */
@@ -7735,12 +7733,10 @@ function aura163(o170){const f0=F,TG=[...Array(22)].map((_,i)=>({x:-1+2*(i+.5)/2
   const g=ctx.createLinearGradient(0,by,0,by-h);g.addColorStop(0,rgba148(c,.85));g.addColorStop(.45,rgba148(c,.45));g.addColorStop(1,rgba148(c,0));
   ctx.globalAlpha=al;ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(bx-w/2,by);ctx.bezierCurveTo(bx-w*.62,by-h*.38,bx+sx*.5-w*.2,by-h*.68,bx+sx,by-h);ctx.bezierCurveTo(bx+sx*.5+w*.3,by-h*.6,bx+w*.62,by-h*.32,bx+w/2,by);ctx.closePath();ctx.fill();
   if(t>=2&&!lite){const g2=ctx.createLinearGradient(0,by,0,by-h*.6);g2.addColorStop(0,'rgba(255,255,255,.7)');g2.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=al*.45;ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(bx-w*.2,by);ctx.quadraticCurveTo(bx+sx*.4,by-h*.5,bx+sx*.7,by-h*.62);ctx.quadraticCurveTo(bx+sx*.4+w*.15,by-h*.35,bx+w*.2,by);ctx.closePath();ctx.fill()}}
- /* Wirbelnde Energiebögen */
- if(t>=3){ctx.lineCap='round';for(let k=0;k<(t>=4?3:2);k++){const ph=a*(1.6+k*.5)+k*2.1,yy=A.y-u*.5+k*u*.75+Math.sin(a*1.3+k)*u*.12,rx=W*(1.15+k*.08);ctx.save();ctx.translate(cx,yy);ctx.scale(1,.3);ctx.rotate(.15*(k%2?1:-1));ctx.globalAlpha=on*.5;ctx.strokeStyle=c;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,rx,ph,ph+1.9);ctx.stroke();ctx.globalAlpha=on*.7;ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,rx,ph+1.2,ph+1.9);ctx.stroke();ctx.restore()}}
  ctx.restore();
  /* Glut steigt auf */
  if(on>.5&&t>=1&&!lite&&V148.P.length<200){let m=dt*(2+t*2);m=Math.floor(m)+(Math.random()<m%1?1:0);for(let i=0;i<m;i++){const sd=Math.random()<.5?-1:1;burst148(cx+sd*W*(.5+Math.random()*.6),by-Math.random()*u*.5,{n:1,k:'g',a:.75,c:Math.random()<.3?'#ffffff':c,ang:-1.57,spread:.5,spd:u*(1.6+t*.4),r:u*.055,l:.9+t*.12,g:-u*.8})}}
- if(on>.5&&t>=4&&Math.random()<dt*1.2)ring148(cx,by,u*.4,W*2.2,c,.7,2,.28);return true}})}
+ return true}})}
 /* Erklärung bei der Aura-Kontrolle */
 {const o=vAura;vAura=function(){let h=o.apply(this,arguments);try{if(S.lvl>=10){const t=at163(),T=AT163[t],nx=AT163[t+1];
  h=h.replace(/<p>Aura-Druck \(passiv[\s\S]*?<\/p>/,`<p>Stufe: <b style="color:${T.c}">${T.n}</b> <span class="mut">(Intelligenz ${S.st.int}${nx?` · nächste Stufe ab ${nx.i}`:''})</span></p>
@@ -7838,6 +7834,7 @@ function layDz170(){const bt=$('bt');if(!bt||bt.hidden||!DZ)return;const on=LS14
   if(a==='dzact:atk'){P(b,ax,ay,100);deco(b,'⚔️')}
   else if(a==='dzhold'||a==='dzact:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',DZ.hold?'Blockt…':'Abwehr halten')}
   else if(a==='dzdg'){P(b,L+152*u,H-56*u,70);deco(b,'💨','Ausweichen');dg170(b)}
+  else if(a==='el186'){P(b,L+230*u,H-50*u,58);deco(b,'⚡',wears185()?'Blitz an':'Blitz aus')}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;
  sk.forEach((b,i)=>{const rg=i<c1?0:i<c1+c2?1:2,idx=rg===0?i:rg===1?i-c1:i-c1-c2,cnt=[c1,c2,c3][rg],R=(big?[118,186,254]:[128,206,282])[rg]*u,few=rg>0&&cnt<=4,a0=few?194:[180,178,184][rg],a1=few?260:[272,274,266][rg],an=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
@@ -8016,7 +8013,7 @@ function sched171(e,r,inner){const V=LV171,d0=DZ,now=performance.now(),me=dzLow(
   if(e.dodged)setTimeout(()=>{if(ok())jump171(me?'foe':'ayo')},Math.max(0,at-now-160));
   V.free[ln]=Math.max(V.free[ln],at+170);V.settle=Math.max(V.settle,at+80);setTimeout(()=>{if(ok())hit171(V,e,r,me)},at-now);return}
  /* Skill: Haltung, Effekt von der richtigen Seite, Treffer genau wenn der Effekt einschlägt */
- const st=T?now:now+lag,id=e.sk,X=MS146[id];let est=400;try{est=X?(TIME148[X.vis]||IMP146[X.vis]||450):(HT69(id)||400)}catch(x){}
+ const st=T?now:now+lag,id=e.sk,X=MS146[id];let est=400;try{est=X?(TIME148[X.vis]||IMP146[X.vis]||450):(HT69(id)||400);if(me)est/=spd186()}catch(x){}
  V.free[ln]=st+Math.min(est,650)+200;V.settle=Math.max(V.settle,st+est+700);
  setTimeout(()=>{if(!ok())return;let p=null,done=false;
   try{if(!T)pose171(ln,id)}catch(x){}
@@ -9130,7 +9127,7 @@ function el185(k,G3,H,on){const T=EL185.T=window.GFVRM.THREE,vr=H&&H.__vrm;let f
  const now=performance.now(),dt=Math.min(.1,(now-f.l)/1000),lite=LITE165()||!!window.GF_ECO,P=f.P,sc=Math.abs(H.root.scale.y)||1,cam=G3.cam.position;f.l=now;
  /* neue Blitze: ungleichmässig, ab und zu eine heftige Entladung */
  f.A=f.A.filter(a=>(a.t+=dt)<a.d);f.nx-=dt;const add=(n,big)=>{const L=walk185(P,n);if(L.length<2)return;f.A.push({L,t:0,d:R148(.07,big?.24:.17),big,c:COL185[Math.random()<.2?2:Math.random()<.5?1:0],w:big?R148(1.15,1.6):R148(.6,1.05),sd:0,J:null,sp:Math.random()<(big?.95:.45)?[R148(.12,big?.5:.28),R148(-1,1),R148(-.6,1),R148(-1,1)]:null})};
- /* Anzahl schwankt ständig, hängt aber nicht von der Bildrate ab */if(f.nx<=0){f.nx=R148(.03,.12);f.mx=lite?R148(6,12):R148(11,23);f.bg=1}while(f.A.length<(f.mx||9))add(3+Math.floor(Math.random()*4),false);if(f.bg&&!(f.bg=0)&&Math.random()<.13)for(let i=0;i<(lite?2:5);i++)add(6+Math.floor(Math.random()*4),true)
+ /* Anzahl schwankt ständig, hängt aber nicht von der Bildrate ab */if(f.nx<=0){f.nx=R148(.03,.12);f.mx=lite?R148(9,17):R148(12,24);f.bg=1}while(f.A.length<(f.mx||9))add(3+Math.floor(Math.random()*4),false);if(f.bg&&!(f.bg=0)&&Math.random()<.13)for(let i=0;i<(lite?2:5);i++)add(6+Math.floor(Math.random()*4),true)
  const po=f.m.geometry.attributes.position,co=f.m.geometry.attributes.color,X=po.array,C=co.array,[v,nn,q0,q1,dir,see,sd,pt]=f.V;let q=0;
  const quad=(a,b,w,c,al)=>{if(q>=MX185)return;dir.subVectors(b,a);see.subVectors(cam,a);sd.crossVectors(dir,see);const l=sd.length();if(l<1e-9)return;sd.multiplyScalar(w/l);const o=q*12;X[o]=a.x-sd.x;X[o+1]=a.y-sd.y;X[o+2]=a.z-sd.z;X[o+3]=a.x+sd.x;X[o+4]=a.y+sd.y;X[o+5]=a.z+sd.z;X[o+6]=b.x-sd.x;X[o+7]=b.y-sd.y;X[o+8]=b.z-sd.z;X[o+9]=b.x+sd.x;X[o+10]=b.y+sd.y;X[o+11]=b.z+sd.z;for(let i=0;i<4;i++){C[o+i*3]=c[0]*al;C[o+i*3+1]=c[1]*al;C[o+i*3+2]=c[2]*al}q++},W=[1,1,1];
  for(const a of f.A){/* Punkte der Figur an ihrer jetzigen Stelle, ein Stück von der Haut weg */
@@ -9138,7 +9135,7 @@ function el185(k,G3,H,on){const T=EL185.T=window.GFVRM.THREE,vr=H&&H.__vrm;let f
   /* alle ~35 ms springt der Zickzack um */
   if(!a.J||a.t-a.sd>.034){a.sd=a.t;a.J=[...Array(Q.length*3+6)].map(()=>[R148(-1,1),R148(-1,1),R148(-1,1),R148(.25,1)])}
   const al=(1-Math.pow(a.t/a.d,3))*R148(.65,1),j=.026*sc,R=[];for(let i=0;i<Q.length;i++){const A=Q[i],B=Q[i+1],m=B?3:1;for(let s=0;s<m;s++){const u=s/m,z=a.J[i*3+s],h=(.012+(s?.03:.012)*z[3]*(a.big?1.7:1))*sc,g=k=>B?A[k]+(B[k]-A[k])*u:A[k];{const x=g(0)+g(3)*h+z[0]*j,y=g(1)+g(4)*h+z[1]*j,w=g(2)+g(5)*h+z[2]*j,cx=cam.x-x,cy=cam.y-y,cz=cam.z-w,cl=.045*sc/(Math.hypot(cx,cy,cz)||1);/* etwas zur Kamera hin, damit Stofffalten den Blitz nicht zerhacken */R.push([x+cx*cl,y+cy*cl,w+cz*cl])}}}
-  const line=(R,w,al)=>{for(let i=0;i<R.length-1;i++){q0.set(R[i][0],R[i][1],R[i][2]);q1.set(R[i+1][0],R[i+1][1],R[i+1][2]);const tp=1-.55*i/R.length;quad(q0,q1,w*.075*tp*sc,a.c,al*.85);quad(q0,q1,w*.021*tp*sc,W,al)}};line(R,a.w,al);
+  const line=(R,w,al)=>{for(let i=0;i<R.length-1;i++){q0.set(R[i][0],R[i][1],R[i][2]);q1.set(R[i+1][0],R[i+1][1],R[i+1][2]);const tp=1-.55*i/R.length;const lw=lite?1.3:1;/* gröberes Bild im Sparmodus: etwas dicker */quad(q0,q1,w*.075*tp*sc*lw,a.c,al*.85);quad(q0,q1,w*.021*tp*sc*lw,W,al)}};line(R,a.w,al);
   /* Ausbrecher: ein kurzer Blitz schlägt vom Körper weg in die Luft */
   if(a.sp){const e=Q[Q.length-1],s=a.sp,E=[R[R.length-1]];for(let i=1;i<=4;i++){const u=i/4*s[0]*sc,z=a.J[a.J.length-i];E.push([e[0]+(e[3]+s[1]*.45)*u+z[0]*j*1.5,e[1]+(e[4]+s[2]*.45)*u+z[1]*j*1.5,e[2]+(e[5]+s[3]*.45)*u+z[2]*j*1.5])}line(E,a.w*.75,al)}}
  f.q=q;f.m.geometry.setDrawRange(0,q*6);po.needsUpdate=co.needsUpdate=true}
@@ -9155,7 +9152,7 @@ function flat185(g,st,cx,by,H,dt,lite){st.A=(st.A||[]).filter(a=>(a.t+=dt)<a.d);
   const al=(1-Math.pow(a.t/a.d,3))*R148(.65,1),b=Math.max(.7,H*.0062)*a.w;for(const L of a.P){g.beginPath();L.forEach((p,i)=>i?g.lineTo(cx+p[0],by+p[1]):g.moveTo(cx+p[0],by+p[1]));for(const [w,c,q] of [[7,a.c,.2],[3.2,a.c,.55],[1.1,'#ffffff',1]]){g.globalAlpha=al*q;g.strokeStyle=c;g.lineWidth=b*w;g.stroke()}}}g.restore()}
 /* im Kampf und Duell ohne 3D */
 const FL185={};
-setInterval(()=>{try{if(!F&&!DZ)return;for(const i of [0,1]){const who=i?'foeW':'ayoW',d=DZ||F;if(FL185[i]===d||!side185(i)||!$(who)||is3d171())continue;FL185[i]=d;const st={};add148({f(ctx,a,dt){if((DZ||F)!==d){FL185[i]=null;return false}if(is3d171()||!side185(i)){FL185[i]=null;return false}const w=$(who),fx=$('arena');if(!w)return true;const el=w.querySelector('svg:not(.aura):not(.baura),img')||w,R=box185(el);if(R)flat185(ctx,st,R.x,R.b,R.h,dt,LITE165()||!!window.GF_ECO);return true}})}}catch(e){}},500);
+setInterval(()=>{try{if(!F&&!DZ)return;for(const i of [0,1]){const who=i?'foeW':'ayoW',d=DZ||F;if(FL185[i]===d||!side185(i)||!$(who)||is3d171())continue;FL185[i]=d;const st={};add148({k:1,f(ctx,a,dt){if((DZ||F)!==d){FL185[i]=null;return false}if(is3d171()||!side185(i)){FL185[i]=null;return false}const w=$(who),fx=$('arena');if(!w)return true;const el=w.querySelector('svg:not(.aura):not(.baura),img')||w,R=box185(el);if(R)flat185(ctx,st,R.x,R.b,R.h,dt,LITE165()||!!window.GF_ECO);return true}})}}catch(e){}},500);
 /* Lage der Figur im Effekt-Bild (auch im gedrehten Querformat): über dieselbe Umrechnung wie alle Effekte */
 function box185(el){try{const P=P146(el.closest('.unit').id);return {x:P.x,b:P.y+P.w*.66,h:P.w*1.25}}catch(e){return null}}
 /* ---------- Held-Seite: die Blitze laufen auch um das Bild deiner Figur ---------- */
@@ -9164,6 +9161,45 @@ setInterval(()=>{try{const p=document.querySelector('.portrait');if(!p||F||DZ||!
  const h={c,st:{},l:performance.now()},g=c.getContext('2d');HL185=h;const tick=n=>{if(HL185!==h||!c.isConnected){if(HL185===h)HL185=null;return}const dt=(n-h.l)/1000;if(dt>.03&&!document.hidden){h.l=n;g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);flat185(g,h.st,W/2,r.height*1.12,r.height*.98,Math.min(.1,dt),false)}requestAnimationFrame(tick)};requestAnimationFrame(tick)}catch(e){}},400);
 /* ---------- Owner: einmal geschenkt und gleich angezogen ---------- */
 setInterval(()=>{try{if(!S||!S.intro||S.x185||F||DZ||!isOwnerName())return;const W=wear44();S.x185=1;if(!Array.isArray(W.own))W.own=[];if(!W.own.includes('a_blitz'))W.own.push('a_blitz');W.aura='a_blitz';save();if(S.tab==='ayo')render()}catch(e){}},2000);
+
+
+/* ===== Update 186: Blitz-Aura an/aus und Blitztempo =====
+   – Knopf „⚡ Blitz an/aus“ im Kampf und Duell, Schalter auf der Held-Seite.
+   – Der Owner ist mit Blitz-Aura fast doppelt so schnell: Angriffe, Sprünge, Teleports, Skill-Animationen und Ausweichen.
+   Technik: window.GF_SPD gilt nur während der eigenen Aktion. Zeitgeber, Effekte (add148 → o.k), Töne und Figuren-Bewegungen (vrm.js → mv.spd) laufen damit schneller.
+   Der Gegner bleibt gleich schnell. Im Live-Duell sind nur die Bewegungen schneller; Schaden und Abklingzeiten bestimmt der Server. */
+const SPD186=1.9;window.GF_SPD=1;
+const spd186=()=>{try{return wears185()&&isOwnerName()?SPD186:1}catch(e){return 1}};
+{const o=window.setTimeout;window.setTimeout=function(f,ms,...a){const k=window.GF_SPD||1;return o.call(window,f,k>1&&ms>=16&&ms<=4500?ms/k:ms,...a)}}
+let TK186=0;const slow186=()=>{TK186++;window.GF_SPD=1};
+{const o=bAct;bAct=function(x){const k=spd186();if(!F||F.busy||k===1||['aura','flee','as87','aurad'].includes(x))return o.apply(this,arguments);const t=++TK186,end=()=>{if(TK186===t)window.GF_SPD=1};window.GF_SPD=k;
+ let r;try{r=o.apply(this,arguments)}catch(e){end();throw e}if(r&&r.then)r.then(end,end);else end();return r}}
+/* Sobald der Gegner dran ist oder der Kampf endet: normales Tempo */
+{const o=after;after=function(){slow186();return o.apply(this,arguments)}}
+{const o=foeTurn;foeTurn=function(){slow186();return o.apply(this,arguments)}}
+{const o=endF;endF=function(){slow186();return o.apply(this,arguments)}}
+/* Schwerthieb der 3D-Figur: kürzer ausholen */
+setInterval(()=>{const f=window.frost;if(!f||!f.act||f.act.__186)return;const o=f.act,w=function(i,who,ct,...a){return o.call(this,i,who,!who&&ct&&window.GF_SPD>1?ct/window.GF_SPD:ct,...a)};w.__186=1;f.act=w},400);
+/* Ausweichen ist schneller wieder bereit */
+{const o=dodge89;dodge89=function(){const c0=F&&F.dgCd89,r=o.apply(this,arguments);try{if(F&&F.dgCd89!==c0&&spd186()>1)F.dgCd89=Date.now()+(F.dgCd89-Date.now())/spd186()}catch(e){}return r}}
+/* Live-Duell: eigene Skills */
+{const o=visAt171;visAt171=function(id,cfg,A,T,mine){const k=mine?spd186():1;if(k===1)return o.apply(this,arguments);const t=++TK186;window.GF_SPD=k;let ms=600;try{const X=MS146[id];ms=(X&&(TIME148[X.vis]||IMP146[X.vis]))||600}catch(e){}
+ const T0=performance.now()+ms/k+120,iv=setInterval(()=>{if(TK186!==t){clearInterval(iv);return}if(performance.now()>T0||!DZ){clearInterval(iv);window.GF_SPD=1}},40);return o.apply(this,arguments)}}
+/* ---------- An/Aus ---------- */
+const has186=()=>{const W=wear44();return !!(W&&Array.isArray(W.own)&&W.own.includes('a_blitz'))};
+function tog186(){const W=wear44();if(!has186())return;if(W.aura==='a_blitz'){W.aura=S.au186&&W.own.includes(S.au186)?S.au186:null}else{S.au186=W.aura||null;W.aura='a_blitz'}const on=W.aura==='a_blitz';save();try{sfx(on?'arise':'click')}catch(e){}
+ if(on&&(F||DZ))try{const a=P146('ayoW');for(let i=0;i<5;i++)bolt148(a.x+R148(-.9,.9)*a.w,a.y-a.w*1.3,a.x+R148(-.2,.2)*a.w,a.y+a.w*.4,'#5ab4ff',{w:2.4,br:2,d:.3,flash:false})}catch(e){}
+ toast(on?(isOwnerName()?'⚡ Blitz-Aura an – du bist jetzt viel schneller':'⚡ Blitz-Aura an'):'Blitz-Aura aus')}
+{const o=act;act=function(a,x,y){if(a==='el186'){tog186();if(F||DZ)btn186();else render();return}return o(a,x,y)}}
+function btn186(){const el=$('acts');if(!el||(!F&&!DZ)||!has186())return;let b=el.querySelector('[data-a="el186"]'),neu=false;if(!b){b=document.createElement('button');b.dataset.a='el186';b.textContent='⚡ Blitz-Aura';el.appendChild(b);neu=true}
+ const on=wears185();b.disabled=false;b.classList.toggle('on186',on);const tx=on?'⚡ Blitz-Aura: an':'⚡ Blitz-Aura: aus';if(!b.querySelector('.k141')&&b.textContent!==tx)b.textContent=tx;if(neu||b.__on!==on){b.__on=on;try{lay141()}catch(e){}}}
+{const o=drawActs;drawActs=function(){const r=o.apply(this,arguments);try{btn186()}catch(e){}return r}}
+{const o=btUpd;btUpd=function(){const r=o.apply(this,arguments);try{btn186()}catch(e){}return r}}
+{const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);try{btn186()}catch(e){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`#acts [data-a="el186"]{opacity:.62}#acts [data-a="el186"].on186{opacity:1;border-color:#7ad4ff!important;box-shadow:0 0 14px #3a9dff,inset 0 0 12px rgba(90,180,255,.55)!important}
+.sw186{display:flex;align-items:center;justify-content:space-between;gap:12px}.sw186 button{flex:0 0 auto;min-width:92px;margin:0}`;document.head.appendChild(st)})();
+{const o=vAyo;vAyo=function(){let h=o.apply(this,arguments);try{if(has186()&&h.includes('<div class="portrait">')){const on=wears185(),c=`<div class="card" style="border-color:${on?'#5ab4ff':'rgba(140,165,215,.3)'}"><div class="sw186"><div><b style="font-size:16px">⚡ Blitz-Aura</b><br><span class="mut" style="font-size:13px">${isOwnerName()?(on?'An – du bewegst dich fast doppelt so schnell':'Aus – normales Tempo'):(on?'An':'Aus')}</span></div><button data-a="el186" class="${on?'':'pri'}">${on?'Ausschalten':'Einschalten'}</button></div></div>`;
+ const i=h.indexOf('</h2>');if(i>=0)h=h.slice(0,i+5)+c+h.slice(i+5)}}catch(e){}return h}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

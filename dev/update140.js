@@ -184,11 +184,12 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
   if(a==='ba:atk'){P(b,ax,ay,100);deco(b,'⚔️','','')}
   else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Blockt…':'Abwehr halten','')}
   else if(a==='dg140'){P(b,L+152*u,H-56*u,70);const r=F.dgCd89?Math.ceil((F.dgCd89-Date.now())/1000):0;deco(b,'💨','Ausweichen',r>0?r+' s':'')}
+  else if(a==='el186'){P(b,L+230*u,H-50*u,58);deco(b,'⚡',wears185()?'Blitz an':'Blitz aus','')}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;sk.forEach((b,i)=>{const rg=i<c1?0:i<c1+c2?1:2,idx=rg===0?i:rg===1?i-c1:i-c1-c2,cnt=[c1,c2,c3][rg],R=(big?[118,186,254]:[128,206,282])[rg]*u,few=rg>0&&cnt<=4,a0=few?194:[180,178,184][rg],a1=few?260:[272,274,266][rg],ang=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
   P(b,ax+Math.cos(ang)*R,ay+Math.sin(ang)*R,big?54:62);const k=SKM[b.dataset.sk]||{},nmS=(b.childNodes[0]&&b.childNodes[0].textContent)||k.n||'';{const t=nmS.replace(/\p{Extended_Pictographic}/gu,'').trim();deco(b,sym141(nmS),t.length>13?t.slice(0,12).trim()+'…':t,(k.mp||'')+(k.mp?' MP':''))}});
  ex.forEach((b,i)=>{const a=b.dataset.a||'',t=b.textContent.trim();P(b,L+(30+i*66)*u,H-176*u,52);
-  deco(b,a==='ba:pot'?'🧪':a==='ba:flee'?'🏃':a==='ba:aura'?'✨':a==='ba:as87'?'👑':sym141(t),a==='ba:pot'?'Trank':a==='ba:flee'?'Flucht':a==='ba:aura'?'Aura':a==='ba:as87'?'Sovereignty':t.slice(0,12),a==='ba:pot'?String(S.inv.hp||0):'')})}
+  deco(b,a==='ba:pot'?'🧪':a==='ba:flee'?'🏃':a==='ba:aura'?'✨':a==='ba:as87'?'👑':sym141(t),a==='ba:pot'?'Trank':a==='ba:flee'?'Flucht':a==='ba:aura'?'Aura':a==='ba:as87'?'Sovereignty':a==='auraoff4'?'Aura aus':t.slice(0,12),a==='ba:pot'?String(S.inv.hp||0):'')})}
 {const o=drawActs;drawActs=function(){o.apply(this,arguments);try{lay141()}catch(e){}}}
 {const o=btUpd;btUpd=function(){o.apply(this,arguments);try{if($('bt')&&$('bt').classList.contains('ls141'))lay141()}catch(e){}}}
 {const o=fight;fight=function(){const r=o.apply(this,arguments);try{lay141();setTimeout(lay141,60)}catch(e){}return r}}

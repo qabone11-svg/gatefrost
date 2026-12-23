@@ -35,6 +35,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t21 | Starter-Fähigkeiten: neue und heute angemeldete Spieler bekommen sie, ältere nicht; Duell |
 | t22 | 3 göttliche Owner-Fähigkeiten, neues Skill-Menü |
 | t23 | Jeder Spieler genau ein eigener göttlicher Skill (ohne und mit skills184.sql, Fremdes wird entfernt), Duell, Blitz-Aura |
+| t24 | Blitz-Aura an/aus, Blitztempo des Owners (Dauer der Aktionen gemessen), Duell |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

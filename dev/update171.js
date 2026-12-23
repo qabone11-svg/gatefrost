@@ -113,7 +113,7 @@ function sched171(e,r,inner){const V=LV171,d0=DZ,now=performance.now(),me=dzLow(
   if(e.dodged)setTimeout(()=>{if(ok())jump171(me?'foe':'ayo')},Math.max(0,at-now-160));
   V.free[ln]=Math.max(V.free[ln],at+170);V.settle=Math.max(V.settle,at+80);setTimeout(()=>{if(ok())hit171(V,e,r,me)},at-now);return}
  /* Skill: Haltung, Effekt von der richtigen Seite, Treffer genau wenn der Effekt einschlägt */
- const st=T?now:now+lag,id=e.sk,X=MS146[id];let est=400;try{est=X?(TIME148[X.vis]||IMP146[X.vis]||450):(HT69(id)||400)}catch(x){}
+ const st=T?now:now+lag,id=e.sk,X=MS146[id];let est=400;try{est=X?(TIME148[X.vis]||IMP146[X.vis]||450):(HT69(id)||400);if(me)est/=spd186()}catch(x){}
  V.free[ln]=st+Math.min(est,650)+200;V.settle=Math.max(V.settle,st+est+700);
  setTimeout(()=>{if(!ok())return;let p=null,done=false;
   try{if(!T)pose171(ln,id)}catch(x){}

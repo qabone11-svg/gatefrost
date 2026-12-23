@@ -7,12 +7,13 @@ function cv148(){const fx=$('fx');if(!fx)return null;let c=V148.cv;
  if(!c||!c.isConnected||c.parentNode!==fx){c=document.createElement('canvas');c.id='v148';c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3';fx.prepend(c);V148.cv=c;V148.ctx=c.getContext('2d');V148.w=0}
  const w=fx.clientWidth||1,h=fx.clientHeight||1,d=Math.min((window.GF_ECO||LITE165())?1:1.5,window.devicePixelRatio||1);
  if(w!==V148.w||h!==V148.h||d!==V148.d){c.width=Math.round(w*d);c.height=Math.round(h*d);V148.w=w;V148.h=h;V148.d=d}return V148.ctx}
-function add148(o){o.t0=performance.now()+(o.dl||0)*1000;V148.L.push(o);go148();return o}
+/* o.k: Tempo dieses Effekts (Blitz-Aura, Update 186) */
+function add148(o){if(!o.k)o.k=window.GF_SPD||1;o.t0=performance.now()+(o.dl||0)*1000/o.k;V148.L.push(o);go148();return o}
 function go148(){if(!V148.run){V148.run=true;V148.last=performance.now();requestAnimationFrame(loop148)}}
 function loop148(t){const ctx=cv148();if(!ctx||(!F&&!(typeof DZ!=='undefined'&&DZ))){V148.L=[];V148.P=[];V148.run=false;if(ctx)ctx.clearRect(0,0,V148.cv.width,V148.cv.height);return}
  const dt=Math.min(.05,(t-V148.last)/1000);V148.last=t;ctx.setTransform(V148.d,0,0,V148.d,0,0);ctx.clearRect(0,0,V148.w,V148.h);
- V148.L=V148.L.filter(o=>{const a=(t-o.t0)/1000;if(a<0)return true;if(o.dur&&a>o.dur)return false;let r;try{r=o.f(ctx,a,dt)}catch(e){r=false}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';return r!==false});
- drawP148(ctx,dt);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ V148.L=V148.L.filter(o=>{const a=(t-o.t0)/1000*o.k;if(a<0)return true;if(o.dur&&a>o.dur)return false;let r;try{r=o.f(ctx,a,dt*o.k)}catch(e){r=false}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';return r!==false});
+ drawP148(ctx,dt*(window.GF_SPD||1));ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  if(V148.L.length||V148.P.length)requestAnimationFrame(loop148);else{V148.run=false;ctx.clearRect(0,0,V148.w,V148.h)}}
 /* Farben und leuchtende Bausteine (einmal gezeichnet, dann nur noch kopiert = schnell) */
 const rgb148=c=>{c=String(c||'#fff');if(c[0]==='#'){if(c.length===4)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];const n=parseInt(c.slice(1,7),16);return [n>>16&255,n>>8&255,n&255]}const m=c.match(/\d+(\.\d+)?/g);return m?[+m[0],+m[1],+m[2]]:[255,255,255]};

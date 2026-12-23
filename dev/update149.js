@@ -75,7 +75,7 @@ function skSnd149(X,c,ms){if(!S||!S.set.fx||!ac()||!X)return;const t=AC.currentT
   const ti=t+Math.max(.08,(ms||400)/1000-.03);if(X.kind==='hit'||X.kind==='field'){for(let i=0;i<h;i++)E.i(ti+i*.07,k);if(k>=3)boom149(ti,.4,60)}}catch(e){}}
 /* ---------- 3) Einhängen ---------- */
 {const o=sfx;sfx=function(k){if(k==='skill'&&typeof SK30!=='undefined'&&SK30&&isMS146(SK30.id))return;const f=SFX149[k];if(f){if(!S||!S.set.fx||!ac())return;try{f(AC.currentTime)}catch(e){}return}return o.apply(this,arguments)}}
-{const o=vis146;vis146=function(id,c,support){const X=MS146[id];try{if(X)skSnd149(X,c||cfg146(id),IMP146[X.vis]||450)}catch(e){}return o.apply(this,arguments)}}
+{const o=vis146;vis146=function(id,c,support){const X=MS146[id];try{if(X)skSnd149(X,c||cfg146(id),(IMP146[X.vis]||450)/(window.GF_SPD||1))}catch(e){}return o.apply(this,arguments)}}
 MSL146.forEach(X=>{try{SKS30[X.id]=()=>{}}catch(e){}});
 /* ---------- 4) Musik: ruhige Menü-Stücke (weiche Flächen, Harfe, Hall), Kampfmusik weicher ---------- */
 Object.assign(TRACKS,{
