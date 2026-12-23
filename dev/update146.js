@@ -512,7 +512,7 @@ function eyes146(H,col){const vr=H&&H.__vrm;if(!vr||!vr.vrm)return;try{vr.vrm.sc
   if(col){m.emissive.set(col);m.emissiveIntensity=1.2}else{m.emissive.setHex(m.__e146.c);m.emissiveIntensity=m.__e146.i;delete m.__e146;vr.__e143=null}m.needsUpdate=true})})}catch(e){}}
 setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__t146)return;const w=function(){if(o)o();try{tf3d146()}catch(e){}};mk144(w,o);w.__t146=1;window.GF_PRER=w},300);
 /* ---------- 11) Kampf-Knöpfe: Evolutionsname, Seltenheitsfarbe, Reihenfolge ---------- */
-const OWNSK146=()=>SK.filter(k=>!k.pas&&!k.ms146&&S.sk[k.id]&&S.sk[k.id]!==-1&&!/^f_/.test(k.id)&&k.id!=='s_iaido').map(k=>k.id);
+const OWNSK146=()=>[];/* Update 177: alte Skills (Frostschritt) gibt es nicht mehr – für niemanden */
 load81=function(){const ms=eqd146().filter(id=>S.sk[id]),O=OWNSK146();let L=Array.isArray(S.lo)?S.lo.filter(x=>O.includes(x)):[];if(!L.length&&!S.lo146)L=O.slice(0,6);return ms.concat(L.slice(0,8))};
 vLoad81=function(){return ''};
 {const o=drawActs;drawActs=function(){o.apply(this,arguments);try{if(!F||DZ)return;const acts=$('acts');if(!acts)return;const order=eqd146();let ch=false;
@@ -554,8 +554,6 @@ function vMS146(){const M=ms146();if(!M)return '<h2>Skills</h2>';const ue=ultEq1
  let h=`<h2>Skills</h2><div class="card sysq"><div class="row"><b>Deine 10 Fähigkeiten</b><span>Ausgerüstet <b style="color:var(--acc)">${M.eq.length}/7</b> · Ultimativ <b style="color:#ffc94a">${ue}/2</b></span></div>
  <p class="mut" style="margin:6px 0 0">Jeder Spieler hat sein eigenes Skill-Set. Fähigkeiten werden durch Benutzen stärker, steigen im Level auf und entwickeln sich automatisch weiter. Du kannst 7 davon im Kampf benutzen, davon höchstens 2 ultimative.</p></div>
  ${sec(3,'👑 Ultimativ')}${sec(2,'🟣 Sehr stark')}${sec(1,'🔷 Stark')}${sec(0,'⚪ Normal')}`;
- const O=OWNSK146();if(O.length){const L=load81().filter(x=>O.includes(x));h+=`<div class="card" style="border-color:#ffd166"><h3 style="margin:0 0 6px">👑 Owner-Skills</h3><p class="mut">Nur du hast diese Fähigkeiten. Tippe zum An- und Abwählen für den Kampf (bis zu 8).</p>
-  <div style="display:flex;flex-wrap:wrap;gap:6px">${O.map(id=>{const k=SKM[id],on=L.includes(id);return `<button data-a="lo146:${id}" style="flex:1 1 46%;text-align:left;${on?'border-color:#ffd166;background:rgba(255,209,102,.14)':'opacity:.7'}">${on?'✅':'⬜'} ${escH(skN(k))}<small style="display:block" class="mut">${k.mp||0} MP</small></button>`}).join('')}</div></div>`}
  return h}
 vSkills=function(){return vMS146()};
 function det146(id){const M=ms146(),X=MS146[id];if(!M||!X)return;const c=cfg146(id),R=X.R,l=c.l,eq=M.eq.includes(id),mast=l>=R.max?100:Math.min(100,Math.floor((M.tx[id]||0)/TOT146[id]*100));

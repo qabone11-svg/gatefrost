@@ -664,14 +664,14 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=166;
+const GF_VER=167;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
 const SKR25='skills-2026-12-20';const BRS28='bauten-2026-12-20';const RM26=[0,1,2,3,4,5,5,6,6,6,6,7,7,7,7,7];let SKR25_NEW=false;
 let PRS47=null;try{PRS47=JSON.parse(localStorage.getItem('gfPrs')||'null')}catch(e){}
 function curRid22(nm){let b=SEAS22&&SEAS22.rid?'season-'+SEAS22.rid:RESET21;if(SEAS22&&SEAS22.xr)b+='-x'+SEAS22.xr;const n=String(nm!=null?nm:(typeof S!=='undefined'&&S&&S.name)||'').toLowerCase();if(PRS47&&PRS47.id&&n&&PRS47.n===n)b+='-p'+PRS47.id;return b}
-const def=()=>({tower2:1,tower3:1,tw72a:0,tw72b:0,dmSk:null,pvp:{w:0,l:0},evSeen:null,v:8,v2:null,wear:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{frost:1},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
+const def=()=>({tower2:1,tower3:1,tw72a:0,tw72b:0,dmSk:null,pvp:{w:0,l:0},evSeen:null,v:8,v2:null,wear:null,resetId:curRid22(),skReset:SKR25,bReset:BRS28,rv:2,sssAnn:false,sssDay:'',mailGot:[],gld:null,gbK:{},gbDay:{d:'',n:0},ogGift:false,pin:'',sbOk:false,vil:'',joined:0,name:'Ayo',look:null,protLeft:5,allJobs:false,reb:0,lastSeen:Date.now(),gifts:['mana500k','res500k','pack1912','bil1912'],fg:{},sq:null,sqNext:Date.now()+10*60e3,login:{d:'',streak:0},ske:{},perk:{},ddGift:null,spfix:1,aura:'hide',jt:0,hun:[],team:[],titles:[],title:null,cnt:{red:0,q:0},story:0,tower:1,brk:{next:Date.now()+12*60e3,until:0,rec:0},hp:190,fat:0,inv:{hp:2,hp2:0,mp:1,el:0,xp:0,spb:0,skb:0,manabox:0,resbox:0,kE:1,kC:0,kA:0,kS:0,kSS:0,kM:0,kDD:0,sig:1,gsig:0},own:['messer'],eq:{w:'messer',a:null},job:null,tab:'home',lvl:1,xp:0,sp:0,skp:0,mp:50,st:{str:8,agi:10,int:6,vit:9,per:12},sk:{},rank:0,res:{holz:150,erz:80,mana:20,gold:50},core:1,b:{holz:1,erz:1,mana:1},pend:{holz:0,erz:0,mana:0},sh:[],q:daily(),qn:0,day:{d:today(),done:0},last:Date.now(),saved:0,wins:0,intro:false,set:{mu:true,fx:true}});
 
 /* Laden mit Migration: neue Felder bekommen Startwerte, alter Fortschritt bleibt */
 function load(o){const d=def();if(!o||typeof o!=='object')return d;
@@ -679,7 +679,7 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
   if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&typeof o[k]==='object'&&!Array.isArray(o[k]))d[k]=Object.assign(d[k],o[k]);else d[k]=o[k]}
  for(const k in o){if(!(k in d)&&o[k]!==undefined)d[k]=o[k]}
  if(!o.q||!Array.isArray(o.q.tasks)){d.day={d:(o.q&&o.q.d)||today(),done:o.q&&o.q.done?1:0};d.q=daily()}
- if(!o.sk){d.sk={frost:1}}
+ if(!o.sk){d.sk={}}
  if(o.skp===undefined)d.skp=Math.max(0,(o.lvl||1)-1);
  d.sh=(d.sh||[]).map(x=>Object.assign({},x,{bp:x.bp||x.p||10,lv:x.lv||1,xp:x.xp||0,id:x.id||Math.random()}));
  if(!d.q.rw)d.q.rw=genRew(d.q.n||0,!d.q.n);
@@ -690,11 +690,11 @@ function load(o){const d=def();if(!o||typeof o!=='object')return d;
  if(o.intro&&o.protLeft===undefined)d.protLeft=0;
  if(o.intro&&!o.vil)d.vil='Fubukimura';
  if(o.intro&&o.resetId!==curRid22(o.name)){const keep={};for(const k in (o.sk||{})){const m=typeof SKM!=='undefined'&&SKM[k];if(m&&(m.og||m.x38))keep[k]=o.sk[k]}
-  d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({frost:1},keep);if('ske' in d)d.ske={};
+  d.lvl=1;d.xp=0;d.rank=0;d.reb=0;d.sp=0;d.skp=0;d.st={str:8,agi:10,int:6,vit:9,per:12};d.sk=Object.assign({},keep);if('ske' in d)d.ske={};
   d.res={holz:150,erz:80,mana:20,gold:50};d.pend={holz:0,erz:0,mana:0};d.hp=190;d.mp=50;d.fat=0;d.last=Date.now();d.lastSeen=Date.now();
   {const z=def();for(const k of ['sh','hun','team','own','eq','fg','job','jt','allJobs','titles','title','story','tower','tower2','tower3','tw72a','tw72b','perk','ddGift','brk','cnt','wins','qn','q','day','b','core','pend','v2'])if(k in z)d[k]=z[k]}RESET21_NEW=true}
  if(o.intro&&o.skReset!==SKR25){let back=0;for(const k in (d.sk||{})){if(k!=='frost')back+=Math.max(0,(+d.sk[k]||1)-1)}back+=Math.max(0,(+((d.sk||{}).frost)||1)-1);
-  d.sk={frost:1};if('ske' in d)d.ske={};d.skp=(+d.skp||0)+back;SKR25_NEW=back>=0}
+  d.sk={};if('ske' in d)d.ske={};d.skp=(+d.skp||0)+back;SKR25_NEW=back>=0}
  if(o.intro&&o.bReset!==BRS28){const z=def();d.b=z.b;d.core=z.core;d.pend=z.pend;d.res.holz=Math.min(d.res.holz,150);d.res.erz=Math.min(d.res.erz,80);d.res.mana=Math.min(d.res.mana,20)}
  d.bReset=BRS28;
  if(o.intro&&o.rv!==2)d.rank=RM26[Math.max(0,Math.min(15,(+o.rank)|0))];
@@ -813,7 +813,8 @@ function vRkList(){if(RK.list===null)return '<p class="mut">Lade Rangliste …</
 function vRank(){return `<div class="card"><div class="row"><h3>🏆 Rangliste</h3><button data-a="rkref">↻</button></div><div class="btns">${[['lvl','Level'],['kk','Kampfkraft'],['tower','Dämonenturm']].map(([k,n])=>`<button data-a="rk:${k}" class="${RK.by===k?'pri':''}">${n}</button>`).join('')}</div><div id="rkl">${vRkList()}</div></div>`}
 /* ===== Owner-Panel ===== */
 const OKEY='gatefrost_owner';
-const isOwnerName=()=>String(S.name||'Ayo').toLowerCase()==='ayo';
+/* Owner = Name Ayo UND vom Server mit PIN bestätigt (oder Owner-Passwort auf diesem Handy). Der Name allein reicht nicht. */
+const isOwnerName=()=>{if(!S||!S.intro||String(S.name||'').toLowerCase()!=='ayo')return false;if(S.sbOk)return true;try{return !!localStorage.getItem('gatefrost_owner')}catch(e){return false}};
 function ownOpen(){OWN=localStorage.getItem(OKEY)||'';const ob=$('ob');ob.hidden=false;
  if(!OWN){ob.innerHTML=`<div class="obw"><div class="tag">OWNER</div><h2>👑 Owner-Panel</h2><p class="mut">Gib dein Owner-Passwort ein (das aus dem SQL-Text).</p><input id="opw" type="password" class="tin" style="width:100%" autocomplete="off"><div class="btns" style="justify-content:space-between;margin-top:10px"><button data-a="obclose">Schliessen</button><button class="pri" data-a="ologin">Anmelden</button></div></div>`;return}
  ob.innerHTML=`<div class="obw"><div class="tag">OWNER</div><h2>👑 Owner-Panel</h2>
@@ -1267,7 +1268,7 @@ async function foeTurn(){if(!F)return;F.turn++;for(const k in F.cd)if(F.cd[k]>0)
  if(K==='caster'){const oc=F.charge?'#ffd166':'#ff4a8a';emit(f.l+f.w*.2,f.y-f.w*.35,{n:16,k:'flame',c:oc,spd:1,r:6,g:-.03});await wait(200);if(!F)return;await proj('foeW',oc,false,'ayoW')}
  else if(K==='dragon'){const hx=f.l+f.w*.08,hy=f.y-f.w*.2;sfx('skill');for(let i=0;i<8;i++){emit(hx,hy,{n:8,k:'flame',c:F.charge?'#ffd166':'#ff6a1a',spd:9,r:9,g:0,fr:.96,ang:Math.atan2(a.y-hy,a.x-hx),spread:.35,life:26});await wait(45);if(!F)return}}
  else await wait(170);if(!F)return;
- if(F.dodge){F.dodge=false;blog('<b style="color:var(--acc)">Frostschritt!</b> Ayo weicht dem Angriff aus.');pop('AUSGEWICHEN','ayo','miss');emit(a.x,a.y,{n:14,k:'smoke',c:'#dff6ff',spd:1,r:7,g:-.02});$('ayoW').style.transform='translateY(-40px)';await wait(250);$('ayoW').style.transform='';fw.style.transform='';$('cam')&&($('cam').style.transform='');await wait(250);return nextTurn()}
+ if(F.dodge){F.dodge=false;blog('<b style="color:var(--acc)">Ausgewichen!</b> Ayo entgeht dem Angriff.');pop('AUSGEWICHEN','ayo','miss');emit(a.x,a.y,{n:14,k:'smoke',c:'#dff6ff',spd:1,r:7,g:-.02});$('ayoW').style.transform='translateY(-40px)';await wait(250);$('ayoW').style.transform='';fw.style.transform='';$('cam')&&($('cam').style.transform='');await wait(250);return nextTurn()}
  const wc=F.charge,wd=F.def;let d=eDmg();if(F.hcap)d=Math.min(d,Math.round(maxHp()*F.hcap*(wc?1.75:1)));F.charge=false;S.hp=Math.max(0,S.hp-d);pop('-'+fmt(d),'ayo','hurt');cls('ayoW','hurt');hitLight('ayoW','#ff3b4e');if(wc||d>maxHp()*.2)shake();sfx('hit');
  {const A=rel('ayoW');if(K==='beast'||K==='spider'){const fx=$('fx');for(let i=0;i<3;i++){const e=document.createElement('i');e.className='claw';e.style.cssText+=`left:${A.x-14+i*12}px;top:${A.y-40}px;transform:rotate(${18+i*4}deg);animation-delay:${i*40}ms`;fx&&fx.appendChild(e);setTimeout(()=>e.remove(),520)}if(K==='spider')emit(A.x,A.y,{n:20,k:'smoke',c:'#7cff4a',spd:1.5,r:7,g:-.02})}
   else if(K==='brute'){ringFx(A.x,A.y+A.w*.5,'#e0c89a',A.w*1.4,24);emit(A.x,A.y+A.w*.45,{n:26,k:'smoke',c:'#8a7a66',spd:3,r:7,g:-.01,ang:-1.57,spread:3})}
@@ -6543,7 +6544,7 @@ function eyes146(H,col){const vr=H&&H.__vrm;if(!vr||!vr.vrm)return;try{vr.vrm.sc
   if(col){m.emissive.set(col);m.emissiveIntensity=1.2}else{m.emissive.setHex(m.__e146.c);m.emissiveIntensity=m.__e146.i;delete m.__e146;vr.__e143=null}m.needsUpdate=true})})}catch(e){}}
 setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__t146)return;const w=function(){if(o)o();try{tf3d146()}catch(e){}};mk144(w,o);w.__t146=1;window.GF_PRER=w},300);
 /* ---------- 11) Kampf-Knöpfe: Evolutionsname, Seltenheitsfarbe, Reihenfolge ---------- */
-const OWNSK146=()=>SK.filter(k=>!k.pas&&!k.ms146&&S.sk[k.id]&&S.sk[k.id]!==-1&&!/^f_/.test(k.id)&&k.id!=='s_iaido').map(k=>k.id);
+const OWNSK146=()=>[];/* Update 177: alte Skills (Frostschritt) gibt es nicht mehr – für niemanden */
 load81=function(){const ms=eqd146().filter(id=>S.sk[id]),O=OWNSK146();let L=Array.isArray(S.lo)?S.lo.filter(x=>O.includes(x)):[];if(!L.length&&!S.lo146)L=O.slice(0,6);return ms.concat(L.slice(0,8))};
 vLoad81=function(){return ''};
 {const o=drawActs;drawActs=function(){o.apply(this,arguments);try{if(!F||DZ)return;const acts=$('acts');if(!acts)return;const order=eqd146();let ch=false;
@@ -6585,8 +6586,6 @@ function vMS146(){const M=ms146();if(!M)return '<h2>Skills</h2>';const ue=ultEq1
  let h=`<h2>Skills</h2><div class="card sysq"><div class="row"><b>Deine 10 Fähigkeiten</b><span>Ausgerüstet <b style="color:var(--acc)">${M.eq.length}/7</b> · Ultimativ <b style="color:#ffc94a">${ue}/2</b></span></div>
  <p class="mut" style="margin:6px 0 0">Jeder Spieler hat sein eigenes Skill-Set. Fähigkeiten werden durch Benutzen stärker, steigen im Level auf und entwickeln sich automatisch weiter. Du kannst 7 davon im Kampf benutzen, davon höchstens 2 ultimative.</p></div>
  ${sec(3,'👑 Ultimativ')}${sec(2,'🟣 Sehr stark')}${sec(1,'🔷 Stark')}${sec(0,'⚪ Normal')}`;
- const O=OWNSK146();if(O.length){const L=load81().filter(x=>O.includes(x));h+=`<div class="card" style="border-color:#ffd166"><h3 style="margin:0 0 6px">👑 Owner-Skills</h3><p class="mut">Nur du hast diese Fähigkeiten. Tippe zum An- und Abwählen für den Kampf (bis zu 8).</p>
-  <div style="display:flex;flex-wrap:wrap;gap:6px">${O.map(id=>{const k=SKM[id],on=L.includes(id);return `<button data-a="lo146:${id}" style="flex:1 1 46%;text-align:left;${on?'border-color:#ffd166;background:rgba(255,209,102,.14)':'opacity:.7'}">${on?'✅':'⬜'} ${escH(skN(k))}<small style="display:block" class="mut">${k.mp||0} MP</small></button>`}).join('')}</div></div>`}
  return h}
 vSkills=function(){return vMS146()};
 function det146(id){const M=ms146(),X=MS146[id];if(!M||!X)return;const c=cfg146(id),R=X.R,l=c.l,eq=M.eq.includes(id),mast=l>=R.max?100:Math.min(100,Math.floor((M.tx[id]||0)/TOT146[id]*100));
@@ -8332,6 +8331,41 @@ function beat175(T,s,t){const bar=Math.floor(s/16)%16,st=s%16,sec=bar>>2,c=T.ch[
 /* Stück wechselt von Kampf zu Kampf, nie mitten im Kampf */
 const FAM175={battle:['battle','battle2','battle3'],boss:['boss','boss2']},IX175={battle:Math.floor(Math.random()*3),boss:Math.floor(Math.random()*2)};
 {const o=setMusic;setMusic=function(name){const L=FAM175[name];if(L){if(L.includes(curTrack)){if(mus)return;name=curTrack}else name=L[IX175[name]++%L.length]}return o.call(this,name)}}
+
+
+/* ===== Update 176: XP und Level-Aufstieg auch im Live-Duell =====
+   Sieg: rund 50 % eines Levels – mehr als ein Gate (höchstens 40 %), weil der Gegner ein echter Spieler ist. Niederlage: bis zu 20 %, je nach Schaden.
+   Stärkere Gegner geben mehr, schwächere weniger. Gegen denselben Gegner gibt es pro Tag 5 Duelle volle XP, dann 5 mit der Hälfte, danach ein Viertel.
+   Wer selbst aufgibt oder zu lange nicht reagiert, bekommt nichts; gibt der Gegner früh auf, zählt der eigene Schaden (gegen Absprachen). */
+const day176=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function dzXp176(r){const m=dzSide(r),o=dzO(r),win=!!r.winner&&dzLow(r.winner)===dzLow(S.name),L=r.log||[],last=L[L.length-1]||{},early=last.act==='quit'||last.act==='timeout';
+ const opp=dzLow(dzOppName(r)),D=S.dzD&&S.dzD.d===day176()?S.dzD:(S.dzD={d:day176(),k:{}}),n=D.k[opp]||0;
+ if(early&&!win)return{x:0,win,quit:1};D.k[opp]=n+1;
+ const base=.5,dmg=Math.max(0,Math.min(1,(1000-Math.max(0,+r[o+'_hp']||0))/1000));
+ const q=(+r[o+'_kk']||1)/Math.max(1,+r[m+'_kk']||1),str=Math.max(.85,Math.min(1.5,Math.sqrt(q))),rep=n<5?1:n<10?.5:.25;
+ const part=win?(early?Math.max(.1,Math.min(1,dmg*2)):1):.4*(.3+.7*dmg);
+ return{x:Math.max(1,Math.round(need()*base*str*rep*part)),win,rep,early}}
+/* Gutgeschrieben wird erst, wenn das Duell zu ist (sonst liegt das Level-Fenster über dem Kampf). Bis dahin steht es im Spielstand, geht also nie verloren. */
+function pay176(){if(!S||!S.intro||F||DZ||!(S.dzP>0))return 0;const x=S.dzP;S.dzP=0;gainXp(x);try{save()}catch(e){}try{if(!CURM)render()}catch(e){}return x}
+{const o=dzEnd;dzEnd=function(r){let X=null;try{if(r&&r.status==='done'&&S.dzL!==r.id){S.dzL=r.id;X=dzXp176(r);if(X.x)S.dzP=(+S.dzP||0)+X.x}}catch(e){try{console.warn('xp176',e)}catch(x){}}
+ const z=o.apply(this,arguments);
+ if(X)setTimeout(()=>{try{const h=X.x?`<p style="text-align:center;font-size:18px">⭐ <b style="color:var(--gold)">+${fmt(Math.round(X.x*evMul('xp')))} XP</b></p>${X.rep<1?'<p class="mut" style="text-align:center">Weniger XP, weil du heute schon oft gegen diesen Gegner gekämpft hast.</p>':X.early?'<p class="mut" style="text-align:center">Der Gegner hat vorzeitig aufgehört. Die XP richten sich nach deinem Schaden.</p>':''}`:'<p class="mut" style="text-align:center">Keine XP, weil du aufgegeben oder nicht reagiert hast.</p>';
+  if(CURM&&/^DUELL (GEW|VERL)/.test(CURM.t)&&$('ov')&&!$('ov').hidden)$('mb').insertAdjacentHTML('beforeend',h);else{const q=MQ.find(m=>/^DUELL (GEW|VERL)/.test(m.t));if(q)q.body+=h;else if(X.x)toast(`⭐ +${fmt(Math.round(X.x*evMul('xp')))} XP`)}}catch(e){}
+  pay176()},1800);
+ return z}}
+/* App während des Endes geschlossen: beim nächsten Start gutschreiben */
+setInterval(()=>{try{if(S&&S.dzP>0&&!F&&!DZ&&!open)pay176()}catch(e){}},5000);
+{const o=vArena;vArena=function(){return o.apply(this,arguments).replace(/(<p>Siege <b class="done">)/,'<p class="mut">⭐ Jedes Duell gibt <b style="color:var(--gold)">XP</b>: ein Sieg bringt mehr als ein Gate, auch eine Niederlage gibt etwas. Starke Gegner geben mehr.</p>$1')}}
+
+
+/* ===== Update 177: Frostschritt ist weg, Owner-Inhalte sieht nur der Owner =====
+   Frostschritt war der alte Start-Skill jedes Spielers und stand bei allen unter der Überschrift „Owner-Skills“ (ohne Prüfung, wer spielt).
+   Hier wird er aus bestehenden Spielständen entfernt. Neue Spieler bekommen ihn nicht mehr (siehe def() und load()). */
+function clean177(){if(!S||!S.sk)return;let ch=false;if('frost' in S.sk){delete S.sk.frost;ch=true}if(S.ske&&'frost' in S.ske){delete S.ske.frost;ch=true}
+ if(Array.isArray(S.lo)&&S.lo.includes('frost')){S.lo=S.lo.filter(k=>k!=='frost');ch=true}if(ch)try{save()}catch(e){}}
+{const o=render;render=function(){try{clean177()}catch(e){}return o.apply(this,arguments)}}
+/* Letzte Sicherung: das Owner-Panel öffnet sich nur beim Owner, egal wie es aufgerufen wird */
+{const o=ownOpen;ownOpen=function(){if(!isOwnerName())return;return o.apply(this,arguments)}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
