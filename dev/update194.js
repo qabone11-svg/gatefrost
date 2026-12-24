@@ -1,6 +1,6 @@
 
 /* ===== Update 205: Live-Duell – Skills laden sichtbar auf, perfekter Block, Abwehr bricht bei Dauer-Halten (Server: update201.sql) =====
-   Tipp auf einen Skill: 1 Sekunde Aufladen, der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
+   Tipp auf einen Skill: 0,5 Sekunden Aufladen (update212.sql, vorher 1), der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
    Wer in den letzten 0,6 Sekunden blockt, bekommt keinen Schaden und kontert. Jeder geblockte normale Schlag kostet 34 von 100 Abwehr. */
 (function(){const st=document.createElement('style');st.textContent=`
 .ch205{position:absolute;pointer-events:none;z-index:6;transform:translate(-50%,-50%);border-radius:50%}
@@ -17,7 +17,9 @@
 #bt:not(.ls141) #acts [data-a="dzhold"]{position:relative}`;document.head.appendChild(st)})();
 let K205=null;/* {d:Duell, me:{y,t0}, foe:{y,end}, gd, lock, no} */
 const st205=()=>{if(!DZ)return K205=null;if(!K205||K205.d!==DZ)K205={d:DZ,me:null,foe:null,gd:100,lock:0,t:0,no:0};return K205},on205=()=>!!(DZ&&DZ.r&&'a_ch' in DZ.r&&live171on());
-const col205=id=>{const X=MS146[id];return (X&&(X.col||X.c||(X.R&&X.R.c)))||'#7fe6ff'},CHD205=1000;
+const col205=id=>{const X=MS146[id];return (X&&(X.col||X.c||(X.R&&X.R.c)))||'#7fe6ff'};
+/* Aufladezeit und Pause pro MP in ms. Mit update212.sql meldet der Server 500 und 40, sonst gelten die alten Zeiten */
+let CHD205=1000,PP205=80;
 function ring205(w,t,txt,c){let e=$('ch205'+w);if(t==null){if(e)e.remove();return}const fx=$('fx');if(!fx)return;const id=w?'foeW':'ayoW',a=rel(id),d=Math.max(70,a.w*1.15);
  if(!e||e.parentNode!==fx){if(e)e.remove();e=document.createElement('div');e.id='ch205'+w;e.className='ch205';e.innerHTML='<i class="z"></i><i class="r"></i><b></b>';fx.appendChild(e)}
  e.style.setProperty('--c',c);e.style.left=a.x+'px';e.style.top=a.y+'px';e.style.width=e.style.height=d+'px';
@@ -25,8 +27,8 @@ function ring205(w,t,txt,c){let e=$('ch205'+w);if(t==null){if(e)e.remove();retur
  const h=w?`${escH(txt)}<span>${now?'JETZT BLOCKEN!':'⚠️ SKILL KOMMT'}</span>`:escH(txt),b=e.querySelector('b');if(b.__h!==h){b.__h=h;b.innerHTML=h}}
 function foe205(id,ms){const K=st205();if(!K)return;const end=performance.now()+ms;if(K.foe&&K.foe.y===id&&Math.abs(K.foe.end-end)<700){K.foe.end=Math.min(K.foe.end,end);return}
  K.foe={y:id,end,c:col205(id),n:skNm171({sk:id},DZ.r,false)};try{sfx('tele')}catch(e){}try{fgAct171(1,'cast',Math.max(250,ms))}catch(e){}}
-function blick205(){const K=st205();if(!K||K.no||K.q||!on205()||DZ.r.status!=='active'||performance.now()-K.t<270)return;const d0=DZ,t0=performance.now();K.q=1;K.t=t0;
- dzRpc('gf_duel_blick',{p_id:d0.id}).then(j=>{K.q=0;if(DZ!==d0||!j)return;const m=dzSide(d0.r),o=dzO(d0.r),f=j[o],lat=(performance.now()-t0)/2;
+function blick205(){const K=st205();if(!K||K.no||K.q||!on205()||DZ.r.status!=='active'||performance.now()-K.t<(CHD205<1000?200:270))return;const d0=DZ,t0=performance.now();K.q=1;K.t=t0;
+ dzRpc('gf_duel_blick',{p_id:d0.id}).then(j=>{K.q=0;if(DZ!==d0||!j)return;CHD205=+j.lt||1000;PP205=+j.pp||80;const m=dzSide(d0.r),o=dzO(d0.r),f=j[o],lat=(performance.now()-t0)/2;
   if(f&&f[1]-lat>60)foe205(f[0],f[1]-lat);else if(!f&&K.foe)K.foe=null;
   K.gd=j[m+'g']==null?100:+j[m+'g'];const L=+j[m+'l']||0;K.lock=L>0?Date.now()+L-lat:0;if(K.lock&&d0.hold)dzShield58(false);
   if(+j.n>d0.shown||j.st!=='active')dzPoll()}).catch(e=>{K.q=0;if(/404|PGRST202/.test(String(e&&e.message||e)))K.no=1})}
@@ -44,7 +46,7 @@ function start205(y,ns){const V=LV171,d0=DZ,K=st205(),t0=performance.now(),M={y,
  const ok=()=>DZ===d0&&K.me===M;
  dzRpc('gf_duel_act',{p_name:S.name,p_pin:S.pin,p_id:d0.id,p_act:'sk:'+y}).then(row=>{const rt=performance.now()-t0;if(V.busy===t0)V.busy=0;if(DZ!==d0)return;row=dzRow(row);const ch=row&&row[dzSide(row)+'_ch'];if(row&&row.id)dzSync(row);if(!ok())return;
    if(ch!==y){K.me=null;return}/* hat schon getroffen (doppelt geschickt) */
-   M.at=t0+950+Math.min(180,rt/2);M.ns=ns})/* der Treffer selbst kommt aus der Uhr unten (setInterval läuft mit der Blitz-Aura nicht schneller) */
+   M.at=t0+CHD205-50+Math.min(180,rt/2);M.ns=ns})/* der Treffer selbst kommt aus der Uhr unten (setInterval läuft mit der Blitz-Aura nicht schneller) */
   .catch(e=>{if(V.busy===t0)V.busy=0;if(DZ!==d0)return;if(K.me===M)K.me=null;try{err171(e,{x:'sk',y,n:0,ns:ns?1:0,t0})}catch(z){}flush171()})}
 const SO205=send171;{const o=send171;send171=function(x,y,n,ns){if(x!=='sk'||!on205()||!MS146[y]&&!PVP10[y])return o.apply(this,arguments);return start205(y,ns)}}
 /* Kam der Treffer einen Hauch zu früh beim Server an, wird er sofort nachgeholt (die Skill-Pause zählt dann noch nicht) */
@@ -58,7 +60,7 @@ const SO205=send171;{const o=send171;send171=function(x,y,n,ns){if(x!=='sk'||!on
   txt89('PERFEKTER BLOCK!',D.x,D.y-D.w*.75,'#ffd166',24);pop('KONTER '+kd,me?'ayo':'foe',me?'hurt':'crit');fgHurt171(me?0:1);fgAct171(me?1:0,'blade',160);
   if(!quick){ring148(D.x,D.y,D.w*.3,D.w*1.7,'#ffd166',.45,8,1);ring148(D.x,D.y,D.w*.2,D.w*1.2,'#ffffff',.35,5,1);bolt148(D.x,D.y,A.x,A.y,'#ffd166',{d:.3});burst148(A.x,A.y,{n:22,c:'#ffd166',spd:260,l:.5});try{sfx('clang');sfx('crit')}catch(x){}if(!me)shake()}
   blog(`<b style="color:#ffd166">Perfekter Block!</b> ${me?dzN(dzOppName(r))+' kontert':'Du konterst'}: <b>${kd}</b> Schaden`)}catch(x){console.warn('perf205',x)}return z}}
-{const o=vArena;vArena=function(){return o.apply(this,arguments).replace('<div id="dzc">',`<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:800">🛡️ So blockst und konterst du</summary><p class="mut" style="margin:8px 0 0">Jeder Skill lädt <b>1 Sekunde</b> auf. Um den Gegner siehst du dann einen Ring, der kleiner wird.<br><b style="color:#ffd166">Perfekter Block:</b> Drücke und halte die Abwehr, sobald der Ring <b style="color:#ffd166">gold</b> ist. Du bekommst keinen Schaden, konterst und erhältst 20 MP.<br><b>Zu früh geblockt:</b> halber Schaden, die Abwehr zerbricht.<br><b>Dauernd blocken:</b> Nach etwa 3 normalen Schlägen bricht die Abwehr und geht 2 Sekunden nicht. Der Balken am Knopf zeigt, wie viel sie noch aushält.<br><b>Ausweichen</b> geht alle 6 Sekunden.</p></details><div id="dzc">`)}}
+{const o=vArena;vArena=function(){return o.apply(this,arguments).replace('<div id="dzc">',`<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:800">🛡️ So blockst und konterst du</summary><p class="mut" style="margin:8px 0 0">Jeder Skill lädt <b>eine halbe Sekunde</b> auf. Um den Gegner siehst du dann einen Ring.<br><b style="color:#ffd166">Perfekter Block:</b> Drücke und halte die Abwehr, sobald der Ring <b style="color:#ffd166">gold</b> ist. Du bekommst keinen Schaden, konterst und erhältst 20 MP.<br><b>Zu früh geblockt:</b> halber Schaden, die Abwehr zerbricht.<br><b>Dauernd blocken:</b> Nach etwa 3 normalen Schlägen bricht die Abwehr und geht 2 Sekunden nicht. Der Balken am Knopf zeigt, wie viel sie noch aushält.<br><b>Ausweichen</b> geht alle 6 Sekunden.</p></details><div id="dzc">`)}}
 
 /* ===== Update 206b: Revanche-Knopf nach dem Duell ===== */
 const rev206=r=>r&&r.status==='done'&&!(+r.tn>0)?[['🔄 Revanche','dzrev:'+encodeURIComponent(dzOppName(r))],['OK','close']]:null;

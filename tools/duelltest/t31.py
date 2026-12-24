@@ -1,4 +1,4 @@
-"""Alle Skills: mit Blitz-Aura doppelter Schaden, ohne normal (v182)"""
+"""Alle Skills: mit Blitz-Aura 2,5-facher Schaden, ohne normal (v192)"""
 from rig2 import *
 mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills184.sql');db=DB()
 with sync_playwright() as p:
@@ -16,6 +16,6 @@ with sync_playwright() as p:
         for k in('ms_gx_h_waage','ms_gx_h_fenster','ms_gx_h_film','ms_ow_g_schleife'):
             d,m,z=dmg(k,None);print('Aura','an ' if on else 'aus',k,'Schaden %.4g'%d,'Faktor',m,'Grenze zurück:',z);res.setdefault(k,[]).append(m[0])
     for k,v in res.items():
-        print(k,'Verhältnis an/aus %.2f'%(v[1]/v[0]),'danach wieder normal',v[2]==v[0]);assert abs(v[1]/v[0]-2)<.01 and v[2]==v[0]
+        print(k,'Verhältnis an/aus %.2f'%(v[1]/v[0]),'danach wieder normal',v[2]==v[0]);assert abs(v[1]/v[0]-2.5)<.01 and v[2]==v[0]
     B=[dmg('ms_gx_h_waage',.02)[0]];A.ev("act('el186');1");B.append(dmg('ms_gx_h_waage',.02)[0]);print('Boss mit Schadensgrenze aus/an: %.3g %.3g Verhältnis %.2f'%(B[0],B[1],B[1]/B[0]))
     print('anderer Name:',A.ev("(()=>{const n=S.name;S.name='Ahmet';const r=pow196('ms_gx_h_waage');S.name=n;return r})()"),'JS',A.errs[:4])

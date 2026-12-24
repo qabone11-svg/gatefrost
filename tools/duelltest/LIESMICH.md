@@ -42,7 +42,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t28 | Sonntags-Turnier komplett (3 Spieler, Zuschauer, Sieger-Belohnung), Duell-Zeichen, Schummel-Schutz mit Zurückholen |
 | t29 | 15 halbgöttliche Fähigkeiten (v180): Umzug der alten Skills und Level, Panel, Schenken, Kampf in 3D |
 | t30 | Halbgöttliche Fähigkeiten im Live-Duell in 3D |
-| t31 | Aura ×2 für alle Skills im Gate |
+| t31 | Aura ×2,5 für alle Skills im Gate |
 | t32 | Aura ×2 für alle Skills im Live-Duell (update201.sql), Umschalten mitten im Duell |
 | srv197 | Block-Regel: ab 1,5-facher Kampfkraft bricht der Block nie (block197.sql) |
 | t33 | Block gegen Monster: stärker = bricht nie, SSS-Gates können ihn brechen |
@@ -55,6 +55,8 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t40 | Bosse mit eigenen Angriffen, ganzer Boss-Kampf |
 | t41 | Owner auf Level 260, Level als Statuspunkte; Aufladen mit Blitz-Aura |
 | t42 | 35 Universums-Skills (v191): nur noch unter „Fähigkeit schenken“, Empfänger, Duell (universum210.sql) |
+| t43 | Aura ×2,5 im Live-Duell und Turnier, Absolute Sovereignty im Turnier (update212.sql) |
+| t44 | Skills laden 0,5 s auf, halbe Pause, Block, Treffer-Zeit gemessen (update212.sql) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

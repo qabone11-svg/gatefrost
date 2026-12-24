@@ -185,15 +185,18 @@ panel178=function(){const row=id=>{const X=MS146[id],M=ms146();return `<div clas
 {const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{const s=$('gs37k');if(s&&isOwnerName()){s.innerHTML=HX193.map(id=>`<option value="${id}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</option>`).join('');s.onchange&&s.onchange();const p=s.closest('.card').querySelector('p.mut');if(p)p.innerHTML='Gib einem Spieler einen deiner <b>15 halbgöttlichen Skills</b>. Er erhält ihn per Post.'}}catch(e){}return r}}
 OPEN178.hg=1;
 
-/* ===== Update 196/202: ALLE Skills machen doppelten Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell über aura196.sql, im Turnier nicht) ===== */
-function pow196(id){try{return MS146[id]&&isOwnerName()&&wears185()?2:1}catch(e){return 1}}
-{const o=vis146;vis146=function(id){try{if(F&&!DZ&&pow196(id)>1){const f=fp31();txt89('⚡ ×2',f.x,f.y-f.w*.75,'#8ae0ff',24)}}catch(e){}return o.apply(this,arguments)}}
-{const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – alle Skills ×2':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
+/* ===== Update 196/202/212: ALLE Skills machen 2,5-fachen Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell und Turnier über update212.sql) ===== */
+function pow196(id){try{return MS146[id]&&isOwnerName()&&wears185()?2.5:1}catch(e){return 1}}
+{const o=vis146;vis146=function(id){try{if(F&&!DZ&&pow196(id)>1){const f=fp31();txt89('⚡ ×2,5',f.x,f.y-f.w*.75,'#8ae0ff',24)}}catch(e){}return o.apply(this,arguments)}}
+{const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – alle Skills ×2,5':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
 /* Live-Duell: dem Server sagen, ob die Aura gerade an ist (beim Start und bei jedem Umschalten) */
-const DE196={id:null,on:null,ok:false,busy:false,t:0,no:false};
-setInterval(()=>{try{if(DE196.no||DE196.busy||typeof DZ==='undefined'||!DZ||!DZ.r||!isOwnerName()||DZ.r.status!=='active'||+DZ.r.tn>0||Date.now()<DE196.t)return;const id=DZ.r.id,on=wears185(),a=String(DZ.r.a).toLowerCase(),b=String(DZ.r.b).toLowerCase(),me=String(S.name).toLowerCase();if(a!==me&&b!==me)return;
+const DE196={x:0,id:null,on:null,ok:false,busy:false,t:0,no:false};
+setInterval(()=>{try{if(DE196.no||DE196.busy||typeof DZ==='undefined'||!DZ||!DZ.r||!isOwnerName()||DZ.r.status!=='active'||Date.now()<DE196.t)return;const id=DZ.r.id,on=wears185(),a=String(DZ.r.a).toLowerCase(),b=String(DZ.r.b).toLowerCase(),me=String(S.name).toLowerCase();if(a!==me&&b!==me)return;
+ /* Fehlt update212.sql noch, gilt auf dem Server weiter ×2 und nichts im Turnier */
+ if(!DE196.x){DE196.busy=true;dzRpc('gf_aura_x',{}).then(x=>{DE196.x=+x||2}).catch(e=>{if(/404|PGRST202/.test(String(e&&e.message))){DE196.x=2;toast('⚠️ Aura ×2,5 und Turnier: bitte update212.sql in Supabase ausführen')}else DE196.t=Date.now()+2500}).finally(()=>{DE196.busy=false});return}
+ if(DE196.x<2.5&&+DZ.r.tn>0)return;
  if(DE196.id===id?DE196.on===on:!on)return;DE196.busy=true;dzRpc('gf_duel_el',{p_name:S.name,p_pin:S.pin,p_id:id,p_on:on}).then(()=>{DE196.id=id;DE196.on=on;DE196.ok=true}).catch(e=>{DE196.t=Date.now()+2500;if(/404|PGRST202/.test(String(e&&e.message))){DE196.no=true;toast('⚠️ Aura ×2 im Duell: bitte update201.sql in Supabase ausführen')}}).finally(()=>{DE196.busy=false})}catch(e){}},250);
-{const o=visAt171;visAt171=function(id,cfg,A,T,mine){try{if(mine&&DZ&&DZ.r&&DE196.ok&&DE196.id===DZ.r.id&&DE196.on&&pow196(id)>1)txt89('⚡ ×2',T.x,T.y-(T.w||90)*.75,'#8ae0ff',24)}catch(e){}return o.apply(this,arguments)}}
+{const o=visAt171;visAt171=function(id,cfg,A,T,mine){try{if(mine&&DZ&&DZ.r&&DE196.ok&&DE196.id===DZ.r.id&&DE196.on&&pow196(id)>1)txt89(DE196.x>2?'⚡ ×2,5':'⚡ ×2',T.x,T.y-(T.w||90)*.75,'#8ae0ff',24)}catch(e){}return o.apply(this,arguments)}}
 /* ===== Update 200: im Live-Duell jede Fähigkeit nur einmal pro Duell, egal wie viel MP (Server: einmal200.sql). Das Spiel liest es zusätzlich aus dem Kampf-Log, darum gilt es sofort ===== */
 function used200(r){try{if(!r||r.status!=='active')return;const m=dzSide(r),me=dzLow(S.name);let cd=r[m+'_cd'];if(!cd)cd=r[m+'_cd']={};for(const e of r.log||[])if(e&&e.sk&&e.act==='sk'&&dzLow(e.by)===me)cd[e.sk]=999}catch(e){}}
 {const o=dzBars;dzBars=function(){if(DZ)used200(DZ.r);const r=o.apply(this,arguments);try{if(DZ&&DZ.r){const m=dzSide(DZ.r),cd=DZ.r[m+'_cd']||{};document.querySelectorAll('#acts [data-a^="dzact:sk:"]').forEach(b=>{if(!(+(cd[b.dataset.a.slice(9)]||0)>100))return;b.disabled=true;b.querySelectorAll('small').forEach(z=>{if(/ in \d+|MP/.test(z.textContent))z.textContent='benutzt'});b.querySelectorAll('*').forEach(z=>{if(!z.children.length&&/^\s*999\s*$/.test(z.textContent))z.textContent='✓'})})}}catch(e){}return r}}
@@ -251,7 +254,7 @@ function show203(){try{const w=rest203();document.querySelectorAll('#acts [data-
 setInterval(()=>{if(typeof DZ!=='undefined'&&DZ&&(rest203()||show203.v)){show203.v=show203()>0}},100);
 {const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);show203();return r}}
 {const o=can171;can171=function(x,y,say){try{if(x==='sk'){const w=rest203();if(w>0){if(say)toast('Nächster Skill in '+(w/1000).toFixed(1).replace('.',',')+' s – so lange angreifen, blocken oder ausweichen');return false}}}catch(e){}return o.apply(this,arguments)}}
-{const o=send171;send171=function(x,y,n){try{if(x==='sk'&&DZ){const p=PVP10[y];DZ.skN203=Date.now()+Math.max(700,(p?p.c:38)*80)}}catch(e){}return o.apply(this,arguments)}}
+{const o=send171;send171=function(x,y,n){try{if(x==='sk'&&DZ){const p=PVP10[y];DZ.skN203=Date.now()+Math.max(PP205<80?500:700,(p?p.c:38)*PP205)}}catch(e){}return o.apply(this,arguments)}}
 {const o=err171;err171=function(e,T){try{if(T&&T.x==='sk'&&DZ){const m=String(e&&e.message||e);if(/skpause/.test(m)){DZ.skN203=Date.now()+700;show203();return}if(!/slow|stunned/.test(m))DZ.skN203=0}}catch(z){}return o.apply(this,arguments)}}
 
 /* ===== Update 206: Auswertung nach jedem Live-Duell – was beide gemacht haben, bei einer Niederlage ein Tipp ===== */

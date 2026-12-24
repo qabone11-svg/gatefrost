@@ -50,9 +50,9 @@ function tnBan192(){const T=TN192,m=T&&T.ok&&mine192(),wait=m&&m.s==='wartet'&&!
 /* Takt: im laufenden Turnier alle 4 s (Teilnehmer) bzw. 8 s, sonst selten */
 let TK192=0;setInterval(()=>{try{TK192++;if(document.hidden||!S||!S.intro||!dzOk()||F)return;document.querySelectorAll('.tnf192').forEach(e=>{e.textContent=zt192(+e.dataset.f-now192())});const z=$('tnz192');if(z&&TN192&&TN192.start)z.textContent=zt192(TN192.start-now192());
  const T=TN192,live=T&&T.status==='laeuft',on=S.tab==='gates',nah=T&&T.status==='offen'&&T.start-now192()<90,p=T&&(T.fehlt?600:live?(mine192()?4:on?6:20):nah&&(T.tn||[]).some(me192)?5:on?15:60);if(!T||TK192%p===0){if(DZ&&TK192%12)return;tnLoad192()}tnBan192()}catch(e){}},1000);
-/* Im Turnier gelten für alle dieselben Regeln: keine Owner-Knöpfe */
+/* Im Turnier hat der Owner nur zwei Owner-Knöpfe: Blitz-Aura und Absolute Sovereignty (Update 212) */
 const tnD192=()=>!!(DZ&&DZ.r&&+DZ.r.tn>0);
-{const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);try{if(tnD192()){document.querySelectorAll('#acts button').forEach(b=>{const a=b.dataset.a||'';if(!/^(dzact:|dzhold|dzdg|dzquit|el186)/.test(a)||a==='dzact:sk:onehit')b.remove()});try{lay141()}catch(e){}}}catch(e){}return r}}
+{const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);try{if(tnD192()){document.querySelectorAll('#acts button').forEach(b=>{const a=b.dataset.a||'';if(!/^(dzact:|dzhold|dzdg|dzquit|el186|as88)/.test(a)||a==='dzact:sk:onehit')b.remove()});try{lay141()}catch(e){}}}catch(e){}return r}}
 {const o=dzEnd;dzEnd=function(r){if(r&&+r.tn>0)setTimeout(()=>tnLoad192(),2500);return o.apply(this,arguments)}}
 /* Champion-Aura: dieselben Körper-Blitze wie die Blitz-Aura, aber in Gold */
 {const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{if(l&&wear44().aura==='a_champ')l.el=2}catch(e){}return l}}
