@@ -42,6 +42,8 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t28 | Sonntags-Turnier komplett (3 Spieler, Zuschauer, Sieger-Belohnung), Duell-Zeichen, Schummel-Schutz mit Zurückholen |
 | t29 | 15 halbgöttliche Fähigkeiten (v180): Umzug der alten Skills und Level, Panel, Schenken, Kampf in 3D |
 | t30 | Halbgöttliche Fähigkeiten im Live-Duell in 3D |
+| t31 | Aura ×2 für Universumsschnitt und Himmelsgericht im Gate |
+| t32 | Aura ×2 im Live-Duell (aura196.sql), Umschalten mitten im Duell |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

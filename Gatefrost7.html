@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=181;
+const GF_VER=182;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -6362,6 +6362,7 @@ function eqd146(){const M=ms146();return M?M.eq:[]}
  if(c.critC&&!c.crit&&Math.random()<c.critC)X38M[x].fx.crit=1;
  let mul=1;if(c.execM&&F.eHp<F.eMax*.3)mul*=1+c.execM;const T=tfOn146();if(T&&T.elB&&MS146[T.id]&&MS146[T.id].el===X.el)mul*=1+T.elB;
  SKX[x][0]=+(SKX[x][0]*mul).toFixed(3);if(c.pierce)F.cap=Math.min(1,(F.cap||1)*(1+c.pierce));
+ /* Update 196: doppelt so stark mit Blitz-Aura */{const w=typeof pow196==='function'?pow196(x):1;if(w>1){SKX[x][0]=+(SKX[x][0]*w).toFixed(3);F.cap=(F.cap||1)*w}}
  CR146={c:false};let r;
  try{r=await o.apply(this,arguments)}finally{SKX[x]=SX;try{if(f0)f0.cap=cap0}catch(e){}}
  const crit=CR146&&CR146.c;CR146=null;
@@ -9603,6 +9604,18 @@ panel178=function(){const row=id=>{const X=MS146[id],M=ms146();return `<div clas
  return `<h3 style="margin:0 0 4px;color:#ff9d3c">🔱 Deine 15 halbgöttlichen Skills</h3><p class="mut" style="margin:0 0 8px">Du hast sie alle schon. Entwicklungen auf Level <b>10, 20, 30 und 40</b>.</p>${grp178('hg','🔱 Halbgöttlich',HX193,1,row)}`};
 {const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{const s=$('gs37k');if(s&&isOwnerName()){s.innerHTML=HX193.map(id=>`<option value="${id}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</option>`).join('');s.onchange&&s.onchange();const p=s.closest('.card').querySelector('p.mut');if(p)p.innerHTML='Gib einem Spieler einen deiner <b>15 halbgöttlichen Skills</b>. Er erhält ihn per Post.'}}catch(e){}return r}}
 OPEN178.hg=1;
+
+/* ===== Update 196: Universumsschnitt und Himmelsgericht machen doppelten Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell über aura196.sql, im Turnier nicht) ===== */
+const AU196=['ms_gx_h_waage','ms_gx_h_fenster'];
+function pow196(id){try{return AU196.includes(id)&&isOwnerName()&&wears185()?2:1}catch(e){return 1}}
+AU196.forEach(id=>{MS146[id].d+=' ⚡ Mit Blitz-Aura doppelt so stark.'});
+{const o=vis146;vis146=function(id){try{if(F&&!DZ&&pow196(id)>1){const f=fp31();txt89('⚡ ×2',f.x,f.y-f.w*.75,'#8ae0ff',24)}}catch(e){}return o.apply(this,arguments)}}
+{const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – Universumsschnitt und Himmelsgericht ×2':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
+/* Live-Duell: dem Server sagen, ob die Aura gerade an ist (beim Start und bei jedem Umschalten) */
+const DE196={id:null,on:null,ok:false,busy:false,t:0,no:false};
+setInterval(()=>{try{if(DE196.no||DE196.busy||typeof DZ==='undefined'||!DZ||!DZ.r||!isOwnerName()||DZ.r.status!=='active'||+DZ.r.tn>0||Date.now()<DE196.t)return;const id=DZ.r.id,on=wears185(),a=String(DZ.r.a).toLowerCase(),b=String(DZ.r.b).toLowerCase(),me=String(S.name).toLowerCase();if(a!==me&&b!==me)return;
+ if(DE196.id===id?DE196.on===on:!on)return;DE196.busy=true;dzRpc('gf_duel_el',{p_name:S.name,p_pin:S.pin,p_id:id,p_on:on}).then(()=>{DE196.id=id;DE196.on=on;DE196.ok=true}).catch(e=>{DE196.t=Date.now()+2500;if(/404|PGRST202/.test(String(e&&e.message))){DE196.no=true;toast('⚠️ Aura ×2 im Duell: bitte aura196.sql in Supabase ausführen')}}).finally(()=>{DE196.busy=false})}catch(e){}},250);
+{const o=visAt171;visAt171=function(id,cfg,A,T,mine){try{if(mine&&DZ&&DZ.r&&DE196.ok&&DE196.id===DZ.r.id&&DE196.on&&pow196(id)>1)txt89('⚡ ×2',T.x,T.y-(T.w||90)*.75,'#8ae0ff',24)}catch(e){}return o.apply(this,arguments)}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

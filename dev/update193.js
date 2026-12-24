@@ -184,3 +184,15 @@ panel178=function(){const row=id=>{const X=MS146[id],M=ms146();return `<div clas
  return `<h3 style="margin:0 0 4px;color:#ff9d3c">🔱 Deine 15 halbgöttlichen Skills</h3><p class="mut" style="margin:0 0 8px">Du hast sie alle schon. Entwicklungen auf Level <b>10, 20, 30 und 40</b>.</p>${grp178('hg','🔱 Halbgöttlich',HX193,1,row)}`};
 {const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{const s=$('gs37k');if(s&&isOwnerName()){s.innerHTML=HX193.map(id=>`<option value="${id}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</option>`).join('');s.onchange&&s.onchange();const p=s.closest('.card').querySelector('p.mut');if(p)p.innerHTML='Gib einem Spieler einen deiner <b>15 halbgöttlichen Skills</b>. Er erhält ihn per Post.'}}catch(e){}return r}}
 OPEN178.hg=1;
+
+/* ===== Update 196: Universumsschnitt und Himmelsgericht machen doppelten Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell über aura196.sql, im Turnier nicht) ===== */
+const AU196=['ms_gx_h_waage','ms_gx_h_fenster'];
+function pow196(id){try{return AU196.includes(id)&&isOwnerName()&&wears185()?2:1}catch(e){return 1}}
+AU196.forEach(id=>{MS146[id].d+=' ⚡ Mit Blitz-Aura doppelt so stark.'});
+{const o=vis146;vis146=function(id){try{if(F&&!DZ&&pow196(id)>1){const f=fp31();txt89('⚡ ×2',f.x,f.y-f.w*.75,'#8ae0ff',24)}}catch(e){}return o.apply(this,arguments)}}
+{const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – Universumsschnitt und Himmelsgericht ×2':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
+/* Live-Duell: dem Server sagen, ob die Aura gerade an ist (beim Start und bei jedem Umschalten) */
+const DE196={id:null,on:null,ok:false,busy:false,t:0,no:false};
+setInterval(()=>{try{if(DE196.no||DE196.busy||typeof DZ==='undefined'||!DZ||!DZ.r||!isOwnerName()||DZ.r.status!=='active'||+DZ.r.tn>0||Date.now()<DE196.t)return;const id=DZ.r.id,on=wears185(),a=String(DZ.r.a).toLowerCase(),b=String(DZ.r.b).toLowerCase(),me=String(S.name).toLowerCase();if(a!==me&&b!==me)return;
+ if(DE196.id===id?DE196.on===on:!on)return;DE196.busy=true;dzRpc('gf_duel_el',{p_name:S.name,p_pin:S.pin,p_id:id,p_on:on}).then(()=>{DE196.id=id;DE196.on=on;DE196.ok=true}).catch(e=>{DE196.t=Date.now()+2500;if(/404|PGRST202/.test(String(e&&e.message))){DE196.no=true;toast('⚠️ Aura ×2 im Duell: bitte aura196.sql in Supabase ausführen')}}).finally(()=>{DE196.busy=false})}catch(e){}},250);
+{const o=visAt171;visAt171=function(id,cfg,A,T,mine){try{if(mine&&DZ&&DZ.r&&DE196.ok&&DE196.id===DZ.r.id&&DE196.on&&pow196(id)>1)txt89('⚡ ×2',T.x,T.y-(T.w||90)*.75,'#8ae0ff',24)}catch(e){}return o.apply(this,arguments)}}

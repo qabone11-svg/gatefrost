@@ -326,6 +326,7 @@ function eqd146(){const M=ms146();return M?M.eq:[]}
  if(c.critC&&!c.crit&&Math.random()<c.critC)X38M[x].fx.crit=1;
  let mul=1;if(c.execM&&F.eHp<F.eMax*.3)mul*=1+c.execM;const T=tfOn146();if(T&&T.elB&&MS146[T.id]&&MS146[T.id].el===X.el)mul*=1+T.elB;
  SKX[x][0]=+(SKX[x][0]*mul).toFixed(3);if(c.pierce)F.cap=Math.min(1,(F.cap||1)*(1+c.pierce));
+ /* Update 196: doppelt so stark mit Blitz-Aura */{const w=typeof pow196==='function'?pow196(x):1;if(w>1){SKX[x][0]=+(SKX[x][0]*w).toFixed(3);F.cap=(F.cap||1)*w}}
  CR146={c:false};let r;
  try{r=await o.apply(this,arguments)}finally{SKX[x]=SX;try{if(f0)f0.cap=cap0}catch(e){}}
  const crit=CR146&&CR146.c;CR146=null;
