@@ -91,7 +91,7 @@ addEventListener('resize',()=>{try{if(DZ)lay141()}catch(e){}});
 
 /* ---------- 5) Ausweichen ---------- */
 function dodge170(){const st=DZ170,d0=DZ;if(!st||!d0||!st.srv||d0.r.status!=='active'||d0.hold)return;const n=Date.now();if(d0.stu&&d0.stu>n){toast('Du bist betäubt!');return}if(st.cd>n||dzFrozen4(d0.r,dzSide(d0.r)))return;
- st.cd=n+4000;st.tok=n;side170('ayo');try{sfx('click');const a=fp31('ayoW');emit(a.x,a.y,{n:18,k:'smoke',c:'#dff6ff',spd:2,r:7,g:-.02});txt89('AUSWEICHEN',a.x,a.y-a.w*.7,'#dff6ff',18)}catch(e){}
+ st.cd=n+6000;st.tok=n;side170('ayo');try{sfx('click');const a=fp31('ayoW');emit(a.x,a.y,{n:18,k:'smoke',c:'#dff6ff',spd:2,r:7,g:-.02});txt89('AUSWEICHEN',a.x,a.y-a.w*.7,'#dff6ff',18)}catch(e){}
  const send=on=>dzRpc('gf_duel_dodge',{p_name:S.name,p_pin:S.pin,p_id:d0.id,p_on:on});
  send(true).then(r=>{r=dzRow(r);if(DZ===d0&&r&&r.id)dzSync(r)}).catch(e=>{if(DZ===d0&&/stunned|frozen/.test(String(e&&e.message||e)))toast(dzErr(e))});
  setTimeout(()=>{if(DZ===d0&&st.tok===n)send(false).catch(()=>{})},1500)}

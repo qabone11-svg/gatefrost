@@ -51,6 +51,9 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t36 | Pause zwischen Skills im Duell, Kosten im Turnier (update201.sql) |
 | t37 | Immer wieder ein neues Turnier starten (update201.sql) |
 | t38 | Turnier wie im Live-Duell (echte MP-Kosten, Stärke, Skill-Level), Auswertung nach dem Kampf |
+| t39 | Skill lädt sichtbar auf, perfekter Block kontert, Abwehr bricht bei Dauer-Halten, Revanche, Duell-Liga (`mkdb(…, laden=True)` = mit Aufladen; ohne treffen Skills für die älteren Tests sofort) |
+| t40 | Bosse mit eigenen Angriffen, ganzer Boss-Kampf |
+| t41 | Owner auf Level 260, Level als Statuspunkte; Aufladen mit Blitz-Aura |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

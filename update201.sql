@@ -248,12 +248,168 @@ begin
 end $f$;$x$;
 end $do$;
 
+-- ============================================================
+-- Skill-Warnung, perfekter Block, Abwehr bricht bei Dauer-Halten (206)
+-- Ein Skill lädt zuerst 1 Sekunde sichtbar auf (erster Aufruf), danach trifft er (zweiter Aufruf).
+-- ============================================================
+alter table public.gf_duels add column if not exists a_ch text;
+alter table public.gf_duels add column if not exists b_ch text;
+alter table public.gf_duels add column if not exists a_cht timestamptz;
+alter table public.gf_duels add column if not exists b_cht timestamptz;
+alter table public.gf_duels add column if not exists a_blk0 timestamptz;
+alter table public.gf_duels add column if not exists b_blk0 timestamptz;
+alter table public.gf_duels add column if not exists a_blv timestamptz;
+alter table public.gf_duels add column if not exists b_blv timestamptz;
+alter table public.gf_duels add column if not exists a_gd real not null default 100;
+alter table public.gf_duels add column if not exists b_gd real not null default 100;
+alter table public.gf_duels add column if not exists a_gdt timestamptz;
+alter table public.gf_duels add column if not exists b_gdt timestamptz;
+alter table public.gf_duels add column if not exists a_gdl timestamptz;
+alter table public.gf_duels add column if not exists b_gdl timestamptz;
+
+-- Merkt sich, wann die Abwehr NEU angeht (und wann davor). Gebrochene Abwehr geht 2 Sekunden nicht mehr an.
+-- Abwehr, Ausweichen und Betäubung brechen das eigene Aufladen ab.
+create or replace function public.gf_duel_blk0() returns trigger language plpgsql as $f$
+begin
+  if NEW.a_blk is not null and NEW.a_gdl > now() then NEW.a_blk := null; end if;
+  if NEW.b_blk is not null and NEW.b_gdl > now() then NEW.b_blk := null; end if;
+  if NEW.a_blk is not null and (OLD.a_blk is null or OLD.a_blk < now()) then NEW.a_blv := OLD.a_blk0; NEW.a_blk0 := now(); NEW.a_ch := null; end if;
+  if NEW.b_blk is not null and (OLD.b_blk is null or OLD.b_blk < now()) then NEW.b_blv := OLD.b_blk0; NEW.b_blk0 := now(); NEW.b_ch := null; end if;
+  if NEW.a_stu is distinct from OLD.a_stu and NEW.a_stu > now() then NEW.a_ch := null; end if;
+  if NEW.b_stu is distinct from OLD.b_stu and NEW.b_stu > now() then NEW.b_ch := null; end if;
+  if NEW.a_dgt is distinct from OLD.a_dgt then NEW.a_ch := null; end if;
+  if NEW.b_dgt is distinct from OLD.b_dgt then NEW.b_ch := null; end if;
+  return NEW;
+end $f$;
+drop trigger if exists gf_duel_blk0 on public.gf_duels;
+create trigger gf_duel_blk0 before update on public.gf_duels for each row execute function public.gf_duel_blk0();
+
+-- true = der Skill fängt jetzt an aufzuladen, false = fertig geladen, er trifft
+create or replace function public.gf_duel_lade(r public.gf_duels, ia boolean, p_sk text) returns boolean language plpgsql security definer set search_path = public as $f$
+declare c text := case when ia then r.a_ch else r.b_ch end; t timestamptz := case when ia then r.a_cht else r.b_cht end;
+begin
+  if c is not distinct from p_sk and t > now() - interval '4 seconds' then
+    if t > now() - interval '0.93 seconds' then raise exception 'slow'; end if;
+    if ia then update gf_duels set a_ch = null where id = r.id; else update gf_duels set b_ch = null where id = r.id; end if;
+    return false;
+  end if;
+  if ia then update gf_duels set a_ch = p_sk, a_cht = now(), a_blk = null, updated_at = now() where id = r.id;
+  else update gf_duels set b_ch = p_sk, b_cht = now(), b_blk = null, updated_at = now() where id = r.id; end if;
+  return true;
+end $f$;
+-- Perfekter Block: Abwehr in den letzten 0,6 Sekunden vor dem Einschlag angemacht (nicht wild an- und ausgeschaltet)
+create or replace function public.gf_duel_perf(r public.gf_duels, ia boolean) returns boolean language sql stable as $f$
+  select coalesce(q.b0 between q.t + interval '0.4 seconds' and q.t + interval '1.25 seconds' and (q.bv is null or q.b0 - q.bv > interval '1.2 seconds'), false)
+  from (select case when ia then r.a_cht else r.b_cht end t, case when ia then r.b_blk0 else r.a_blk0 end b0, case when ia then r.b_blv else r.a_blv end bv) q;
+$f$;
+-- Hält die Abwehr? Jeder geblockte Schlag kostet 34 von 100, pro Sekunde kommen 14 zurück. Wer viel stärker ist, dem bricht sie nie.
+create or replace function public.gf_duel_halt(p_id bigint, p_a boolean, p_stark boolean) returns boolean language plpgsql security definer set search_path = public as $f$
+declare g real; t timestamptz;
+begin
+  if p_stark then return true; end if;
+  select case when p_a then a_gd else b_gd end, case when p_a then a_gdt else b_gdt end into g, t from gf_duels where id = p_id;
+  g := least(100, coalesce(g, 100) + 14 * extract(epoch from now() - coalesce(t, now()))) - 34;
+  if p_a then update gf_duels set a_gd = case when g < 0 then 60 else g end, a_gdt = now(), a_gdl = case when g < 0 then now() + interval '2 seconds' else a_gdl end where id = p_id;
+  else update gf_duels set b_gd = case when g < 0 then 60 else g end, b_gdt = now(), b_gdl = case when g < 0 then now() + interval '2 seconds' else b_gdl end where id = p_id; end if;
+  return g >= 0;
+end $f$;
+-- Kleine, schnelle Abfrage: Lädt der Gegner gerade einen Skill auf?
+create or replace function public.gf_duel_blick(p_id bigint) returns jsonb language sql stable security definer set search_path = public as $f$
+  select jsonb_build_object('n', jsonb_array_length(log), 'st', status,
+    'a', case when a_ch is not null and a_cht > now() - interval '2 seconds' then jsonb_build_array(a_ch, round(1000 - extract(epoch from now() - a_cht) * 1000)) end,
+    'b', case when b_ch is not null and b_cht > now() - interval '2 seconds' then jsonb_build_array(b_ch, round(1000 - extract(epoch from now() - b_cht) * 1000)) end,
+    'ag', round(least(100, a_gd + 14 * extract(epoch from now() - coalesce(a_gdt, now())))), 'bg', round(least(100, b_gd + 14 * extract(epoch from now() - coalesce(b_gdt, now())))),
+    'al', greatest(0, round(extract(epoch from a_gdl - now()) * 1000)), 'bl', greatest(0, round(extract(epoch from b_gdl - now()) * 1000)))
+  from gf_duels where id = p_id;
+$f$;
+revoke all on function public.gf_duel_lade(public.gf_duels, boolean, text), public.gf_duel_perf(public.gf_duels, boolean), public.gf_duel_halt(bigint, boolean, boolean) from public, anon, authenticated;
+grant execute on function public.gf_duel_blick(bigint) to anon, authenticated;
+
+do $do$
+declare fn text; v text; d text; x record;
+begin
+  foreach fn in array array['gf_duel_act', 'gf_duel_psk', 'gf_duel_gold'] loop
+    if to_regproc('public.' || fn) is null then continue; end if;
+    d := pg_get_functiondef(to_regproc('public.' || fn));
+    if position('gf_duel_lade' in d) > 0 then continue; end if;   -- schon eingebaut
+    v := case when fn = 'gf_duel_act' then 'skid' else 'p_sk' end;
+    for x in select * from (values
+        (case when fn = 'gf_duel_act' then 'if ia then amp := amp - (sk ->> ''c'')::int;' else 'if ia then amp := amp - cost;' end,
+         format('if public.gf_duel_lade(r, ia, %1$s) then select * into r from gf_duels where id = p_id; return r; end if; ', v), 1),
+        ('if tBlk is not null and tBlk > now() then',
+         format('if %1$s is not null and %1$s <> ''absol'' and not coalesce(tdg, false) and tBlk is not null and tBlk > now() and public.gf_duel_perf(r, ia) then kont := round(least(150, greatest(50, dmg * .4)) * least(1, sqrt(tkk / mkk))); blocked := true; dmg := 0; if ia then ahp := greatest(1, ahp - kont); bmp := least(100, bmp + 20); else bhp := greatest(1, bhp - kont); amp := least(100, amp + 20); end if; els', v), 1),
+        ('if dmg <= cap then', 'if (case when dmg <= cap then public.gf_duel_halt(p_id, not ia, tkk >= 1.5 * mkk) else false end) then', 2),
+        ('''stun'', stun)', '''stun'', stun) || (case when kont > 0 then jsonb_build_object(''perf'', true, ''kd'', kont) else ''{}''::jsonb end)', 2)
+      ) as q(alt, neu, art) loop
+      if (length(d) - length(replace(d, x.alt, ''))) / length(x.alt) <> 1 then raise exception 'Stelle nicht gefunden in %: % – bitte Claude Bescheid geben', fn, x.alt; end if;
+      d := replace(d, x.alt, case when x.art = 1 then x.neu || x.alt else x.neu end);
+    end loop;
+    d := regexp_replace(d, E'\ndeclare\n', E'\ndeclare\n  kont int := 0;\n');
+    if position('kont int' in d) = 0 then raise exception 'declare nicht gefunden in %', fn; end if;
+    execute d;
+  end loop;
+  -- Aufladen kostet eine Sekunde, in der man nicht angreift: jeder Skill macht dafür 80 bis 130 Schaden mehr (günstige am meisten)
+  foreach fn in array array['gf_duel_act', 'gf_duel_psk'] loop
+    if to_regproc('public.' || fn) is null then continue; end if;
+    d := pg_get_functiondef(to_regproc('public.' || fn));
+    if position('150 - 1.4 *' in d) > 0 then continue; end if;
+    d := regexp_replace(d, 'dmg := round\(public\.gf_duel_dmg\((ratio, mul, [^;]+)\)\);', 'dmg := round(public.gf_duel_dmg(\1) + ' || (case when fn = 'gf_duel_act' then '(case when skid is not null then (150 - 1.4 * (sk ->> ''c'')::int) * power(ratio, .25) else 0 end)' else '(150 - 1.4 * cost) * power(ratio, .25)' end) || ');');
+    execute d;
+  end loop;
+  d := pg_get_functiondef(to_regproc('public.gf_duel_dodge'));
+  if position('3.5 seconds' in d) > 0 then execute replace(d, '3.5 seconds', '5.5 seconds'); end if;
+end $do$;
+
+-- ============================================================
+-- Duell-Liga (207): Punkte für jedes Live-Duell, neue Tabelle mit jeder Saison. Turnierkämpfe zählen nicht.
+-- ============================================================
+create table if not exists public.gf_liga(name_key text not null, saison bigint not null, name text not null, pts int not null default 0, best int not null default 0, w int not null default 0, l int not null default 0, ld bigint, dp int not null default 0, at timestamptz not null default now(), primary key(saison, name_key));
+create table if not exists public.gf_liga_log(id bigint generated always as identity primary key, at timestamptz not null default now(), x text not null, y text not null);
+create index if not exists gf_liga_log_n on public.gf_liga_log(x, y, at desc);
+alter table public.gf_liga enable row level security; alter table public.gf_liga_log enable row level security;
+revoke all on public.gf_liga, public.gf_liga_log from public, anon, authenticated;
+create or replace function public.gf_liga_saison() returns bigint language plpgsql stable security definer set search_path = public as $f$
+declare n bigint; begin if to_regclass('public.gf_seasons') is null then return 0; end if; execute 'select max(id) from gf_seasons' into n; return coalesce(n, 0); end $f$;
+create or replace function public.gf_liga_tr() returns trigger language plpgsql security definer set search_path = public as $f$
+declare s bigint; wn text; ln text; wk text; lk text; wp int; lp int; dw int; dl int; n int;
+begin
+  if coalesce(NEW.tn, 0) > 0 or NEW.winner is null then return NEW; end if;
+  if (select count(*) from jsonb_array_elements(NEW.log) e where e ->> 'act' in ('atk', 'sk')) < 6 then return NEW; end if;
+  wn := NEW.winner; ln := case when lower(NEW.a) = lower(wn) then NEW.b else NEW.a end; wk := lower(trim(wn)); lk := lower(trim(ln)); s := gf_liga_saison();
+  -- gegen denselben Gegner zählen 5 Duelle pro Tag
+  select count(*) into n from gf_liga_log where x = least(wk, lk) and y = greatest(wk, lk) and at > date_trunc('day', now() at time zone 'Europe/Zurich') at time zone 'Europe/Zurich';
+  insert into gf_liga(name_key, saison, name) values (wk, s, wn), (lk, s, ln) on conflict do nothing;
+  select pts into wp from gf_liga where saison = s and name_key = wk; select pts into lp from gf_liga where saison = s and name_key = lk;
+  -- Sieg gegen jemanden weiter oben bringt mehr, gegen jemanden weit unten wenig
+  if n >= 5 then dw := 0; dl := 0; else dw := greatest(8, least(45, 25 + (lp - wp) / 20)); dl := least(lp, greatest(5, least(25, 15 + (lp - wp) / 20))); end if;
+  update gf_liga set pts = pts + dw, best = greatest(best, pts + dw), w = w + 1, ld = NEW.id, dp = dw, name = wn, at = now() where saison = s and name_key = wk;
+  update gf_liga set pts = pts - dl, l = l + 1, ld = NEW.id, dp = -dl, name = ln, at = now() where saison = s and name_key = lk;
+  insert into gf_liga_log(x, y) values (least(wk, lk), greatest(wk, lk)); delete from gf_liga_log where at < now() - interval '3 days';
+  return NEW;
+exception when others then return NEW;   -- ein Duell darf nie an der Liga scheitern
+end $f$;
+drop trigger if exists gf_liga_tr on public.gf_duels;
+create trigger gf_liga_tr after update on public.gf_duels for each row when (OLD.status = 'active' and NEW.status = 'done') execute function public.gf_liga_tr();
+create or replace function public.gf_liga_get(p_name text, p_pin text) returns jsonb language plpgsql security definer set search_path = public as $f$
+declare s bigint := gf_liga_saison(); k text := lower(trim(p_name));
+begin
+  perform public.gf_duel_auth(p_name, p_pin);
+  return jsonb_build_object('s', s,
+    'me', (select jsonb_build_object('p', pts, 'b', best, 'w', w, 'l', l, 'ld', ld, 'dp', dp, 'r', (select count(*) + 1 from gf_liga z where z.saison = s and z.pts > q.pts)) from gf_liga q where saison = s and name_key = k),
+    'top', (select coalesce(jsonb_agg(jsonb_build_object('n', name, 'p', pts, 'w', w, 'l', l) order by pts desc, w desc, at), '[]'::jsonb) from (select * from gf_liga where saison = s order by pts desc, w desc, at limit 15) t));
+end $f$;
+revoke all on function public.gf_liga_tr(), public.gf_liga_saison() from public, anon, authenticated;
+grant execute on function public.gf_liga_get(text, text) to anon, authenticated;
+notify pgrst, 'reload schema';
+
 select case when (public.gf_duel_skills() ? 'ms_ow_g_sturz') then '✅' else '❌' end as neue_skills,
   case when position('skid <> ''absol''' in d) > 0 and position('a_el' in d) > 0 then '✅' else '❌' end as aura_x2_alle_skills,
   case when position('then 99 else least(3' in d) > 0 then '✅' else '❌' end as block_regel,
   case when position('to_jsonb(999)' in d) > 0 then '✅' else '❌' end as skill_nur_einmal,
   case when position('a_skn' in d) > 0 then '✅' else '❌' end as skill_pause,
   case when position('"c":38' in d) = 0 and position('then 1 else public.gf_ms_lvl' in d) = 0 then '✅' else '❌' end as turnier_wie_live_duell,
+  case when position('gf_duel_lade' in d) > 0 and position('gf_duel_perf' in d) > 0 then '✅' else '❌' end as skill_warnung_und_perfekter_block,
+  case when to_regproc('public.gf_liga_get') is not null then '✅' else '❌' end as duell_liga,
   case when to_regproc('public.gf_turnier_owner') is null then 'gross190.sql fehlt noch' when position('gleich' in pg_get_functiondef(to_regproc('public.gf_turnier_owner'))) > 0 then '✅' else '❌' end as neues_turnier,
   case when to_regprocedure('public.gf_duel_dmg(double precision,double precision,text)') is not null then '✅' else 'gross190.sql fehlt noch' end as ausgewogene_duelle,
   (select to_char(kk, 'FM999G999G999G999G999') from public.gf_players where name_key = 'ayo') as gespeicherte_kampfkraft_ayo

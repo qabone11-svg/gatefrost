@@ -2,6 +2,7 @@
 from rig2 import *
 mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/halbgott193.sql '+ROOT+'/gross190.sql '+ROOT+'/block197.sql');db=DB()
 for _ in range(2):print('SQL:',db.file(ROOT+'/update201.sql')[-160:].strip())
+sofort()
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,flat=True,vrmoff=True);A.ev("ms146();S.ms146.eq=HX193.slice(0,10);const W=wear44();W.own=[...(W.own||[]),'a_blitz'];W.aura='a_blitz';save();1");A.sync();B=Game(br,db,'Ahmet',stats=300,lvl=52,flat=True,vrmoff=True);B.sync()
     A.ev("srvSkills171(true);1");A.pg.wait_for_timeout(3000);A.clean();i=duel(A,B);A.pg.wait_for_timeout(1500);el=lambda:db.q("select a_el,b_el from gf_duels where id=%s",(i,))[0]

@@ -10,9 +10,15 @@ def old_page(commit,name):
     return p
 OLD={'v162':('0ca61a6','v162'),'v163':('abff147','v163')}
 SQL_ALL='arena.sql arena2.sql arena3.sql arena4.sql arena5.sql arena6.sql arena7.sql gilde.sql gilde2.sql gvg.sql gvg2.sql skills2.sql demon.sql fusion.sql schwert.sql as87.sql sp90.sql psk91.sql as99.sql as100.sql as101.sql /tmp/gfrig/arena_fix_orig.sql skills146.sql owner147.sql gift154.sql'
-def mkdb(files=SQL_ALL+' arena170.sql'):
+def sofort():
+    c=psycopg2.connect(host='/tmp/pg171s',port=5544,user='postgres',dbname='postgres');c.autocommit=True;q=c.cursor();q.execute("select to_regproc('public.gf_duel_lade') is not null")
+    if q.fetchone()[0]:q.execute("create or replace function public.gf_duel_lade(r public.gf_duels, ia boolean, p_sk text) returns boolean language sql as 'select false'")
+    c.close()
+def mkdb(files=SQL_ALL+' arena170.sql',laden=False):
+    """laden=False: Skills treffen ohne das Aufladen (v190) sofort – für die älteren Tests"""
     out=subprocess.run([HERE+'/mkdb.sh']+files.split(),capture_output=True,text=True).stdout.strip()
     if out!='built':print('DB:',out)
+    if not laden:sofort()
 class DB:
     def __init__(s):
         s.c=psycopg2.connect(host='/tmp/pg171s',port=5544,user='postgres',dbname='postgres');s.c.autocommit=True;s.calls=[];s.errs=[];s.fail=None

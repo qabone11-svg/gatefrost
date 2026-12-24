@@ -255,9 +255,10 @@ setInterval(()=>{if(typeof DZ!=='undefined'&&DZ&&(rest203()||show203.v)){show203
 {const o=err171;err171=function(e,T){try{if(T&&T.x==='sk'&&DZ){const m=String(e&&e.message||e);if(/skpause/.test(m)){DZ.skN203=Date.now()+700;show203();return}if(!/slow|stunned/.test(m))DZ.skN203=0}}catch(z){}return o.apply(this,arguments)}}
 
 /* ===== Update 206: Auswertung nach jedem Live-Duell – was beide gemacht haben, bei einer Niederlage ein Tipp ===== */
-function stat206(r){const me=dzLow(S.name),L=(r&&r.log||[]).filter(e=>e&&(e.act==='atk'||e.act==='sk'||e.act==='skill')),f=mine=>{const X=L.filter(e=>(dzLow(e.by)===me)===mine),sk=X.filter(e=>e.act!=='atk');return{atk:X.length-sk.length,sk:sk.length,dmg:X.reduce((a,e)=>a+(+e.dmg||0),0),no:X.filter(e=>e.blocked||e.dodged).length}},a=f(true),b=f(false);return{a,b,n:L.length}}
+function stat206(r){const me=dzLow(S.name),L=(r&&r.log||[]).filter(e=>e&&(e.act==='atk'||e.act==='sk'||e.act==='skill')),f=mine=>{const X=L.filter(e=>(dzLow(e.by)===me)===mine),sk=X.filter(e=>e.act!=='atk');return{atk:X.length-sk.length,sk:sk.length,dmg:X.reduce((a,e)=>a+(+e.dmg||0),0),no:X.filter(e=>e.blocked||e.dodged).length,tr:sk.filter(e=>+e.dmg>0).length}},a=f(true),b=f(false);return{a,b,n:L.length}}
 function tip206(a,b){const na=a.atk+a.sk,nb=b.atk+b.sk;
  if(a.no>=3&&a.no>b.no)return'Viele deiner Schläge gingen in den Block oder daneben. Gegen einen Block hilft ein starker Skill: Er bricht ihn.';
+ if(b.tr>=2)return b.tr+' Skills des Gegners haben dich getroffen. Wird der Ring um ihn gold, halte sofort die Abwehr: Du bekommst keinen Schaden und konterst.';
  if(b.atk>4&&b.no<3)return'Halte in der Skill-Pause die Abwehr, wenn deine MP schon für den nächsten Skill reichen: Normale Angriffe machen dann keinen Schaden. Ist die Pause vorbei, loslassen und den Skill einsetzen.';
  if(na<nb)return'Der Gegner hat öfter zugeschlagen. Fehlen dir MP für den nächsten Skill, greif sofort normal an: Jeder Angriff gibt MP zurück.';
  return'Das war knapp. Setz deine Skills ein, sobald die Pause vorbei ist, und warte nie ohne Abwehr.'}
