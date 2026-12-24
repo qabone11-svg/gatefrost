@@ -65,7 +65,7 @@ function layDz170(){const bt=$('bt');if(!bt||bt.hidden||!DZ)return;const on=LS14
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;
  sk.forEach((b,i)=>{const rg=i<c1?0:i<c1+c2?1:2,idx=rg===0?i:rg===1?i-c1:i-c1-c2,cnt=[c1,c2,c3][rg],R=(big?[118,186,254]:[128,206,282])[rg]*u,few=rg>0&&cnt<=4,a0=few?194:[180,178,184][rg],a1=few?260:[272,274,266][rg],an=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
   P(b,ax+Math.cos(an)*R,ay+Math.sin(an)*R,big?54:62);const sm=b.querySelector('small'),s=sm?sm.textContent:'',nm=(b.childNodes[0]&&b.childNodes[0].nodeType===3&&b.childNodes[0].textContent)||'',t=nm.replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim(),cd=/· in (\d+)/.exec(s),mp=/^\s*([\d.,]+\w? MP)/.exec(s);
-  deco(b,sym141(nm),t.length>13?t.slice(0,12).trim()+'…':t,cd?'⏳ '+cd[1]:mp?mp[1]:'')});
+  deco(b,sym141(nm),t.length>13?t.slice(0,12).trim()+'…':t,cd?(+cd[1]>100?'benutzt':'⏳ '+cd[1]):mp?mp[1]:'')});
  ex.forEach((b,i)=>{const a=b.dataset.a||'',k=a.split(':')[0];P(b,L+(30+i*66)*u,H-176*u,52);
   if(a==='dzact:heal')deco(b,'🧪','Trank',String(DZ.r[dzSide(DZ.r)+'_he']??''));else if(a==='dzquit')deco(b,'🏳️','Aufgeben');else if(k==='dzaura')deco(b,'✨',/:1$/.test(a)?'Aura':'Aura aus');
   else if(a==='as88'){const q=b.querySelector('.k141.mp');deco(b,'👑','Sovereignty',q?q.textContent:'')}else if(a==='dzact:timeout')deco(b,'🏆','Sieg fordern');else deco(b,sym141(b.textContent),b.textContent.trim().slice(0,12))})}
