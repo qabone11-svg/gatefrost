@@ -9,7 +9,7 @@ t.pos=C;if(m==="b"){if(i-q.t0<.05)t.vis=0}else if(m==="r"){t.pos=Ln(A,C,Bt(Math.
 let a=ie[q.a]||ie.READY,b=ie[q.b]||a;t.hd=sw?vr(a,b,rt(n,0,.75)):tt(a,b,Oo(n));if(q.g.includes("c"))t.crouch=.5;if(q.g.includes("t"))t.legs="tuck";if(q.g.includes("y"))t.yaw=Math.PI*2*n;return t},
 evf(i){let s=[];for(let q of i.tl){if(q.m==="b")s.push([Math.max(.01,q.t0-.02),"blink0"],[q.t0+.05,"blink1"]);let x=/X(\\w+)/.exec(q.g);x&&s.push([q.t0+q.d*.8,"slice:"+x[1]])}return s},
 durf(i){let t=0,p="B";i.tl=String(i.s||"B s .5 READY READY").split("|").map(l=>{let w=l.trim().split(/\\s+/),o={p:w[0],m:w[1],d:+w[2]||.2,a:w[3],b:w[4],g:w.slice(5).join(" "),t0:t,pr:p};t+=o.d;p=o.p;return o});
-i.wp=k=>{let a=new M(-i.d.z,0,i.d.x),v=(x,y,z)=>i.F.clone().addScaledVector(i.d,x*i.H).addScaledVector(a,z*i.H).add(new M(0,y*i.H,0));return k==="UP"?v(-.22,.85,0):k==="UB"?i.B.clone().add(new M(0,.8*i.H,0)):k==="SL"?v(-.15,0,.5):k==="SR"?v(-.05,0,-.45):k==="FA"?v(1,0,0):k==="FF"?v(-1,0,0):k==="UH"?v(.45,.6,0):we(i,k)};return t}},'''.replace('\n', '')
+i.wp=k=>{let a=new M(-i.d.z,0,i.d.x),v=(x,y,z)=>i.F.clone().addScaledVector(i.d,x*i.H).addScaledVector(a,z*i.H).add(new M(0,y*i.H,0));return k==="UP"?v(-.22,.85,0):k==="UB"?i.B.clone().add(new M(0,.8*i.H,0)):k==="SL"?v(-.15,0,.5):k==="SR"?v(-.05,0,-.45):k==="FA"?v(1,0,0):k==="FF"?v(-1,0,0):k==="UH"?v(.45,.6,0):k==="AF"?v(-.42,.42,0):k==="AB"?v(.5,.42,0):we(i,k)};return t}},'''.replace('\n', '')
 if 'script:{dur:1' not in s:
     a = 'Sb={jump:{'; assert s.count(a) == 1; s = s.replace(a, 'Sb={' + MV + 'jump:{')
     a = 'thru:!!e.thru,o:r}'; assert s.count(a) == 1; s = s.replace(a, 'thru:!!e.thru,s:e.s,o:r}')

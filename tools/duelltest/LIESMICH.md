@@ -40,7 +40,8 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t26 | Gilden-Raid: alle Mitkämpfer sichtbar (3D, Sparmodus nach Absturz, ohne 3D, falsche Handy-Uhr) |
 | t27 | Einstieg für neue Spieler: Übungskampf, göttlicher Skill als Finale, keine Fenster-Flut |
 | t28 | Sonntags-Turnier komplett (3 Spieler, Zuschauer, Sieger-Belohnung), Duell-Zeichen, Schummel-Schutz mit Zurückholen |
-| t29 | 15 halbgöttliche Fähigkeiten (v179): Panel, Schenken, Stärke je Level, Kampf, Duell |
+| t29 | 15 halbgöttliche Fähigkeiten (v180): Umzug der alten Skills und Level, Panel, Schenken, Kampf in 3D |
+| t30 | Halbgöttliche Fähigkeiten im Live-Duell in 3D |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind
