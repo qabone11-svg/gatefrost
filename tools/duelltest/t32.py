@@ -1,6 +1,6 @@
 """Live-Duell: Aura ×2 für Universumsschnitt und Himmelsgericht (aura196.sql), Umschalten mitten im Duell, nur Owner, nicht im Turnier"""
 from rig2 import *
-mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/halbgott193.sql '+ROOT+'/gross190.sql');db=DB()
+mkdb(SQL_ALL+' arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/halbgott193.sql '+ROOT+'/gross190.sql '+ROOT+'/block197.sql');db=DB()
 for _ in range(2):print('SQL:',db.file(ROOT+'/aura196.sql')[-160:].strip())
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,flat=True,vrmoff=True);A.ev("ms146();S.ms146.eq=HX193.slice(0,10);const W=wear44();W.own=[...(W.own||[]),'a_blitz'];W.aura='a_blitz';save();1");A.sync();B=Game(br,db,'Ahmet',stats=300,lvl=52,flat=True,vrmoff=True);B.sync()
