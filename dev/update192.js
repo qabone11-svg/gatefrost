@@ -55,4 +55,4 @@ const tnD192=()=>!!(DZ&&DZ.r&&+DZ.r.tn>0);
 {const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);try{if(tnD192()){document.querySelectorAll('#acts button').forEach(b=>{const a=b.dataset.a||'';if(!/^(dzact:|dzhold|dzdg|dzquit|el186|as88)/.test(a)||a==='dzact:sk:onehit')b.remove()});try{lay141()}catch(e){}}}catch(e){}return r}}
 {const o=dzEnd;dzEnd=function(r){if(r&&+r.tn>0)setTimeout(()=>tnLoad192(),2500);return o.apply(this,arguments)}}
 /* Champion-Aura: dieselben Körper-Blitze wie die Blitz-Aura, aber in Gold */
-{const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{if(l&&wear44().aura==='a_champ')l.el=2}catch(e){}return l}}
+{const o=ayoLook;ayoLook=function(){const l=o.apply(this,arguments);try{if(l&&kind185()===2)l.el=2}catch(e){}return l}}

@@ -57,6 +57,8 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t42 | 35 Universums-Skills (v191): nur noch unter „Fähigkeit schenken“, Empfänger, Duell (universum210.sql) |
 | t43 | Aura ×2,5 im Live-Duell und Turnier, Absolute Sovereignty im Turnier (update212.sql) |
 | t44 | Skills laden 0,5 s auf, halbe Pause, Block, Treffer-Zeit gemessen (update212.sql) |
+| t45 | Dijari 06: Umzug auf 17 eigene Skills, Kampf in 3D, Duell (`bild` = Bilder, `duell` = nur Duell; dauert ca. 6 Minuten) |
+| t46 | Persönliche Auren: Verteilung, an/aus, Fähigkeiten, Duell, Owner unverändert (update214.sql) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

@@ -14,8 +14,8 @@ with sync_playwright() as p:
     B.clean();B.sync();print('Empfänger hat alle:',B.ev("UX210.every(own178)"),'Gruppe:',B.ev("grp183(UX210[0])"));assert B.ev("UX210.every(own178)")
     B.ev("S.tab='ayo';S.sub='skills';render();1");B.pg.wait_for_timeout(500);B.pg.screenshot(path='/tmp/gfrig/u_menu.png')
     # Duell: erst kennt der Server sie nicht, dann schon
-    A.ev("srvSkills171(true);1");A.pg.wait_for_timeout(700);print('fehlt:',A.ev("[Object.keys(MISS171).length,sql210()]"));assert A.ev("sql210()")=='universum210.sql'
-    print('SQL:',db.file(ROOT+'/universum210.sql'),db.file(ROOT+'/universum210.sql')[-60:]);
+    A.ev("srvSkills171(true);1");A.pg.wait_for_timeout(700);print('fehlt:',A.ev("[Object.keys(MISS171).length,sql210()]"));assert A.ev("sql210()")=='update214.sql'
+    print('SQL:',db.file(ROOT+'/update214.sql'),db.file(ROOT+'/update214.sql')[-60:]);
     for G in(A,B):G.ev("srvSkills171(true);1")
     A.pg.wait_for_timeout(700);print('fehlt danach:',A.ev("Object.keys(MISS171)"));assert not A.ev("Object.keys(MISS171).length")
     B.ev("S.ms146.eq=UX210.slice(9,19);save();1");B.sync();i=duel(A,B);A.pg.wait_for_timeout(1500)
