@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=182;
+const GF_VER=183;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -3444,7 +3444,7 @@ function rtFoe57(f,waited){if(F!==f||!F)return;
  $('acts').querySelectorAll('button').forEach(b=>{if(b.dataset.a==='ba:def'){b.disabled=false;return}if(lock||F.hold)b.disabled=true});const fw=$('foeW');fw&&fw.classList.toggle('chg57',!!F.charge)}}
 {const o_da=drawActs;drawActs=function(){o_da.apply(this,arguments);if(!RT57||!F)return;const b=document.querySelector('#acts [data-a="ba:def"]');if(b){b.innerHTML=F.hold?'🛡️ Schild AN <small style="display:block;font-size:10px;opacity:.8">loslassen = aus</small>':'🛡️ Abwehr <small style="display:block;font-size:10px;opacity:.8">gedrückt halten</small>';b.classList.toggle('hold57',!!F.hold)}}}
 {const o_ed=eDmg;eDmg=function(){if(!RT57||!F||!F.hold)return o_ed.apply(this,arguments);const wd=F.def;F.def=false;const raw=o_ed.apply(this,arguments);F.def=wd;
- const cap=maxHp()*.3*Math.min(3,Math.max(.4,power()/F.rec));
+ /* Update 198: wer stärker ist als das Monster, dessen Schild bricht nicht (SSS-Gates sind immer stärker) */const cap=power()>=F.rec?Infinity:maxHp()*.3*Math.min(3,Math.max(.4,power()/F.rec));
  if(raw<=cap){F.blk57=1;S.mp=Math.min(maxMp(),S.mp+maxMp()*.04);setTimeout(()=>{try{pop('GEBLOCKT','ayo','miss');const A=rel('ayoW');ringFx(A.x,A.y,'#a68bff',A.w*1.3,22);sfx('shield')}catch(e){}},10);return 0}
  F.hold=false;F.def=false;F.pstun=Date.now()+900;setTimeout(()=>{try{shieldOn57(false);pop('SCHILD GEBROCHEN','ayo','crit');const A=rel('ayoW');emit(A.x,A.y,{n:30,k:'shard',c:'#c4a6ff',spd:6,r:3});shake();const fx=$('fx');if(fx){const o=document.createElement('div');o.className='pst57';fx.appendChild(o);setTimeout(()=>o.remove(),950)}blog('<b style="color:#ff6b78">Der Angriff ist zu stark – dein Schild bricht!</b>')}catch(e){}},10);
  setTimeout(()=>{try{btUpd()}catch(e){}},950);return raw}}

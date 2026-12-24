@@ -45,6 +45,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t31 | Aura ×2 für Universumsschnitt und Himmelsgericht im Gate |
 | t32 | Aura ×2 im Live-Duell (aura196.sql), Umschalten mitten im Duell |
 | srv197 | Block-Regel: ab 1,5-facher Kampfkraft bricht der Block nie (block197.sql) |
+| t33 | Block gegen Monster: stärker = bricht nie, SSS-Gates können ihn brechen |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind
