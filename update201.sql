@@ -1,6 +1,7 @@
 -- Gatefrost · Update 201 · EINMAL im SQL-Editor von Supabase ausführen (mehrfach schadet nicht).
 -- Alles in einer Datei: ersetzt skills184.sql, halbgott193.sql, aura196.sql, block197.sql, zweimal199.sql und einmal200.sql.
--- Neu: die zwei göttlichen Fähigkeiten „Zeitschleife des Todes“ und „Sturz der Götter“ fürs Live-Duell.
+-- Neu (202): Mit Blitz-Aura des Owners machen im Live-Duell ALLE Skills doppelten Schaden.
+-- Dazu die zwei göttlichen Fähigkeiten „Zeitschleife des Todes“ und „Sturz der Götter“ fürs Live-Duell.
 -- (chat187.sql und gross190.sql bleiben eigene Dateien, falls sie noch fehlen.)
 alter table public.gf_duels add column if not exists tn bigint;
 
@@ -89,11 +90,21 @@ declare d text; n text;
 begin
   d := pg_get_functiondef('public.gf_duel_act(text,text,bigint,text)'::regprocedure);
   if position('a_el' in d) > 0 then return; end if;   -- schon eingebaut
-  n := regexp_replace(d, '(dmg := least\(dmg, \d+\);)', '\1 if skid in (''ms_gx_h_waage'', ''ms_gx_h_fenster'') and lower(trim(p_name)) = ''ayo'' and coalesce(r.tn, 0) = 0 and (case when ia then r.a_el else r.b_el end) then dmg := dmg * 2; end if;');
+  n := regexp_replace(d, '(dmg := least\(dmg, \d+\);)', '\1 if skid is not null and skid <> ''absol'' and lower(trim(p_name)) = ''ayo'' and coalesce(r.tn, 0) = 0 and (case when ia then r.a_el else r.b_el end) then dmg := dmg * 2; end if;');
   if n = d then raise exception 'Stelle nicht gefunden – bitte Claude Bescheid geben'; end if;
   execute n;
 end $do$;
 notify pgrst, 'reload schema';
+
+-- ===== Aura ×2 jetzt für ALLE Skills (202), auch wenn die alte Fassung schon drin war =====
+do $do$
+declare d text;
+begin
+  d := pg_get_functiondef('public.gf_duel_act(text,text,bigint,text)'::regprocedure);
+  if position('skid in (''ms_gx_h_waage'', ''ms_gx_h_fenster'')' in d) > 0 then
+    execute replace(d, 'skid in (''ms_gx_h_waage'', ''ms_gx_h_fenster'')', 'skid is not null and skid <> ''absol''');
+  end if;
+end $do$;
 
 -- ===== Block-Regel (197) =====
 do $do$
@@ -145,7 +156,7 @@ drop function if exists public.gf_duel_x2();
 notify pgrst, 'reload schema';
 
 select case when (public.gf_duel_skills() ? 'ms_ow_g_sturz') then '✅' else '❌' end as neue_skills,
-  case when position('a_el' in d) > 0 then '✅' else '❌' end as aura_x2,
+  case when position('skid <> ''absol''' in d) > 0 and position('a_el' in d) > 0 then '✅' else '❌' end as aura_x2_alle_skills,
   case when position('then 99 else least(3' in d) > 0 then '✅' else '❌' end as block_regel,
   case when position('to_jsonb(999)' in d) > 0 then '✅' else '❌' end as skill_nur_einmal,
   case when to_regprocedure('public.gf_duel_dmg(double precision,double precision,text)') is not null then '✅' else 'gross190.sql fehlt noch' end as ausgewogene_duelle,

@@ -185,12 +185,10 @@ panel178=function(){const row=id=>{const X=MS146[id],M=ms146();return `<div clas
 {const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{const s=$('gs37k');if(s&&isOwnerName()){s.innerHTML=HX193.map(id=>`<option value="${id}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</option>`).join('');s.onchange&&s.onchange();const p=s.closest('.card').querySelector('p.mut');if(p)p.innerHTML='Gib einem Spieler einen deiner <b>15 halbgöttlichen Skills</b>. Er erhält ihn per Post.'}}catch(e){}return r}}
 OPEN178.hg=1;
 
-/* ===== Update 196: Universumsschnitt und Himmelsgericht machen doppelten Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell über aura196.sql, im Turnier nicht) ===== */
-const AU196=['ms_gx_h_waage','ms_gx_h_fenster'];
-function pow196(id){try{return AU196.includes(id)&&isOwnerName()&&wears185()?2:1}catch(e){return 1}}
-AU196.forEach(id=>{MS146[id].d+=' ⚡ Mit Blitz-Aura doppelt so stark.'});
+/* ===== Update 196/202: ALLE Skills machen doppelten Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell über aura196.sql, im Turnier nicht) ===== */
+function pow196(id){try{return MS146[id]&&isOwnerName()&&wears185()?2:1}catch(e){return 1}}
 {const o=vis146;vis146=function(id){try{if(F&&!DZ&&pow196(id)>1){const f=fp31();txt89('⚡ ×2',f.x,f.y-f.w*.75,'#8ae0ff',24)}}catch(e){}return o.apply(this,arguments)}}
-{const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – Universumsschnitt und Himmelsgericht ×2':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
+{const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – alle Skills ×2':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
 /* Live-Duell: dem Server sagen, ob die Aura gerade an ist (beim Start und bei jedem Umschalten) */
 const DE196={id:null,on:null,ok:false,busy:false,t:0,no:false};
 setInterval(()=>{try{if(DE196.no||DE196.busy||typeof DZ==='undefined'||!DZ||!DZ.r||!isOwnerName()||DZ.r.status!=='active'||+DZ.r.tn>0||Date.now()<DE196.t)return;const id=DZ.r.id,on=wears185(),a=String(DZ.r.a).toLowerCase(),b=String(DZ.r.b).toLowerCase(),me=String(S.name).toLowerCase();if(a!==me&&b!==me)return;
