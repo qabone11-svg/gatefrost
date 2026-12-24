@@ -1,4 +1,4 @@
-"""Live-Duell: Pause zwischen Skills und gleiche Skills im Turnier (v188, update201.sql)"""
+"""Live-Duell: Pause zwischen Skills, auch im Turnier (v188, update201.sql)"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
 with sync_playwright() as p:

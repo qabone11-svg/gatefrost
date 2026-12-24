@@ -158,7 +158,7 @@ drop function if exists public.gf_duel_x2();
 notify pgrst, 'reload schema';
 
 
--- ===== Pause zwischen zwei Skills, Turnier: alle Skills gleich teuer und gleich stark (203) =====
+-- ===== Pause zwischen zwei Skills, Turnier: Skills wie im Live-Duell (205) =====
 -- Pause = MP-Kosten × 0,08 Sekunden (38 MP: 3 s, 50 MP: 4 s, 12 MP: 1 s). Normale Angriffe, Block und Ausweichen gehen dazwischen weiter.
 alter table public.gf_duels add column if not exists a_skn timestamptz;
 alter table public.gf_duels add column if not exists b_skn timestamptz;
@@ -171,8 +171,8 @@ begin
     if position('a_skn' in d) > 0 then continue; end if;   -- schon eingebaut
     if fn = 'gf_duel_act' then
       v := 'skid'; c := '(sk ->> ''c'')::int';
-      t := 'if coalesce(r.tn, 0) > 0 then if skid = ''absol'' then raise exception ''act''; end if; sk := sk || ''{"c":38,"m":3.6}''::jsonb || (case when sk ? ''h'' then ''{"h":180}'' else ''{}'' end)::jsonb; end if;';
-    elsif fn = 'gf_duel_psk' then v := 'p_sk'; c := 'cost'; t := 'if coalesce(r.tn, 0) > 0 then cost := 38; mul := 3.6; if hval > 0 then hval := 180; end if; end if;';
+      t := 'if coalesce(r.tn, 0) > 0 then if skid = ''absol'' then raise exception ''act''; end if; end if;';
+    elsif fn = 'gf_duel_psk' then v := 'p_sk'; c := 'cost'; t := '';
     else v := 'p_sk'; c := 'cost'; t := 'if coalesce(r.tn, 0) > 0 then raise exception ''act''; end if;'; end if;
     a1 := format('if coalesce((myCd ->> %s)::int, 0) > 0 then raise exception ''cooldown''; end if;', v);
     a2 := format('myCd := jsonb_set(myCd, array[%s], to_jsonb(999));', v);
@@ -181,6 +181,24 @@ begin
     d := replace(d, a2, a2 || format(' if ia then update gf_duels set a_skn = now() + make_interval(secs => greatest(0.6, %1$s * 0.08 - 0.15)) where id = p_id; else update gf_duels set b_skn = now() + make_interval(secs => greatest(0.6, %1$s * 0.08 - 0.15)) where id = p_id; end if;', c));
     execute d;
   end loop;
+end $do$;
+notify pgrst, 'reload schema';
+
+-- ===== Turnier wie im Live-Duell: echte MP-Kosten, echte Stärke, echtes Skill-Level (205) =====
+-- Weiterhin gleich für alle: Kampfkraft 1000 gegen 1000. Aura ×2, Souveränität und Gold-Skills bleiben im Turnier aus.
+do $do$
+declare d text; n text;
+begin
+  d := pg_get_functiondef(to_regproc('public.gf_duel_act'));
+  n := replace(d, ' sk := sk || ''{"c":38,"m":3.6}''::jsonb || (case when sk ? ''h'' then ''{"h":180}'' else ''{}'' end)::jsonb;', '');
+  n := replace(n, '(case when coalesce(r.tn, 0) > 0 then 1 else public.gf_ms_lvl(p_name, p_pin, skid) end)', 'public.gf_ms_lvl(p_name, p_pin, skid)');
+  if position('"c":38' in n) > 0 or position('then 1 else public.gf_ms_lvl' in n) > 0 then raise exception 'Stelle nicht gefunden – bitte Claude Bescheid geben'; end if;
+  if n <> d then execute n; end if;
+  if to_regproc('public.gf_duel_psk') is not null then
+    d := pg_get_functiondef(to_regproc('public.gf_duel_psk'));
+    n := replace(d, 'if coalesce(r.tn, 0) > 0 then cost := 38; mul := 3.6; if hval > 0 then hval := 180; end if; end if;', '');
+    if n <> d then execute n; end if;
+  end if;
 end $do$;
 notify pgrst, 'reload schema';
 
@@ -235,6 +253,7 @@ select case when (public.gf_duel_skills() ? 'ms_ow_g_sturz') then '✅' else '�
   case when position('then 99 else least(3' in d) > 0 then '✅' else '❌' end as block_regel,
   case when position('to_jsonb(999)' in d) > 0 then '✅' else '❌' end as skill_nur_einmal,
   case when position('a_skn' in d) > 0 then '✅' else '❌' end as skill_pause,
+  case when position('"c":38' in d) = 0 and position('then 1 else public.gf_ms_lvl' in d) = 0 then '✅' else '❌' end as turnier_wie_live_duell,
   case when to_regproc('public.gf_turnier_owner') is null then 'gross190.sql fehlt noch' when position('gleich' in pg_get_functiondef(to_regproc('public.gf_turnier_owner'))) > 0 then '✅' else '❌' end as neues_turnier,
   case when to_regprocedure('public.gf_duel_dmg(double precision,double precision,text)') is not null then '✅' else 'gross190.sql fehlt noch' end as ausgewogene_duelle,
   (select to_char(kk, 'FM999G999G999G999G999') from public.gf_players where name_key = 'ayo') as gespeicherte_kampfkraft_ayo

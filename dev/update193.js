@@ -244,15 +244,23 @@ function tx201(c,t,x,y,z,col,al){c.save();SO178(c);c.globalAlpha=al;c.font='900 
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName()||!S.ms146||!S.ms146.u194||S.ms146.n201||!$('ov').hidden||!GD182.every(id=>S.sk[id]))return;S.ms146.n201=1;save();
  sys('⚡ ZWEI GÖTTLICHE SKILLS',`<p style="text-align:center"><b style="color:#9adcff">⏳ Zeitschleife des Todes</b><br><small>${escH(MS146.ms_ow_g_schleife.d)}</small></p><p style="text-align:center"><b style="color:#ffd98a">🪽 Sturz der Götter</b><br><small>${escH(MS146.ms_ow_g_sturz.d)}</small></p><p class="mut" style="text-align:center">Ausrüsten unter Held → Skills</p>`)}catch(e){}},4500);
 
-/* ===== Update 203: Live-Duell – Pause nach jedem Skill (MP-Kosten × 0,08 s), Turnier: alle Skills gleich teuer und gleich stark (Server: update201.sql) ===== */
+/* ===== Update 203: Live-Duell – Pause nach jedem Skill (MP-Kosten × 0,08 s), im Turnier gleich (Server: update201.sql) ===== */
 {const st=document.createElement('style');st.textContent='#acts .p203{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font:900 17px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 5px #000,0 0 9px #000;text-align:center;pointer-events:none;z-index:4}#bt.ls141 #acts button>.p203.p203{display:block!important;font-size:17px!important}#bt:not(.ls141) #acts .skb{position:relative}#acts button.w203{filter:brightness(.55) saturate(.6)}';document.head.appendChild(st)}
-/* Kosten im Turnier für alle gleich */
-function tnc203(){const on=!!(typeof DZ!=='undefined'&&DZ&&DZ.r&&+DZ.r.tn>0);if(on===!!tnc203.on&&!on)return;tnc203.on=on;for(const id in PVP10){const p=PVP10[id];if(!p)continue;if(on){if(p.c203==null&&p.c>0){p.c203=p.c;p.c=38}}else if(p.c203!=null){p.c=p.c203;delete p.c203}}}
-setInterval(()=>{try{if(tnc203.on&&!(DZ&&DZ.r&&+DZ.r.tn>0))tnc203()}catch(e){}},1000);
 const rest203=()=>DZ&&DZ.skN203?Math.max(0,DZ.skN203-Date.now()):0;
 function show203(){try{const w=rest203();document.querySelectorAll('#acts [data-a^="dzact:sk:"]').forEach(b=>{let s=b.querySelector('.p203');if(!w||b.disabled){s&&s.remove();b.classList.remove('w203');return}if(!s){s=document.createElement('span');s.className='p203';b.appendChild(s)}b.classList.add('w203');s.textContent=(w/1000).toFixed(1).replace('.',',')});return w}catch(e){return 0}}
 setInterval(()=>{if(typeof DZ!=='undefined'&&DZ&&(rest203()||show203.v)){show203.v=show203()>0}},100);
-{const o=dzBars;dzBars=function(){try{tnc203()}catch(e){}const r=o.apply(this,arguments);show203();return r}}
-{const o=can171;can171=function(x,y,say){try{tnc203();if(x==='sk'){const w=rest203();if(w>0){if(say)toast('Nächster Skill in '+(w/1000).toFixed(1).replace('.',',')+' s – so lange angreifen, blocken oder ausweichen');return false}}}catch(e){}return o.apply(this,arguments)}}
+{const o=dzBars;dzBars=function(){const r=o.apply(this,arguments);show203();return r}}
+{const o=can171;can171=function(x,y,say){try{if(x==='sk'){const w=rest203();if(w>0){if(say)toast('Nächster Skill in '+(w/1000).toFixed(1).replace('.',',')+' s – so lange angreifen, blocken oder ausweichen');return false}}}catch(e){}return o.apply(this,arguments)}}
 {const o=send171;send171=function(x,y,n){try{if(x==='sk'&&DZ){const p=PVP10[y];DZ.skN203=Date.now()+Math.max(700,(p?p.c:38)*80)}}catch(e){}return o.apply(this,arguments)}}
 {const o=err171;err171=function(e,T){try{if(T&&T.x==='sk'&&DZ){const m=String(e&&e.message||e);if(/skpause/.test(m)){DZ.skN203=Date.now()+700;show203();return}if(!/slow|stunned/.test(m))DZ.skN203=0}}catch(z){}return o.apply(this,arguments)}}
+
+/* ===== Update 206: Auswertung nach jedem Live-Duell – was beide gemacht haben, bei einer Niederlage ein Tipp ===== */
+function stat206(r){const me=dzLow(S.name),L=(r&&r.log||[]).filter(e=>e&&(e.act==='atk'||e.act==='sk'||e.act==='skill')),f=mine=>{const X=L.filter(e=>(dzLow(e.by)===me)===mine),sk=X.filter(e=>e.act!=='atk');return{atk:X.length-sk.length,sk:sk.length,dmg:X.reduce((a,e)=>a+(+e.dmg||0),0),no:X.filter(e=>e.blocked||e.dodged).length}},a=f(true),b=f(false);return{a,b,n:L.length}}
+function tip206(a,b){const na=a.atk+a.sk,nb=b.atk+b.sk;
+ if(a.no>=3&&a.no>b.no)return'Viele deiner Schläge gingen in den Block oder daneben. Gegen einen Block hilft ein starker Skill: Er bricht ihn.';
+ if(b.atk>4&&b.no<3)return'Halte in der Skill-Pause die Abwehr, wenn deine MP schon für den nächsten Skill reichen: Normale Angriffe machen dann keinen Schaden. Ist die Pause vorbei, loslassen und den Skill einsetzen.';
+ if(na<nb)return'Der Gegner hat öfter zugeschlagen. Fehlen dir MP für den nächsten Skill, greif sofort normal an: Jeder Angriff gibt MP zurück.';
+ return'Das war knapp. Setz deine Skills ein, sobald die Pause vorbei ist, und warte nie ohne Abwehr.'}
+{const o=dzEnd;dzEnd=function(r){let H='';try{const s=stat206(r);if(r&&r.status==='done'&&s.n>1){const win=r.winner&&dzLow(r.winner)===dzLow(S.name),row=(t,k)=>`<tr><td style="text-align:left;padding:3px 6px">${t}</td><td style="padding:3px 6px;font-weight:800;color:${s.a[k]>=s.b[k]?'#7dffb0':'#ff8c98'}">${dzN(s.a[k])}</td><td style="padding:3px 6px;font-weight:800">${dzN(s.b[k])}</td></tr>`;
+  H=`<div class="st206">${win?'':`<p style="margin-top:8px">💡 ${tip206(s.a,s.b)}</p>`}<table style="width:100%;border-collapse:collapse;text-align:center;margin-top:8px"><tr class="mut"><td></td><td>Du</td><td>Gegner</td></tr>${row('👊 Angriffe','atk')}${row('✨ Skills','sk')}${row('💥 Schaden','dmg')}</table></div>`}}catch(e){try{console.warn('st206',e)}catch(x){}}
+ const z=o.apply(this,arguments);if(H)setTimeout(()=>{try{if(CURM&&/^DUELL (GEW|VERL)/.test(CURM.t)&&$('ov')&&!$('ov').hidden){if(!$('mb').querySelector('.st206'))$('mb').insertAdjacentHTML('beforeend',H)}else{const q=MQ.find(m=>/^DUELL (GEW|VERL)/.test(m.t));if(q)q.body+=H}}catch(e){}},1820);return z}}
