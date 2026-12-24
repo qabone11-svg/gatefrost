@@ -12,14 +12,14 @@ with sync_playwright() as p:
         ist=sum(r['lv'])-15-4+sum(r['owner'])-(22+30+A.ev('1')*0)
         print(nm,'zu verteilen',soll,r,'Extra bei Owner-Skills',r['owner'])
         if nm!='viel':assert sum(r['lv'])==19+soll and max(r['lv'][1:])-min(r['lv'][1:])<=1 or r['lv'].count(40)>0
-        assert r['alte']==0 and r['haben']==18 and r['eq']==10
+        assert r['alte']==0 and r['haben']==20 and r['eq']==10
         A.ev("$('ov').hidden=true;MQ=[];1")
         if nm=='mittel':
             A.pg.wait_for_timeout(5200);A.pg.screenshot(path='/tmp/gfrig/hg_msg.png');A.clean();A.sync();lv=r['lv']
             A.pg.reload();A.pg.wait_for_function('window.__GF');A.pg.wait_for_timeout(4000);A.clean();r2=A.ev(CHK);print('nach Neuladen gleich:',r2['lv']==lv,r2['alte']);assert r2['lv']==lv
     print('anderer Spieler unverändert:',B.ev("JSON.stringify([ms146().set,ms146().gift.filter(i=>!/^ms_gp_/.test(i))])")==b0)
     A.ev("S.tab='ayo';S.sub='skills';render();1");A.pg.wait_for_timeout(700);A.pg.screenshot(path='/tmp/gfrig/hg_menu.png')
-    A.ev("S.tab='home';render();ownOpen();1");A.pg.wait_for_timeout(500);print('Panel:',A.ev("[$('p178').querySelectorAll('.r').length,$('gs37k').options.length,/60 neue|Starter|Legend/.test($('p178').innerText)]"));A.pg.evaluate("document.getElementById('p178').scrollIntoView()");A.pg.screenshot(path='/tmp/gfrig/hg_panel.png')
+    A.ev("S.tab='home';render();ownOpen();1");A.pg.wait_for_timeout(500);print('Panel (Tab weg, 50 Skills):',A.ev("[$('p178')===null,$('gs37k').options.length]"))
     A.ev("act('x178to',HX193[3]);1");print('Schenken wählt vor:',A.ev("$('gs37k').value===HX193[3]"));A.ev("$('ob').hidden=true;1")
     B.ev("CURM=null;MQ.push({mid:999,t:'x',body:'',gift:{skill:HX193[0]},btns:[]});nextM();mailClaim(999);1");B.clean();B.sync();print('Empfänger hat ihn:',B.ev("own178(HX193[0])"))
     print('Stärke 1/9/10/20/30/40:',A.ev("[1,9,10,20,30,40].map(l=>Math.round(cfg146(HX193[0],l).mTot))"),'Göttlich 100:',A.ev("GD182.map(i=>Math.round(cfg146(i,100).mTot))"))
