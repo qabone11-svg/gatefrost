@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=193;
+const GF_VER=194;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -10145,7 +10145,7 @@ function sql210(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/
 
 
 /* ===== Update 213: 17 eigene Skills für den Spieler „Dijari 06“ (Wunsch des Owners) =====
-   Seine alten Skills sind weg (Sicherung in ms146.altdj), dafür hat nur er diese 17. Alle sind schnell (Treffer nach 0,45 bis 1 s),
+   Seine alten Skills sind weg (Sicherung in ms146.altdj), dafür hat er diese 17 (drei davon hat auch der Owner, Update 215). Alle sind schnell (Treffer nach 0,45 bis 1 s),
    und jeder ist eine andere Kampfidee mit eigener Flugbahn des Gegners. Aufbau wie HO193/HU210. Server fürs Live-Duell: update214.sql. */
 const dj213=()=>!!S&&String(S.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='dijari06';
 const RD213=MR146.push({k:'u',n:'Einzigartig',c:'#ff3d6e',max:50,ev:[1,10,20,35,50],cd:4,m:17,xb:15,xa:1.75,b157:1})-1;TN146.push(['Einzigartige Form','Erwacht','Entfesselt','Wahnsinn','Unaufhaltsam']);
@@ -10266,11 +10266,17 @@ function umzug213(M){const old=[...new Set([].concat(M.set||[],M.gift||[],Object
  M.set=DX213.slice(0,10);M.gift=DX213.slice(10);M.eq=DX213.slice(0,SLOT146);S.gp184=0;S.x181=1;M.d213=1;M.n213=old.length;return M}
 {const o=ms146;ms146=function(){if(dj213()&&S.ms146&&S.ms146.d213)S.gp184=0;const M=o.apply(this,arguments);try{if(!M||!S||!S.intro||F||(typeof DZ!=='undefined'&&DZ))return M;
  if(dj213()){if(!M.d213){umzug213(M);save()}}
- /* niemand sonst hat sie */else if(M.gift&&DX213.some(id=>S.sk[id]||M.gift.includes(id))){DX213.forEach(id=>delete S.sk[id]);M.gift=M.gift.filter(id=>!DX213.includes(id));M.eq=M.eq.filter(id=>!DX213.includes(id))}}catch(e){console.warn('umzug213',e)}return M}}
+ /* der Owner hat drei davon (Update 215), sonst niemand */else if(isOwnerName())gift215(M);else if(M.gift&&DX213.some(id=>S.sk[id]||M.gift.includes(id))){DX213.forEach(id=>delete S.sk[id]);M.gift=M.gift.filter(id=>!DX213.includes(id));M.eq=M.eq.filter(id=>!DX213.includes(id))}}catch(e){console.warn('umzug213',e)}return M}}
+/* ---------- Update 215: Geschenk an den Owner – die drei stärksten; Startlevel = Durchschnitt seiner halbgöttlichen Skills ---------- */
+const OW215=['strahl','drache','kette'].map(k=>'ms_gx_d_'+k);
+function gift215(M){if(M.g215||!Array.isArray(M.gift))return;M.g215=1;const L=HX193.map(id=>M.lv[id]|0).filter(l=>l>0),lv=Math.max(1,Math.min(50,Math.round(L.reduce((a,b)=>a+b,0)/(L.length||1))));
+ OW215.forEach(id=>{if(M.gift.includes(id))return;S.sk[id]=1;M.gift.push(id);M.lv[id]=lv;M.xp[id]=0;M.uses[id]=0;let t=0;for(let l=1;l<lv;l++)t+=need146(id,l);M.tx[id]=t});M.n215=lv;save()}
+setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146();if(!M||!M.n215||!$('ov').hidden)return;const lv=M.n215;delete M.n215;save();
+ sys('🎁 3 NEUE SKILLS FÜR DICH',`${OW215.map(id=>`<p style="margin:9px 0;text-align:center"><b style="color:${MS146[id].tiers[0].col}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</b><br><span class="mut" style="font-size:12.5px">${escH(MS146[id].d)}</span></p>`).join('')}<p class="mut" style="text-align:center">Sie starten auf Level ${lv}. Ausrüsten unter <b>Held → Skills</b>.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
 /* der alte göttliche Skill kommt nicht wieder zurück */
 {const o=gott184;gott184=async function(){if(!dj213())return o.apply(this,arguments);if(!S.intro||F||DZ||GN184===S.name)return;GN184=S.name;GT184=1;ms146();try{sbSync(true)}catch(e){}srvSkills171(true)}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!dj213())return;const M=ms146();if(!M||!M.n213||!$('ov').hidden)return;delete M.n213;save();
- sys('💀 DEINE 17 EINZIGARTIGEN SKILLS',`<p style="text-align:center">Deine alten Skills sind weg. Dafür hast du jetzt <b>17 neue</b>, die sonst niemand im Spiel hat. Die Level der alten Skills sind auf sie verteilt.</p>${DX213.slice(0,5).map(id=>`<p style="margin:7px 0;text-align:center"><b style="color:${MS146[id].tiers[0].col}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</b></p>`).join('')}<p class="mut" style="text-align:center">… und 12 weitere unter <b>Held → Skills</b>. 10 davon sind schon ausgerüstet.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
+ sys('💀 DEINE 17 EINZIGARTIGEN SKILLS',`<p style="text-align:center">Deine alten Skills sind weg. Dafür hast du jetzt <b>17 neue</b>, eigens für dich gemacht. Die Level der alten Skills sind auf sie verteilt.</p>${DX213.slice(0,5).map(id=>`<p style="margin:7px 0;text-align:center"><b style="color:${MS146[id].tiers[0].col}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</b></p>`).join('')}<p class="mut" style="text-align:center">… und 12 weitere unter <b>Held → Skills</b>. 10 davon sind schon ausgerüstet.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
 {const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_gx_[du]_/.test(k))?'update214.sql':o()}}
 
 
