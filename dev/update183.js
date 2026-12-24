@@ -4,7 +4,7 @@
    Sind alle Plätze voll, wählt man einfach oben den Skill, der ersetzt werden soll. Ersetzt die langen Listen aus Update 146/147/154/178. */
 let FL183='all',SW183=null;
 const GR183=[['gd','⚡','Göttlich','#ff5af0',6],['ul','👑','Ultimativ','#ffc94a',5],['le','🔥','Legendär','#ff8a3d',4],['ss','🟣','Sehr stark','#b06bff',3],['st','🔷','Stark','#5ab4ff',2],['no','⚪','Normal','#c4d0e6',1]],GI183={};GR183.forEach(g=>GI183[g[0]]=g);
-const grp183=id=>{const X=MS146[id];return X.gd182?'gd':X.ru||X.r===3?'ul':X.R.k==='l'?'le':X.x178||X.r===2?'ss':X.r===1?'st':'no'};
+const grp183=id=>{const X=MS146[id];return X.gd182?'gd':X.hg193?'hg':X.ru||X.r===3?'ul':X.R.k==='l'?'le':X.x178||X.r===2?'ss':X.r===1?'st':'no'};
 const ult183=id=>MS146[id].r===3||!!MS146[id].ru;
 function all183(M){return [...new Set(M.set.concat(M.gift))].filter(id=>MS146[id]).map((id,i)=>[id,GI183[grp183(id)][4],i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(q=>q[0])}
 (function(){const st=document.createElement('style');st.textContent=`
