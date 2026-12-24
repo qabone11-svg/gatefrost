@@ -1,6 +1,8 @@
 -- Gatefrost · Update 201 · EINMAL im SQL-Editor von Supabase ausführen (mehrfach schadet nicht).
 -- Alles in einer Datei: ersetzt skills184.sql, halbgott193.sql, aura196.sql, block197.sql, zweimal199.sql und einmal200.sql.
--- Neu (202): Mit Blitz-Aura des Owners machen im Live-Duell ALLE Skills doppelten Schaden.
+-- Neu (204): Der Owner kann nach einem Turnier sofort ein neues starten.
+-- (203): Pause zwischen zwei Skills im Live-Duell; im Turnier sind alle Skills gleich teuer und gleich stark.
+-- (202): Mit Blitz-Aura des Owners machen im Live-Duell ALLE Skills doppelten Schaden.
 -- Dazu die zwei göttlichen Fähigkeiten „Zeitschleife des Todes“ und „Sturz der Götter“ fürs Live-Duell.
 -- (chat187.sql und gross190.sql bleiben eigene Dateien, falls sie noch fehlen.)
 alter table public.gf_duels add column if not exists tn bigint;
@@ -155,10 +157,85 @@ end $do$;
 drop function if exists public.gf_duel_x2();
 notify pgrst, 'reload schema';
 
+
+-- ===== Pause zwischen zwei Skills, Turnier: alle Skills gleich teuer und gleich stark (203) =====
+-- Pause = MP-Kosten × 0,08 Sekunden (38 MP: 3 s, 50 MP: 4 s, 12 MP: 1 s). Normale Angriffe, Block und Ausweichen gehen dazwischen weiter.
+alter table public.gf_duels add column if not exists a_skn timestamptz;
+alter table public.gf_duels add column if not exists b_skn timestamptz;
+do $do$
+declare fn text; v text; c text; t text; a1 text; a2 text; d text;
+begin
+  foreach fn in array array['gf_duel_act', 'gf_duel_psk', 'gf_duel_gold'] loop
+    if to_regproc('public.' || fn) is null then continue; end if;
+    d := pg_get_functiondef(to_regproc('public.' || fn));
+    if position('a_skn' in d) > 0 then continue; end if;   -- schon eingebaut
+    if fn = 'gf_duel_act' then
+      v := 'skid'; c := '(sk ->> ''c'')::int';
+      t := 'if coalesce(r.tn, 0) > 0 then if skid = ''absol'' then raise exception ''act''; end if; sk := sk || ''{"c":38,"m":3.6}''::jsonb || (case when sk ? ''h'' then ''{"h":180}'' else ''{}'' end)::jsonb; end if;';
+    elsif fn = 'gf_duel_psk' then v := 'p_sk'; c := 'cost'; t := 'if coalesce(r.tn, 0) > 0 then cost := 38; mul := 3.6; if hval > 0 then hval := 180; end if; end if;';
+    else v := 'p_sk'; c := 'cost'; t := 'if coalesce(r.tn, 0) > 0 then raise exception ''act''; end if;'; end if;
+    a1 := format('if coalesce((myCd ->> %s)::int, 0) > 0 then raise exception ''cooldown''; end if;', v);
+    a2 := format('myCd := jsonb_set(myCd, array[%s], to_jsonb(999));', v);
+    if position(a1 in d) = 0 or position(a2 in d) = 0 then raise exception 'Stelle nicht gefunden in % – bitte Claude Bescheid geben', fn; end if;
+    d := replace(d, a1, t || ' ' || a1 || ' if coalesce((case when ia then r.a_skn else r.b_skn end) > now(), false) then raise exception ''skpause''; end if;');
+    d := replace(d, a2, a2 || format(' if ia then update gf_duels set a_skn = now() + make_interval(secs => greatest(0.6, %1$s * 0.08 - 0.15)) where id = p_id; else update gf_duels set b_skn = now() + make_interval(secs => greatest(0.6, %1$s * 0.08 - 0.15)) where id = p_id; end if;', c));
+    execute d;
+  end loop;
+end $do$;
+notify pgrst, 'reload schema';
+
+-- ===== Turnier: der Owner kann jederzeit ein neues starten, so oft er will (204) =====
+do $do$
+begin
+  if to_regclass('public.gf_turnier') is null then return; end if;   -- erst gross190.sql ausführen
+  execute $x$create or replace function public.gf_turnier_json(k text) returns jsonb language sql stable security definer set search_path = public as $f$
+  select jsonb_build_object('now', extract(epoch from now()), 'id', t.id, 'start', extract(epoch from t.start), 'status', t.status, 'runde', t.runde, 'runden', t.runden, 'sieger', t.sieger, 'ende', extract(epoch from t.ende),
+    'tn', (select coalesce(jsonb_agg(x.name order by x.at), '[]'::jsonb) from gf_turnier_tn x where x.tid = t.id),
+    'm', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'r', m.runde, 'p', m.pos, 'a', m.a, 'b', m.b, 'ad', m.a_da, 'bd', m.b_da, 's', m.status, 'w', m.sieger, 'd', m.duel, 'f', extract(epoch from m.frist),
+            'ah', d.a_hp, 'bh', d.b_hp) order by m.runde, m.pos), '[]'::jsonb) from gf_turnier_match m left join gf_duels d on d.id = m.duel where m.tid = t.id),
+    'champ', (select c.sieger from gf_turnier c where c.status = 'fertig' and c.sieger is not null order by c.id desc limit 1),
+    'siege', (select count(*) from gf_turnier c where c.sieger_key = k))
+  from (select * from gf_turnier where status in ('offen', 'laeuft') or (status = 'fertig' and ende > now() - interval '3 hours') order by
+      -- laufendes zuerst, dann eines, das in der nächsten Stunde startet, dann das letzte Ergebnis, dann das nächste geplante
+      case when status = 'laeuft' then 0 when status = 'offen' and start < now() + interval '1 hour' then 1 when status = 'fertig' then 2 else 3 end,
+      case when status = 'offen' then id else -id end limit 1) t;
+$f$;$x$;
+  execute $x$create or replace function public.gf_turnier_owner(p_secret text, p_act text) returns text language plpgsql security definer set search_path = public as $f$
+declare t gf_turnier; neu bigint;
+begin
+  if not coalesce(gf_owner_check(p_secret), false) then return 'owner'; end if;
+  if p_act = 'neu' then
+    if exists(select 1 from gf_turnier where status = 'laeuft') then return 'laeuft'; end if;
+    perform gf_turnier_tick();
+    select * into t from gf_turnier where status = 'offen' order by id limit 1 for update;
+    if t.id is null then insert into gf_turnier(start, erinnert) values (now() + interval '5 minutes', true);
+    elsif t.start < now() + interval '30 minutes' then return 'gleich';
+    else
+      -- das geplante Sonntags-Turnier bleibt mit seinen Anmeldungen bestehen, das neue kommt davor
+      insert into gf_turnier(start) values (t.start) returning id into neu;
+      update gf_turnier_tn set tid = neu where tid = t.id;
+      update gf_turnier set start = now() + interval '5 minutes', erinnert = true where id = t.id;
+    end if;
+    if to_regclass('public.gf_push') is not null then
+      perform gf_turnier_push((select array_agg(distinct name_key) from gf_push), '🏆 Neues Turnier in 5 Minuten!', 'Jetzt in der Arena anmelden. Die ersten 8 sind dabei.');
+    end if;
+    return 'ok';
+  end if;
+  select * into t from gf_turnier where status = 'offen' order by id limit 1;
+  if p_act = 'start' then
+    if t.id is null or (select count(*) from gf_turnier_tn where tid = t.id) < 2 then return 'wenig'; end if;
+    update gf_turnier set start = now() where id = t.id;
+  elsif p_act = 'ab' then update gf_turnier set status = 'abgesagt', ende = now() where status = 'laeuft' or (status = 'offen' and start < now() + interval '30 minutes'); end if;
+  perform gf_turnier_tick(); return 'ok';
+end $f$;$x$;
+end $do$;
+
 select case when (public.gf_duel_skills() ? 'ms_ow_g_sturz') then '✅' else '❌' end as neue_skills,
   case when position('skid <> ''absol''' in d) > 0 and position('a_el' in d) > 0 then '✅' else '❌' end as aura_x2_alle_skills,
   case when position('then 99 else least(3' in d) > 0 then '✅' else '❌' end as block_regel,
   case when position('to_jsonb(999)' in d) > 0 then '✅' else '❌' end as skill_nur_einmal,
+  case when position('a_skn' in d) > 0 then '✅' else '❌' end as skill_pause,
+  case when to_regproc('public.gf_turnier_owner') is null then 'gross190.sql fehlt noch' when position('gleich' in pg_get_functiondef(to_regproc('public.gf_turnier_owner'))) > 0 then '✅' else '❌' end as neues_turnier,
   case when to_regprocedure('public.gf_duel_dmg(double precision,double precision,text)') is not null then '✅' else 'gross190.sql fehlt noch' end as ausgewogene_duelle,
   (select to_char(kk, 'FM999G999G999G999G999') from public.gf_players where name_key = 'ayo') as gespeicherte_kampfkraft_ayo
 from (select pg_get_functiondef(to_regproc('public.gf_duel_act')) as d) x;

@@ -48,6 +48,8 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t33 | Block gegen Monster: stärker = bricht nie, SSS-Gates können ihn brechen |
 | t34 | Live-Duell: jede Fähigkeit nur einmal pro Duell (einmal200.sql) |
 | t35 | Zeitschleife des Todes und Sturz der Götter (update201.sql) |
+| t36 | Pause zwischen Skills im Duell, gleiche Skills im Turnier (update201.sql) |
+| t37 | Immer wieder ein neues Turnier starten (update201.sql) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

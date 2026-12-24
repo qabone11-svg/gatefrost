@@ -243,3 +243,16 @@ function tx201(c,t,x,y,z,col,al){c.save();SO178(c);c.globalAlpha=al;c.font='900 
  X178['ow_'+k]=S=>play193(Object.assign({},S,{t:S.t||0}),O,tk,c1,c2);reg178(['ow_'+k,el,Math.round(O.te*1000),mp,n,d,ti,c1],false,GD182,sw,{id:'ms_ow_'+k,r:RG182,gd182:1,pvp:{m:5.4,c:50,cd:5,x:100,e}})});
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName()||!S.ms146||!S.ms146.u194||S.ms146.n201||!$('ov').hidden||!GD182.every(id=>S.sk[id]))return;S.ms146.n201=1;save();
  sys('⚡ ZWEI GÖTTLICHE SKILLS',`<p style="text-align:center"><b style="color:#9adcff">⏳ Zeitschleife des Todes</b><br><small>${escH(MS146.ms_ow_g_schleife.d)}</small></p><p style="text-align:center"><b style="color:#ffd98a">🪽 Sturz der Götter</b><br><small>${escH(MS146.ms_ow_g_sturz.d)}</small></p><p class="mut" style="text-align:center">Ausrüsten unter Held → Skills</p>`)}catch(e){}},4500);
+
+/* ===== Update 203: Live-Duell – Pause nach jedem Skill (MP-Kosten × 0,08 s), Turnier: alle Skills gleich teuer und gleich stark (Server: update201.sql) ===== */
+{const st=document.createElement('style');st.textContent='#acts .p203{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font:900 17px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 5px #000,0 0 9px #000;text-align:center;pointer-events:none;z-index:4}#bt.ls141 #acts button>.p203.p203{display:block!important;font-size:17px!important}#bt:not(.ls141) #acts .skb{position:relative}#acts button.w203{filter:brightness(.55) saturate(.6)}';document.head.appendChild(st)}
+/* Kosten im Turnier für alle gleich */
+function tnc203(){const on=!!(typeof DZ!=='undefined'&&DZ&&DZ.r&&+DZ.r.tn>0);if(on===!!tnc203.on&&!on)return;tnc203.on=on;for(const id in PVP10){const p=PVP10[id];if(!p)continue;if(on){if(p.c203==null&&p.c>0){p.c203=p.c;p.c=38}}else if(p.c203!=null){p.c=p.c203;delete p.c203}}}
+setInterval(()=>{try{if(tnc203.on&&!(DZ&&DZ.r&&+DZ.r.tn>0))tnc203()}catch(e){}},1000);
+const rest203=()=>DZ&&DZ.skN203?Math.max(0,DZ.skN203-Date.now()):0;
+function show203(){try{const w=rest203();document.querySelectorAll('#acts [data-a^="dzact:sk:"]').forEach(b=>{let s=b.querySelector('.p203');if(!w||b.disabled){s&&s.remove();b.classList.remove('w203');return}if(!s){s=document.createElement('span');s.className='p203';b.appendChild(s)}b.classList.add('w203');s.textContent=(w/1000).toFixed(1).replace('.',',')});return w}catch(e){return 0}}
+setInterval(()=>{if(typeof DZ!=='undefined'&&DZ&&(rest203()||show203.v)){show203.v=show203()>0}},100);
+{const o=dzBars;dzBars=function(){try{tnc203()}catch(e){}const r=o.apply(this,arguments);show203();return r}}
+{const o=can171;can171=function(x,y,say){try{tnc203();if(x==='sk'){const w=rest203();if(w>0){if(say)toast('Nächster Skill in '+(w/1000).toFixed(1).replace('.',',')+' s – so lange angreifen, blocken oder ausweichen');return false}}}catch(e){}return o.apply(this,arguments)}}
+{const o=send171;send171=function(x,y,n){try{if(x==='sk'&&DZ){const p=PVP10[y];DZ.skN203=Date.now()+Math.max(700,(p?p.c:38)*80)}}catch(e){}return o.apply(this,arguments)}}
+{const o=err171;err171=function(e,T){try{if(T&&T.x==='sk'&&DZ){const m=String(e&&e.message||e);if(/skpause/.test(m)){DZ.skN203=Date.now()+700;show203();return}if(!/slow|stunned/.test(m))DZ.skN203=0}}catch(z){}return o.apply(this,arguments)}}

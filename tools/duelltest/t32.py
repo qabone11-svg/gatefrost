@@ -13,7 +13,7 @@ with sync_playwright() as p:
     def avg(sk,name='Ayo',tn=0,n=60):
         t=0;o=h if name=='Ayo' else m;s=m if name=='Ayo' else h
         for _ in range(n):
-            db.q(f"update gf_duels set {o}_hp=1000,{s}_mp=100,{s}_cd='{{}}',{s}_at=now()-interval '5 seconds',{o}_dodge=false,{o}_blk=null,a_stu=null,b_stu=null,created_at=now()-interval '1 minute',tn=%s where id=%s",(tn,i))
+            db.q(f"update gf_duels set {o}_hp=1000,{s}_mp=100,{s}_cd='{{}}',{s}_at=now()-interval '5 seconds',{o}_dodge=false,{o}_blk=null,a_stu=null,b_stu=null,a_skn=null,b_skn=null,created_at=now()-interval '1 minute',tn=%s where id=%s",(tn,i))
             c,x=db.rpc('gf_duel_act',dict(p_name=name,p_pin='1234',p_id=i,p_act='sk:'+sk));assert c==200,x;t+=1000-db.q(f"select {o}_hp from gf_duels where id=%s",(i,))[0][0]
         return t/n
     an={k:avg(k) for k in('ms_gx_h_waage','ms_gx_h_fenster','ms_gx_h_film','ms_ow_klinge_kagame')};tu=avg('ms_gx_h_waage',tn=1);db.q("update gf_duels set tn=0,a_el=false,b_el=false where id=%s",(i,));aus={k:avg(k) for k in an}
