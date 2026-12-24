@@ -3,7 +3,7 @@ from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql');db=DB()
 with sync_playwright() as p:
     br=launch(p);O=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,flat=True);O.pg.wait_for_timeout(14500);print('ohne SQL: Hinweis',O.ev("[$('mb').innerText].concat(MQ.map(q=>q.body)).some(t=>/gross190/.test(t))"),'Karte leer',O.ev("(S.tab='gates',render(),($('tn192')||{}).innerText)"))
-    db.file(ROOT+'/gross190.sql');A=Game(br,db,'Ahmet',stats=30,lvl=5,flat=True);B=Game(br,db,'Berta',stats=9000,lvl=90,flat=True)
+    db.file(ROOT+'/gross190.sql');db.file(ROOT+'/zweimal199.sql');A=Game(br,db,'Ahmet',stats=30,lvl=5,flat=True);B=Game(br,db,'Berta',stats=9000,lvl=90,flat=True)
     G=[O,A,B]
     for g in G:g.pg.wait_for_timeout(300);g.clean();g.ev("$('ob').hidden=true;TN192=null;act('best183');S.tab='gates';render();tnLoad192();1");g.pg.wait_for_timeout(700)
     O.ev("$('tn192').scrollIntoView();1");O.pg.screenshot(path='/tmp/gfrig/u1.png')
