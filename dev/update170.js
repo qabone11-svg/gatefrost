@@ -60,6 +60,7 @@ function layDz170(){const bt=$('bt');if(!bt||bt.hidden||!DZ)return;const on=LS14
   if(a==='dzact:atk'){P(b,ax,ay,100);deco(b,'⚔️')}
   else if(a==='dzhold'||a==='dzact:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',DZ.hold?'Blockt…':'Abwehr halten')}
   else if(a==='dzdg'){P(b,L+152*u,H-56*u,70);deco(b,'💨','Ausweichen');dg170(b)}
+  else if(a==='hb225'){P(b,L+200*u,H-125*u,58);deco(b,'🌀','Hinter ihn',cd225())}
   else if(a==='el186'){P(b,L+230*u,H-50*u,58);deco(b,has214()?au214().ic:'⚡',(has214()?'Aura ':'Blitz ')+(wears185()?'an':'aus'))}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;

@@ -1,6 +1,6 @@
-"""Skills in Duell/Turnier schneller: 0,5 s Aufladen, halbe Pause, perfekter Block geht noch (v192, update223.sql)"""
+"""Skills in Duell/Turnier schneller: 0,5 s Aufladen, halbe Pause, perfekter Block geht noch (v192, update224.sql)"""
 from rig2 import *
-mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql '+ROOT+'/update223.sql',laden=True);db=DB();print(db.file(ROOT+'/update223.sql'))
+mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql '+ROOT+'/update224.sql',laden=True);db=DB();print(db.file(ROOT+'/update224.sql'))
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,flat=True,vrmoff=True);A.ev("ms146();S.ms146.eq=OX220.slice(0,10);save();1");A.sync();B=Game(br,db,'Dijari',stats=300,lvl=52,flat=True,vrmoff=True);B.sync();A.ev("srvSkills171(true);1")
     i=duel(A,B);A.pg.wait_for_timeout(2000);m='a' if db.q("select lower(a)='ayo' from gf_duels where id=%s",(i,))[0][0] else 'b';o='b' if m=='a' else 'a';ks=A.ev("OX220.slice(0,10)")

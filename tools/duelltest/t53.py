@@ -1,7 +1,7 @@
-"""Weltenende (v202): so stark wie die 5 Ursprungs-Skills zusammen, volles Level, einmalig, nur Owner, Kampf, Duell (update223.sql)"""
+"""Weltenende (v202): so stark wie die 5 Ursprungs-Skills zusammen, volles Level, einmalig, nur Owner, Kampf, Duell (update224.sql)"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
-for _ in range(2):print('SQL',db.file(ROOT+'/update223.sql')[-130:].replace('\n',' '))
+for _ in range(2):print('SQL',db.file(ROOT+'/update224.sql')[-130:].replace('\n',' '))
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,flat=True,vrmoff=True);A.pg.wait_for_timeout(5000);A.clean()
     CH="(()=>{const M=ms146();return {set:M.set.length,eq:M.eq.length,erste:M.eq[0],lv:M.lv[WE223],fuenf:OX220.map(i=>M.lv[i]),da:M.gift.includes(WE223)}})()"

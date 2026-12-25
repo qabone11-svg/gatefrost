@@ -552,7 +552,7 @@ svg.shad9{filter:drop-shadow(0 0 2px #e2d4ff) drop-shadow(0 0 10px #7a4dff) drop
  window.clearTimeout=function(k){if(L.delete(k))return;nCT(k)};
  document.addEventListener('visibilitychange',function(){if(!document.hidden){var now=performance.now();L.forEach(function(e){e.next=Math.min(e.next,now+Math.min(e.d,1000))});if(timer){nCT(timer);timer=null;timerAt=Infinity}plan()}});
 })();</script>
-<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=62';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=19';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
+<script>/* Update 95: 3D-Dateien nach dem Start im Hintergrund laden */(function(){var L=0;function go(){if(L)return;L=1;var a=document.createElement('script');a.src='frost.js?v=62';a.onload=function(){var b=document.createElement('script');b.src='vrm.js?v=20';document.head.appendChild(b)};document.head.appendChild(a)}window.GF_LOAD3D=go;function idle(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(go,{timeout:2500})}if(document.readyState==='complete')setTimeout(idle,900);else addEventListener('load',function(){setTimeout(idle,900)})})()</script>
 <script>
 {
 const KEY='gatefrost_v1',BAK='gatefrost_backup';
@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=202;
+const GF_VER=203;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -5703,6 +5703,7 @@ function lay141(){const bt=$('bt');if(!bt||bt.hidden)return;const on=!!F&&LS141(
   if(a==='ba:atk'){P(b,ax,ay,100);deco(b,'⚔️','','')}
   else if(a==='ba:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',F.hold?'Blockt…':'Abwehr halten','')}
   else if(a==='dg140'){P(b,L+152*u,H-56*u,70);const r=F.dgCd89?Math.ceil((F.dgCd89-Date.now())/1000):0;deco(b,'💨','Ausweichen',r>0?r+' s':'')}
+  else if(a==='hb225'){P(b,L+200*u,H-125*u,58);deco(b,'🌀','Hinter ihn',cd225())}
   else if(a==='el186'){P(b,L+230*u,H-50*u,58);deco(b,has214()?au214().ic:'⚡',(has214()?'Aura ':'Blitz ')+(wears185()?'an':'aus'),'')}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;sk.forEach((b,i)=>{const rg=i<c1?0:i<c1+c2?1:2,idx=rg===0?i:rg===1?i-c1:i-c1-c2,cnt=[c1,c2,c3][rg],R=(big?[118,186,254]:[128,206,282])[rg]*u,few=rg>0&&cnt<=4,a0=few?194:[180,178,184][rg],a1=few?260:[272,274,266][rg],ang=(cnt<=1?226:a0+(a1-a0)*idx/(cnt-1))*Math.PI/180;
@@ -7838,6 +7839,7 @@ function layDz170(){const bt=$('bt');if(!bt||bt.hidden||!DZ)return;const on=LS14
   if(a==='dzact:atk'){P(b,ax,ay,100);deco(b,'⚔️')}
   else if(a==='dzhold'||a==='dzact:def'){P(b,L+62*u,H-74*u,80);deco(b,'🛡️',DZ.hold?'Blockt…':'Abwehr halten')}
   else if(a==='dzdg'){P(b,L+152*u,H-56*u,70);deco(b,'💨','Ausweichen');dg170(b)}
+  else if(a==='hb225'){P(b,L+200*u,H-125*u,58);deco(b,'🌀','Hinter ihn',cd225())}
   else if(a==='el186'){P(b,L+230*u,H-50*u,58);deco(b,has214()?au214().ic:'⚡',(has214()?'Aura ':'Blitz ')+(wears185()?'an':'aus'))}
   else if(!b.classList.contains('skb'))ex.push(b)});
  const n=sk.length,big=n>9,c1=Math.min(n,4),c2=Math.min(n-c1,big?5:6),c3=n-c1-c2;
@@ -9439,9 +9441,9 @@ let FT193=null;
 function ftAt193(K,t){if(t<=K[0][0])return K[0];for(let i=1;i<K.length;i++)if(t<K[i][0]){const a=K[i-1],b=K[i],p=(t-a[0])/Math.max(.001,b[0]-a[0]),e=1-(1-p)*(1-p);return [t,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e,a[3]+(b[3]-a[3])*e]}return K[K.length-1]}
 const g3d193=()=>{const G=window.GF_3D;return G&&G.l&&G.l[0]&&G.l[1]&&G.l[0].root&&G.l[1].root?G:null};
 setInterval(()=>{const o=window.GF_POSE;if(!o||o.__h193)return;const w=function(gt,kt){const r=o.apply(this,arguments);try{const f=FT193,G=g3d193();if(f&&G&&kt===G.l[1]&&f.G===G){const t=(performance.now()-f.t0)/1000*(window.GF_SPD||1);
- if(f.z0==null)f.z0=kt.root.rotation.z;if(t>f.end){kt.root.rotation.z=f.z0;FT193=null}else{const q=ftAt193(f.K,t),d=kt.root.position.x>=0?1:-1;th=-d*q[3],h=Math.max(.45,Math.min(1.4,(typeof F!=='undefined'&&F&&F.eTop140||1.5)/2)),air=q[2]<-.4?1:Math.max(.16,Math.min(1,q[2]/.4));/* um die Körpermitte drehen, nicht um die Füsse */kt.root.position.x+=d*q[1]+h*Math.sin(th);kt.root.position.y+=q[2]+h*(1-Math.cos(th))*air;kt.root.rotation.z=f.z0+th}}}catch(e){}return r};mk144(w,o);w.__h193=1;window.GF_POSE=w},300);
+ if(f.z0==null)f.z0=kt.root.rotation.z;if(t>f.end){kt.root.rotation.z=f.z0;FT193=null}else{const q=ftAt193(f.K,t),d=(kt.root.position.x>=0?1:-1)*(f.bh?-1:1);th=-d*q[3],h=Math.max(.45,Math.min(1.4,(typeof F!=='undefined'&&F&&F.eTop140||1.5)/2)),air=q[2]<-.4?1:Math.max(.16,Math.min(1,q[2]/.4));/* um die Körpermitte drehen, nicht um die Füsse */kt.root.position.x+=d*q[1]+h*Math.sin(th);kt.root.position.y+=q[2]+h*(1-Math.cos(th))*air;kt.root.rotation.z=f.z0+th}}}catch(e){}return r};mk144(w,o);w.__h193=1;window.GF_POSE=w},300);
 function fly193(S,K,end){if(!S.me)return;const G=g3d193();if(FT193&&FT193.G&&FT193.z0!=null)try{FT193.G.l[1].root.rotation.z=FT193.z0}catch(e){}
- FT193={t0:performance.now(),K,end,G};if(G)return;const el=$('foeW'),f=FT193,s=S.u*.75;if(!el)return;const go=()=>{const t=(performance.now()-f.t0)/1000*(window.GF_SPD||1);if(f!==FT193||t>end||!el.isConnected){el.style.translate='';el.style.rotate='';el.style.clipPath='';if(f===FT193)FT193=null;return}const q=ftAt193(K,t);el.style.translate=`${(S.D*q[1]*s).toFixed(1)}px ${(-q[2]*s).toFixed(1)}px`;el.style.clipPath=q[2]<-.02?`inset(-200% -200% ${Math.min(el.offsetHeight||200,-q[2]*s).toFixed(0)}px -200%)`:'';el.style.rotate=(S.D*q[3]*57.3).toFixed(1)+'deg';requestAnimationFrame(go)};go()}
+ FT193={t0:performance.now(),K,end,G,bh:window.GF_TP==='back'&&typeof BH225!=='undefined'&&!!BH225.me};if(G)return;const el=$('foeW'),f=FT193,s=S.u*.75;if(!el)return;const go=()=>{const t=(performance.now()-f.t0)/1000*(window.GF_SPD||1);if(f!==FT193||t>end||!el.isConnected){el.style.translate='';el.style.rotate='';el.style.clipPath='';if(f===FT193)FT193=null;return}const q=ftAt193(K,t);el.style.translate=`${(S.D*q[1]*s).toFixed(1)}px ${(-q[2]*s).toFixed(1)}px`;el.style.clipPath=q[2]<-.02?`inset(-200% -200% ${Math.min(el.offsetHeight||200,-q[2]*s).toFixed(0)}px -200%)`:'';el.style.rotate=(S.D*q[3]*57.3).toFixed(1)+'deg';requestAnimationFrame(go)};go()}
 /* leichter Teleport für schnelle Ketten: Nachbild und ein paar Funken, damit man die Figur immer sieht */
 {const o=van178;van178=function(x,y,u,c,k,app){if(k!=='hg')return o.apply(this,arguments);if(!app)D178(.2,(g,a,p)=>sil148(g,x,y+u*.5,u*1.05,rgba148(c,.9),(1-p)*.45,c));burst148(x,y,{n:app?6:4,k:'st',c,spd:u*2,r:2.6,l:.22,jy:u*.4})}}
 /* ---------- Kampfablauf ----------
@@ -9465,7 +9467,7 @@ const slash193=(S,x,y,an,L,c1,c2,d)=>D178(d||.45,(c,a,p)=>{const w=S.u*.2*(1-p)*
    s Bewegung der Figur (Orte: @x,y,z neben dem Gegner, %x,y neben dem Start; Arten zusätzlich: g gleiten, h unsichtbar, o um den Gegner kreisen),
    foe Flugbahn des Gegners [Zeit, vor/zurück, Höhe, Drehung], te Treffer-Zeitpunkt, fx Zeichnung. */
 function hero193(S,str,T0,hp){const PX={B:[0,0]},L=[];let t=0,pr='B';str.split('|').forEach(q=>{const w=q.trim().split(/\s+/),d=+w[2]||.2;L.push({t0:t,d,p:w[0],pr,m:w[1]});t+=d;pr=w[0]});
- const P=(k,s)=>{const q=T0(s);if(k==='B')return [S.A.x,S.A.y];const c=k.slice(1).split(',').map(Number);return k[0]==='@'?[q.x+S.D*c[0]*hp,q.y-(c[1]||0)*hp+(c[2]||0)*hp*.25]:[S.A.x+S.D*c[0]*hp,S.A.y-(c[1]||0)*hp]};
+ const P=(k,s)=>{const q=T0(s);if(k==='B')return [S.A.x,S.A.y];const c=k.slice(1).split(',').map(Number);if(k[0]==='!')return [S.T.x+S.D*c[0]*hp,S.T.y-(c[1]||0)*hp];return k[0]==='@'?[q.x+S.D*c[0]*hp,q.y-(c[1]||0)*hp+(c[2]||0)*hp*.25]:[S.A.x+S.D*c[0]*hp,S.A.y-(c[1]||0)*hp]};
  return s=>{const q=L.find(z=>s<z.t0+z.d)||L[L.length-1],n=cl193((s-q.t0)/q.d),a=P(q.pr,s),b=P(q.p,s),e=q.m==='b'||q.m==='s'||q.m==='h'?1:E148.io(n);return {x:a[0]+(b[0]-a[0])*e,y:a[1]+(b[1]-a[1])*e,m:q.m,end:t}}}
 const cl193=(v,a,b)=>Math.max(a==null?0:a,Math.min(b==null?1:b,v)),sg193=(a,t0,d)=>cl193((a-t0)/d);
 function play193(S,o,kind,c1,c2){const {T,A,u,D}=S,t=S.t,G=g3d193(),te=o.te;let px=u*.75,dw=2.6,Hw=1.6;try{if(G){const d=Math.abs(G.l[1].root.position.x-G.l[0].root.position.x);if(d>.5){dw=d;px=Math.min(u*1.2,Math.abs(T.x-A.x)/d)}Hw=G.l[0].__vrm&&G.l[0].__vrm.Hw||1.6}else px=Math.abs(T.x-A.x)/2.6*.8}catch(e){}
@@ -9610,15 +9612,15 @@ panel178=function(){const row=id=>{const X=MS146[id],M=ms146();return `<div clas
 {const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{const s=$('gs37k');if(s&&isOwnerName()){s.innerHTML=HX193.map(id=>`<option value="${id}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</option>`).join('');s.onchange&&s.onchange();const p=s.closest('.card').querySelector('p.mut');if(p)p.innerHTML='Gib einem Spieler einen deiner <b>15 halbgöttlichen Skills</b>. Er erhält ihn per Post.'}}catch(e){}return r}}
 OPEN178.hg=1;
 
-/* ===== Update 196/202/212: ALLE Skills machen 2,5-fachen Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell und Turnier über update223.sql) ===== */
+/* ===== Update 196/202/212: ALLE Skills machen 2,5-fachen Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell und Turnier über update224.sql) ===== */
 function pow196(id){try{return !MS146[id]||!wears185()?1:isOwnerName()?2.5:has214()?P214:1}catch(e){return 1}}
 {const o=vis146;vis146=function(id){try{if(F&&!DZ&&isOwnerName()&&pow196(id)>1){const f=fp31();txt89('⚡ ×2,5',f.x,f.y-f.w*.75,'#8ae0ff',24)}}catch(e){}return o.apply(this,arguments)}}
 {const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – alle Skills ×2,5':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
 /* Live-Duell: dem Server sagen, ob die Aura gerade an ist (beim Start und bei jedem Umschalten) */
 const DE196={x:0,id:null,on:null,ok:false,busy:false,t:0,no:false};
 setInterval(()=>{try{if(DE196.no||DE196.busy||typeof DZ==='undefined'||!DZ||!DZ.r||!isOwnerName()||DZ.r.status!=='active'||Date.now()<DE196.t)return;const id=DZ.r.id,on=wears185(),a=String(DZ.r.a).toLowerCase(),b=String(DZ.r.b).toLowerCase(),me=String(S.name).toLowerCase();if(a!==me&&b!==me)return;
- /* Fehlt update223.sql noch, gilt auf dem Server weiter ×2 und nichts im Turnier */
- if(!DE196.x){DE196.busy=true;dzRpc('gf_aura_x',{}).then(x=>{DE196.x=+x||2}).catch(e=>{if(/404|PGRST202/.test(String(e&&e.message))){DE196.x=2;toast('⚠️ Aura ×2,5 und Turnier: bitte update223.sql in Supabase ausführen')}else DE196.t=Date.now()+2500}).finally(()=>{DE196.busy=false});return}
+ /* Fehlt update224.sql noch, gilt auf dem Server weiter ×2 und nichts im Turnier */
+ if(!DE196.x){DE196.busy=true;dzRpc('gf_aura_x',{}).then(x=>{DE196.x=+x||2}).catch(e=>{if(/404|PGRST202/.test(String(e&&e.message))){DE196.x=2;toast('⚠️ Aura ×2,5 und Turnier: bitte update224.sql in Supabase ausführen')}else DE196.t=Date.now()+2500}).finally(()=>{DE196.busy=false});return}
  if(DE196.x<2.5&&+DZ.r.tn>0)return;
  if(DE196.id===id?DE196.on===on:!on)return;DE196.busy=true;dzRpc('gf_duel_el',{p_name:S.name,p_pin:S.pin,p_id:id,p_on:on}).then(()=>{DE196.id=id;DE196.on=on;DE196.ok=true}).catch(e=>{DE196.t=Date.now()+2500;if(/404|PGRST202/.test(String(e&&e.message))){DE196.no=true;toast('⚠️ Aura ×2 im Duell: bitte update201.sql in Supabase ausführen')}}).finally(()=>{DE196.busy=false})}catch(e){}},250);
 {const o=visAt171;visAt171=function(id,cfg,A,T,mine){try{if(mine&&isOwnerName()&&DZ&&DZ.r&&DE196.ok&&DE196.id===DZ.r.id&&DE196.on&&pow196(id)>1)txt89(DE196.x>2?'⚡ ×2,5':'⚡ ×2',T.x,T.y-(T.w||90)*.75,'#8ae0ff',24)}catch(e){}return o.apply(this,arguments)}}
@@ -9696,7 +9698,7 @@ function tip206(a,b){const na=a.atk+a.sk,nb=b.atk+b.sk;
 
 
 /* ===== Update 205: Live-Duell – Skills laden sichtbar auf, perfekter Block, Abwehr bricht bei Dauer-Halten (Server: update201.sql) =====
-   Tipp auf einen Skill: 0,5 Sekunden Aufladen (update223.sql, vorher 1), der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
+   Tipp auf einen Skill: 0,5 Sekunden Aufladen (update224.sql, vorher 1), der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
    Wer in den letzten 0,6 Sekunden blockt, bekommt keinen Schaden und kontert. Jeder geblockte normale Schlag kostet 34 von 100 Abwehr. */
 (function(){const st=document.createElement('style');st.textContent=`
 .ch205{position:absolute;pointer-events:none;z-index:6;transform:translate(-50%,-50%);border-radius:50%}
@@ -9714,7 +9716,7 @@ function tip206(a,b){const na=a.atk+a.sk,nb=b.atk+b.sk;
 let K205=null;/* {d:Duell, me:{y,t0}, foe:{y,end}, gd, lock, no} */
 const st205=()=>{if(!DZ)return K205=null;if(!K205||K205.d!==DZ)K205={d:DZ,me:null,foe:null,gd:100,lock:0,t:0,no:0};return K205},on205=()=>!!(DZ&&DZ.r&&'a_ch' in DZ.r&&live171on());
 const col205=id=>{const X=MS146[id];return (X&&(X.col||X.c||(X.R&&X.R.c)))||'#7fe6ff'};
-/* Aufladezeit und Pause pro MP in ms. Mit update223.sql meldet der Server 500 und 40, sonst gelten die alten Zeiten */
+/* Aufladezeit und Pause pro MP in ms. Mit update224.sql meldet der Server 500 und 40, sonst gelten die alten Zeiten */
 let CHD205=1000,PP205=80;
 function ring205(w,t,txt,c){let e=$('ch205'+w);if(t==null){if(e)e.remove();return}const fx=$('fx');if(!fx)return;const id=w?'foeW':'ayoW',a=rel(id),d=Math.max(70,a.w*1.15);
  if(!e||e.parentNode!==fx){if(e)e.remove();e=document.createElement('div');e.id='ch205'+w;e.className='ch205';e.innerHTML='<i class="z"></i><i class="r"></i><b></b>';fx.appendChild(e)}
@@ -9823,9 +9825,9 @@ async function zone208(f,T){let g=null;const ok=await tele208(f,'zone',T,p=>{con
  if(G){ring148(G.x,G.y,G.w*.1,G.w*.75,'#ff3b4e',.5,11,.35);ring148(G.x,G.y,G.w*.1,G.w*.5,'#ffd166',.38,8,.35);burst148(G.x,G.y,{n:26,c:'#ff6a3d',spd:G.w*1.5,ang:-1.57,spread:1.7,l:.7,g:G.w*2.4});emit(G.x,G.y,{n:22,k:'smoke',c:'#6a4a44',spd:3,r:9,g:-.02});try{sfx('thud')}catch(e){}}
  if(!dodged208())hit208(1.5,'halb','Bodenschlag');else shake();await wait(350);return F===f}
 async function strahl208(f){const ok=await tele208(f,'strahl',1500,()=>{const e=rel('foeW'),n=performance.now();if(n-(f.p208||0)<110)return;f.p208=n;emit(e.l+e.w*.1,e.y,{n:7,k:'flame',c:'#7fd4ff',spd:2,r:8,g:-.02});ring148(e.l+e.w*.1,e.y,e.w*.7,e.w*.06,'#bfeaff',.4,4,1)});if(!ok)return false;
- const e=rel('foeW'),a=rel('ayoW'),x0=e.l+e.w*.1,y0=e.y,x1=f.hold?a.r+6:a.x,y1=a.y,w=Math.max(16,a.w*.36),an=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);
+ const e=rel('foeW'),a=rel('ayoW'),x0=e.l+e.w*.1,y0=e.y,hi=!!(BH225.me&&f.dodge),x1=hi?x0-a.w*4:f.hold?a.r+6:a.x,y1=a.y,w=Math.max(16,a.w*.36),an=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);
  D178(.62,(c,s,p)=>{const k=Math.min(1,s/.07),h=w*(p<.7?1:Math.max(0,(1-p)/.3))*(1+.12*Math.sin(s*70));c.save();c.translate(x0,y0);c.rotate(an);LI178(c);const g=c.createLinearGradient(0,-h,0,h);g.addColorStop(0,'rgba(60,150,255,0)');g.addColorStop(.3,'rgba(90,190,255,.8)');g.addColorStop(.5,'#ffffff');g.addColorStop(.7,'rgba(90,190,255,.8)');g.addColorStop(1,'rgba(60,150,255,0)');c.fillStyle=g;c.fillRect(0,-h,L*k,h*2);c.restore()});
- try{sfx('skill')}catch(z){}shake();await wait(90);if(F!==f)return false;if(f.dodge){f.dodge=false;blog('Dem Strahl kann man nicht ausweichen!')}burst148(x1,y1,{n:26,c:'#9fe0ff',spd:a.w*3,ang:0,spread:2.6,l:.5});hit208(1.5,'ganz','Vernichtungsstrahl');await wait(600);return F===f}
+ try{sfx('skill')}catch(z){}shake();await wait(90);if(F!==f)return false;if(f.dodge&&BH225.me){dodged208();blog('<b style="color:#b48cff">Der Strahl geht ins Leere, du stehst hinter ihm!</b>');await wait(600);return F===f}if(f.dodge){f.dodge=false;blog('Dem Strahl kann man nicht ausweichen!')}burst148(x1,y1,{n:26,c:'#9fe0ff',spd:a.w*3,ang:0,spread:2.6,l:.5});hit208(1.5,'ganz','Vernichtungsstrahl');await wait(600);return F===f}
 function end208(f){const Z=f.b208;if(Z)Z.on=null;off208()}
 /* Zustände, die neben dem normalen Kampf laufen: Panzer, Aufladen, Giftnebel */
 function start208(f,k){const Z=f.b208,n=performance.now();Z.on=k;Z.t0=n;Z.T=k==='panzer'?12000:k==='zorn'?7500:8000;Z.end=n+Z.T;Z.c=0;Z.nx=n+1000;try{sfx('alarm')}catch(e){}
@@ -10147,7 +10149,7 @@ function sql210(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/
 
 /* ===== Update 213: 17 eigene Skills für den Spieler „Dijari 06“ (Wunsch des Owners) =====
    Seine alten Skills sind weg (Sicherung in ms146.altdj), dafür hat er diese 17 (drei davon hat auch der Owner, Update 215). Alle sind schnell (Treffer nach 0,45 bis 1 s),
-   und jeder ist eine andere Kampfidee mit eigener Flugbahn des Gegners. Aufbau wie HO193/HU210. Server fürs Live-Duell: update223.sql. */
+   und jeder ist eine andere Kampfidee mit eigener Flugbahn des Gegners. Aufbau wie HO193/HU210. Server fürs Live-Duell: update224.sql. */
 const dj213=()=>!!S&&String(S.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='dijari06';
 const RD213=MR146.push({k:'u',n:'Einzigartig',c:'#ff3d6e',max:50,ev:[1,10,20,35,50],cd:4,m:17,xb:15,xa:1.75,b157:1})-1;TN146.push(['Einzigartige Form','Erwacht','Entfesselt','Wahnsinn','Unaufhaltsam']);
 const DX213=[];GR183.splice(1,0,['dj','💀','Einzigartig','#ff3d6e',5.8]);GI183.dj=GR183[1];
@@ -10278,13 +10280,13 @@ setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146
 {const o=gott184;gott184=async function(){if(!dj213())return o.apply(this,arguments);if(!S.intro||F||DZ||GN184===S.name)return;GN184=S.name;GT184=1;ms146();try{sbSync(true)}catch(e){}srvSkills171(true)}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!dj213())return;const M=ms146();if(!M||!M.n213||!$('ov').hidden)return;delete M.n213;save();
  sys('💀 DEINE 17 EINZIGARTIGEN SKILLS',`<p style="text-align:center">Deine alten Skills sind weg. Dafür hast du jetzt <b>17 neue</b>, eigens für dich gemacht. Die Level der alten Skills sind auf sie verteilt.</p>${DX213.slice(0,5).map(id=>`<p style="margin:7px 0;text-align:center"><b style="color:${MS146[id].tiers[0].col}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</b></p>`).join('')}<p class="mut" style="text-align:center">… und 12 weitere unter <b>Held → Skills</b>. 10 davon sind schon ausgerüstet.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
-{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_gx_[du]_/.test(k))?'update223.sql':o()}}
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_gx_[du]_/.test(k))?'update224.sql':o()}}
 
 
 /* ===== Update 214: Jeder Spieler hat eine eigene Aura mit Fähigkeit (Wunsch des Owners) =====
    – Welche man hat, ergibt sich fest aus dem Namen. An und aus im Kampf, im Duell und auf der Held-Seite (derselbe Knopf wie die Blitz-Aura des Owners).
    – An: Skills ×1,25 und Bewegungen etwas schneller (×1,3), dazu je Aura eine Fähigkeit in Gates, Dungeons und bei Bossen.
-     Der Owner behält seine Blitz-Aura (×2,5, Tempo ×1,9). Live-Duell und Turnier: ×1,25 über update223.sql.
+     Der Owner behält seine Blitz-Aura (×2,5, Tempo ×1,9). Live-Duell und Turnier: ×1,25 über update224.sql.
    Farben laufen über die Körper-Blitze aus Update 185 (look.el = 10 + Nummer). */
 const P214=1.25;
 const AU214=[
@@ -10417,7 +10419,7 @@ setInterval(()=>{try{do219()}catch(e){console.warn('lv219',e)}},3000);
 
 /* ===== Update 220: 5 Ursprungs-Skills für den Owner – ersetzen alle seine alten Skills (nur Absolute Sovereignty bleibt) =====
    Effekte kommen aus einem eigenen WebGL-Shader (Feuer, Rauch, Plasma, Blitz, schwarzes Loch pro Pixel gerechnet) auf der Ebene #gl220 unter #v148.
-   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update223.sql. */
+   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update224.sql. */
 const GL220={cv:null,gl:null,pr:{},bad:false,id:0,w:0,h:0};
 const VS220='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* p: Abstand zum Gegner in Körpergrössen (x weg vom Angreifer, y nach oben), h: Angreifer, gy: Boden, s: Zeit, te: Treffer.
@@ -10504,6 +10506,12 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),p=vec2((px.x-P.x)*D,
   /* Lavaspalt */float cr=gy+(fb(vec2(x*1.3,2.))-.5)*.34-.02,cw=(.085*ss(6.5,0.,ax)+.02)*fr,dc=abs(p.y-cr-(ns(vec2(x*8.,5.))-.5)*.08);float lv=fb(vec2(x*3.+s,p.y*9.-s*2.));float in2=ss(cw+.03,cw-.02,dc)*lf;col=mix(col,bb(.55+lv*.75)*1.7,in2);al=mix(al,1.,in2);col+=vec3(1.5,.42,.08)*exp(-max(dc-cw,0.)*5.)*fr*lf*.75;
   /* Feuerwand aus dem Spalt */float up=p.y-cr;if(up>-.05){float H=(2.5*exp(-ax*.36)*(.55+.9*fb(vec2(x*1.1,s*1.6))))*(1.-exp(-9.*max(t-ax*.045,0.)))*exp(-max(t-.22,0.)*2.3),k=up/(H+.05);float f1=fb(vec2(x*2.1+fb(vec2(x*2.,up*1.5-s*5.))*1.3,up*1.6-s*7.));float d=ss(.0,.45,f1*1.45+.42-k*1.1)*fr*ss(-.05,.05,up);float ht=clamp((f1*1.5+.35-k*.95)*(1.15-t*.75),0.,1.3),hot=ss(.24,.8,ht);vec3 sm=mix(vec3(.045,.035,.035),vec3(.25,.2,.19),f1);col=mix(col,sm*(1.-hot),d*lf*.92)+bb(ht)*d*lf*(.2+1.4*hot);al=mix(al,1.-hot*.72,d*lf*.92);}
   col+=wave(p,t,gy,vec3(1.5,.8,.35),9.);col+=vec3(1.5,1.2,.85)*exp(-length(p*vec2(1.,.55))*(.38+t*7.))*exp(-t*11.)*1.7;float em=spk(p*3.+vec2(sin(s*3.+p.y)*.35,-s*6.),.58)+spk(p*4.8+vec2(sin(s*4.+p.y*2.)*.3+3.,-s*9.),.66);col+=vec3(1.7,.7,.2)*em*exp(-t*1.1)*ss(5.,1.,length(p))*1.7;}
+#elif K==7 /* Ohrfeige (Dijari 06): Luft reisst entlang der Hand, Druckwelle quer durchs Gesicht */
+ vec2 c=vec2(-.05,.42),q=p-c;float dk=ss(.02,.12,s)*(1.-ss(0.,.1,t));al=dk*ss(.5,3.2,length(p*vec2(.8,1.)))*.72;
+ /* Hand zieht einen Bogen */float k=ss(E-.09,E+.015,s);vec2 o=q-vec2(-.55,-.12);float r=length(o*vec2(1.,1.9)),a=atan(o.y*1.9,o.x);float hd=mix(-2.5,.15,k);float bk=hd-a;float tr=ss(1.75,0.,bk)*step(0.,bk)*step(E-.09,s);float n=fb(vec2(a*2.+s*4.,r*9.));float arc=exp(-pow((r-.62)*(5.5+3.*n),2.))*tr*(1.-ss(.03,.22,t));col+=vec3(1.25,1.15,1.05)*arc*(.5+1.1*n)*1.5;al=max(al,arc*.25);
+ if(t>0.){/* Kondenswolke der Druckwelle */vec2 e=vec2((q.x-t*3.2)*2.9,q.y);float R0=2.7*(1.-exp(-6.5*t)),rr=length(e);float nn=fb(vec2(atan(e.y,e.x)*3.2,rr*2.4-s*7.));float ring=exp(-abs(rr-R0)*(7.-4.*min(t*3.,1.)));vec3 wc=mix(vec3(.62,.66,.74),vec3(1.),nn);float kw=ring*nn*exp(-t*4.5)*1.5;col=mix(col,wc*.8,clamp(kw,0.,.9));al=mix(al,.75,clamp(kw,0.,.9));col+=vec3(.9,.95,1.1)*exp(-abs(rr-R0)*26.)*exp(-t*7.)*.9;
+  /* Luftstrahlen in Schlagrichtung */float v=q.y/(.35+.5*max(q.x,0.));float st=pow(ns(vec2(v*10.,q.x*.55-s*11.)),4.);col+=vec3(1.1,1.05,1.)*st*ss(1.2,.2,abs(v))*ss(0.,.35,q.x)*exp(-t*8.)*2.2;
+  col+=vec3(1.4,1.2,1.05)*exp(-length(q)*(1.1+t*14.))*exp(-t*13.)*2.;float du=fb(vec2(p.x*2.6-t*5.,(p.y-gy)*5.-t*2.));float dm=ss(.32,.8,du)*exp(-max(p.y-gy,0.)*3.6)*ss(gy-.12,gy+.05,p.y)*exp(-abs(p.x-.6-t*3.)*.8)*ss(0.,.08,t)*exp(-t*3.2)*1.2;col=mix(col,vec3(.72,.68,.6)*(.6+.6*du),clamp(dm,0.,.8));al=mix(al,.7,clamp(dm,0.,.8));}
 #else /* Atem des Urdrachen */
  float x=(p.x-h.x-.35),ln=max(-h.x-.35,.5),y=p.y-mix(h.y+.05,0.,clamp(x/ln,0.,1.));float on=ss(.14,.24,s)*(1.-ss(.12,.34,t)),hd=ss(.14,.32,s)*12.;al=ss(0.,.15,s)*(1.-ss(.1,.6,t))*.52;
  /* Augen im Dunkel */vec2 eb=p-h-vec2(-.35,1.35);float sg=fb(eb*vec2(1.1,1.4)+vec2(s*.5,-s*.6));float sm=ss(.25,.75,sg*1.25+.35-length(eb*vec2(.42,.62)))*ss(0.,.14,s)*(1.-ss(.05,.45,t));al=max(al,sm*.96);col*=1.-sm;col+=vec3(.03,.05,.11)*sm*sg;
@@ -10526,7 +10534,7 @@ function clr220(){const gl=GL220.gl;if(gl&&GL220.cv){gl.clearColor(0,0,0,0);gl.c
 function run220(k,S,te,C,dur){const Q=prog220(k);if(!Q)return;const me=++GL220.id;GL220.cv.style.display='';let done=false;add148({dur:dur+.5,f:(c,a)=>{if(me!==GL220.id)return false;if(a>=dur){if(!done){done=true;clr220()}return false}const gl=gl220();if(!gl||!GL220.pr[k])return false;const q=GL220.q,z=GL220.cv;GL220.cv.style.display='';gl.viewport(0,0,z.width,z.height);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.useProgram(Q.p);const u=Q.u;
   gl.uniform2f(u.R,z.width,z.height);gl.uniform2f(u.P,S.T.x*q,S.T.y*q);gl.uniform2f(u.H,S.A.x*q,S.A.y*q);gl.uniform1f(u.U,S.u*q);gl.uniform1f(u.D,S.D);gl.uniform1f(u.G,S.gy*q);gl.uniform1f(u.S,a);gl.uniform1f(u.E,te);gl.uniform1f(u.V,C.t);gl.drawArrays(gl.TRIANGLES,0,3)}});setTimeout(()=>{if(me===GL220.id&&!V148.L.length)clr220()},(dur+1.5)*1000)}
 /* Kampf vorbei: Ebene leeren. Vor dem Kampf: Shader schon übersetzen, damit der erste Einsatz nicht ruckelt */
-setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;if(dj213()){if(!GL220.pr[5]){prog220(5);clr220()}return}const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(const k of [0,1,2,3,4,6])if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
+setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;if(dj213()){for(const k of [5,7])if(!GL220.pr[k]){prog220(k);clr220();return}return}const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(const k of [0,1,2,3,4,6])if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
 /* Umgebung kurz dunkler oder heller, wie eine Kamera, die sich an das Licht anpasst (nur die 3D-Bühne) */
 function exp220(L){try{const V=[...document.querySelectorAll('#arena canvas:not(#v148):not(#gl220)')];L.forEach(([s,f])=>AT178(s*1000,()=>V.forEach(e=>{e.style.transition='filter .09s linear';e.style.filter=f})));}catch(e){}}
 /* fliegende Brocken und glühende Funken mit Schwerkraft */
@@ -10568,7 +10576,7 @@ function umzug220(M){const old=[...new Set([].concat(M.set||[],M.gift||[],OW147,
  else if(String(S.name||'').toLowerCase()!=='ayo'&&M.gift&&OX220.some(id=>S.sk[id]||M.gift.includes(id))){OX220.forEach(id=>delete S.sk[id]);M.gift=M.gift.filter(id=>!OX220.includes(id));M.eq=M.eq.filter(id=>!OX220.includes(id))}}catch(e){console.warn('umzug220',e)}return M}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146();if(!M||!M.n220||!$('ov').hidden)return;delete M.n220;save();
  sys('🌠 DIE 5 DES URSPRUNGS',`${OX220.map(id=>`<p style="margin:9px 0;text-align:center"><b style="color:#ffe9b0">${MS146[id].E[0]} ${escH(MS146[id].names[4])}</b> <small class="mut">Lv 100</small><br><span class="mut" style="font-size:12.5px">${escH(MS146[id].d)}</span></p>`).join('')}<p class="mut" style="text-align:center">Alle fünf sind auf vollem Level und ausgerüstet. Deine alten Skills sind weg, Absolute Sovereignty bleibt.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
-{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update223.sql':o()}}
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update224.sql':o()}}
 
 
 /* ===== Update 221: Dijari 06 – alle Skills aufs Maximum, Level 1, Bonus-Skill „Urknall-Faust“ (Wunsch des Owners, einmalig) =====
@@ -10592,7 +10600,7 @@ setInterval(()=>{try{do221()}catch(e){console.warn('lv221',e)}},3000);
 
 
 /* ===== Update 223: „Weltenende“ – ein Owner-Skill, so stark wie die 5 des Ursprungs zusammen (fünffacher Grundwert, gleiche Stufen) =====
-   Shader: K==6 in Update 220. Liegt in M.gift (M.set bleibt bei den 5). Server fürs Live-Duell: update223.sql. */
+   Shader: K==6 in Update 220. Liegt in M.gift (M.set bleibt bei den 5). Server fürs Live-Duell: update224.sql. */
 const RW223=MR146.push({k:'u',n:'Ursprung',c:'#ffe9b0',max:100,ev:[1,25,50,75,100],cd:4,m:500,xb:15,xa:1.75,b157:1})-1;TN146.push(['Ursprungsform','Erwacht','Entfesselt','Grenzenlos','Das Ende']);
 const OX223=[],WE223='ms_ow_u_ende';
 {const O={te:.95,s:()=>'B s .12 READY SKY|%-.25,.7 g .3 SKY SKY t|%-.25,.75 s .38 SKY JODAN t|%-.25,.75 s .15 JODAN LOWF s t|%-.25,.6 s .5 LOWF LOWF t|B f .25 LOWF READY',foe:()=>[[.3,0,0,0],[.5,.02,-.03,.05],[.9,-.02,-.08,.12],[.95,0,-.3,.2],[1.08,.15,-.1,.8],[1.3,1.1,1.5,5],[1.65,1.7,0,7.85]],
@@ -10609,6 +10617,90 @@ const OX223=[],WE223='ms_ow_u_ende';
  else if(String(S.name||'').toLowerCase()!=='ayo'&&(S.sk[WE223]||(M.gift||[]).includes(WE223))){delete S.sk[WE223];M.gift=(M.gift||[]).filter(id=>id!==WE223);M.eq=M.eq.filter(id=>id!==WE223)}}catch(e){console.warn('w223',e)}return M}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146();if(!M||!M.n223||M.n220||!$('ov').hidden)return;delete M.n223;save();const X=MS146[WE223];
  sys('⚔️ WELTENENDE',`<p style="text-align:center"><b style="font-size:20px;color:#ffe9b0">${escH(X.names[4])}</b> <small class="mut">Lv 100</small></p><p style="text-align:center">${escH(X.d)}</p><p style="text-align:center">So stark wie die 5 Skills des Ursprungs <b style="color:var(--gold)">zusammen</b>. Schon ausgerüstet, auf Platz 1.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
+
+
+/* ===== Update 224: Dijari 06 bekommt „Ohrfeige des Jahrhunderts“ (Wunsch des Owners) =====
+   Teleport direkt vor den Gegner, kurzer Blick, dann eine Klatsche. Eigener Ton „klatsche“. Shader: K==7 in Update 220. Server: update224.sql. */
+/* Klatsche: am Klang-Filter vorbei (der macht sonst alles weich), einmal berechnet und dann abgespielt */
+let KL224=null;
+function buf224(a){const R=a.sampleRate,n=Math.floor(R*.42),b=a.createBuffer(1,n,R),d=b.getChannelData(0);let l1=0,l2=0,h1=0,x1=0,m=0;
+ for(let i=0;i<n;i++){const t=i/R,w=Math.random()*2-1;
+  /* harter Knall der Handfläche, danach kurzer Raumhall */const e=t<.0008?t/.0008:Math.exp(-(t-.0008)*150)+.34*Math.exp(-t*42)+(t>.021?.2*Math.exp(-(t-.021)*60):0)+(t>.047?.11*Math.exp(-(t-.047)*34):0);
+  /* Band etwa 700 Hz bis 5 kHz */l1+=(w-l1)*.52;l2+=(l1-l2)*.6;h1=.905*(h1+l2-x1);x1=l2;
+  d[i]=h1*e*1.5+Math.sin(6.283*(1150*t-900*t*t))*Math.exp(-t*95)*.42+Math.sin(6.283*(230*t-260*t*t))*Math.exp(-t*38)*.26;m=Math.max(m,Math.abs(d[i]))}
+ for(let i=0;i<n;i++)d[i]=Math.tanh(d[i]/m*1.7)*.98;return b}
+SFX149.klatsche=()=>{const a=AC;if(!KL224||KL224.a!==a)KL224={a,b:buf224(a)};const s=a.createBufferSource(),g=a.createGain();s.buffer=KL224.b;s.playbackRate.value=.95+Math.random()*.1;g.gain.value=.62;s.connect(g);g.connect(a.destination);s.start()};
+const OF224='ms_gx_d_ohrfeige';
+/* ein wenig stärker als die Urknall-Faust (Grundwert 34) */
+const RO224=MR146.push({k:'u',n:'Einzigartig',c:'#ff3d6e',max:50,ev:[1,10,20,35,50],cd:4,m:38,xb:15,xa:1.75,b157:1})-1;TN146.push(['Einzigartige Form','Erwacht','Entfesselt','Wahnsinn','Unaufhaltsam']);
+/* roter Handabdruck */
+function hand224(c,x,y,z,ro,fl,al){c.save();c.translate(x,y);c.rotate(ro);c.scale(z*fl,z);const F=[[-.3,-.42,-.16,.62],[-.1,-.5,-.04,.76],[.11,-.49,.07,.72],[.31,-.38,.2,.56]],P=()=>{c.beginPath();c.ellipse(0,0,.44,.5,0,0,6.283);c.fill();F.forEach(f=>{c.save();c.translate(f[0],f[1]+.12);c.rotate(f[2]);c.beginPath();c.roundRect(-.095,-f[3],.19,f[3]+.1,.095);c.fill();c.restore()});c.save();c.translate(-.36,.02);c.rotate(-.95);c.beginPath();c.roundRect(-.1,-.55,.2,.62,.1);c.fill();c.restore()};
+ LI178(c);c.globalAlpha=al*.5;c.drawImage(glow148('#ff3a4a'),-1.7,-1.9,3.4,3.4);SO178(c);c.globalAlpha=al*.85;c.shadowColor='#ff2a3a';c.shadowBlur=16;const g=c.createRadialGradient(0,-.15,.05,0,-.15,1.15);g.addColorStop(0,'#ff8a80');g.addColorStop(.5,'#ff3348');g.addColorStop(1,'#c80f2a');c.fillStyle=g;P();c.restore()}
+{const O={te:.6,s:()=>'B s .07 READY READY|@-.62,0 b .07 READY READY|@-.62,0 s .22 READY RW|@-.62,0 s .14 RW RW|!-.55,0 s .08 RW RE s|!-.55,0 s .5 RE RE|!-.55,0 s .2 RE READY|B b .15 READY READY',foe:()=>[[.1,0,0,0],[.16,.03,0,-.03],[.59,.03,0,-.03],[.63,.12,.08,.5],[.72,.9,.45,3.4],[.85,2.9,1.25,8.2],[1.02,7.5,2.7,14.5],[1.12,7.6,5.5,14.6],[1.16,.35,5.5,15.2],[1.42,.35,0,17.28],[1.47,.35,.12,17.28],[1.55,.35,0,17.28]],
+  fx(S,te,C){run220(7,S,te,C,te+.8);const {T,u,D}=S,hy=T.y-u*.45;exp220([[.09,'brightness(.55) saturate(.6)'],[te,'brightness(1.7)'],[te+.08,'brightness(1)'],[te+.3,'']]);
+   if(S.me){window.GF_NOWPN=true;const w=$('ayoW');w&&w.classList.add('nowpn');setTimeout(()=>{window.GF_NOWPN=false;const e=$('ayoW');e&&e.classList.remove('nowpn')},(te+.75)*1000)}
+   snd210(.07,'tele');snd210(te-.09,'swish');
+   /* die Klatsche ersetzt den normalen Treffer-Ton */AT178(te*1000-14,()=>{R174.hit={t:performance.now()/1000+.05,h:0};try{sfx('klatsche')}catch(e){}});
+   D178(.48,(c,a,p)=>{const k=E148.back(Math.min(1,a/.07)),q=C.at(te+a);hand224(c,T.x-D*u*.02+D*u*.35*E148.o(p),hy-u*.12*p,u*.36*(.55+.45*k)*(1+.3*p),.22*D,D,Math.min(1,(1-p)*1.7)*.8)},te);
+   AT178(te*1000,()=>{burst148(T.x,hy,{n:22,k:'st',c:'#fff0e6',spd:u*6,ang:D>0?0:3.14,spread:1.5,r:3.2,l:.32});burst148(T.x,hy,{n:9,k:'w',c:'#eaf6ff',spd:u*3,ang:D>0?-.5:3.64,spread:1.1,r:u*.035,l:.5,g:u*6});dust193(S,T.x,'#d8d0c8',1)});shk182(te*1000+60);shk182(te*1000+150);C.hit(1.42,1.2,1,'thud');AT178(1420,()=>dust193(S,T.x+D*u*.25,'#d8d0c8',2));
+   /* Luftspur hinter dem wegfliegenden Gegner, am Bildrand blitzt es kurz */const W=V148.w;D178(.5,(c,a,p)=>{const k=E148.o(Math.min(1,a/.3)),x1=D>0?W+u:-u,y1=T.y-u*2.1,X=T.x+(x1-T.x)*k,Y=T.y+(y1-T.y)*Math.pow(k,1.25);for(let i=0;i<5;i++)ln178(c,[[T.x+(X-T.x)*Math.max(0,p*1.1-.1),T.y+(Y-T.y)*Math.max(0,p*1.1-.1)+(i-2)*u*.07],[X,Y+(i-2)*u*.05]],i%2?'#ffffff':'#ffe4da',2.4-.3*Math.abs(i-2),(1-p)*.75)},te+.03);D178(.34,(c,a,p)=>{const x=D>0?W-u*.35:u*.35,y=Math.max(u*.3,T.y-u*1.75),z=u*.5*Math.sin(p*3.14);LI178(c);c.globalAlpha=1;c.fillStyle='#fff';for(const r of [0,1.571]){c.save();c.translate(x,y);c.rotate(r+p);c.beginPath();c.moveTo(-z,0);c.lineTo(0,-z*.07);c.lineTo(z,0);c.lineTo(0,z*.07);c.fill();c.restore()}dot148(c,x,y,z*.6,'#ffffff',.8)},te+.42)}};
+ X178.d_ohrfeige=S=>play193(Object.assign({},S,{t:S.t||0}),O,'pix','#ff5a6a','#fff0e6');const n='Ohrfeige des Jahrhunderts';
+ reg178(['d_ohrfeige','klang',Math.round(O.te*1000),38,n,'Du stehst plötzlich direkt vor ihm. Ein kurzer Blick. Dann hört man die Klatsche bis ins Nachbardorf, und der Gegner fliegt davon.','UA','#ff5a6a'],false,DX213,0,{id:OF224,r:RO224,pvp:{m:11.5,c:38,cd:5,x:50,e:'stun'}});const X=MS146[OF224];X.dj213=1;X.names=[n,n+' · Erwacht',n+' · Entfesselt',n+' · Wahnsinn',n+' · Unaufhaltsam']}
+/* neue Skills gehören nicht zum alten Umzug (Update 213): die ersten 17 bleiben, Faust und Ohrfeige kommen danach dazu */
+function do224(){if(!S||!S.intro||S.lv224||!S.lv221||!dj213()||F||DZ||!dzOk()||!PULL78.done||!$('ov').hidden)return;const M=ms146();if(!M)return;S.lv224={eq:M.eq.slice(),at:Date.now()};S.sk[OF224]=1;if(!M.gift.includes(OF224))M.gift.push(OF224);
+ M.lv[OF224]=MS146[OF224].R.max;M.tx[OF224]=total146(OF224);M.xp[OF224]=0;if(!(M.uses[OF224]>=0))M.uses[OF224]=0;if(!M.eq.includes(OF224)){M.eq.splice(Math.min(1,M.eq.length),0,OF224);M.eq=M.eq.slice(0,SLOT146)}save();srvSkills171(true);render();
+ sys('🖐️ NEUER SKILL',`<p style="text-align:center"><b style="font-size:20px;color:#ff5a6a">${escH(MS146[OF224].names[0])}</b> <small class="mut">Lv 50 max</small></p><p style="text-align:center">${escH(MS146[OF224].d)}</p><p class="mut" style="text-align:center">Ein Geschenk vom Spielleiter. Ein wenig stärker als deine Urknall-Faust und schon ausgerüstet. Mach den Ton an!</p>`,null,'evo');try{sbSync(true)}catch(e){}}
+setInterval(()=>{try{do224()}catch(e){console.warn('224',e)}},3000);
+
+
+/* ===== Update 225: Knopf „Hinter ihn“ (nur Owner) =====
+   Teleport hinter den Gegner. 1,5 s lang geht ein Angriff ins Leere. Der nächste eigene Angriff in 4 s kommt von hinten: +30 % Schaden, im Duell hilft kein Schild.
+   3D: frost.js kennt GF_TP='back' (eigene Figur) und GF_TPE='back' (Figur des Gegners). Server: gf_duel_hinten in update224.sql. */
+const BH225={me:null,foe:null,cd:0,tok:0,bht:null};
+const on225=()=>!!(isOwnerName()&&(F||(DZ&&DZ170&&DZ170.b225)));
+function cd225(){const r=BH225.cd-Date.now();return r>0?Math.ceil(r/1000)+' s':''}
+const g3on225=()=>{const a=$('arena');return !!(a&&a.classList.contains('gf3')&&g3d193())};
+/* Nachbild am alten Platz, Lichtblitz am neuen */
+function puff225(id){try{const p=P146(id);if(typeof sil148==='function')D178(.3,(g,a,q)=>sil148(g,p.x,p.y+p.w*.45,p.w*1.05,'rgba(160,110,255,.9)',(1-q)*.6,'#b48cff'));ring148(p.x,p.y+p.w*.5,p.w*.15,p.w*1.2,'#b48cff',.32,6,.28);burst148(p.x,p.y,{n:12,k:'st',c:'#cdb4ff',spd:p.w*3,r:3,l:.3,jy:p.w*.4});emit(p.x,p.y,{n:10,k:'smoke',c:'#6a4aa8',spd:1.6,r:8,g:-.02})}catch(e){}}
+function flat225(id,on){const w=$(id);if(!w||g3on225())return;if(!on){w.style.transform='';w.style.zIndex='';return}const o=id==='ayoW'?'foeW':'ayoW';w.style.transform='';const a=rel(id),t=rel(o),ar=$('arena').clientWidth,x=id==='ayoW'?Math.min(t.x+t.w*.35,ar-a.w):Math.max(0,t.l-a.w*.65);w.style.transform=`translateX(${(x-a.l).toFixed(0)}px) scaleX(-1)`}
+/* wer: 'me' eigene Figur, 'foe' Figur des Gegners (Duell, Sicht des anderen Spielers) */
+function go225(k,ms){const id=k==='me'?'ayoW':'foeW',f=F||DZ;puff225(id);BH225[k]={f,until:Date.now()+ms,gx:null};if(k==='me'){window.GF_TP='back';window.GF_TPV=1}else{window.GF_TPE='back';window.GF_TPEV=1}flat225(id,true);try{sfx('tele')}catch(e){}
+ setTimeout(()=>{if(BH225[k]&&BH225[k].f===f){puff225(id);const a=P146(id);txt89('HINTER IHM!',a.x,a.y-a.w*.8,'#cdb4ff',18)}},90)}
+function back225(k,quiet){const B=BH225[k];if(!B)return;const id=k==='me'?'ayoW':'foeW',lebt=B.f===(F||DZ);if(lebt&&!quiet)puff225(id);BH225[k]=null;if(k==='me'){window.GF_TP=null;window.GF_TPV=1}else{window.GF_TPE=null;window.GF_TPEV=1}flat225(id,false);if(lebt&&!quiet)setTimeout(()=>puff225(id),70)}
+function tp225(){if(!on225())return;const n=Date.now(),f=F,d0=DZ;if(BH225.cd>n)return;
+ if(f){if(f.eHp<=0||S.hp<=0)return;BH225.cd=n+5000;const mk=n+.25;f.dodge=true;f.dg89=mk;setTimeout(()=>{if(F===f&&f.dg89===mk&&f.dodge)f.dodge=false},1500);DG140=null;go225('me',4000);
+  if(f.b208&&f.b208.on==='gift'){end208(f);blog('<b style="color:#8dff5a">Du bist aus dem Giftnebel raus!</b>')}blog(`<b style="color:#b48cff">Du stehst hinter ${escH(f.mon)}!</b> Der nächste Angriff kommt von hinten.`);btUpd();return}
+ if(!d0||d0.r.status!=='active'||d0.hold)return;if(d0.stu&&d0.stu>n){toast('Du bist betäubt!');return}if(dzFrozen4(d0.r,dzSide(d0.r)))return;
+ BH225.cd=n+5000;const st=DZ170;st.tok=n;st.dodge.ayo=null;go225('me',4000);
+ const send=on=>dzRpc('gf_duel_hinten',{p_name:S.name,p_pin:S.pin,p_id:d0.id,p_on:on});
+ send(true).then(r=>{r=dzRow(r);if(DZ===d0&&r&&r.id)dzSync(r)}).catch(e=>{if(DZ!==d0)return;back225('me');if(/stunned|frozen/.test(String(e&&e.message||e)))toast(dzErr(e))});
+ setTimeout(()=>{if(DZ===d0&&st.tok===n)send(false).catch(()=>{})},1500)}
+{const o=act;act=function(a,x,y){if(a==='hb225'){try{tp225()}catch(e){console.warn('225',e)}return}return o(a,x,y)}}
+/* Knopf */
+const mk225=()=>{const b=document.createElement('button');b.dataset.a='hb225';b.innerHTML='🌀 Hinter ihn<small style="display:block;font-size:10px;opacity:.8">Teleport</small>';return b};
+{const o=drawActs;drawActs=function(){const r=o.apply(this,arguments);try{const el=$('acts');if(F&&!DZ&&el&&on225()&&!el.querySelector('[data-a="hb225"]')){const d=el.querySelector('[data-a="dg140"]');if(d){d.after(mk225());lay141()}}}catch(e){}return r}}
+{const o=prep170;prep170=function(a){const d=a.querySelector('[data-a="dzdg"]');const r=o.apply(this,arguments);try{const q=d||a.querySelector('[data-a="dzdg"]');if(q&&on225()&&!a.querySelector('[data-a="hb225"]'))q.after(mk225())}catch(e){}return r}}
+{const o=side170;side170=function(w){if(BH225[w==='ayo'?'me':'foe'])return;return o.apply(this,arguments)}}
+/* Von hinten: +30 % Schaden im Kampf, danach zurück nach vorne */
+{const o=pDmg;pDmg=function(){const r=o.apply(this,arguments);if(F&&F.bh225)return [Math.round(r[0]*1.3),r[1]];return r}}
+{const o=bAct;bAct=async function(x){const f=F,B=BH225.me;if(!B||!f||B.f!==f||f.busy||f.ebusy||['def','pot','flee','aura','aurad','as87'].includes(x))return o.apply(this,arguments);
+ const c=f.cap,h=f.eHp;B.until=Date.now()+9000;f.bh225=1;if(c>0&&c<1)f.cap=Math.min(1,c*1.3);let r;const p=o.apply(this,arguments);const end=()=>{if(f.bh225){f.bh225=0;f.cap=c}};f.__end225=end;try{r=await p}finally{end();if(BH225.me===B)B.until=Date.now()+(f.eHp<h?450:2500)}return r}}
+{const o=foeTurn;foeTurn=function(){try{const f=F;f&&f.bh225&&f.__end225&&f.__end225();const B=BH225.me;if(B&&f&&B.f===f&&B.until>Date.now()+4500)B.until=Date.now()+450}catch(e){}return o.apply(this,arguments)}}
+{const o=dzAnim;dzAnim=async function(e,r){const me=e&&dzLow(e.by)===dzLow(S.name),k=me?'me':'foe',hit=e&&(e.act==='atk'||e.act==='sk'||e.act==='skill'),B=hit&&BH225[k];if(B)B.until=Date.now()+6000;
+ if(e&&e.hint&&hit)setTimeout(()=>{try{const t=P146(me?'foeW':'ayoW');txt89('VON HINTEN!',t.x,t.y-t.w*.95,'#cdb4ff',20)}catch(x){}},350);
+ try{return await o.apply(this,arguments)}finally{if(B&&BH225[k]===B)B.until=Date.now()+350}}}
+/* Der andere Spieler sieht den Teleport auch */
+{const o=dzSync;dzSync=function(r){const x=o.apply(this,arguments);try{if(DZ&&r&&r.id===DZ.id&&r.status==='active'){const v=r[dzO(r)+'_bht']||null,b=BH225.bht;if(!b||b.d!==DZ)BH225.bht={d:DZ,v};else if(v&&v!==b.v){b.v=v;go225('foe',3600)}}}catch(e){}return x}}
+/* Kennt der Server den Teleport schon? Sonst bleibt der Knopf im Duell weg (update224.sql). */
+setInterval(()=>{try{const st=DZ170;if(DZ&&st&&st.srv&&!st.q225&&isOwnerName()){st.q225=1;dzRpc('gf_duel_hinten',{p_name:S.name,p_pin:S.pin,p_id:DZ.id,p_on:null}).then(()=>{if(DZ170===st&&DZ){st.b225=true;dzBars()}}).catch(()=>{})}
+ for(const k of ['me','foe']){const B=BH225[k];if(B&&(B.f!==(F||DZ)||Date.now()>B.until&&!(F&&F.busy&&!F.ebusy)))back225(k,B.f!==(F||DZ))}
+ const b=document.querySelector('#acts [data-a="hb225"]');if(b){const r=BH225.cd-Date.now(),s=!!(DZ&&(DZ.hold||DZ.stu>Date.now()||DZ.r.status!=='active'))||r>0;if(b.disabled!==s)b.disabled=s;const t=r>0?'🌀 '+Math.ceil(r/1000)+' s':'🌀 Hinter ihn';if(b.firstChild&&b.firstChild.nodeType===3&&b.firstChild.textContent!==t)b.firstChild.textContent=t;const m=b.querySelector('.k141.mp'),q=cd225();if(m&&m.textContent!==q)m.textContent=q}}catch(e){}},100);
+/* 3D: etwas mehr Abstand, und der fliegende Gegner zieht die Figur nicht mit */
+function pos225(){const G=g3d193();if(!G)return;const H=G.l[0].root,E=G.l[1].root,m=BH225.me,f=BH225.foe;
+ if(m&&window.GF_TP==='back'&&H.__tb){if(!FT193||m.gx==null)m.gx=E.position.x;H.position.x=m.gx+1.15;H.position.z=E.position.z-.12;const v=G.l[0].__vrm;if(v&&v.sh){v.sh.position.x=H.position.x;v.sh.position.z=H.position.z}}
+ if(f&&window.GF_TPE==='back'&&E.__tb){E.position.x=H.position.x-1.15;E.position.z=H.position.z-.12;const v=G.l[1].__vrm;if(v&&v.sh){v.sh.position.x=E.position.x;v.sh.position.z=E.position.z}}}
+setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__b225)return;const w=function(){try{pos225()}catch(e){}o()};mk144(w,o);['__r171','__a185'].forEach(k=>{if(o[k])w[k]=1});w.__b225=1;window.GF_PRER=w},300);
+(function(){const st=document.createElement('style');st.textContent='#acts [data-a="hb225"]{border-color:#a06cff!important;box-shadow:0 0 12px rgba(150,90,255,.55),inset 0 0 12px rgba(150,90,255,.35)!important}';document.head.appendChild(st)})();
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

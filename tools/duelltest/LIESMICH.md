@@ -66,6 +66,8 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t51 | 5 Ursprungs-Skills des Owners mit WebGL-Shadern (v199, update220.sql). t29, t42, t47, t48, t49 prüfen die alten Owner-Skills und laufen seitdem nicht mehr |
 | t52 | Dijari 06: alles voll, Level 1, Urknall-Faust (v200, update221.sql) |
 | t53 | Weltenende: so stark wie die 5 zusammen (v202, update223.sql) |
+| t54 | Ohrfeige des Jahrhunderts für Dijari 06 mit Klatsch-Ton (v203, update224.sql); ersetzt t52 |
+| t55 | Knopf „Hinter ihn“ für Ayo: Gate und Live-Duell (v203, update224.sql) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

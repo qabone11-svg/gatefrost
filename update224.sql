@@ -1,6 +1,6 @@
--- Gatefrost · Update 223 · EINMAL im SQL-Editor von Supabase ausführen (mehrfach schadet nicht).
--- Alles in einer Datei: ersetzt update222.sql, update221.sql, update220.sql, update216.sql, update214.sql, update212.sql und universum210.sql. Voraussetzung: update201.sql wurde schon ausgeführt.
--- Owner-Aura ×2,5 (auch im Turnier), schnellere Skills für alle, 18 Skills für Dijari 06, 3 allmächtige und 6 Ursprungs-Skills für den Owner, persönliche Aura für jeden Spieler.
+-- Gatefrost · Update 224 · EINMAL im SQL-Editor von Supabase ausführen (mehrfach schadet nicht).
+-- Alles in einer Datei: jetzt auch mit dem Knopf „Hinter ihn“ für Ayo, ersetzt update223.sql, update222.sql, update221.sql, update220.sql, update216.sql, update214.sql, update212.sql und universum210.sql. Voraussetzung: update201.sql wurde schon ausgeführt.
+-- Owner-Aura ×2,5 (auch im Turnier), schnellere Skills für alle, 19 Skills für Dijari 06, 3 allmächtige und 6 Ursprungs-Skills für den Owner, persönliche Aura für jeden Spieler.
 do $do$
 declare d text; n text;
 begin
@@ -71,6 +71,7 @@ begin
   neu := neu || '{"ms_ow_u_horizont": {"m": 12, "c": 38, "cd": 5, "x": 40, "e": "stun"}, "ms_ow_u_sonne": {"m": 12, "c": 38, "cd": 5, "x": 40, "e": "crit"}, "ms_ow_u_himmel": {"m": 12, "c": 38, "cd": 5, "x": 40, "e": "stun"}, "ms_ow_u_riss": {"m": 12, "c": 38, "cd": 5, "x": 40, "e": "crit"}, "ms_ow_u_atem": {"m": 12, "c": 38, "cd": 5, "x": 40, "e": "crit"}}'::jsonb;
   neu := neu || '{"ms_gx_d_urfaust": {"m": 10.4, "c": 45, "cd": 5, "x": 50, "e": "crit"}}'::jsonb;
   neu := neu || '{"ms_ow_u_ende": {"m": 12, "c": 38, "cd": 5, "x": 40, "e": "crit"}}'::jsonb;
+  neu := neu || '{"ms_gx_d_ohrfeige": {"m": 11.5, "c": 38, "cd": 5, "x": 50, "e": "stun"}}'::jsonb;
   execute 'create or replace function public.gf_duel_skills() returns jsonb language sql stable security definer set search_path = public as '
        || quote_literal('select ' || quote_literal(neu::text) || '::jsonb || coalesce((select jsonb_object_agg(''ms_gp_'' || g.nr, ''{"m":4.8,"c":50,"cd":6,"x":100}''::jsonb || (array[''{"e":"crit"}'',''{"e":"crit"}'',''{"e":"stun"}'',''{"e":"crit"}'',''{"e":"stun"}'',''{"e":"stun"}'',''{"e":"dodge"}'',''{"e":"heal","h":150}''])[((g.nr - 1) % 24 + (g.nr - 1) / 24) % 8 + 1]::jsonb) from public.gf_goetter g), ''{}''::jsonb)');
 end $do$;
@@ -130,11 +131,73 @@ begin
 end $do$;
 notify pgrst, 'reload schema';
 
+-- ===== Ohrfeige des Jahrhunderts (Dijari 06): im Duell und Turnier ein wenig mehr als die Urknall-Faust (×1,85 statt ×1,5, weil Betäubungs-Skills von Haus aus weniger machen) =====
+do $do$
+declare d text; n text;
+begin
+  d := pg_get_functiondef('public.gf_duel_act(text,text,bigint,text)'::regprocedure);
+  if position('ms_gx_d_ohrfeige' in d) > 0 then return; end if;   -- schon eingebaut
+  n := replace(d, 'dmg := least(dmg, 380);', 'dmg := least(dmg, 380); if skid = ''ms_gx_d_ohrfeige'' then dmg := round(dmg * 1.85); end if;');
+  if n = d then raise exception 'Stelle nicht gefunden – bitte Claude Bescheid geben'; end if;
+  execute n;
+end $do$;
+notify pgrst, 'reload schema';
+
+-- ===== „Hinter ihn“ (nur Ayo): Teleport hinter den Gegner. 1,5 s lang geht ein Angriff ins Leere, der nächste eigene Angriff kommt von hinten (+30 %, Schild hilft nicht) =====
+alter table public.gf_duels add column if not exists a_bht timestamptz, add column if not exists b_bht timestamptz, add column if not exists a_bhx boolean not null default false, add column if not exists b_bhx boolean not null default false;
+create or replace function public.gf_duel_hinten(p_name text, p_pin text, p_id bigint, p_on boolean) returns public.gf_duels language plpgsql security definer set search_path = public as $f$
+declare r gf_duels; ia boolean; stu timestamptz; last timestamptz; hatte boolean;
+begin
+  perform public.gf_duel_auth(p_name, p_pin);
+  if lower(trim(p_name)) <> 'ayo' then raise exception 'noskill'; end if;
+  select * into r from gf_duels where id = p_id for update;
+  if r.id is null or r.status <> 'active' then raise exception 'gone'; end if;
+  ia := lower(r.a) = lower(p_name);
+  if not ia and lower(r.b) <> lower(p_name) then raise exception 'notyours'; end if;
+  if p_on is null then return r; end if;
+  if p_on then
+    stu := case when ia then r.a_stu else r.b_stu end; last := case when ia then r.a_bht else r.b_bht end;
+    -- Schutz vom Ausweich-Knopf zählt nicht als Schutz aus einem Skill (der bliebe sonst stehen)
+    hatte := case when ia then coalesce(r.a_dodge, false) and not coalesce(r.a_dgx, false) else coalesce(r.b_dodge, false) and not coalesce(r.b_dgx, false) end;
+    if public.gf_duel_frozen(r, case when ia then 'a' else 'b' end) then raise exception 'frozen'; end if;
+    if stu is not null and stu > now() then raise exception 'stunned'; end if;
+    if last is not null and last > now() - interval '4.5 seconds' then raise exception 'cooldown'; end if;
+    if ia then update gf_duels set a_dodge = true, a_dgx = not hatte, a_bht = now(), a_bhx = true, a_blk = null, updated_at = now() where id = p_id returning * into r;
+    else update gf_duels set b_dodge = true, b_dgx = not hatte, b_bht = now(), b_bhx = true, b_blk = null, updated_at = now() where id = p_id returning * into r; end if;
+  elsif ia and r.a_dgx then update gf_duels set a_dodge = false, a_dgx = false where id = p_id returning * into r;
+  elsif not ia and r.b_dgx then update gf_duels set b_dodge = false, b_dgx = false where id = p_id returning * into r;
+  end if;
+  return r;
+end $f$;
+revoke all on function public.gf_duel_hinten(text, text, bigint, boolean) from public;
+grant execute on function public.gf_duel_hinten(text, text, bigint, boolean) to anon, authenticated;
+do $do$
+declare d text; n text; x record;
+begin
+  d := pg_get_functiondef('public.gf_duel_act(text,text,bigint,text)'::regprocedure);
+  if position('a_bhx' in d) > 0 then return; end if;   -- schon eingebaut
+  for x in select * from (values
+    ('tBlk := case when ia then r.b_blk else r.a_blk end;', 'tBlk := case when ia then r.b_blk else r.a_blk end; hint := coalesce((case when ia then r.a_bhx and r.a_bht > now() - interval ''4 seconds'' else r.b_bhx and r.b_bht > now() - interval ''4 seconds'' end), false); if hint then tBlk := null; end if;'),
+    ('dmg := least(dmg, 380);', 'dmg := least(dmg, 380); if hint then dmg := round(dmg * 1.3); end if;'),
+    ('a_dodge = adg, b_dodge = bdg,', 'a_dodge = adg, b_dodge = bdg, a_bhx = a_bhx and not (ia and p_act <> ''heal''), b_bhx = b_bhx and not (not ia and p_act <> ''heal''),'),
+    ('|| (case when kont > 0 then', '|| (case when hint then ''{"hint":true}''::jsonb else ''{}''::jsonb end) || (case when kont > 0 then')) v(alt, neu)
+  loop
+    if position(x.alt in d) = 0 then raise exception 'Stelle nicht gefunden (%) – bitte Claude Bescheid geben', x.alt; end if;
+    d := replace(d, x.alt, x.neu);
+  end loop;
+  n := regexp_replace(d, E'\ndeclare\n', E'\ndeclare\n  hint boolean := false;\n');
+  if n = d then raise exception 'declare nicht gefunden – bitte Claude Bescheid geben'; end if;
+  execute n;
+end $do$;
+notify pgrst, 'reload schema';
+
 select case when position('dmg * 2.5' in d) > 0 then '✅' else '❌' end as aura_owner,
   case when position('dmg * 1.25' in d) > 0 then '✅' else '❌' end as aura_spieler,
   case when position('* 0.04 - 0.15)' in d) > 0 then '✅' else '❌' end as skills_schneller,
-  case when (select count(*) from jsonb_object_keys(public.gf_duel_skills()) k where k like 'ms\_gx\_d\_%') = 18 then '✅' else '❌' end as skills_dijari_06,
+  case when (select count(*) from jsonb_object_keys(public.gf_duel_skills()) k where k like 'ms\_gx\_d\_%') = 19 then '✅' else '❌' end as skills_dijari_06,
   case when (public.gf_duel_skills() ? 'ms_ow_u_atem') then '✅' else '❌' end as neue_owner_skills,
   case when position('ms_gx_d_urfaust' in d) > 0 then '✅' else '❌' end as faust_im_duell,
-  case when position('ms_ow_u_ende' in d) > 0 and (public.gf_duel_skills() ? 'ms_ow_u_ende') then '✅' else '❌' end as weltenende
+  case when position('ms_ow_u_ende' in d) > 0 and (public.gf_duel_skills() ? 'ms_ow_u_ende') then '✅' else '❌' end as weltenende,
+  case when position('ms_gx_d_ohrfeige' in d) > 0 and (public.gf_duel_skills() ? 'ms_gx_d_ohrfeige') then '✅' else '❌' end as ohrfeige,
+  case when position('a_bhx' in d) > 0 and to_regproc('public.gf_duel_hinten') is not null then '✅' else '❌' end as hinter_den_gegner
 from (select pg_get_functiondef('public.gf_duel_act(text,text,bigint,text)'::regprocedure) as d) x;

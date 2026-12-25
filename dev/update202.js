@@ -1,6 +1,6 @@
 
 /* ===== Update 223: „Weltenende“ – ein Owner-Skill, so stark wie die 5 des Ursprungs zusammen (fünffacher Grundwert, gleiche Stufen) =====
-   Shader: K==6 in Update 220. Liegt in M.gift (M.set bleibt bei den 5). Server fürs Live-Duell: update223.sql. */
+   Shader: K==6 in Update 220. Liegt in M.gift (M.set bleibt bei den 5). Server fürs Live-Duell: update224.sql. */
 const RW223=MR146.push({k:'u',n:'Ursprung',c:'#ffe9b0',max:100,ev:[1,25,50,75,100],cd:4,m:500,xb:15,xa:1.75,b157:1})-1;TN146.push(['Ursprungsform','Erwacht','Entfesselt','Grenzenlos','Das Ende']);
 const OX223=[],WE223='ms_ow_u_ende';
 {const O={te:.95,s:()=>'B s .12 READY SKY|%-.25,.7 g .3 SKY SKY t|%-.25,.75 s .38 SKY JODAN t|%-.25,.75 s .15 JODAN LOWF s t|%-.25,.6 s .5 LOWF LOWF t|B f .25 LOWF READY',foe:()=>[[.3,0,0,0],[.5,.02,-.03,.05],[.9,-.02,-.08,.12],[.95,0,-.3,.2],[1.08,.15,-.1,.8],[1.3,1.1,1.5,5],[1.65,1.7,0,7.85]],
