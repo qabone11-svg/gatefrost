@@ -50,7 +50,7 @@ function plan218(){const M=ms146(),L=+S.lvl||1,ids=(M.eq||[]).filter(id=>MS146[i
  for(const id of ids){const a=Math.max(1,M.lv[id]|0),g=Math.min(n,Math.max(0,MS146[id].R.max-a));lv[id]=a+g;n-=g}
  let p=0;for(let l=L-n+1;l<=L;l++)p+=spPer(l);return {L,ids,lv,rest:n,p}}
 const rows218=(P,M)=>P.ids.map(id=>{const X=MS146[id],a=Math.max(1,M.lv[id]|0),b=P.lv[id],mx=b>=X.R.max?' <small class="mut">max</small>':'';return `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 2px;font-size:14px;border-bottom:1px solid rgba(140,165,215,.14)"><span>${X.E[0]} ${escH(X.names[0])}</span><b style="white-space:nowrap">${a===b?'Lv '+a:`Lv ${a} → <span style="color:var(--gold)">${b}</span>`}${mx}</b></div>`}).join('');
-function ok218(){return !!(S&&S.intro&&!S.lv218&&isOwnerName()&&!F&&!DZ&&dzOk()&&PULL78.done&&S.lv208&&S.ms146&&S.ms146.g216)}
+function ok218(){return !!(S&&S.intro&&!S.lv218&&isOwnerName()&&!F&&!DZ&&dzOk()&&PULL78.done&&S.lv208&&S.ms146&&S.ms146.o220&&!S.ms146.n220)}
 function do218(){if(!ok218())return;const M=ms146(),P=plan218(),L=P.L;S.lv218={von:L,sp:S.sp,xp:S.xp,lv:{},at:Date.now()};if(L<=1){save();return}
  const h=rows218(P,M);P.ids.forEach(id=>{const a=Math.max(1,M.lv[id]|0),b=P.lv[id];S.lv218.lv[id]=a;if(b>a){let t=0;for(let l=1;l<b;l++)t+=need146(id,l);M.tx[id]=Math.max(t,M.tx[id]||0);M.lv[id]=b;M.xp[id]=0}});
  /* prog() vergleicht Spielstände über das Level: weggenommene Level hier anrechnen, sonst gewinnt ein alter Stand. Update 217 hatte das vergessen */
@@ -59,8 +59,10 @@ function do218(){if(!ok218())return;const M=ms146(),P=plan218(),L=P.L;S.lv218={v
  sys('👑 ALLES IN DEINE SKILLS',`<p style="text-align:center">Level <b>${L}</b> → <b style="color:var(--gold)">1</b></p>${h}<p style="text-align:center">${P.rest?`${P.rest} Level waren übrig: <b style="color:var(--gold)">+${P.p.toLocaleString('de-CH')} Statuspunkte</b>`:'Alle Level sind in deine Skills geflossen.'}</p>`,null,'lvl')}
 setInterval(()=>{try{if(!ok218()||!$('ov').hidden||document.hidden)return;const L=+S.lvl||1;if(L<=1){do218();return}
  const M=ms146(),k=(M.eq||[]).slice().sort().join();if(ASK218===k||(ASK218&&S.tab==='ayo'))return;ASK218=k;const P=plan218();
+ /* Skills schon voll (Update 220): alles würde zu Statuspunkten, deshalb darf er das Level auch behalten */
+ if(P.rest===L-1){sys('👑 LEVEL UMWANDELN?',`<p style="text-align:center">Deine Kampf-Skills sind schon alle voll. Gehst du trotzdem auf <b style="color:var(--gold)">Level 1</b>, werden alle ${L-1} Level zu <b style="color:var(--gold)">+${P.p.toLocaleString('de-CH')} Statuspunkten</b>.</p><p class="mut" style="text-align:center">Oder du bleibst einfach Level ${L}. Diese Frage kommt nur einmal.</p>`,[['Auf Level 1 gehen','lv218'],['Level '+L+' behalten','lv218b']],'lvl');return}
  sys('👑 AUF LEVEL 1 UMWANDELN',`<p style="text-align:center">Level <b>${L}</b> → <b style="color:var(--gold)">1</b>. Die <b>${L-1}</b> Level gehen in deine Kampf-Skills, der stärkste zuerst:</p>${rows218(P,M)}${P.rest?`<p style="text-align:center">Übrig bleiben ${P.rest} Level = <b style="color:var(--gold)">+${P.p.toLocaleString('de-CH')} Statuspunkte</b></p>`:''}<p class="mut" style="text-align:center">Rang und Statuspunkte behältst du. Willst du andere Skills hochleveln, rüste sie zuerst aus.</p>`,[['Jetzt umwandeln','lv218'],['Erst Skills wechseln','lv218s']],'lvl')}catch(e){console.warn('lv218',e)}},3000);
-{const o=act;act=function(a,x,y){if(a==='lv218'){nextM();do218();return}if(a==='lv218s'){nextM();S.tab='ayo';S.sub='skills';render();return}return o(a,x,y)}}
+{const o=act;act=function(a,x,y){if(a==='lv218'){nextM();do218();return}if(a==='lv218b'){nextM();if(S&&!S.lv218){S.lv218={von:S.lvl,n:0,at:Date.now()};save()}return}if(a==='lv218s'){nextM();S.tab='ayo';S.sub='skills';render();return}return o(a,x,y)}}
 
 /* ===== Update 219: Die Spieler „Anu“ und „Ari“ auf Level 1, ihre ausgerüsteten Kampf-Skills aufs Maximum (Wunsch des Owners, einmalig) =====
    Läuft, sobald sie das Spiel öffnen. Rang, Statuspunkte und alles andere bleiben. Alter Stand in S.lv219. */

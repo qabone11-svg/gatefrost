@@ -176,7 +176,7 @@ const isMS146=id=>!!MS146[id];
 const SLOT146=10,ULTM146=3;
 function rnd146(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 function pick146(list,k){const a=list.slice(),o=[];while(o.length<k&&a.length)o.push(a.splice(rnd146(a.length),1)[0]);return o}
-function ms146(){if(!S)return null;let M=S.ms146;if(!M||typeof M!=='object'||!Array.isArray(M.set)||M.set.length!==10||M.set.some(id=>!MS146[id])){
+function ms146(){if(!S)return null;let M=S.ms146;if(!M||typeof M!=='object'||!Array.isArray(M.set)||(M.set.length!==10&&!(M.o220&&M.set.length===5))||M.set.some(id=>!MS146[id])){
   const by=r=>MSL146.filter(x=>x.r===r).map(x=>x.id),set=[...pick146(by(0),1),...pick146(by(1),3),...pick146(by(2),3),...pick146(by(3),3)];
   M={v:1,set,lv:{},xp:{},tx:{},uses:{},eq:set.slice(0,SLOT146),s10:1,seen:{}};set.forEach(id=>{M.lv[id]=1;M.xp[id]=0;M.tx[id]=0;M.uses[id]=0});S.ms146=M}
  for(const k of ['lv','xp','tx','uses','seen'])if(!M[k]||typeof M[k]!=='object')M[k]={};

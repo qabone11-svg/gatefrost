@@ -27,11 +27,12 @@ const OLD147=/^(g_|s_iaido$|onehit$)/;
 function clean147(){if(!S||!S.sk)return false;let ch=false;for(const k in S.sk)if(OLD147.test(k)&&!MS146[k]){delete S.sk[k];ch=true}
  if(Array.isArray(S.lo)){const L=S.lo.filter(k=>!OLD147.test(k));if(L.length!==S.lo.length){S.lo=L;ch=true}}return ch}
 /* ---------- 3) Spielstand: Owner-Skills nur für den Owner, mit eigenem Level und XP ---------- */
-{const o=ms146;ms146=function(){const M=o.apply(this,arguments);if(!M||!S)return M;const own=isOwnerName();
+{const o=ms146;ms146=function(){const M=o.apply(this,arguments);if(!M||!S)return M;const own=isOwnerName()&&!M.o220;
  OW147.forEach(id=>{if(own){if(!(M.lv[id]>=1))M.lv[id]=1;M.lv[id]=Math.min(MS146[id].R.max,M.lv[id]|0);if(!(M.xp[id]>=0))M.xp[id]=0;if(!(M.tx[id]>=0))M.tx[id]=0;if(!(M.uses[id]>=0))M.uses[id]=0;if(S.sk&&S.sk[id]!==1)S.sk[id]=1}
   else if(S.sk&&S.sk[id])delete S.sk[id]});if(CAST147&&!M.eq.includes(CAST147))M.eq.push(CAST147);return M}}
 let CAST147=null;
-const own147=()=>S&&isOwnerName()?OW147:[];
+/* ab Update 220 hat der Owner diese beiden nicht mehr */
+const own147=()=>S&&isOwnerName()&&!(S.ms146&&S.ms146.o220)?OW147:[];
 const has147=(M,id)=>M&&(M.set.includes(id)||own147().includes(id)||(Array.isArray(M.gift)&&M.gift.includes(id)));
 /* Skill-XP: gilt jetzt auch für die Owner-Skills */
 gain146=function(id,xp){const M=ms146();if(!has147(M,id)||!(xp>0))return;const X=MS146[id],R=X.R;let l=M.lv[id]||1;if(l>=R.max)return;
