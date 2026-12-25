@@ -61,6 +61,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t46 | Persönliche Auren: Verteilung, an/aus, Fähigkeiten, Duell, Owner unverändert (update214.sql) |
 | t47 | Owner bekommt drei der 17 Skills einmalig geschenkt (v194) |
 | t48 | 3 allmächtige Owner-Skills, nur Owner (update216.sql) |
+| t49 | Owner auf Level 300, Rest in Kampf-Skills und Statuspunkte (v196) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

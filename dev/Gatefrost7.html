@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=195;
+const GF_VER=196;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -10376,6 +10376,25 @@ const NW216=[];
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146();if(!M||!M.n216||!$('ov').hidden)return;const lv=M.n216;delete M.n216;save();
  sys('👑 3 ALLMÄCHTIGE SKILLS',`${NW216.map(id=>`<p style="margin:9px 0;text-align:center"><b style="color:${MS146[id].tiers[0].col}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</b><br><span class="mut" style="font-size:12.5px">${escH(MS146[id].d)}</span></p>`).join('')}<p class="mut" style="text-align:center">Nur du hast sie. Sie starten auf Level ${lv}. Ausrüsten unter <b>Held → Skills</b>.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
 {const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_n)_/.test(k))?'update216.sql':o()}}
+
+/* ===== Update 217: Ayo auf Level 300 (nur Owner, einmalig) =====
+   Jedes Level über 300 wird zu einem Level für die ausgerüsteten Kampf-Skills (immer der niedrigste zuerst). Sind alle auf Maximum, gibt der Rest Statuspunkte.
+   Vorher ein Fenster mit den Skills, damit man sie noch wechseln kann. Alter Stand in S.lv217. */
+let ASK217='';
+function plan217(){const M=ms146(),L=+S.lvl||1,ids=(M.eq||[]).filter(id=>MS146[id]),lv={};ids.forEach(id=>lv[id]=Math.max(1,M.lv[id]|0));let n=Math.max(0,L-300);
+ while(n>0){let b=null;for(const id of ids)if(lv[id]<MS146[id].R.max&&(b===null||lv[id]<lv[b]))b=id;if(b===null)break;lv[b]++;n--}
+ let p=0;for(let l=L-n+1;l<=L;l++)p+=spPer(l);return {L,ids,lv,rest:n,p}}
+const rows217=(P,M)=>P.ids.map(id=>{const X=MS146[id],a=Math.max(1,M.lv[id]|0),b=P.lv[id];return `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 2px;font-size:14px;border-bottom:1px solid rgba(140,165,215,.14)"><span>${X.E[0]} ${escH(X.names[0])}</span><b style="white-space:nowrap">${a===b?'Lv '+a+(b>=X.R.max?' (max)':''):`Lv ${a} → <span style="color:var(--gold)">${b}</span>`}</b></div>`}).join('');
+function ok217(){return !!(S&&S.intro&&!S.lv217&&isOwnerName()&&!F&&!DZ&&dzOk()&&PULL78.done&&S.lv208&&S.ms146&&S.ms146.g216)}
+function do217(){if(!ok217())return;const M=ms146(),P=plan217(),L=P.L;S.lv217={von:L,sp:S.sp,xp:S.xp,lv:{},at:Date.now()};let h;
+ if(L>300){h=rows217(P,M);P.ids.forEach(id=>{const a=Math.max(1,M.lv[id]|0),b=P.lv[id];S.lv217.lv[id]=a;if(b>a){for(let l=a;l<b;l++)M.tx[id]=(M.tx[id]||0)+need146(id,l);M.tx[id]=Math.max(0,M.tx[id]-(M.xp[id]||0));M.lv[id]=b;M.xp[id]=0}});S.sp=(+S.sp||0)+P.p;h+=`<p style="text-align:center">${P.rest?`${P.rest} Level waren übrig: <b style="color:var(--gold)">+${P.p.toLocaleString('de-CH')} Statuspunkte</b>`:'Alle Level sind in deine Skills geflossen.'}</p>`}
+ else{let p=0;for(let l=L+1;l<=300;l++)p+=spPer(l);S.sp=(+S.sp||0)+p;h=p?`<p style="text-align:center">Dazu <b style="color:var(--gold)">+${p.toLocaleString('de-CH')} Statuspunkte</b></p>`:''}
+ S.lvl=300;S.xp=0;forceBest=true;save();try{backup();sbAt=0;sbSync(true)}catch(e){}render();
+ sys('👑 DU BIST LEVEL 300',`<p style="text-align:center">Level <b>${L}</b> → <b style="color:var(--gold)">300</b></p>${h}`,null,'lvl')}
+setInterval(()=>{try{if(!ok217()||!$('ov').hidden||document.hidden)return;const L=+S.lvl||1;if(L<=300){do217();return}
+ const M=ms146(),k=(M.eq||[]).slice().sort().join();if(ASK217===k||(ASK217&&S.tab==='ayo'))return;ASK217=k;const P=plan217();
+ sys('👑 AUF LEVEL 300 UMWANDELN',`<p style="text-align:center">Level <b>${L}</b> → <b style="color:var(--gold)">300</b>. Die <b>${L-300}</b> Level gehen in deine Kampf-Skills:</p>${rows217(P,M)}${P.rest?`<p style="text-align:center">Übrig bleiben ${P.rest} Level = <b style="color:var(--gold)">+${P.p.toLocaleString('de-CH')} Statuspunkte</b></p>`:''}<p class="mut" style="text-align:center">Willst du andere Skills hochleveln, rüste sie zuerst aus. Danach kommt dieses Fenster wieder.</p>`,[['Jetzt umwandeln','lv217'],['Erst Skills wechseln','lv217s']],'lvl')}catch(e){console.warn('lv217',e)}},3000);
+{const o=act;act=function(a,x,y){if(a==='lv217'){nextM();do217();return}if(a==='lv217s'){nextM();S.tab='ayo';S.sub='skills';render();return}return o(a,x,y)}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
