@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=203;
+const GF_VER=204;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -10701,6 +10701,11 @@ function pos225(){const G=g3d193();if(!G)return;const H=G.l[0].root,E=G.l[1].roo
  if(f&&window.GF_TPE==='back'&&E.__tb){E.position.x=H.position.x-1.15;E.position.z=H.position.z-.12;const v=G.l[1].__vrm;if(v&&v.sh){v.sh.position.x=E.position.x;v.sh.position.z=E.position.z}}}
 setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__b225)return;const w=function(){try{pos225()}catch(e){}o()};mk144(w,o);['__r171','__a185'].forEach(k=>{if(o[k])w[k]=1});w.__b225=1;window.GF_PRER=w},300);
 (function(){const st=document.createElement('style');st.textContent='#acts [data-a="hb225"]{border-color:#a06cff!important;box-shadow:0 0 12px rgba(150,90,255,.55),inset 0 0 12px rgba(150,90,255,.35)!important}';document.head.appendChild(st)})();
+
+/* ===== Update 226: Fehlt im Duell ein Skill, die Liste vom Server sofort neu holen (vorher bis zu 5 Minuten alt) ===== */
+const neu226=()=>{if(Object.keys(MISS171).some(k=>eqd146().includes(k)))srvSkills171(true)};
+{const o=dzStart;dzStart=function(){const x=o.apply(this,arguments);try{neu226()}catch(e){}return x}}
+setInterval(()=>{try{if(DZ&&Date.now()-SRVT171>8000)neu226()}catch(e){}},2000);
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

@@ -47,3 +47,8 @@ function pos225(){const G=g3d193();if(!G)return;const H=G.l[0].root,E=G.l[1].roo
  if(f&&window.GF_TPE==='back'&&E.__tb){E.position.x=H.position.x-1.15;E.position.z=H.position.z-.12;const v=G.l[1].__vrm;if(v&&v.sh){v.sh.position.x=E.position.x;v.sh.position.z=E.position.z}}}
 setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__b225)return;const w=function(){try{pos225()}catch(e){}o()};mk144(w,o);['__r171','__a185'].forEach(k=>{if(o[k])w[k]=1});w.__b225=1;window.GF_PRER=w},300);
 (function(){const st=document.createElement('style');st.textContent='#acts [data-a="hb225"]{border-color:#a06cff!important;box-shadow:0 0 12px rgba(150,90,255,.55),inset 0 0 12px rgba(150,90,255,.35)!important}';document.head.appendChild(st)})();
+
+/* ===== Update 226: Fehlt im Duell ein Skill, die Liste vom Server sofort neu holen (vorher bis zu 5 Minuten alt) ===== */
+const neu226=()=>{if(Object.keys(MISS171).some(k=>eqd146().includes(k)))srvSkills171(true)};
+{const o=dzStart;dzStart=function(){const x=o.apply(this,arguments);try{neu226()}catch(e){}return x}}
+setInterval(()=>{try{if(DZ&&Date.now()-SRVT171>8000)neu226()}catch(e){}},2000);
