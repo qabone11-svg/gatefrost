@@ -1,4 +1,4 @@
-"""Owner auf Level 300: Level darüber in die Kampf-Skills, Rest Statuspunkte; Fenster, Skills wechseln, einmalig, andere unverändert (v196)"""
+"""Owner auf Level 1: Level in die Kampf-Skills, der stärkste zuerst, Rest Statuspunkte; Fenster, Skills wechseln, einmalig, alter Stand kommt nicht zurück, andere unverändert (v197)"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
 with sync_playwright() as p:
@@ -10,21 +10,28 @@ with sync_playwright() as p:
             if c and t in c and not A.ev("$('ov').hidden"):return
             if c:A.clean()
             A.pg.wait_for_timeout(400)
-        raise AssertionError('Fenster fehlt: '+t+' '+str(A.ev("[ok217(),ASK217,S.lvl,S.tab,dzOk(),PULL78.done]")))
-    def setz(L,lv):
-        A.clean();A.ev(f"delete ms146().n215;delete S.ms146.n216;S.ms146.n201=1;S.b10=999;S.lvl={L};S.xp=9;S.sp=7;S.lv208={{n:0}};delete S.lv217;ASK217='';ms146().eq=HX193.slice(0,8).concat(GD182.slice(0,2));S.ms146.eq.forEach((i,j)=>{{S.ms146.lv[i]={lv}+j;S.ms146.xp[i]=3}});MQ=[];S.tab='home';save();1")
-    for L,lv in((420,20),(1100,20),(300,20),(280,20)):
-        setz(L,lv);v0=A.ev("S.ms146.eq.map(i=>S.ms146.lv[i])");mx=A.ev("S.ms146.eq.map(i=>MS146[i].R.max)")
-        if L>300:
-            W('UMWANDELN');assert A.ev("S.lvl")==L
-            if L==420:
-                A.pg.screenshot(path='/tmp/gfrig/l3a.png');A.ev("act('lv217s');1");A.pg.wait_for_timeout(4000);print('Wechseln:',A.ev("[S.tab,S.sub,CURM&&CURM.t,S.lvl]"));A.ev("S.ms146.eq=NW216.concat(S.ms146.eq.slice(0,7));S.tab='home';render();1");A.clean();W('UMWANDELN');v0=A.ev("S.ms146.eq.map(i=>S.ms146.lv[i])");mx=A.ev("S.ms146.eq.map(i=>MS146[i].R.max)")
-            A.ev("act('lv217');1")
-        W('LEVEL 300');v1=A.ev("S.ms146.eq.map(i=>S.ms146.lv[i])");g=sum(v1)-sum(v0);r=A.ev("[S.lvl,S.sp,S.xp]");print(L,v0,'→',v1,'Skill-Level',g,r)
-        rest=max(0,L-300)-g;soll=7+(sum(l+2 for l in range(L-rest+1,L+1)) if L>300 else sum(l+2 for l in range(L+1,301)))
-        assert r==[300,soll,0] and rest>=0 and all(a<=max(b,c) for a,b,c in zip(v1,mx,v0)) and (rest==0 or v1==mx),soll
-        if L==420:A.pg.screenshot(path='/tmp/gfrig/l3b.png')
-    A.clean();A.sync();A.pg.wait_for_timeout(1500);print('Server',db.q("select lvl from gf_players where name_key='ayo'"));A.pg.reload();A.pg.wait_for_function('window.__GF');A.pg.wait_for_timeout(9000);print('neu geladen',A.ev("[S.lvl,S.sp,CURM&&CURM.t]"));assert A.ev("S.lvl")==300 and 'UMWANDELN' not in str(A.ev(T))
-    A.ev("S.lvl=301;save();1");A.pg.wait_for_timeout(5000);assert A.ev("S.lvl")==301
-    B=Game(br,db,'Berta',stats=300,lvl=400,flat=True,vrmoff=True);B.pg.wait_for_timeout(6000);print('Berta',B.ev("[S.lvl,!!S.lv217]"));assert B.ev("S.lvl")==400
+        raise AssertionError('Fenster fehlt: '+t)
+    LV="S.ms146.eq.map(i=>S.ms146.lv[i])"
+    def setz(L,lv,x217='null'):
+        A.clean();A.ev(f"delete ms146().n215;delete S.ms146.n216;S.ms146.n201=1;S.b10=999;S.rank=6;S.lvl={L};S.xp=9;S.sp=7;S.lv208={{n:50}};delete S.lv218;S.lv217={x217};if(!S.lv217)delete S.lv217;ASK218='';ms146().eq=NW216.concat(OW215,HX193.slice(0,2),GD182.slice(0,2));S.ms146.eq.forEach((i,j)=>{{S.ms146.lv[i]={lv}+j;S.ms146.xp[i]=3}});MQ=[];S.tab='home';save();1")
+    for L,lv,x,off in((300,20,'{von:420}',50+299+120),(420,20,'null',50+419),(1100,20,'null',50+1099)):
+        setz(L,lv,x);W('LEVEL 1 UMWANDELN');assert A.ev("S.lvl")==L
+        if L==300:
+            A.pg.screenshot(path='/tmp/gfrig/l3a.png');A.ev("act('lv218s');1");A.pg.wait_for_timeout(4000);print('Wechseln:',A.ev("[S.tab,S.sub,S.lvl]"));A.ev("S.ms146.eq=S.ms146.eq.slice(0,9).concat(HX193[5]);S.ms146.lv[HX193[5]]=20;S.tab='home';render();1");A.clean();W('LEVEL 1 UMWANDELN')
+        kk=A.ev("power()");pr=A.ev("prog(S)");al=A.ev("JSON.stringify(S)");v0=A.ev(LV);mx=A.ev("S.ms146.eq.map(i=>MS146[i].R.max)");tp=A.ev("S.ms146.eq.map(i=>Math.round(top218(i)))")
+        A.ev("act('lv218');1");W('IN DEINE SKILLS');v1=A.ev(LV);g=sum(v1)-sum(v0);r=A.ev("[S.lvl,S.sp,S.xp,S.rank,S.lv208.n]");rest=L-1-g
+        print(L,'Stärke',tp,'\n   ',v0,'→',v1,'Skill-Level',g,'Rest',rest,r,'KK %d → %d'%(kk,A.ev("power()")))
+        assert r==[1,7+sum(l+2 for l in range(L-rest+1,L+1)),0,6,off] and rest>=0
+        o=sorted(range(len(tp)),key=lambda j:-tp[j]);voll=True
+        for j in o:
+            if v1[j]<mx[j]:
+                assert v1[j]==v0[j] if not voll else True;voll=False
+        assert voll or rest==0
+        assert A.ev("prog(S)")>=pr,'alter Stand würde gewinnen'
+        if L==300:A.pg.screenshot(path='/tmp/gfrig/l3b.png')
+    A.clean();A.sync();A.pg.wait_for_timeout(1500);print('Server',db.q("select lvl from gf_players where name_key='ayo'"));sp=A.ev("S.sp")
+    A.pg.reload();A.pg.wait_for_function('window.__GF');A.pg.wait_for_timeout(9000);print('neu geladen',A.ev("[S.lvl,S.sp,CURM&&CURM.t]"));assert A.ev("[S.lvl,S.sp]")==[1,sp] and 'UMWANDELN' not in str(A.ev(T))
+    A.clean();A.ev("S.lvl=2;save();1");A.pg.wait_for_timeout(4000);assert A.ev("S.lvl")==2
+    A.ev("S.st.vit=9999;S.hp=maxHp();runGate(0,true);1");A.pg.wait_for_function("window.__GF.ev('!!F')",timeout=20000);A.pg.wait_for_timeout(4000);A.clean();k=A.ev("S.ms146.eq[0]");A.pg.wait_for_function("window.__GF.ev('F&&!F.busy')",timeout=20000);A.ev(f"F.eHp=1;act('ba','{k}');1");A.pg.wait_for_timeout(6000);print('Kampf auf Level 2 →',A.ev("[S.lvl,!!F,CURM&&CURM.t]"))
+    B=Game(br,db,'Berta',stats=300,lvl=400,flat=True,vrmoff=True);B.pg.wait_for_timeout(6000);print('Berta',B.ev("[S.lvl,!!S.lv218]"));assert B.ev("S.lvl")==400
     print('JS',A.errs[:4],B.errs[:4])
