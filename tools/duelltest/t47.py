@@ -1,6 +1,6 @@
 """Owner bekommt drei der 17 Skills geschenkt (v194), genau einmal; andere nicht; Kampf und Duell mit Aura"""
 from rig2 import *
-mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql '+ROOT+'/update221.sql');db=DB()
+mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql '+ROOT+'/update222.sql');db=DB()
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,flat=True,vrmoff=True);B=Game(br,db,'Ahmet',stats=300,lvl=52,flat=True,vrmoff=True)
     CH="(()=>{const M=ms146();return {dj:M.gift.concat(M.set).filter(i=>DX213.includes(i)),lv:OW215.map(i=>M.lv[i]),halb:HX193.every(i=>M.set.includes(i)||M.gift.includes(i)),gott:GD182.every(i=>M.gift.includes(i)),eq:M.eq.length}})()"

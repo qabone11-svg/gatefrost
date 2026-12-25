@@ -1,7 +1,7 @@
 
 /* ===== Update 220: 5 Ursprungs-Skills für den Owner – ersetzen alle seine alten Skills (nur Absolute Sovereignty bleibt) =====
    Effekte kommen aus einem eigenen WebGL-Shader (Feuer, Rauch, Plasma, Blitz, schwarzes Loch pro Pixel gerechnet) auf der Ebene #gl220 unter #v148.
-   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update221.sql. */
+   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update222.sql. */
 const GL220={cv:null,gl:null,pr:{},bad:false,id:0,w:0,h:0};
 const VS220='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* p: Abstand zum Gegner in Körpergrössen (x weg vom Angreifer, y nach oben), h: Angreifer, gy: Boden, s: Zeit, te: Treffer.
@@ -136,4 +136,4 @@ function umzug220(M){const old=[...new Set([].concat(M.set||[],M.gift||[],OW147,
  else if(String(S.name||'').toLowerCase()!=='ayo'&&M.gift&&OX220.some(id=>S.sk[id]||M.gift.includes(id))){OX220.forEach(id=>delete S.sk[id]);M.gift=M.gift.filter(id=>!OX220.includes(id));M.eq=M.eq.filter(id=>!OX220.includes(id))}}catch(e){console.warn('umzug220',e)}return M}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146();if(!M||!M.n220||!$('ov').hidden)return;delete M.n220;save();
  sys('🌠 DIE 5 DES URSPRUNGS',`${OX220.map(id=>`<p style="margin:9px 0;text-align:center"><b style="color:#ffe9b0">${MS146[id].E[0]} ${escH(MS146[id].names[4])}</b> <small class="mut">Lv 100</small><br><span class="mut" style="font-size:12.5px">${escH(MS146[id].d)}</span></p>`).join('')}<p class="mut" style="text-align:center">Alle fünf sind auf vollem Level und ausgerüstet. Deine alten Skills sind weg, Absolute Sovereignty bleibt.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
-{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update221.sql':o()}}
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update222.sql':o()}}

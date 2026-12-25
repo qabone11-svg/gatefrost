@@ -1,7 +1,7 @@
-"""Dijari 06 (v200): alle Skills voll, Level 1, Urknall-Faust = zwei stärkste zusammen, einmalig, Kampf, Duell; andere nicht (update221.sql)"""
+"""Dijari 06 (v200): alle Skills voll, Level 1, Urknall-Faust = zwei stärkste zusammen, einmalig, Kampf, Duell; andere nicht (update222.sql)"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
-for _ in range(2):print('SQL',db.file(ROOT+'/update221.sql')[-110:].replace('\n',' '))
+for _ in range(2):print('SQL',db.file(ROOT+'/update222.sql')[-110:].replace('\n',' '))
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Dijari 06',stats=300,lvl=140,flat=True,vrmoff=True);pr=A.ev("prog(S)")
     for _ in range(25):
@@ -27,5 +27,12 @@ with sync_playwright() as p:
             assert c==200,x
             t+=1000-db.q(f"select {h}_hp from gf_duels where id=%s",(i,))[0][0]
         return t/n
-    sofort();print('Duell Faust %.0f, Weltbruch %.0f'%(avg('ms_gx_d_urfaust'),avg('ms_gx_d_weltbruch')))
+    sofort();x,y=avg('ms_gx_d_urfaust'),avg('ms_gx_d_weltbruch');print('Duell Faust %.0f, Weltbruch %.0f, Verhältnis %.2f'%(x,y,x/y));assert 480<x<580 and y<380
+    db.q("update gf_duels set tn=1 where id=%s",(i,));print('Turnier Faust %.0f'%avg('ms_gx_d_urfaust'));db.q("update gf_duels set tn=null where id=%s",(i,))
+    AV=avg.__code__
+    def eine(extra):
+        db.q(f"update gf_duels set status='active',winner=null,a_hp=1000,b_hp=1000,a_mp=100,b_mp=100,a_cd='{{}}',b_cd='{{}}',a_at=now()-interval '5 s',b_at=now()-interval '5 s',a_dodge=false,b_dodge=false,a_blk=null,b_blk=null,a_stu=null,b_stu=null,a_skn=null,b_skn=null,a_el=false,b_el=false,log='[]' where id=%s",(i,));db.q(f"update gf_duels set {extra} where id=%s",(i,))
+        c,z=db.rpc('gf_duel_act',dict(p_name='Dijari 06',p_pin='1234',p_id=i,p_act='sk:ms_gx_d_urfaust'));assert c==200,z
+        return 1000-db.q(f"select {h}_hp from gf_duels where id=%s",(i,))[0][0]
+    au=[eine(m+'_el=true') for _ in range(30)];print('mit seiner Aura %.0f'%(sum(au)/30),'ausgewichen',eine(h+'_dodge=true'));assert max(au)<1000
     print('JS',A.errs[:4],B.errs[:4])
