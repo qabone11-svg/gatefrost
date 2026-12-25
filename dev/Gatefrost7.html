@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=204;
+const GF_VER=205;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -10512,6 +10512,22 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),p=vec2((px.x-P.x)*D,
  if(t>0.){/* Kondenswolke der Druckwelle */vec2 e=vec2((q.x-t*3.2)*2.9,q.y);float R0=2.7*(1.-exp(-6.5*t)),rr=length(e);float nn=fb(vec2(atan(e.y,e.x)*3.2,rr*2.4-s*7.));float ring=exp(-abs(rr-R0)*(7.-4.*min(t*3.,1.)));vec3 wc=mix(vec3(.62,.66,.74),vec3(1.),nn);float kw=ring*nn*exp(-t*4.5)*1.5;col=mix(col,wc*.8,clamp(kw,0.,.9));al=mix(al,.75,clamp(kw,0.,.9));col+=vec3(.9,.95,1.1)*exp(-abs(rr-R0)*26.)*exp(-t*7.)*.9;
   /* Luftstrahlen in Schlagrichtung */float v=q.y/(.35+.5*max(q.x,0.));float st=pow(ns(vec2(v*10.,q.x*.55-s*11.)),4.);col+=vec3(1.1,1.05,1.)*st*ss(1.2,.2,abs(v))*ss(0.,.35,q.x)*exp(-t*8.)*2.2;
   col+=vec3(1.4,1.2,1.05)*exp(-length(q)*(1.1+t*14.))*exp(-t*13.)*2.;float du=fb(vec2(p.x*2.6-t*5.,(p.y-gy)*5.-t*2.));float dm=ss(.32,.8,du)*exp(-max(p.y-gy,0.)*3.6)*ss(gy-.12,gy+.05,p.y)*exp(-abs(p.x-.6-t*3.)*.8)*ss(0.,.08,t)*exp(-t*3.2)*1.2;col=mix(col,vec3(.72,.68,.6)*(.6+.6*du),clamp(dm,0.,.8));al=mix(al,.7,clamp(dm,0.,.8));}
+#elif K==8 /* Auge der Trugwelt (Mejisbest): die Welt kippt in Rot und Schwarz, am Himmel öffnet sich ein riesiges Auge mit einer Sanduhr als Pupille */
+ float cy=min(1.95,top-1.);vec2 q=p-vec2(0.,cy);float r=length(q),in1=ss(.02,.26,s),ou=1.-ss(.02,.2,t);
+ /* Trugwelt: Strudel um das Auge, spiegelnder Boden mit Wellen */vec2 w=rt(1.5*log(r+.3)-s*.9)*q;float n=fb(w*1.15+ns(w*.9+s*.6)*1.5);vec3 wo=mix(vec3(.012,.0,.012),vec3(.5,.012,.05),ss(.34,.82,n))*(1.15-.12*r);
+ float fl=ss(gy+.02,gy-.04,p.y);float rr=length(vec2(p.x,(p.y-gy)*3.4));wo=mix(wo,vec3(.03,0.,.012)+vec3(.75,.05,.09)*pow(.5+.5*sin(rr*8.-s*13.),6.)*exp(-rr*.45),fl);
+ /* die beiden Kämpfer bleiben sichtbar */float bo=max(exp(-dot(p*vec2(1.5,.95),p*vec2(1.5,.95))),exp(-dot((p-h)*vec2(1.5,.95),(p-h)*vec2(1.5,.95))));
+ col+=wo*in1*ou*(1.-.8*bo);al=in1*ou*mix(.93,.2,bo);
+ /* kleine Augen gehen ringsum auf */for(int i=0;i<8;i++){float f=float(i);vec2 e0=vec2((hs(vec2(f,2.))-.5)*1.1+(mod(f,2.)<.5?-1.75:1.75),mix(gy+1.1,cy+1.2,fract(f*.29+.1)));vec2 e=rt((hs(vec2(f,7.))-.5)*.9)*(p-e0)/(.75+.5*hs(vec2(f,4.)));float o=ss(.34+f*.06,.46+f*.06,s)*(1.-ss(0.,.1,t));float d=.13*o*(1.-pow(abs(e.x)/.32,2.))-abs(e.y);float m=ss(0.,.02,d)*o;float ir=length(e-vec2(-e0.x*.03,-.02));vec3 ec=mix(vec3(1.7,.12,.12),vec3(.02),ss(.045,.03,ir));ec=mix(ec,vec3(.05,.0,.01),ss(.095,.11,ir));col=mix(col,ec,m);al=mix(al,1.,m);col+=vec3(.8,.03,.06)*exp(-abs(d)*26.)*o*.5*exp(-max(abs(e.x)-.3,0.)*30.);}
+ /* das grosse Auge */float k=ss(.12,.36,s)*(1.-.18*exp(-pow((s-.62)*16.,2.)))*(1.-ss(.03,.17,t)),x2=1.-pow(abs(q.x)/1.6,2.);float d=min(.86*k*x2-q.y,q.y+.62*k*x2),m=ss(0.,.035,d);
+ float ve=ss(.05,.0,abs(ns(q*vec2(5.,9.)+3.)-.5))*ss(.5,1.3,r);vec3 ey=vec3(.035,.004,.012)+vec3(.55,.02,.04)*ve;
+ float R0=.58,iy=r/R0;vec2 un=q/(r+.001);float fi=ns(un*8.+vec2(r*3.,0.))*.6+ns(un*19.+r*5.)*.4;vec3 ir=mix(vec3(2.1,.5,.16),vec3(.95,.02,.05),ss(.2,.75,iy))*(.35+1.1*fi)*(1.-.75*ss(.82,1.,iy));
+ /* Sanduhr dreht sich immer schneller, aussen läuft ein Ziffernring */float sp=ss(.3,E,s);vec2 v=rt(6.283*sp*sp*1.5)*q;float hg=ss(.02,.0,abs(v.x)-abs(v.y)*.72-.012)*ss(.02,0.,abs(v.y)-.27);hg=max(hg,ss(.02,0.,abs(abs(v.y)-.29)-.02)*ss(.02,0.,abs(v.x)-.25));
+ float ta=atan(v.x,-v.y)/6.283*12.;float tk=ss(.16,.08,abs(fract(ta+.5)-.5))*ss(.03,.01,abs(r-.44)-.03);ir=mix(ir,vec3(.01,0.,.005),max(hg,tk));ir+=vec3(1.8,.35,.15)*exp(-abs(r-R0*.98)*28.)*.8;
+ ey=mix(ey,ir,ss(R0+.015,R0-.015,r));ey*=.4+.6*ss(0.,.3,d);ey+=vec3(1.)*exp(-length(q-vec2(-.2,.24))*17.)*1.2;ey*=1.+1.6*ss(E-.16,E,s);col=mix(col,ey,m);al=mix(al,1.,m);
+ col+=vec3(1.5,.07,.1)*exp(-abs(d)*13.)*k*exp(-max(abs(q.x)-1.5,0.)*7.)*.75;col+=vec3(1.1,.03,.07)*exp(-r*1.1)*k*.35;
+ /* der Blick fällt auf den Gegner */float bh=clamp((cy-p.y)/cy,0.,1.);float be=ss(E-.42,E-.1,s)*(1.-ss(0.,.18,t));float bw=.1+.6*bh;col+=vec3(1.5,.1,.12)*ss(bw,bw*.2,abs(p.x))*step(p.y,cy-.45)*ss(gy-.1,gy+.1,p.y)*be*(.28+.45*ns(vec2(p.x*7.,p.y*1.5+s*8.)));
+ if(t>0.){col+=vec3(1.8,.35,.35)*exp(-length(p)*(.35+t*8.))*exp(-t*10.)*1.9;col+=wave(p,t,gy,vec3(1.5,.18,.24),7.);}
 #else /* Atem des Urdrachen */
  float x=(p.x-h.x-.35),ln=max(-h.x-.35,.5),y=p.y-mix(h.y+.05,0.,clamp(x/ln,0.,1.));float on=ss(.14,.24,s)*(1.-ss(.12,.34,t)),hd=ss(.14,.32,s)*12.;al=ss(0.,.15,s)*(1.-ss(.1,.6,t))*.52;
  /* Augen im Dunkel */vec2 eb=p-h-vec2(-.35,1.35);float sg=fb(eb*vec2(1.1,1.4)+vec2(s*.5,-s*.6));float sm=ss(.25,.75,sg*1.25+.35-length(eb*vec2(.42,.62)))*ss(0.,.14,s)*(1.-ss(.05,.45,t));al=max(al,sm*.96);col*=1.-sm;col+=vec3(.03,.05,.11)*sm*sg;
@@ -10534,7 +10550,7 @@ function clr220(){const gl=GL220.gl;if(gl&&GL220.cv){gl.clearColor(0,0,0,0);gl.c
 function run220(k,S,te,C,dur){const Q=prog220(k);if(!Q)return;const me=++GL220.id;GL220.cv.style.display='';let done=false;add148({dur:dur+.5,f:(c,a)=>{if(me!==GL220.id)return false;if(a>=dur){if(!done){done=true;clr220()}return false}const gl=gl220();if(!gl||!GL220.pr[k])return false;const q=GL220.q,z=GL220.cv;GL220.cv.style.display='';gl.viewport(0,0,z.width,z.height);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.useProgram(Q.p);const u=Q.u;
   gl.uniform2f(u.R,z.width,z.height);gl.uniform2f(u.P,S.T.x*q,S.T.y*q);gl.uniform2f(u.H,S.A.x*q,S.A.y*q);gl.uniform1f(u.U,S.u*q);gl.uniform1f(u.D,S.D);gl.uniform1f(u.G,S.gy*q);gl.uniform1f(u.S,a);gl.uniform1f(u.E,te);gl.uniform1f(u.V,C.t);gl.drawArrays(gl.TRIANGLES,0,3)}});setTimeout(()=>{if(me===GL220.id&&!V148.L.length)clr220()},(dur+1.5)*1000)}
 /* Kampf vorbei: Ebene leeren. Vor dem Kampf: Shader schon übersetzen, damit der erste Einsatz nicht ruckelt */
-setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;if(dj213()){for(const k of [5,7])if(!GL220.pr[k]){prog220(k);clr220();return}return}const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(const k of [0,1,2,3,4,6])if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
+setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;if(dj213()){for(const k of [5,7])if(!GL220.pr[k]){prog220(k);clr220();return}return}if(mj227()&&S.sk[AU227]){if(!GL220.pr[8]){prog220(8);clr220()}return}const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(const k of [0,1,2,3,4,6])if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
 /* Umgebung kurz dunkler oder heller, wie eine Kamera, die sich an das Licht anpasst (nur die 3D-Bühne) */
 function exp220(L){try{const V=[...document.querySelectorAll('#arena canvas:not(#v148):not(#gl220)')];L.forEach(([s,f])=>AT178(s*1000,()=>V.forEach(e=>{e.style.transition='filter .09s linear';e.style.filter=f})));}catch(e){}}
 /* fliegende Brocken und glühende Funken mit Schwerkraft */
@@ -10706,6 +10722,36 @@ setInterval(()=>{const o=window.GF_PRER;if(!window.frost||!o||o.__b225)return;co
 const neu226=()=>{if(Object.keys(MISS171).some(k=>eqd146().includes(k)))srvSkills171(true)};
 {const o=dzStart;dzStart=function(){const x=o.apply(this,arguments);try{neu226()}catch(e){}return x}}
 setInterval(()=>{try{if(DZ&&Date.now()-SRVT171>8000)neu226()}catch(e){}},2000);
+
+
+/* ===== Update 227: „Auge der Trugwelt“ – Illusions-Skill nur für die Spielerin „Mejisbest“ (Wunsch des Owners) =====
+   Ein Blick, und der Gegner steckt in einer Trugwelt. Eigener Entwurf: Auge mit Sanduhr-Pupille. Shader: K==8 in Update 220. Server fürs Live-Duell: update227.sql. */
+const mj227=()=>!!S&&String(S.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='mejisbest';
+const AU227='ms_gx_m_auge',DX227=[];
+/* so stark wie die Urknall-Faust (Grundwert 34), dazu lange Betäubung */
+const RA227=MR146.push({k:'u',n:'Einzigartig',c:'#ff2a3e',max:50,ev:[1,10,20,35,50],cd:4,m:34,xb:15,xa:1.75,b157:1})-1;TN146.push(['Einzigartige Form','Erwacht','Entfesselt','Albtraum','Ohne Erwachen']);
+TI178.UM=[[{hits:3,crit:1,pierce:.4,aoe:1,stun:1},{hits:4,pierce:.6,weak:1},{hits:5,stun:2},{hits:6,pierce:.8,dot:.06,dotN:3},{hits:7,pierce:.9,stun:3,exec:.28}],['Drei Treffer auf alle, immer kritisch, der Gegner ist in der Illusion gefangen (betäubt).','Vier Treffer, der Gegner wird schwächer.','Fünf Treffer, 2 Runden gefangen.','Sechs Treffer, der Albtraum wirkt weiter.','Sieben Treffer, 3 Runden gefangen, richtet schwache Gegner hin.']];
+/* Herzschlag */
+SFX149.herz227=()=>{const a=AC,n=a.currentTime;for(const [d,v] of [[0,.5],[.15,.34]]){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(92,n+d);o.frequency.exponentialRampToValueAtTime(38,n+d+.13);g.gain.setValueAtTime(.0001,n+d);g.gain.exponentialRampToValueAtTime(v,n+d+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d+.2);o.connect(g);g.connect(a.destination);o.start(n+d);o.stop(n+d+.22)}};
+{const O={te:1.15,s:()=>'B s .16 READY POINT|B s .92 POINT POINT|B s .07 POINT THR s|B s .4 THR THR|B b .2 THR READY',foe:()=>[[.3,0,0,0],[.5,.03,.1,.06],[.66,-.04,.18,-.07],[.82,.04,.24,.07],[.98,-.04,.29,-.07],[1.15,0,.32,0],[1.3,.25,.3,.7],[1.55,.45,0,1.57]],
+  fx(S,te,C){run220(8,S,te,C,te+.75);exp220([[.04,'brightness(.6) saturate(.5)'],[.3,'brightness(.75) sepia(.6) hue-rotate(-40deg) saturate(2.2)'],[te,'brightness(2) saturate(1.2)'],[te+.12,'brightness(1)'],[te+.4,'']]);const {T,A,u,D}=S,W=V148.w,H=V148.h;
+   snd210(.02,'tele');for(const s of [.3,.68])snd210(s,'herz227');snd210(te-.1,'swish');
+   /* Schattenarme wachsen aus dem Spiegelboden und halten den Gegner fest */for(let i=0;i<7;i++){const sd=i%2?1:-1,x0=T.x+(i-3)*u*.15+R148(-.03,.03)*u,x1=T.x-sd*u*R148(.02,.2),y1=T.y-u*(-.2+i*.13),dl=.38+i*.04,wv=R148(0,6),R=R148(.5,.8);D178(te-dl+.06,(c,a,p)=>{const k=E148.o(Math.min(1,a/.28)),L=[],n=14;for(let j=0;j<=n*k;j++){const f=j/n;L.push([bz148(x0,T.x+sd*u*R,x1,f)+Math.sin(f*7+a*9+wv)*u*.035*(1-f),bz148(S.gy+u*.06,y1+u*.1,y1,f)])}if(L.length<2)return;SO178(c);c.lineCap='round';for(const [col,z] of [['rgba(255,30,60,.55)',.035],['#0a0006',0]])for(let j=1;j<L.length;j++){const g=u*(.06*(1-j/n*.7)+z*.6);c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=g*1.5;c.beginPath();c.moveTo(L[j-1][0],L[j-1][1]);c.lineTo(L[j][0],L[j][1]);c.stroke()}},dl)}
+   shk182(300);shk182(680);
+   /* die Trugwelt zerspringt wie Glas */AT178(te*1000,()=>{try{sfx('clang');sfx('thud')}catch(e){}for(let i=0;i<26;i++){const an=R148(0,6.283),q=R148(.15,1),x=T.x+Math.cos(an)*q*W*.55,y=T.y-u*.5+Math.sin(an)*q*H*.4,z=u*R148(.12,.42),ro=R148(0,6.283),w=R148(-5,5),vx=Math.cos(an)*u*R148(.8,2.6),vy=Math.sin(an)*u*1.6,P=[0,1,2,3].map(j=>[j*1.571+R148(-.55,.55),R148(.45,1.1)]);D178(R148(.5,.85),(c,a,p)=>{c.save();c.translate(x+vx*a,y+vy*a+u*4.2*a*a);c.rotate(ro+w*a);c.scale(Math.cos(a*w*1.4)*.75+.25,1);SO178(c);c.globalAlpha=Math.min(1,(1-p)*2)*.85;const g=c.createLinearGradient(-z,-z,z,z);g.addColorStop(0,'#ff5a6a');g.addColorStop(.35,'#6a0618');g.addColorStop(1,'#12000a');c.fillStyle=g;c.strokeStyle='#ffc8c8';c.lineWidth=1.3;c.beginPath();P.forEach(k=>c.lineTo(Math.cos(k[0])*z*k[1],Math.sin(k[0])*z*k[1]));c.closePath();c.fill();c.stroke();c.restore()})}
+    for(let i=0;i<9;i++){const an=i*.698+R148(-.2,.2),L=[[T.x,T.y]];for(let j=1;j<6;j++)L.push([T.x+Math.cos(an+R148(-.13,.13))*u*j*.55,T.y+Math.sin(an+R148(-.13,.13))*u*j*.55]);D178(.3,(c,a,p)=>ln178(c,part178(L,a/.06),'#ff8a94',2.2*(1-p)+.4,1-p))}
+    burst148(T.x,T.y,{n:26,k:'sh',c:'#ff4a5e',spd:u*4,spread:6.283,r:u*.06,l:.6,g:u*4})});shk182(te*1000+60);shk182(te*1000+150)}};
+ X178.m_auge=S=>play193(Object.assign({},S,{t:S.t||0}),O,'smoke','#ff2a3e','#ffb0a8');const n='Auge der Trugwelt';
+ reg178(['m_auge','dunkel',Math.round(O.te*1000),42,n,'Ein Blick genügt. Der Gegner versinkt in einer Trugwelt, Schattenarme halten ihn fest, und überall öffnen sich Augen. Dann zerspringt alles wie Glas.','UM','#ff2a3e'],false,DX227,0,{id:AU227,r:RA227,pvp:{m:10.4,c:42,cd:5,x:50,e:'stun'}});const X=MS146[AU227];X.dj213=1;X.E=['👁',...X.E.slice(1)];X.names=[n,n+' · Erwacht',n+' · Entfesselt',n+' · Albtraum',n+' · Ohne Erwachen']}
+/* niemand sonst behält ihn */
+{const o=ms146;ms146=function(){const M=o.apply(this,arguments);try{if(M&&S&&S.intro&&!F&&!(typeof DZ!=='undefined'&&DZ)&&!mj227()&&(S.sk[AU227]||(M.gift||[]).includes(AU227))){delete S.sk[AU227];M.gift=(M.gift||[]).filter(id=>id!==AU227);M.eq=M.eq.filter(id=>id!==AU227)}}catch(e){console.warn('227',e)}return M}}
+function do227(){if(!S||!S.intro||S.lv227||!mj227()||F||DZ||TR191||!dzOk()||!PULL78.done||!$('ov').hidden)return;const M=ms146();if(!M||!M.eq)return;S.lv227={eq:M.eq.slice(),at:Date.now()};S.sk[AU227]=1;M.gift=M.gift||[];if(!M.gift.includes(AU227))M.gift.push(AU227);
+ M.lv[AU227]=MS146[AU227].R.max;M.tx[AU227]=total146(AU227);M.xp[AU227]=0;if(!(M.uses[AU227]>=0))M.uses[AU227]=0;
+ /* Platz 1; sind alle 10 Plätze voll, rückt der letzte Skill heraus (sie behält ihn) */if(!M.eq.includes(AU227)){M.eq.unshift(AU227);M.eq=M.eq.slice(0,SLOT146)}save();srvSkills171(true);render();
+ sys('👁️ NEUER SKILL',`<p style="text-align:center"><b style="font-size:20px;color:#ff2a3e">${escH(MS146[AU227].names[0])}</b> <small class="mut">Lv 50 max</small></p><p style="text-align:center">${escH(MS146[AU227].d)}</p><p class="mut" style="text-align:center">Ein Geschenk vom Spielleiter. Diesen Skill hast nur du, und er ist schon ausgerüstet.</p>`,null,'evo');try{sbSync(true)}catch(e){}}
+setInterval(()=>{try{do227()}catch(e){console.warn('227',e)}},3000);
+/* welche Server-Datei fehlt? */
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{}).filter(k=>k!==AU227);if(MISS171&&MISS171[AU227]){if(!L.length)return 'update227.sql';if(L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k)))return 'update224.sql und update227.sql'}return o()}}
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
