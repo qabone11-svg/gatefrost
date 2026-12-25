@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=197;
+const GF_VER=198;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -10398,6 +10398,18 @@ setInterval(()=>{try{if(!ok218()||!$('ov').hidden||document.hidden)return;const 
  const M=ms146(),k=(M.eq||[]).slice().sort().join();if(ASK218===k||(ASK218&&S.tab==='ayo'))return;ASK218=k;const P=plan218();
  sys('👑 AUF LEVEL 1 UMWANDELN',`<p style="text-align:center">Level <b>${L}</b> → <b style="color:var(--gold)">1</b>. Die <b>${L-1}</b> Level gehen in deine Kampf-Skills, der stärkste zuerst:</p>${rows218(P,M)}${P.rest?`<p style="text-align:center">Übrig bleiben ${P.rest} Level = <b style="color:var(--gold)">+${P.p.toLocaleString('de-CH')} Statuspunkte</b></p>`:''}<p class="mut" style="text-align:center">Rang und Statuspunkte behältst du. Willst du andere Skills hochleveln, rüste sie zuerst aus.</p>`,[['Jetzt umwandeln','lv218'],['Erst Skills wechseln','lv218s']],'lvl')}catch(e){console.warn('lv218',e)}},3000);
 {const o=act;act=function(a,x,y){if(a==='lv218'){nextM();do218();return}if(a==='lv218s'){nextM();S.tab='ayo';S.sub='skills';render();return}return o(a,x,y)}}
+
+/* ===== Update 219: Die Spieler „Anu“ und „Ari“ auf Level 1, ihre ausgerüsteten Kampf-Skills aufs Maximum (Wunsch des Owners, einmalig) =====
+   Läuft, sobald sie das Spiel öffnen. Rang, Statuspunkte und alles andere bleiben. Alter Stand in S.lv219. */
+const PL219=['anu','ari'];
+function do219(){if(!S||!S.intro||S.lv219||!PL219.includes(String(S.name||'').trim().toLowerCase())||F||DZ||TR191||!dzOk()||!PULL78.done||!$('ov').hidden)return;const M=ms146();if(!M)return;
+ let ids=(M.eq||[]).filter(id=>MS146[id]);if(!ids.length)ids=(M.set||[]).filter(id=>MS146[id]).slice(0,SLOT146);if(!ids.length)return;const L=+S.lvl||1;S.lv219={von:L,xp:S.xp,lv:{},at:Date.now()};
+ const h=ids.map(id=>{const X=MS146[id],a=Math.max(1,M.lv[id]|0),b=Math.max(a,X.R.max);S.lv219.lv[id]=a;let t=0;for(let l=1;l<b;l++)t+=need146(id,l);M.tx[id]=Math.max(t,M.tx[id]||0);M.lv[id]=b;M.xp[id]=0;
+  return `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 2px;font-size:14px;border-bottom:1px solid rgba(140,165,215,.14)"><span>${X.E[0]} ${escH(X.names[0])}</span><b style="white-space:nowrap">Lv <span style="color:var(--gold)">${b}</span> <small class="mut">max</small></b></div>`}).join('');
+ /* weggenommene Level für prog() anrechnen, sonst gewinnt ein alter Stand */
+ S.lv208={...(S.lv208||{}),n:(+(S.lv208&&S.lv208.n)||0)+(L-1)};S.lvl=1;S.xp=0;try{S.hp=Math.min(S.hp,maxHp());S.mp=Math.min(S.mp,maxMp())}catch(e){}forceBest=true;save();try{backup();sbAt=0;sbSync(true)}catch(e){}render();
+ sys('🔥 SKILLS AUF MAXIMUM',`<p style="text-align:center">Der Spielleiter hat deine Kampf-Skills <b style="color:var(--gold)">alle auf das höchste Level</b> gebracht. Dafür startest du wieder bei <b>Level 1</b>.</p>${h}<p class="mut" style="text-align:center">Rang, Statuspunkte und Ausrüstung behältst du.</p>`,null,'lvl')}
+setInterval(()=>{try{do219()}catch(e){console.warn('lv219',e)}},3000);
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');
