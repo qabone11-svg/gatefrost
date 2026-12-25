@@ -1,7 +1,7 @@
 
 /* ===== Update 220: 5 Ursprungs-Skills für den Owner – ersetzen alle seine alten Skills (nur Absolute Sovereignty bleibt) =====
    Effekte kommen aus einem eigenen WebGL-Shader (Feuer, Rauch, Plasma, Blitz, schwarzes Loch pro Pixel gerechnet) auf der Ebene #gl220 unter #v148.
-   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update220.sql. */
+   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update221.sql. */
 const GL220={cv:null,gl:null,pr:{},bad:false,id:0,w:0,h:0};
 const VS220='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* p: Abstand zum Gegner in Körpergrössen (x weg vom Angreifer, y nach oben), h: Angreifer, gy: Boden, s: Zeit, te: Treffer.
@@ -63,6 +63,15 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),p=vec2((px.x-P.x)*D,
   float rim=exp(-abs(d)*20.),rg=exp(-max(d,0.)*3.4);float fn=fb(vec2(q.x*4.,q.y*3.-sign(q.y)*s*8.));col+=(vec3(.75,.55,1.6)*rim*1.7+vec3(.45,.2,1.1)*rg*fn*1.25*(d>0.?1.:0.)+vec3(1.)*exp(-abs(d)*70.))*op;
   float sk=pow(ns(vec2(q.x*11.,q.y*1.5*sign(q.y)+s*15.)),11.);col+=vec3(.8,.7,1.4)*sk*ss(2.6,.1,d)*(d>0.?1.:0.)*op*2.4;}
  if(t>0.){col+=vec3(1.1,1.1,1.4)*exp(-abs(q.y)*(1.+t*26.))*exp(-t*11.)*1.8;col+=wave(p,t,gy,vec3(.7,.5,1.4),6.);float te2=t-.5;if(te2>0.)col+=vec3(.9,.8,1.5)*exp(-abs(q.y)*24.)*exp(-abs(q.x)*(.3+te2*20.))*exp(-te2*8.)*2.;}
+#elif K==5 /* Urknall-Faust (Dijari 06): Glut ballt sich um die Faust, dann schiebt der Schlag eine Wand aus Druck und Feuer vor sich her */
+ vec2 f=p-vec2(mix(h.x+.3,-.32,ss(E-.2,E-.12,s)),mix(h.y+.1,.05,ss(E-.2,E-.12,s)));float ch=ss(.04,.3,s)*(1.-ss(0.,.05,t)),r=length(f),a=atan(f.y,f.x);al=ss(0.,.15,s)*(1.-ss(0.,.35,t))*.5;
+ float sw=fb(vec2(a*1.9+r*5.-s*16.,r*3.+s*7.));float pl=exp(-r*(4.6-1.6*ch))*(.5+1.5*sw)*ch;col+=mix(vec3(1.5,.16,.3),vec3(1.5,1.,.5),ss(.35,1.,pl))*pl*2.1+vec3(1.)*exp(-r*13.)*ch*1.4;
+ float inr=pow(ns(vec2(a*13.,r*2.4+s*15.)),7.);col+=vec3(1.4,.4,.35)*inr*ss(2.6,.5,r)*ss(.2,.6,r)*ch*2.;
+ if(t>-.02){float tt=max(t,0.),fr=8.5*(1.-exp(-5.*tt)),x=p.x+.35,y=p.y-.02,w=.32+.62*x,v=y/max(w,.05);
+  /* Druckfront */float sh=x-fr+abs(v)*abs(v)*(.55+fr*.1);float fn=fb(vec2(v*3.,x*1.4-s*9.));float wal=exp(-abs(sh)*(6.-3.*min(tt*3.,1.)))*ss(1.35,.75,abs(v))*exp(-tt*2.6);col+=mix(vec3(1.5,.3,.35),vec3(1.5,1.1,.75),fn)*wal*(.5+1.5*fn)*1.9;
+  /* Strahlen im Kegel */if(x>0.&&sh<0.){float rs=pow(ns(vec2(v*11.,x*.5-s*7.)),3.);col+=vec3(1.5,.42,.3)*rs*ss(1.1,.3,abs(v))*exp(-tt*5.)*2.6;float d=fb(vec2(x*1.1-s*8.,v*2.2+s));float ht=clamp((d*1.7-.28)*(1.3-abs(v))*exp(-tt*2.3)*(1.2-.05*x),0.,1.3),md=ss(.12,.42,d*(1.25-abs(v)*.7))*ss(.0,.5,x)*exp(-max(tt-.3,0.)*3.)*ss(gy-.1,gy+.15,p.y);vec3 smk=mix(vec3(.05,.04,.045),vec3(.27,.23,.23),d);float hot=ss(.22,.75,ht);col=mix(col,smk*(1.-hot),md*.85)+bb(ht)*md*(.2+1.4*hot);al=mix(al,(1.-hot*.7),md*.85);}
+  /* Stosswellen-Ringe quer zur Schlagrichtung */for(int i=0;i<3;i++){float fi=float(i),x0=.5+fi*1.35,ti=tt-fi*.05;if(ti<=0.)continue;vec2 e=vec2((p.x-x0)*3.6,y);float R0=(.5+fi*.35)+2.3*(1.-exp(-6.*ti));col+=vec3(1.3,.95,.9)*exp(-abs(length(e)-R0)*11.)*exp(-ti*6.5)*1.1;}
+  col+=wave(p,tt,gy,vec3(1.4,.45,.3),7.);col+=vec3(1.5,1.1,.95)*exp(-length(p)*(.4+tt*8.))*exp(-tt*12.)*1.7;float em=spk(p*vec2(2.8,3.6)+vec2(-s*12.,-s*1.5),.6)+spk(p*vec2(4.4,5.)+vec2(-s*17.,3.),.68);col+=vec3(1.6,.6,.25)*em*exp(-tt*2.2)*ss(-.6,.6,p.x)*ss(2.6,.4,abs(y))*1.7;}
 #else /* Atem des Urdrachen */
  float x=(p.x-h.x-.35),ln=max(-h.x-.35,.5),y=p.y-mix(h.y+.05,0.,clamp(x/ln,0.,1.));float on=ss(.14,.24,s)*(1.-ss(.12,.34,t)),hd=ss(.14,.32,s)*12.;al=ss(0.,.15,s)*(1.-ss(.1,.6,t))*.52;
  /* Augen im Dunkel */vec2 eb=p-h-vec2(-.35,1.35);float sg=fb(eb*vec2(1.1,1.4)+vec2(s*.5,-s*.6));float sm=ss(.25,.75,sg*1.25+.35-length(eb*vec2(.42,.62)))*ss(0.,.14,s)*(1.-ss(.05,.45,t));al=max(al,sm*.96);col*=1.-sm;col+=vec3(.03,.05,.11)*sm*sg;
@@ -85,7 +94,7 @@ function clr220(){const gl=GL220.gl;if(gl&&GL220.cv){gl.clearColor(0,0,0,0);gl.c
 function run220(k,S,te,C,dur){const Q=prog220(k);if(!Q)return;const me=++GL220.id;GL220.cv.style.display='';let done=false;add148({dur:dur+.5,f:(c,a)=>{if(me!==GL220.id)return false;if(a>=dur){if(!done){done=true;clr220()}return false}const gl=gl220();if(!gl||!GL220.pr[k])return false;const q=GL220.q,z=GL220.cv;GL220.cv.style.display='';gl.viewport(0,0,z.width,z.height);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.useProgram(Q.p);const u=Q.u;
   gl.uniform2f(u.R,z.width,z.height);gl.uniform2f(u.P,S.T.x*q,S.T.y*q);gl.uniform2f(u.H,S.A.x*q,S.A.y*q);gl.uniform1f(u.U,S.u*q);gl.uniform1f(u.D,S.D);gl.uniform1f(u.G,S.gy*q);gl.uniform1f(u.S,a);gl.uniform1f(u.E,te);gl.uniform1f(u.V,C.t);gl.drawArrays(gl.TRIANGLES,0,3)}});setTimeout(()=>{if(me===GL220.id&&!V148.L.length)clr220()},(dur+1.5)*1000)}
 /* Kampf vorbei: Ebene leeren. Vor dem Kampf: Shader schon übersetzen, damit der erste Einsatz nicht ruckelt */
-setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(let k=0;k<5;k++)if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
+setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;if(dj213()){if(!GL220.pr[5]){prog220(5);clr220()}return}const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(let k=0;k<5;k++)if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
 /* Umgebung kurz dunkler oder heller, wie eine Kamera, die sich an das Licht anpasst (nur die 3D-Bühne) */
 function exp220(L){try{const V=[...document.querySelectorAll('#arena canvas:not(#v148):not(#gl220)')];L.forEach(([s,f])=>AT178(s*1000,()=>V.forEach(e=>{e.style.transition='filter .09s linear';e.style.filter=f})));}catch(e){}}
 /* fliegende Brocken und glühende Funken mit Schwerkraft */
@@ -127,4 +136,4 @@ function umzug220(M){const old=[...new Set([].concat(M.set||[],M.gift||[],OW147,
  else if(String(S.name||'').toLowerCase()!=='ayo'&&M.gift&&OX220.some(id=>S.sk[id]||M.gift.includes(id))){OX220.forEach(id=>delete S.sk[id]);M.gift=M.gift.filter(id=>!OX220.includes(id));M.eq=M.eq.filter(id=>!OX220.includes(id))}}catch(e){console.warn('umzug220',e)}return M}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146();if(!M||!M.n220||!$('ov').hidden)return;delete M.n220;save();
  sys('🌠 DIE 5 DES URSPRUNGS',`${OX220.map(id=>`<p style="margin:9px 0;text-align:center"><b style="color:#ffe9b0">${MS146[id].E[0]} ${escH(MS146[id].names[4])}</b> <small class="mut">Lv 100</small><br><span class="mut" style="font-size:12.5px">${escH(MS146[id].d)}</span></p>`).join('')}<p class="mut" style="text-align:center">Alle fünf sind auf vollem Level und ausgerüstet. Deine alten Skills sind weg, Absolute Sovereignty bleibt.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
-{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update220.sql':o()}}
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update221.sql':o()}}

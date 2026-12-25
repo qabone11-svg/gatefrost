@@ -664,7 +664,7 @@ const QT=['Der Weg des Jägers','Härte des Winters','Ruf des Kerns','Prüfung d
 
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const daily=()=>({n:0,title:'Vorbereitung, um stark zu werden',tasks:[{k:'push',n:'Liegestütze',m:100,cur:0,tap:1},{k:'squat',n:'Kniebeugen',m:100,cur:0,tap:1},{k:'gates',n:'Gates räumen',m:3,cur:0},{k:'col',n:'Ressourcen einsammeln',m:5,cur:0},{k:'up',n:'Gebäude ausbauen',m:1,cur:0}],rw:genRew(Math.floor((typeof S!=='undefined'&&S?S.qn:0)/2),true)});
-const GF_VER=199;
+const GF_VER=200;
 window.GF_ECO=(()=>{try{return localStorage.getItem('gfEco')!=='0'}catch(e){return true}})();
 const RESET21='neustart-skills-2026-12-22';let RESET21_NEW=false;
 let SEAS22=null;try{SEAS22=JSON.parse(localStorage.getItem('gfSeason')||'null')}catch(e){}
@@ -9610,15 +9610,15 @@ panel178=function(){const row=id=>{const X=MS146[id],M=ms146();return `<div clas
 {const o=ownOpen;ownOpen=function(){const r=o.apply(this,arguments);try{const s=$('gs37k');if(s&&isOwnerName()){s.innerHTML=HX193.map(id=>`<option value="${id}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</option>`).join('');s.onchange&&s.onchange();const p=s.closest('.card').querySelector('p.mut');if(p)p.innerHTML='Gib einem Spieler einen deiner <b>15 halbgöttlichen Skills</b>. Er erhält ihn per Post.'}}catch(e){}return r}}
 OPEN178.hg=1;
 
-/* ===== Update 196/202/212: ALLE Skills machen 2,5-fachen Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell und Turnier über update220.sql) ===== */
+/* ===== Update 196/202/212: ALLE Skills machen 2,5-fachen Schaden, solange die Blitz-Aura des Owners an ist (Gates, Bosse, Raids; im Live-Duell und Turnier über update221.sql) ===== */
 function pow196(id){try{return !MS146[id]||!wears185()?1:isOwnerName()?2.5:has214()?P214:1}catch(e){return 1}}
 {const o=vis146;vis146=function(id){try{if(F&&!DZ&&isOwnerName()&&pow196(id)>1){const f=fp31();txt89('⚡ ×2,5',f.x,f.y-f.w*.75,'#8ae0ff',24)}}catch(e){}return o.apply(this,arguments)}}
 {const o=tog186;tog186=function(){const r=o.apply(this,arguments);try{if(isOwnerName()&&has186()){const on=wears185();toast(on?'⚡ Blitz-Aura an – alle Skills ×2,5':'Blitz-Aura aus – alles wieder normal')}}catch(e){}return r}}
 /* Live-Duell: dem Server sagen, ob die Aura gerade an ist (beim Start und bei jedem Umschalten) */
 const DE196={x:0,id:null,on:null,ok:false,busy:false,t:0,no:false};
 setInterval(()=>{try{if(DE196.no||DE196.busy||typeof DZ==='undefined'||!DZ||!DZ.r||!isOwnerName()||DZ.r.status!=='active'||Date.now()<DE196.t)return;const id=DZ.r.id,on=wears185(),a=String(DZ.r.a).toLowerCase(),b=String(DZ.r.b).toLowerCase(),me=String(S.name).toLowerCase();if(a!==me&&b!==me)return;
- /* Fehlt update220.sql noch, gilt auf dem Server weiter ×2 und nichts im Turnier */
- if(!DE196.x){DE196.busy=true;dzRpc('gf_aura_x',{}).then(x=>{DE196.x=+x||2}).catch(e=>{if(/404|PGRST202/.test(String(e&&e.message))){DE196.x=2;toast('⚠️ Aura ×2,5 und Turnier: bitte update220.sql in Supabase ausführen')}else DE196.t=Date.now()+2500}).finally(()=>{DE196.busy=false});return}
+ /* Fehlt update221.sql noch, gilt auf dem Server weiter ×2 und nichts im Turnier */
+ if(!DE196.x){DE196.busy=true;dzRpc('gf_aura_x',{}).then(x=>{DE196.x=+x||2}).catch(e=>{if(/404|PGRST202/.test(String(e&&e.message))){DE196.x=2;toast('⚠️ Aura ×2,5 und Turnier: bitte update221.sql in Supabase ausführen')}else DE196.t=Date.now()+2500}).finally(()=>{DE196.busy=false});return}
  if(DE196.x<2.5&&+DZ.r.tn>0)return;
  if(DE196.id===id?DE196.on===on:!on)return;DE196.busy=true;dzRpc('gf_duel_el',{p_name:S.name,p_pin:S.pin,p_id:id,p_on:on}).then(()=>{DE196.id=id;DE196.on=on;DE196.ok=true}).catch(e=>{DE196.t=Date.now()+2500;if(/404|PGRST202/.test(String(e&&e.message))){DE196.no=true;toast('⚠️ Aura ×2 im Duell: bitte update201.sql in Supabase ausführen')}}).finally(()=>{DE196.busy=false})}catch(e){}},250);
 {const o=visAt171;visAt171=function(id,cfg,A,T,mine){try{if(mine&&isOwnerName()&&DZ&&DZ.r&&DE196.ok&&DE196.id===DZ.r.id&&DE196.on&&pow196(id)>1)txt89(DE196.x>2?'⚡ ×2,5':'⚡ ×2',T.x,T.y-(T.w||90)*.75,'#8ae0ff',24)}catch(e){}return o.apply(this,arguments)}}
@@ -9696,7 +9696,7 @@ function tip206(a,b){const na=a.atk+a.sk,nb=b.atk+b.sk;
 
 
 /* ===== Update 205: Live-Duell – Skills laden sichtbar auf, perfekter Block, Abwehr bricht bei Dauer-Halten (Server: update201.sql) =====
-   Tipp auf einen Skill: 0,5 Sekunden Aufladen (update220.sql, vorher 1), der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
+   Tipp auf einen Skill: 0,5 Sekunden Aufladen (update221.sql, vorher 1), der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
    Wer in den letzten 0,6 Sekunden blockt, bekommt keinen Schaden und kontert. Jeder geblockte normale Schlag kostet 34 von 100 Abwehr. */
 (function(){const st=document.createElement('style');st.textContent=`
 .ch205{position:absolute;pointer-events:none;z-index:6;transform:translate(-50%,-50%);border-radius:50%}
@@ -9714,7 +9714,7 @@ function tip206(a,b){const na=a.atk+a.sk,nb=b.atk+b.sk;
 let K205=null;/* {d:Duell, me:{y,t0}, foe:{y,end}, gd, lock, no} */
 const st205=()=>{if(!DZ)return K205=null;if(!K205||K205.d!==DZ)K205={d:DZ,me:null,foe:null,gd:100,lock:0,t:0,no:0};return K205},on205=()=>!!(DZ&&DZ.r&&'a_ch' in DZ.r&&live171on());
 const col205=id=>{const X=MS146[id];return (X&&(X.col||X.c||(X.R&&X.R.c)))||'#7fe6ff'};
-/* Aufladezeit und Pause pro MP in ms. Mit update220.sql meldet der Server 500 und 40, sonst gelten die alten Zeiten */
+/* Aufladezeit und Pause pro MP in ms. Mit update221.sql meldet der Server 500 und 40, sonst gelten die alten Zeiten */
 let CHD205=1000,PP205=80;
 function ring205(w,t,txt,c){let e=$('ch205'+w);if(t==null){if(e)e.remove();return}const fx=$('fx');if(!fx)return;const id=w?'foeW':'ayoW',a=rel(id),d=Math.max(70,a.w*1.15);
  if(!e||e.parentNode!==fx){if(e)e.remove();e=document.createElement('div');e.id='ch205'+w;e.className='ch205';e.innerHTML='<i class="z"></i><i class="r"></i><b></b>';fx.appendChild(e)}
@@ -10147,7 +10147,7 @@ function sql210(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/
 
 /* ===== Update 213: 17 eigene Skills für den Spieler „Dijari 06“ (Wunsch des Owners) =====
    Seine alten Skills sind weg (Sicherung in ms146.altdj), dafür hat er diese 17 (drei davon hat auch der Owner, Update 215). Alle sind schnell (Treffer nach 0,45 bis 1 s),
-   und jeder ist eine andere Kampfidee mit eigener Flugbahn des Gegners. Aufbau wie HO193/HU210. Server fürs Live-Duell: update220.sql. */
+   und jeder ist eine andere Kampfidee mit eigener Flugbahn des Gegners. Aufbau wie HO193/HU210. Server fürs Live-Duell: update221.sql. */
 const dj213=()=>!!S&&String(S.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='dijari06';
 const RD213=MR146.push({k:'u',n:'Einzigartig',c:'#ff3d6e',max:50,ev:[1,10,20,35,50],cd:4,m:17,xb:15,xa:1.75,b157:1})-1;TN146.push(['Einzigartige Form','Erwacht','Entfesselt','Wahnsinn','Unaufhaltsam']);
 const DX213=[];GR183.splice(1,0,['dj','💀','Einzigartig','#ff3d6e',5.8]);GI183.dj=GR183[1];
@@ -10278,13 +10278,13 @@ setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146
 {const o=gott184;gott184=async function(){if(!dj213())return o.apply(this,arguments);if(!S.intro||F||DZ||GN184===S.name)return;GN184=S.name;GT184=1;ms146();try{sbSync(true)}catch(e){}srvSkills171(true)}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!dj213())return;const M=ms146();if(!M||!M.n213||!$('ov').hidden)return;delete M.n213;save();
  sys('💀 DEINE 17 EINZIGARTIGEN SKILLS',`<p style="text-align:center">Deine alten Skills sind weg. Dafür hast du jetzt <b>17 neue</b>, eigens für dich gemacht. Die Level der alten Skills sind auf sie verteilt.</p>${DX213.slice(0,5).map(id=>`<p style="margin:7px 0;text-align:center"><b style="color:${MS146[id].tiers[0].col}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</b></p>`).join('')}<p class="mut" style="text-align:center">… und 12 weitere unter <b>Held → Skills</b>. 10 davon sind schon ausgerüstet.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
-{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_gx_[du]_/.test(k))?'update220.sql':o()}}
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_gx_[du]_/.test(k))?'update221.sql':o()}}
 
 
 /* ===== Update 214: Jeder Spieler hat eine eigene Aura mit Fähigkeit (Wunsch des Owners) =====
    – Welche man hat, ergibt sich fest aus dem Namen. An und aus im Kampf, im Duell und auf der Held-Seite (derselbe Knopf wie die Blitz-Aura des Owners).
    – An: Skills ×1,25 und Bewegungen etwas schneller (×1,3), dazu je Aura eine Fähigkeit in Gates, Dungeons und bei Bossen.
-     Der Owner behält seine Blitz-Aura (×2,5, Tempo ×1,9). Live-Duell und Turnier: ×1,25 über update220.sql.
+     Der Owner behält seine Blitz-Aura (×2,5, Tempo ×1,9). Live-Duell und Turnier: ×1,25 über update221.sql.
    Farben laufen über die Körper-Blitze aus Update 185 (look.el = 10 + Nummer). */
 const P214=1.25;
 const AU214=[
@@ -10417,7 +10417,7 @@ setInterval(()=>{try{do219()}catch(e){console.warn('lv219',e)}},3000);
 
 /* ===== Update 220: 5 Ursprungs-Skills für den Owner – ersetzen alle seine alten Skills (nur Absolute Sovereignty bleibt) =====
    Effekte kommen aus einem eigenen WebGL-Shader (Feuer, Rauch, Plasma, Blitz, schwarzes Loch pro Pixel gerechnet) auf der Ebene #gl220 unter #v148.
-   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update220.sql. */
+   Ohne WebGL laufen nur die Zusatz-Effekte auf #v148. Server fürs Live-Duell: update221.sql. */
 const GL220={cv:null,gl:null,pr:{},bad:false,id:0,w:0,h:0};
 const VS220='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* p: Abstand zum Gegner in Körpergrössen (x weg vom Angreifer, y nach oben), h: Angreifer, gy: Boden, s: Zeit, te: Treffer.
@@ -10479,6 +10479,15 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),p=vec2((px.x-P.x)*D,
   float rim=exp(-abs(d)*20.),rg=exp(-max(d,0.)*3.4);float fn=fb(vec2(q.x*4.,q.y*3.-sign(q.y)*s*8.));col+=(vec3(.75,.55,1.6)*rim*1.7+vec3(.45,.2,1.1)*rg*fn*1.25*(d>0.?1.:0.)+vec3(1.)*exp(-abs(d)*70.))*op;
   float sk=pow(ns(vec2(q.x*11.,q.y*1.5*sign(q.y)+s*15.)),11.);col+=vec3(.8,.7,1.4)*sk*ss(2.6,.1,d)*(d>0.?1.:0.)*op*2.4;}
  if(t>0.){col+=vec3(1.1,1.1,1.4)*exp(-abs(q.y)*(1.+t*26.))*exp(-t*11.)*1.8;col+=wave(p,t,gy,vec3(.7,.5,1.4),6.);float te2=t-.5;if(te2>0.)col+=vec3(.9,.8,1.5)*exp(-abs(q.y)*24.)*exp(-abs(q.x)*(.3+te2*20.))*exp(-te2*8.)*2.;}
+#elif K==5 /* Urknall-Faust (Dijari 06): Glut ballt sich um die Faust, dann schiebt der Schlag eine Wand aus Druck und Feuer vor sich her */
+ vec2 f=p-vec2(mix(h.x+.3,-.32,ss(E-.2,E-.12,s)),mix(h.y+.1,.05,ss(E-.2,E-.12,s)));float ch=ss(.04,.3,s)*(1.-ss(0.,.05,t)),r=length(f),a=atan(f.y,f.x);al=ss(0.,.15,s)*(1.-ss(0.,.35,t))*.5;
+ float sw=fb(vec2(a*1.9+r*5.-s*16.,r*3.+s*7.));float pl=exp(-r*(4.6-1.6*ch))*(.5+1.5*sw)*ch;col+=mix(vec3(1.5,.16,.3),vec3(1.5,1.,.5),ss(.35,1.,pl))*pl*2.1+vec3(1.)*exp(-r*13.)*ch*1.4;
+ float inr=pow(ns(vec2(a*13.,r*2.4+s*15.)),7.);col+=vec3(1.4,.4,.35)*inr*ss(2.6,.5,r)*ss(.2,.6,r)*ch*2.;
+ if(t>-.02){float tt=max(t,0.),fr=8.5*(1.-exp(-5.*tt)),x=p.x+.35,y=p.y-.02,w=.32+.62*x,v=y/max(w,.05);
+  /* Druckfront */float sh=x-fr+abs(v)*abs(v)*(.55+fr*.1);float fn=fb(vec2(v*3.,x*1.4-s*9.));float wal=exp(-abs(sh)*(6.-3.*min(tt*3.,1.)))*ss(1.35,.75,abs(v))*exp(-tt*2.6);col+=mix(vec3(1.5,.3,.35),vec3(1.5,1.1,.75),fn)*wal*(.5+1.5*fn)*1.9;
+  /* Strahlen im Kegel */if(x>0.&&sh<0.){float rs=pow(ns(vec2(v*11.,x*.5-s*7.)),3.);col+=vec3(1.5,.42,.3)*rs*ss(1.1,.3,abs(v))*exp(-tt*5.)*2.6;float d=fb(vec2(x*1.1-s*8.,v*2.2+s));float ht=clamp((d*1.7-.28)*(1.3-abs(v))*exp(-tt*2.3)*(1.2-.05*x),0.,1.3),md=ss(.12,.42,d*(1.25-abs(v)*.7))*ss(.0,.5,x)*exp(-max(tt-.3,0.)*3.)*ss(gy-.1,gy+.15,p.y);vec3 smk=mix(vec3(.05,.04,.045),vec3(.27,.23,.23),d);float hot=ss(.22,.75,ht);col=mix(col,smk*(1.-hot),md*.85)+bb(ht)*md*(.2+1.4*hot);al=mix(al,(1.-hot*.7),md*.85);}
+  /* Stosswellen-Ringe quer zur Schlagrichtung */for(int i=0;i<3;i++){float fi=float(i),x0=.5+fi*1.35,ti=tt-fi*.05;if(ti<=0.)continue;vec2 e=vec2((p.x-x0)*3.6,y);float R0=(.5+fi*.35)+2.3*(1.-exp(-6.*ti));col+=vec3(1.3,.95,.9)*exp(-abs(length(e)-R0)*11.)*exp(-ti*6.5)*1.1;}
+  col+=wave(p,tt,gy,vec3(1.4,.45,.3),7.);col+=vec3(1.5,1.1,.95)*exp(-length(p)*(.4+tt*8.))*exp(-tt*12.)*1.7;float em=spk(p*vec2(2.8,3.6)+vec2(-s*12.,-s*1.5),.6)+spk(p*vec2(4.4,5.)+vec2(-s*17.,3.),.68);col+=vec3(1.6,.6,.25)*em*exp(-tt*2.2)*ss(-.6,.6,p.x)*ss(2.6,.4,abs(y))*1.7;}
 #else /* Atem des Urdrachen */
  float x=(p.x-h.x-.35),ln=max(-h.x-.35,.5),y=p.y-mix(h.y+.05,0.,clamp(x/ln,0.,1.));float on=ss(.14,.24,s)*(1.-ss(.12,.34,t)),hd=ss(.14,.32,s)*12.;al=ss(0.,.15,s)*(1.-ss(.1,.6,t))*.52;
  /* Augen im Dunkel */vec2 eb=p-h-vec2(-.35,1.35);float sg=fb(eb*vec2(1.1,1.4)+vec2(s*.5,-s*.6));float sm=ss(.25,.75,sg*1.25+.35-length(eb*vec2(.42,.62)))*ss(0.,.14,s)*(1.-ss(.05,.45,t));al=max(al,sm*.96);col*=1.-sm;col+=vec3(.03,.05,.11)*sm*sg;
@@ -10501,7 +10510,7 @@ function clr220(){const gl=GL220.gl;if(gl&&GL220.cv){gl.clearColor(0,0,0,0);gl.c
 function run220(k,S,te,C,dur){const Q=prog220(k);if(!Q)return;const me=++GL220.id;GL220.cv.style.display='';let done=false;add148({dur:dur+.5,f:(c,a)=>{if(me!==GL220.id)return false;if(a>=dur){if(!done){done=true;clr220()}return false}const gl=gl220();if(!gl||!GL220.pr[k])return false;const q=GL220.q,z=GL220.cv;GL220.cv.style.display='';gl.viewport(0,0,z.width,z.height);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.useProgram(Q.p);const u=Q.u;
   gl.uniform2f(u.R,z.width,z.height);gl.uniform2f(u.P,S.T.x*q,S.T.y*q);gl.uniform2f(u.H,S.A.x*q,S.A.y*q);gl.uniform1f(u.U,S.u*q);gl.uniform1f(u.D,S.D);gl.uniform1f(u.G,S.gy*q);gl.uniform1f(u.S,a);gl.uniform1f(u.E,te);gl.uniform1f(u.V,C.t);gl.drawArrays(gl.TRIANGLES,0,3)}});setTimeout(()=>{if(me===GL220.id&&!V148.L.length)clr220()},(dur+1.5)*1000)}
 /* Kampf vorbei: Ebene leeren. Vor dem Kampf: Shader schon übersetzen, damit der erste Einsatz nicht ruckelt */
-setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(let k=0;k<5;k++)if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
+setInterval(()=>{try{const on=F||(typeof DZ!=='undefined'&&DZ);if(!on){if(GL220.cv&&GL220.cv.isConnected&&GL220.cv.style.display!=='none')clr220();return}if(V148.L.length||GL220.bad)return;if(dj213()){if(!GL220.pr[5]){prog220(5);clr220()}return}const M=isOwnerName()&&S.ms146;if(!M||!M.o220)return;for(let k=0;k<5;k++)if(!GL220.pr[k]){prog220(k);clr220();return}}catch(e){}},900);
 /* Umgebung kurz dunkler oder heller, wie eine Kamera, die sich an das Licht anpasst (nur die 3D-Bühne) */
 function exp220(L){try{const V=[...document.querySelectorAll('#arena canvas:not(#v148):not(#gl220)')];L.forEach(([s,f])=>AT178(s*1000,()=>V.forEach(e=>{e.style.transition='filter .09s linear';e.style.filter=f})));}catch(e){}}
 /* fliegende Brocken und glühende Funken mit Schwerkraft */
@@ -10543,7 +10552,27 @@ function umzug220(M){const old=[...new Set([].concat(M.set||[],M.gift||[],OW147,
  else if(String(S.name||'').toLowerCase()!=='ayo'&&M.gift&&OX220.some(id=>S.sk[id]||M.gift.includes(id))){OX220.forEach(id=>delete S.sk[id]);M.gift=M.gift.filter(id=>!OX220.includes(id));M.eq=M.eq.filter(id=>!OX220.includes(id))}}catch(e){console.warn('umzug220',e)}return M}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146();if(!M||!M.n220||!$('ov').hidden)return;delete M.n220;save();
  sys('🌠 DIE 5 DES URSPRUNGS',`${OX220.map(id=>`<p style="margin:9px 0;text-align:center"><b style="color:#ffe9b0">${MS146[id].E[0]} ${escH(MS146[id].names[4])}</b> <small class="mut">Lv 100</small><br><span class="mut" style="font-size:12.5px">${escH(MS146[id].d)}</span></p>`).join('')}<p class="mut" style="text-align:center">Alle fünf sind auf vollem Level und ausgerüstet. Deine alten Skills sind weg, Absolute Sovereignty bleibt.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
-{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update220.sql':o()}}
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_(gx_[du]|ow_[nu])_/.test(k))?'update221.sql':o()}}
+
+
+/* ===== Update 221: Dijari 06 – alle Skills aufs Maximum, Level 1, Bonus-Skill „Urknall-Faust“ (Wunsch des Owners, einmalig) =====
+   Die Faust hat genau den Wert seiner zwei stärksten Skills zusammen (doppelter Grundwert bei gleichen Stufen). Shader: K==5 in Update 220. */
+const RF221=MR146.push({k:'u',n:'Einzigartig',c:'#ff3d6e',max:50,ev:[1,10,20,35,50],cd:4,m:34,xb:15,xa:1.75,b157:1})-1;TN146.push(['Einzigartige Form','Erwacht','Entfesselt','Wahnsinn','Unaufhaltsam']);
+const FI221='ms_gx_d_urfaust';
+{const O={te:.62,s:()=>'B s .1 READY THRB c|B s .32 THRB THRB c|@-.62,0 b .06 THRB THRB c|@-.56,0 s .14 THRB THR s|@-.5,0 s .5 THR THR|B b .2 THR READY',foe:()=>[[.5,0,0,0],[.62,-.03,0,-.04],[.66,.25,.05,.35],[.86,2.0,.55,4.4],[1.15,2.7,.1,7.2],[1.3,2.8,0,7.85]],
+  fx(S,te,C){run220(5,S,te,C,te+.95);exp220([[.03,'brightness(.5) saturate(.7)'],[te,'brightness(1.9) sepia(.25)'],[te+.1,'brightness(.85)'],[te+.5,'']]);const {A,T,u,D}=S;
+   /* Steine heben ab, während er auflädt */for(let i=0;i<14;i++){const x=A.x+R148(-1,1)*u,z=u*R148(.025,.07),w=R148(-4,4);D178(R148(.3,.42),(c,a,p)=>{c.save();c.translate(x,S.gy-p*u*R148(.98,1.02)*.8);c.rotate(w*a);SO178(c);c.globalAlpha=Math.min(1,p*5)*(1-p*.5);c.fillStyle=i%2?'#5a5048':'#2c2622';c.beginPath();c.moveTo(-z,z*.3);c.lineTo(-z*.3,-z);c.lineTo(z,-z*.2);c.lineTo(z*.4,z);c.closePath();c.fill();c.restore()},R148(.05,.15))}
+   shk182(180);shk182(320);snd210(.4,'swish');AT178(te*1000,()=>{deb220(S,T.x,S.gy,22,'#ffa07a',6.5);for(let i=0;i<7;i++)D178(1,(c,a,p)=>{const x=T.x+D*u*(.35+i*.5),h=u*(.42-.035*i)*Math.min(1,Math.max(0,a-i*.018)*16);if(h<=0)return;SO178(c);c.globalAlpha=Math.min(1,(1-p)*3);const g=c.createLinearGradient(x,S.gy-h,x,S.gy);g.addColorStop(0,'#7a6c60');g.addColorStop(1,'#231d1a');c.fillStyle=g;c.beginPath();c.moveTo(x-u*.2,S.gy+u*.05);c.lineTo(x+D*u*.1,S.gy-h);c.lineTo(x+D*u*.24,S.gy-h*.7);c.lineTo(x+u*.22,S.gy+u*.05);c.closePath();c.fill()});scar220(S,T.x+D*u*.9,'#ff5a3a',2.2);try{sfx('thud')}catch(e){}});shk182(te*1000+70);shk182(te*1000+190)}};
+ X178.d_urfaust=S=>play193(Object.assign({},S,{t:S.t||0}),O,'fire','#ff3d6e','#ffb45a');const n='Urknall-Faust';
+ reg178(['d_urfaust','feuer',Math.round(O.te*1000),42,n,'Alle Kraft sammelt sich in einer Faust. Ein einziger Schlag schiebt eine Wand aus Druck und Feuer durch den Gegner.','UA','#ff3d6e'],false,DX213,0,{id:FI221,r:RF221,pvp:{m:10.4,c:45,cd:5,x:50,e:'crit'}});const X=MS146[FI221];X.dj213=1;X.names=[n,n+' · Erwacht',n+' · Entfesselt',n+' · Wahnsinn',n+' · Unaufhaltsam']}
+function do221(){if(!S||!S.intro||S.lv221||!dj213()||F||DZ||TR191||!dzOk()||!PULL78.done||!$('ov').hidden)return;const M=ms146();if(!M||!M.d213||M.n213)return;const L=+S.lvl||1;S.lv221={von:L,xp:S.xp,lv:{},eq:M.eq.slice(),at:Date.now()};
+ if(!M.gift.includes(FI221)&&!M.set.includes(FI221))M.gift.push(FI221);S.sk[FI221]=1;const ids=[...new Set([...M.set,...M.gift])].filter(id=>MS146[id]);
+ ids.forEach(id=>{const mx=MS146[id].R.max;S.lv221.lv[id]=M.lv[id]||0;M.lv[id]=mx;M.tx[id]=total146(id);M.xp[id]=0;if(!(M.uses[id]>=0))M.uses[id]=0});
+ /* Faust auf Platz 1; sind alle 10 Plätze voll, rückt der letzte Skill heraus (er behält ihn) */
+ if(!M.eq.includes(FI221)){M.eq.unshift(FI221);M.eq=M.eq.slice(0,SLOT146)}
+ S.lv208={...(S.lv208||{}),n:(+(S.lv208&&S.lv208.n)||0)+(L-1)};S.lvl=1;S.xp=0;try{S.hp=Math.min(S.hp,maxHp());S.mp=Math.min(S.mp,maxMp())}catch(e){}forceBest=true;save();try{backup();sbAt=0;sbSync(true)}catch(e){}srvSkills171(true);render();
+ sys('💀 ALLES AUF MAXIMUM',`<p style="text-align:center">Der Spielleiter hat <b style="color:var(--gold)">alle deine Skills auf das höchste Level</b> gebracht. Dafür startest du wieder bei <b>Level 1</b>.</p><p style="text-align:center;margin-top:14px">Dazu bekommst du einen Bonus-Skill:<br><b style="font-size:20px;color:#ff3d6e">👊 ${escH(MS146[FI221].names[0])}</b><br><span class="mut">So stark wie deine zwei stärksten Skills zusammen. Schon ausgerüstet.</span></p><p class="mut" style="text-align:center">Rang, Statuspunkte und Ausrüstung behältst du.</p>`,null,'evo')}
+setInterval(()=>{try{do221()}catch(e){console.warn('lv221',e)}},3000);
 
 /*U140-END*/
 if(/tiiny\.(site|host)$/.test(location.hostname))document.body.classList.add('th');

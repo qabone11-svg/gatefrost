@@ -1,7 +1,7 @@
 """5 Ursprungs-Skills ersetzen alles beim Owner (v199): Summe grösser als alle alten, volles Level, Absolute Sovereignty bleibt, einmalig, Fenster Level 1, Kampf in 3D mit Shadern, Duell, andere nicht"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
-for _ in range(2):print('SQL',db.file(ROOT+'/update220.sql')[-170:].replace('\n',' '))
+for _ in range(2):print('SQL',db.file(ROOT+'/update221.sql')[-170:].replace('\n',' '))
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,vrmoff=True);A.pg.wait_for_timeout(5000);A.clean()
     CH="(()=>{const M=ms146();return {set:M.set.length,gift:M.gift.filter(i=>!OX220.includes(i)).length,eq:M.eq.length,feld:eqd146().length,lv:OX220.map(i=>M.lv[i]),alt:Object.keys(S.sk).filter(i=>/^ms_/.test(i)&&!OX220.includes(i)),o:M.o220}})()"

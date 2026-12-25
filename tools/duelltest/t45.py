@@ -1,4 +1,4 @@
-"""Dijari 06 (v193): alte Skills weg, 17 eigene, niemand sonst; jeder Skill in 3D gefilmt; Duell mit update220.sql. Aufruf mit „bild“ macht Bilder, mit „duell“ nur das Duell"""
+"""Dijari 06 (v193): alte Skills weg, 17 eigene, niemand sonst; jeder Skill in 3D gefilmt; Duell mit update221.sql. Aufruf mit „bild“ macht Bilder, mit „duell“ nur das Duell"""
 from rig2 import *
 from PIL import Image
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql '+ROOT+'/universum210.sql '+ROOT+'/update212.sql');db=DB();bild='bild' in sys.argv
@@ -30,7 +30,7 @@ with sync_playwright() as p:
             d=A.ev("1e14-F.eHp");print('  Kampf',k,'%.2g'%d);assert d>0
         A.pg.wait_for_timeout(1200);print('Gegner gerade',A.ev("FT193===null"));A.ev("clearInterval(window.__iv);F.eHp=0;endF(true);1");A.pg.wait_for_timeout(1500);A.clean()
     if not bild:
-        for _ in range(2):print('SQL',db.file(ROOT+'/update220.sql')[-60:])
+        for _ in range(2):print('SQL',db.file(ROOT+'/update221.sql')[-60:])
         for g in(A,B):g.ev("srvSkills171(true);1")
         A.pg.wait_for_timeout(900);print('fehlt',A.ev("Object.keys(MISS171)"));assert not A.ev("Object.keys(MISS171).length");A.ev("S.ms146.eq=DX213.slice(0,10);save();1");A.sync();i=duel(A,B);A.pg.wait_for_timeout(1500)
         for k in A.ev("DX213.slice(0,3)"):

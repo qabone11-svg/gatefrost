@@ -2,7 +2,7 @@
 /* ===== Update 214: Jeder Spieler hat eine eigene Aura mit Fähigkeit (Wunsch des Owners) =====
    – Welche man hat, ergibt sich fest aus dem Namen. An und aus im Kampf, im Duell und auf der Held-Seite (derselbe Knopf wie die Blitz-Aura des Owners).
    – An: Skills ×1,25 und Bewegungen etwas schneller (×1,3), dazu je Aura eine Fähigkeit in Gates, Dungeons und bei Bossen.
-     Der Owner behält seine Blitz-Aura (×2,5, Tempo ×1,9). Live-Duell und Turnier: ×1,25 über update220.sql.
+     Der Owner behält seine Blitz-Aura (×2,5, Tempo ×1,9). Live-Duell und Turnier: ×1,25 über update221.sql.
    Farben laufen über die Körper-Blitze aus Update 185 (look.el = 10 + Nummer). */
 const P214=1.25;
 const AU214=[
