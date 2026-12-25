@@ -1,4 +1,4 @@
-"""Aura ×2,5 im Live-Duell und Turnier, Absolute Sovereignty im Turnier; ohne und mit update214.sql (v192)"""
+"""Aura ×2,5 im Live-Duell und Turnier, Absolute Sovereignty im Turnier; ohne und mit update216.sql (v192)"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
 with sync_playwright() as p:
@@ -14,8 +14,8 @@ with sync_playwright() as p:
         A.pg.wait_for_timeout(5000)
         for g in(A,B):g.pg.reload();g.pg.wait_for_function('window.__GF');g.pg.wait_for_timeout(2000);g.clean();g.ev("window.__T=[];{const o=toast;toast=function(m){window.__T.push(String(m));return o.apply(this,arguments)}};1")
     el=lambda i:db.q("select a_el or b_el from gf_duels where id=%s",(i,))[0][0]
-    A.take_toasts();i=start(1);print('ohne SQL: Hinweis',[t for t in A.take_toasts() if 'update214' in t]);ende(i)
-    for _ in range(2):print('SQL:',db.file(ROOT+'/update214.sql')[-120:].strip())
+    A.take_toasts();i=start(1);print('ohne SQL: Hinweis',[t for t in A.take_toasts() if 'update216' in t]);ende(i)
+    for _ in range(2):print('SQL:',db.file(ROOT+'/update216.sql')[-120:].strip())
     print('update201 nochmal:',db.file(ROOT+'/update201.sql')[-60:].strip()[:60]);sofort()
     i=start(1);k=A.ev("[...document.querySelectorAll('#acts button')].map(b=>b.dataset.a).filter(a=>!/^dzact/.test(a))");print('Turnier: gemeldet',el(i),'Knöpfe Owner',k,'Gegner',B.ev("[...document.querySelectorAll('#acts button')].map(b=>b.dataset.a).filter(a=>!/^dzact/.test(a))"),'x',A.ev("DE196.x"));assert el(i) and 'as88' in k
     A.pg.screenshot(path='/tmp/gfrig/tn212.png')

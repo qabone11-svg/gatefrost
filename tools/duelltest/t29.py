@@ -12,7 +12,7 @@ with sync_playwright() as p:
         ist=sum(r['lv'])-15-4+sum(r['owner'])-(22+30+A.ev('1')*0)
         print(nm,'zu verteilen',soll,r,'Extra bei Owner-Skills',r['owner'])
         if nm!='viel':assert sum(r['lv'])==19+soll and max(r['lv'][1:])-min(r['lv'][1:])<=1 or r['lv'].count(40)>0
-        assert r['alte']==0 and r['haben']==20 and r['eq']==10
+        assert r['alte']==0 and r['haben']==23 and r['eq']==10
         A.ev("$('ov').hidden=true;MQ=[];1")
         if nm=='mittel':
             A.pg.wait_for_timeout(5200);A.pg.screenshot(path='/tmp/gfrig/hg_msg.png');A.clean();A.sync();lv=r['lv']

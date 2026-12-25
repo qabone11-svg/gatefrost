@@ -1,6 +1,6 @@
 
 /* ===== Update 205: Live-Duell – Skills laden sichtbar auf, perfekter Block, Abwehr bricht bei Dauer-Halten (Server: update201.sql) =====
-   Tipp auf einen Skill: 0,5 Sekunden Aufladen (update214.sql, vorher 1), der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
+   Tipp auf einen Skill: 0,5 Sekunden Aufladen (update216.sql, vorher 1), der Gegner sieht Namen und Countdown und kann blocken oder ausweichen. Erst danach trifft der Skill.
    Wer in den letzten 0,6 Sekunden blockt, bekommt keinen Schaden und kontert. Jeder geblockte normale Schlag kostet 34 von 100 Abwehr. */
 (function(){const st=document.createElement('style');st.textContent=`
 .ch205{position:absolute;pointer-events:none;z-index:6;transform:translate(-50%,-50%);border-radius:50%}
@@ -18,7 +18,7 @@
 let K205=null;/* {d:Duell, me:{y,t0}, foe:{y,end}, gd, lock, no} */
 const st205=()=>{if(!DZ)return K205=null;if(!K205||K205.d!==DZ)K205={d:DZ,me:null,foe:null,gd:100,lock:0,t:0,no:0};return K205},on205=()=>!!(DZ&&DZ.r&&'a_ch' in DZ.r&&live171on());
 const col205=id=>{const X=MS146[id];return (X&&(X.col||X.c||(X.R&&X.R.c)))||'#7fe6ff'};
-/* Aufladezeit und Pause pro MP in ms. Mit update214.sql meldet der Server 500 und 40, sonst gelten die alten Zeiten */
+/* Aufladezeit und Pause pro MP in ms. Mit update216.sql meldet der Server 500 und 40, sonst gelten die alten Zeiten */
 let CHD205=1000,PP205=80;
 function ring205(w,t,txt,c){let e=$('ch205'+w);if(t==null){if(e)e.remove();return}const fx=$('fx');if(!fx)return;const id=w?'foeW':'ayoW',a=rel(id),d=Math.max(70,a.w*1.15);
  if(!e||e.parentNode!==fx){if(e)e.remove();e=document.createElement('div');e.id='ch205'+w;e.className='ch205';e.innerHTML='<i class="z"></i><i class="r"></i><b></b>';fx.appendChild(e)}

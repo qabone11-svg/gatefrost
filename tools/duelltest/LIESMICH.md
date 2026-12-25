@@ -60,6 +60,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t45 | Dijari 06: Umzug auf 17 eigene Skills, Kampf in 3D, Duell (`bild` = Bilder, `duell` = nur Duell; dauert ca. 6 Minuten) |
 | t46 | Persönliche Auren: Verteilung, an/aus, Fähigkeiten, Duell, Owner unverändert (update214.sql) |
 | t47 | Owner bekommt drei der 17 Skills einmalig geschenkt (v194) |
+| t48 | 3 allmächtige Owner-Skills, nur Owner (update216.sql) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind
