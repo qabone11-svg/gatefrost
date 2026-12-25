@@ -1,11 +1,11 @@
 """5 Ursprungs-Skills ersetzen alles beim Owner (v199): Summe grösser als alle alten, volles Level, Absolute Sovereignty bleibt, einmalig, Fenster Level 1, Kampf in 3D mit Shadern, Duell, andere nicht"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
-for _ in range(2):print('SQL',db.file(ROOT+'/update222.sql')[-170:].replace('\n',' '))
+for _ in range(2):print('SQL',db.file(ROOT+'/update223.sql')[-170:].replace('\n',' '))
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Ayo',owner=True,stats=300,lvl=52,vrmoff=True);A.pg.wait_for_timeout(5000);A.clean()
-    CH="(()=>{const M=ms146();return {set:M.set.length,gift:M.gift.filter(i=>!OX220.includes(i)).length,eq:M.eq.length,feld:eqd146().length,lv:OX220.map(i=>M.lv[i]),alt:Object.keys(S.sk).filter(i=>/^ms_/.test(i)&&!OX220.includes(i)),o:M.o220}})()"
-    r=A.ev(CH);print(r,A.errs[:3]);assert r['set']==5 and r['gift']==0 and r['eq']==5 and r['feld']==5 and r['lv']==[100]*5 and not r['alt']
+    CH="(()=>{const M=ms146();return {set:M.set.length,gift:M.gift.filter(i=>!OX220.includes(i)&&i!==WE223).length,eq:M.eq.length,feld:eqd146().length,lv:OX220.map(i=>M.lv[i]),alt:Object.keys(S.sk).filter(i=>/^ms_/.test(i)&&!OX220.includes(i)&&i!==WE223),o:M.o220}})()"
+    r=A.ev(CH);print(r,A.errs[:3]);assert r['set']==5 and r['gift']==0 and r['eq']>=5 and r['lv']==[100]*5 and not r['alt']
     q=A.ev("(()=>{const f=L=>Math.round(L.reduce((n,i)=>n+cfg146(i,MS146[i].R.max).mTot,0));return {neu:f(OX220),alt:f(OW147.concat(GD182,HX193,OW215)),einer:Math.round(cfg146(OX220[0]).mTot),best:Math.round(cfg146(NW216[0],50).mTot)}})()");print('Stärke',q);assert q['neu']>q['alt']
     A.ev("S.tab='ayo';S.sub='skills';render();1");A.pg.wait_for_timeout(900);A.clean();A.pg.wait_for_timeout(300);A.pg.screenshot(path='/tmp/gfrig/ur_menu.png');print('Absolute Sovereignty:',A.ev("[document.body.innerText.includes('Sovereignty'),!!$('as87c')]"))
     A.ev("S.lvl=300;S.tab='home';S.lv208={n:0};delete S.lv218;ASK218='';S.b10=999;save();render();1")

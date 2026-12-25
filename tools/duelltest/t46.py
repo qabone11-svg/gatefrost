@@ -1,4 +1,4 @@
-"""Persönliche Auren (v193): jeder hat eine, an/aus im Kampf und Duell, Stärke, Fähigkeiten, Owner unverändert (update222.sql)"""
+"""Persönliche Auren (v193): jeder hat eine, an/aus im Kampf und Duell, Stärke, Fähigkeiten, Owner unverändert (update223.sql)"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
 with sync_playwright() as p:
@@ -17,8 +17,8 @@ with sync_playwright() as p:
     B.ev("act('el186');1");assert B.ev("on214()")
     print('Blut heilt',skill('blut','Math.round(maxHp()*.4)')['hp']>0,'Brand',skill('brand')['br']);print('eDmg frost/ohne',B.ev("(()=>{F.rec=power();const f=k=>{AI214=AU214.find(a=>a.k===k);return eDmg()};const h=S.hp;S.hp=Math.round(maxHp()*.2);const r=[f('mana'),f('frost'),f('stein')];S.hp=h;return r.map(x=>+(x/r[0]).toFixed(2))})()"))
     B.ev("Math.random=()=>.1;1");print('Stern',B.ev("(AI214=AU214[9],pow196(ms146().set[0]))"));skill('donner');B.ev("AI214=null;clearInterval(window.__iv);F.eHp=0;endF(true);1");B.pg.wait_for_timeout(1500);B.clean()
-    for _ in range(2):print('SQL',db.file(ROOT+'/update222.sql')[-150:].replace('\n',' '))
-    print('201 und 212 danach:',db.file(ROOT+'/update201.sql')[-1:]!='',db.file(ROOT+'/update212.sql')[-60:].replace('\n',' '));print('214 nochmal',db.file(ROOT+'/update222.sql')[-70:].replace('\n',' '));sofort()
+    for _ in range(2):print('SQL',db.file(ROOT+'/update223.sql')[-150:].replace('\n',' '))
+    print('201 und 212 danach:',db.file(ROOT+'/update201.sql')[-1:]!='',db.file(ROOT+'/update212.sql')[-60:].replace('\n',' '));print('214 nochmal',db.file(ROOT+'/update223.sql')[-70:].replace('\n',' '));sofort()
     i=duel(A,B);A.pg.wait_for_timeout(2500);e=db.q("select a,b,a_el,b_el,a_look->>'el',b_look->>'el' from gf_duels where id=%s",(i,))[0];print('Duell',e);assert e[2] and e[3]
     B.tap('el186');B.pg.wait_for_timeout(1500);print('Spieler aus',db.q("select a_el,b_el from gf_duels where id=%s",(i,))[0],B.take_toasts()[-1:]);B.pg.screenshot(path='/tmp/gfrig/au_duell.png')
     ib=e[1]=='Ahmet';sk=B.ev("ms146().set.find(x=>PVP10[x]&&S.sk[x]&&PVP10[x].e==='crit')||ms146().set.find(x=>PVP10[x]&&PVP10[x].m>1)")

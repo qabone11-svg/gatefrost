@@ -59,6 +59,7 @@ upd += '\n' + open(os.path.join(ROOT, 'dev', 'update198.js'), encoding='utf-8').
 upd += '\n' + open(os.path.join(ROOT, 'dev', 'update199.js'), encoding='utf-8').read()
 upd += '\n' + open(os.path.join(ROOT, 'dev', 'update200.js'), encoding='utf-8').read()
 upd += '\n' + open(os.path.join(ROOT, 'dev', 'update201.js'), encoding='utf-8').read()
+upd += '\n' + open(os.path.join(ROOT, 'dev', 'update202.js'), encoding='utf-8').read()
 blk = A + '\n(function(){\n' + env + '\n})();\n' + upd + '\n' + B
 if A in s:
     i = s.index(A); j = s.index(B) + len(B)

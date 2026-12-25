@@ -1,7 +1,7 @@
-"""Dijari 06 (v200): alle Skills voll, Level 1, Urknall-Faust = zwei stärkste zusammen, einmalig, Kampf, Duell; andere nicht (update222.sql)"""
+"""Dijari 06 (v200): alle Skills voll, Level 1, Urknall-Faust = zwei stärkste zusammen, einmalig, Kampf, Duell; andere nicht (update223.sql)"""
 from rig2 import *
 mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql');db=DB()
-for _ in range(2):print('SQL',db.file(ROOT+'/update222.sql')[-110:].replace('\n',' '))
+for _ in range(2):print('SQL',db.file(ROOT+'/update223.sql')[-110:].replace('\n',' '))
 with sync_playwright() as p:
     br=launch(p);A=Game(br,db,'Dijari 06',stats=300,lvl=140,flat=True,vrmoff=True);pr=A.ev("prog(S)")
     for _ in range(25):

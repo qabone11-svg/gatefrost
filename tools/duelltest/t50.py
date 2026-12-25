@@ -1,6 +1,6 @@
 """Anu und Ari: Level 1, Kampf-Skills voll, einmalig, alter Stand kommt nicht zurück; andere unverändert (v198)"""
 from rig2 import *
-mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql '+ROOT+'/update222.sql');db=DB()
+mkdb(SQL_ALL+' app.sql arena171.sql '+ROOT+'/skills184.sql '+ROOT+'/gross190.sql '+ROOT+'/update201.sql '+ROOT+'/update223.sql');db=DB()
 with sync_playwright() as p:
     br=launch(p);G={}
     for n,L in(('Anu',180),('Ari',45),('Arianna',90)):

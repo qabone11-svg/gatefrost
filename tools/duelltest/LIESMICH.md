@@ -65,6 +65,7 @@ Geprüft wird immer `dev/Gatefrost7.html` (vorher `python3 tools/apply_update.py
 | t50 | Anu und Ari: Level 1, Kampf-Skills voll (v198) |
 | t51 | 5 Ursprungs-Skills des Owners mit WebGL-Shadern (v199, update220.sql). t29, t42, t47, t48, t49 prüfen die alten Owner-Skills und laufen seitdem nicht mehr |
 | t52 | Dijari 06: alles voll, Level 1, Urknall-Faust (v200, update221.sql) |
+| t53 | Weltenende: so stark wie die 5 zusammen (v202, update223.sql) |
 | t8 | normaler Gate-Kampf läuft unverändert |
 
 ## Regeln, die daraus entstanden sind

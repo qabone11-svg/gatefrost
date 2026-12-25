@@ -1,7 +1,7 @@
 
 /* ===== Update 213: 17 eigene Skills für den Spieler „Dijari 06“ (Wunsch des Owners) =====
    Seine alten Skills sind weg (Sicherung in ms146.altdj), dafür hat er diese 17 (drei davon hat auch der Owner, Update 215). Alle sind schnell (Treffer nach 0,45 bis 1 s),
-   und jeder ist eine andere Kampfidee mit eigener Flugbahn des Gegners. Aufbau wie HO193/HU210. Server fürs Live-Duell: update222.sql. */
+   und jeder ist eine andere Kampfidee mit eigener Flugbahn des Gegners. Aufbau wie HO193/HU210. Server fürs Live-Duell: update223.sql. */
 const dj213=()=>!!S&&String(S.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')==='dijari06';
 const RD213=MR146.push({k:'u',n:'Einzigartig',c:'#ff3d6e',max:50,ev:[1,10,20,35,50],cd:4,m:17,xb:15,xa:1.75,b157:1})-1;TN146.push(['Einzigartige Form','Erwacht','Entfesselt','Wahnsinn','Unaufhaltsam']);
 const DX213=[];GR183.splice(1,0,['dj','💀','Einzigartig','#ff3d6e',5.8]);GI183.dj=GR183[1];
@@ -132,4 +132,4 @@ setInterval(()=>{try{if(!S||!S.intro||F||DZ||!isOwnerName())return;const M=ms146
 {const o=gott184;gott184=async function(){if(!dj213())return o.apply(this,arguments);if(!S.intro||F||DZ||GN184===S.name)return;GN184=S.name;GT184=1;ms146();try{sbSync(true)}catch(e){}srvSkills171(true)}}
 setInterval(()=>{try{if(!S||!S.intro||F||DZ||!dj213())return;const M=ms146();if(!M||!M.n213||!$('ov').hidden)return;delete M.n213;save();
  sys('💀 DEINE 17 EINZIGARTIGEN SKILLS',`<p style="text-align:center">Deine alten Skills sind weg. Dafür hast du jetzt <b>17 neue</b>, eigens für dich gemacht. Die Level der alten Skills sind auf sie verteilt.</p>${DX213.slice(0,5).map(id=>`<p style="margin:7px 0;text-align:center"><b style="color:${MS146[id].tiers[0].col}">${MS146[id].E[0]} ${escH(MS146[id].names[0])}</b></p>`).join('')}<p class="mut" style="text-align:center">… und 12 weitere unter <b>Held → Skills</b>. 10 davon sind schon ausgerüstet.</p>`,null,'evo');try{sbSync(true)}catch(e){}}catch(e){}},3500);
-{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_gx_[du]_/.test(k))?'update222.sql':o()}}
+{const o=sql210;sql210=function(){const L=Object.keys(MISS171||{});return L.length&&L.every(k=>/^ms_gx_[du]_/.test(k))?'update223.sql':o()}}
